@@ -1592,7 +1592,7 @@ body.pm-locked .app{pointer-events:none;user-select:none}
         <circle cx="24" cy="20.2" r="5.6" fill="var(--surface)" stroke="url(#pm-pin-t)" stroke-width="2.2"/>
         <path d="M24 17.4v5.6M21.2 20.2h5.6" stroke="#0b6fc7" stroke-width="2.2" stroke-linecap="round"/>
       </svg>
-      <span class="brand-wrap"><span class="brand-name">Pin<b>Med</b></span><small class="brand-ver" id="brand-ver">v0.51 beta</small></span>
+      <span class="brand-wrap"><span class="brand-name">Pin<b>Med</b></span><small class="brand-ver" id="brand-ver">v0.52 beta</small></span>
     </div>
 
     <button type="button" class="mob-pac-toggle mob-only" id="btn-mob-pac-toggle" aria-expanded="false" title="Mostrar ou ocultar dados do paciente"><span id="mob-pac-toggle-lbl">Paciente ▾</span></button>
@@ -11864,7 +11864,8 @@ window._pinmedBoot = function boot() {
 (function () {
   const SESSION_KEY = 'pinmed_auth_v1';
   const PINMED_ACESSOS_AUTORIZADOS = new Set([
-    '3d92c65baaef6d0724102dcd5ba99ef959608bc59681d897898acc9b9e7ff606' // Teste
+    '3d92c65baaef6d0724102dcd5ba99ef959608bc59681d897898acc9b9e7ff606', // Teste
+    '27c0195dcddebe85f06a96ebdbbd7351fa4427d48556cca019429a4c4a50f9f3' // Bruce
   ]);
 
   // SHA-256 puro síncrono (funciona 100% offline em https://, http:// e file://)
