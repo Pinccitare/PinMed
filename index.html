@@ -1625,7 +1625,8 @@ html[data-theme=dark] .home-view{
 }
 
 .home-cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
-.home-list{display:flex;flex-direction:column;gap:8px}
+.home-cols>div{min-width:0}
+.home-list{display:flex;flex-direction:column;gap:8px;min-width:0}
 .home-item{
   display:flex;align-items:center;gap:11px;padding:11px 13px;border-radius:13px;text-align:left;
   background:var(--surface);border:1px solid var(--line);box-shadow:var(--sh-1);
@@ -1713,21 +1714,31 @@ aside.ed.ed-pulse{animation:pm-ed-pulse .9s ease-out}
 
 @media (max-width:960px){
   .home-actions{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .home-cols{grid-template-columns:1fr}
+  .home-cols{grid-template-columns:minmax(0,1fr)}
   .home-hero{grid-template-columns:1fr}
   .home-hero-r{flex-direction:row;align-items:center;flex-wrap:wrap}
 }
 @media (max-width:860px){
-  .home-view{top:52px;padding:16px 14px 104px}
-  .home-hero{padding:18px}
+  #btn-home,#btn-lock-top{display:none!important}
+  body.pm-home-open .top .pac,
+  body.pm-home-open #btn-mob-pac-toggle,
+  body.pm-home-open .mob-bottom-stack{display:none!important}
+  .home-view{top:52px;padding:14px 14px 36px;overflow-x:hidden}
+  .home-hero{padding:18px;border-radius:16px}
   .home-hero h2{font-size:20px}
+  .home-tr-box{padding:14px}
+  .home-tr-box .home-sec-h{flex-direction:column;align-items:flex-start;gap:4px}
+  .home-resume{flex-wrap:wrap}
   .doc-toolbar{padding:6px 10px;gap:6px}
+  .doc-tb-info .fmt,.doc-tb-title{display:none}
+  .doc-tb-btn[data-tb="inicio"]{display:none}
   .doc-tb-btn span{display:none}
   .doc-tb-btn.edit-cta span{display:inline}
 }
 @media (max-width:560px){
   .home-act{flex-direction:column;gap:8px;padding:12px}
   .home-act-ic{width:34px;height:34px}
+  .home-item-tag{display:none}
 }
 @media print{
   .app,.mob-bottom-stack,.mob-nav,.mob-rx-dock,.mob-act-bar,.fila-pop,#tour-bg,#tour-spot,#tour-card,#save-pop,#pinmed-lock,#home-view,.doc-toolbar{display:none!important}
@@ -12444,6 +12455,7 @@ window._pinmedBoot = function boot() {
   function mostrarInicio() {
     if (!homeEl) return;
     homeAberta = true;
+    document.body.classList.add('pm-home-open');
     renderInicio();
     homeEl.classList.remove('hidden');
     document.getElementById('btn-home')?.classList.add('on');
@@ -12453,6 +12465,7 @@ window._pinmedBoot = function boot() {
   function fecharInicio() {
     if (!homeEl || !homeAberta) return;
     homeAberta = false;
+    document.body.classList.remove('pm-home-open');
     homeEl.classList.add('hidden');
     document.getElementById('btn-home')?.classList.remove('on');
     document.getElementById('btn-home')?.setAttribute('aria-pressed', 'false');
