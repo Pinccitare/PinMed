@@ -1343,8 +1343,9 @@ html:not([data-theme=dark]) .side .md-fav.fav-on{color:#d99a00}
   .ed{order:2}
   .center{order:3}
 
-  /* Modelos limpo e fluido no celular + Favorito limpo + Swipe estilo Gmail "Adc. à Fila" */
-  .side-brand,.side-local,.side .sel-vazio,.side kbd,.side-f{display:none!important}
+  /* Modelos limpo e fluido no celular + Seletor rápido de Local + Favorito limpo + Swipe estilo Gmail "Adc. à Fila" */
+  .side-brand,.side .sel-vazio,.side kbd,.side-f{display:none!important}
+  .side-local{padding:8px 10px 0}
   .side-h{padding:8px 10px 8px;gap:7px}
   .side-list{padding:4px 8px calc(86px + env(safe-area-inset-bottom,0px))}
   .side .mi{position:relative;overflow:hidden;border-radius:10px}
@@ -1912,7 +1913,7 @@ aside.ed.ed-pulse{animation:pm-ed-pulse .9s ease-out}
         <circle cx="24" cy="20.2" r="5.6" fill="var(--surface)" stroke="url(#pm-pin-t)" stroke-width="2.2"/>
         <path d="M24 17.4v5.6M21.2 20.2h5.6" stroke="#0b6fc7" stroke-width="2.2" stroke-linecap="round"/>
       </svg>
-      <span class="brand-wrap"><span class="brand-name">Pin<b>Med</b></span><small class="brand-ver" id="brand-ver">v0.56 beta</small></span>
+      <span class="brand-wrap"><span class="brand-name">Pin<b>Med</b></span><small class="brand-ver" id="brand-ver">v0.57 beta</small></span>
     </div>
 
     <button type="button" class="mob-pac-toggle mob-only" id="btn-mob-pac-toggle" aria-expanded="false" title="Mostrar ou ocultar dados do paciente"><span id="mob-pac-toggle-lbl">Paciente ▾</span></button>
@@ -6095,7 +6096,6 @@ function renderEditor() {
   const scroll = $('#ed-body')?.scrollTop || 0, doc = d.doc, tv = tipoVisual(doc);
   ed.classList.remove('title-hide');
   ed.innerHTML = `
-    <div class="ed-banner"><span>${ic('edit')} Editor do documento</span><small>Atualiza a folha em tempo real</small></div>
     <div class="ed-h-wrap"><div class="ed-h">
       <div class="ed-top">
         <select class="in in-sm" data-act="tipo" title="Tipo de documento" aria-label="Tipo de documento">${Object.entries(TIPOS).map(([k, v]) => `<option value="${k}"${tv === k ? ' selected' : ''}>${v.label}</option>`).join('')}</select>
@@ -6434,10 +6434,8 @@ function alertas(doc) {
   const pesoKg = pesoAtualKg();
   if (pesoKg > 0 && docAceitaPesoPed(doc)) {
     const lblBtn = `Aplicar peso (${fmtN(pesoKg, 1)} kg) nas doses`;
-    if (temPlaceholders(doc)) a.push(['warn', `Peso informado (<b>${fmtN(pesoKg, 1)} kg</b>): há campos de peso/dose pendentes neste documento — aplique automaticamente e revise.`, 'aplicar-peso-top', lblBtn]);
+    if (temPlaceholders(doc)) a.push(['warn', `Peso informado (<b>${fmtN(pesoKg, 1)} kg</b>): aplique nas doses e revise.`, 'aplicar-peso-top', lblBtn]);
     else a.push(['info', `Modelo pediátrico com peso do paciente (<b>${fmtN(pesoKg, 1)} kg</b>) informado.`, 'aplicar-peso-top', lblBtn]);
-  } else if (temPlaceholders(doc)) {
-    a.push(['warn', 'Há campos de peso/dose pendentes neste documento (ex.: <b>[Peso ÷ 3]</b> ou <b>____</b>) — preencha antes de imprimir.', (doc.tipo === 'receita' || doc.tipo === 'especial') ? 'calc' : '', 'Calcular por peso']);
   }
   if (doc.tipo === 'receita' || doc.tipo === 'especial') {
     const ab = itensValidos(doc).filter(i => ehListaAB(i.nome));
@@ -9875,7 +9873,6 @@ window._pinmedBoot = function boot() {
   const _corpoEditorPrev = corpoEditor;
   corpoEditor = function (doc) {
     const ehPoc = localEhPoc();
-    const swCabOriginal = ehPoc ? '' : `<label class="switch"><input type="checkbox" data-b="usarCabOriginal"${doc.usarCabOriginal !== false ? ' checked' : ''}><span><b>Usar cabeçalho original da POC</b></span></label>`;
 
     if (doc.tipo === 'risco_cirurgico') {
       return `<div class="grp"><div class="grp-h">Avaliação Pré-Operatória (POC / SESAU-RO)</div>
@@ -9883,14 +9880,13 @@ window._pinmedBoot = function boot() {
           ${fld('Risco Cirúrgico (Grau):', 'data-b="grauRisco"', doc.grauRisco, 'Ex.: Baixo / Grau I / Habitual')}
           ${fld('Procedimento Proposto:', 'data-b="procedimento"', doc.procedimento, 'Ex.: Colecistectomia videolaparoscópica')}
           ${area('Observações adicionais (opcional):', 'data-b="obsRisco"', doc.obsRisco, '', 3)}
-        </div>${swCabOriginal ? `<div class="grp poc-toggles"><div class="grp-h">Formatação POC</div>${swCabOriginal}</div>` : ''}`;
+        </div>`;
     }
 
     let pocBox = '';
     if (ehPoc && (doc.tipo === 'receita' || doc.tipo === 'especial' || (doc.tipo === 'exame' && !doc.imagem))) {
       let inner = `<label class="switch"><input type="checkbox" data-b="layoutPoc"${doc.layoutPoc ? ' checked' : ''}><span><b>Usar formatação POC</b></span></label>`;
       if (doc.layoutPoc) {
-        inner += swCabOriginal;
         if (doc.tipo === 'especial') {
           inner += fld('Nº DO REGISTRO:', 'data-b="numRegistro"', doc.numRegistro, 'Opcional');
         } else if (doc.tipo === 'exame') {
@@ -9898,7 +9894,7 @@ window._pinmedBoot = function boot() {
             <div class="row c2">${fld('4. CLÍNICA:', 'data-b="clinica"', doc.clinica)}${fld('5. MATERIAL:', 'data-b="material"', doc.material)}</div>`;
         }
       }
-      pocBox = `<div class="grp poc-toggles"><div class="grp-h">Formatação POC</div>${inner}</div>`;
+      pocBox = `<div class="grp poc-toggles"><div class="grp-h">Formatação POC (Policlínica Oswaldo Cruz)</div>${inner}</div>`;
     }
     return _corpoEditorPrev(doc) + pocBox;
   };
@@ -10774,7 +10770,7 @@ window._pinmedBoot = function boot() {
   // =========================================================================
   const _corpoEditorAnt = corpoEditor;
   corpoEditor = function (doc) {
-    const swCabOriginal = localEhPoc() ? '' : `<div class="grp poc-toggles"><div class="grp-h">Formatação POC</div><label class="switch"><input type="checkbox" data-b="usarCabOriginal"${doc.usarCabOriginal !== false ? ' checked' : ''}><span><b>Usar cabeçalho original da POC</b></span></label></div>`;
+    const swCabOriginal = '';
 
     const controlesMeiaFolha = (permiteDuasVias = true) => {
       const atual = isSplit(doc) ? 'duas' : doc.meiaFolha ? 'meia' : 'inteira';
