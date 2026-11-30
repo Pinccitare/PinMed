@@ -3,6 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';">
+<meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#243b55">
 <meta name="description" content="Gerador offline de documentos médicos: receitas, controle especial, exames laboratoriais e de imagem, encaminhamentos, atestados, hemocomponentes, pré-operatório e APAC.">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1493,8 +1495,8 @@ html:not([data-theme=dark]) .side .md-fav.fav-on{color:#d99a00}
 #pinmed-lock{position:fixed;inset:0;z-index:10050;display:grid;place-items:center;padding:16px;background:rgba(8,20,38,.58);-webkit-backdrop-filter:blur(18px) saturate(140%);backdrop-filter:blur(18px) saturate(140%);transition:opacity .22s ease}
 #pinmed-lock.hidden{display:none!important}
 #pinmed-lock.out{opacity:0;pointer-events:none}
-body.pm-locked .app{pointer-events:none;user-select:none}
-.lock-card{width:min(368px,calc(100vw - 28px));border-radius:22px;overflow:hidden;background:var(--surface);color:var(--text);border:1px solid rgba(255,255,255,.16);box-shadow:0 28px 72px -14px rgba(4,12,26,.65);animation:pop .2s ease-out}
+body.pm-locked .app{pointer-events:none;user-select:none;filter:blur(16px);opacity:.18;transition:filter .2s ease,opacity .2s ease}
+.lock-card{width:min(380px,calc(100vw - 28px));border-radius:22px;overflow:hidden;background:var(--surface);color:var(--text);border:1px solid rgba(255,255,255,.16);box-shadow:0 28px 72px -14px rgba(4,12,26,.65);animation:pop .2s ease-out}
 .lock-card.shake{animation:pm-lock-shake .34s ease}
 @keyframes pm-lock-shake{0%,100%{transform:translateX(0)}22%{transform:translateX(-8px)}45%{transform:translateX(7px)}70%{transform:translateX(-5px)}88%{transform:translateX(3px)}}
 .lock-head{background:linear-gradient(145deg,#0c2340 0%,#123764 100%);padding:22px 22px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;color:#fff}
@@ -1505,7 +1507,7 @@ body.pm-locked .app{pointer-events:none;user-select:none}
 .lock-brand span small{display:block;font-size:9.8px;font-weight:650;letter-spacing:.14em;text-transform:uppercase;color:#9bb2cc;margin-top:4px}
 .lock-badge{width:38px;height:38px;border-radius:12px;background:rgba(94,176,255,.16);border:1px solid rgba(94,176,255,.32);color:#7ec2ff;display:grid;place-items:center;flex:none}
 .lock-badge svg.i{width:19px;height:19px}
-.lock-body{padding:20px 22px 22px;display:flex;flex-direction:column;gap:14px}
+.lock-body{padding:20px 22px 20px;display:flex;flex-direction:column;gap:14px}
 .lock-sub{margin:0;font-size:12.8px;color:var(--text-2);line-height:1.45}
 .lock-fld{display:flex;flex-direction:column;gap:5px}
 .lock-fld label{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--text-2)}
@@ -1514,8 +1516,221 @@ body.pm-locked .app{pointer-events:none;user-select:none}
 .lock-err{display:flex;align-items:center;gap:7px;padding:9px 11px;border-radius:10px;background:var(--danger-soft);border:1px solid var(--danger-line);color:var(--danger);font-size:12.5px;font-weight:600}
 .lock-err.hidden{display:none}
 .lock-btn{height:44px;border-radius:12px;font-size:14px;font-weight:700;width:100%;margin-top:2px}
+.lock-pin-wrap{position:relative;display:flex;align-items:center}
+.lock-pin-wrap .in-pin{width:100%;padding-right:42px}
+.lock-pin-eye{position:absolute;right:6px;width:32px;height:32px;border-radius:8px;display:grid;place-items:center;color:var(--text-3);transition:background .15s,color .15s}
+.lock-pin-eye:hover{background:var(--surface-3);color:var(--text)}
+.lock-sec-foot{display:flex;align-items:center;justify-content:center;gap:6px;font-size:11.5px;color:var(--text-3);padding-top:4px;border-top:1px dashed var(--line)}
+.lock-sec-foot svg.i{width:14px;height:14px;color:var(--ok)}
+.top>.brand{cursor:pointer;border-radius:10px;padding:3px 7px 3px 3px;margin-left:-3px;transition:background .15s ease,transform .1s ease}
+.top>.brand:hover{background:var(--brand-soft)}
+.top>.brand:active{transform:scale(.98)}
+
+/* =========================================================================
+   TELA DE INÍCIO (HOME) + BARRA CONTEXTUAL + POLIMENTO UI/UX (v0.53)
+   ========================================================================= */
+.home-view{
+  position:fixed;top:54px;left:0;right:0;bottom:0;z-index:45;overflow-y:auto;
+  background:
+    radial-gradient(900px 420px at 12% -8%,rgba(11,111,199,.13),transparent 62%),
+    radial-gradient(760px 380px at 92% 4%,rgba(12,35,64,.09),transparent 60%),
+    var(--bg);
+  padding:28px 24px 48px;
+  animation:pm-home-in .22s cubic-bezier(.2,.8,.2,1);
+}
+html[data-theme=dark] .home-view{
+  background:
+    radial-gradient(900px 440px at 12% -8%,rgba(78,163,245,.15),transparent 60%),
+    radial-gradient(720px 360px at 92% 0%,rgba(16,111,63,.09),transparent 60%),
+    var(--bg);
+}
+@keyframes pm-home-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.home-wrap{max-width:1100px;margin:0 auto;display:flex;flex-direction:column;gap:22px}
+.home-hero{
+  position:relative;overflow:hidden;border-radius:20px;padding:24px 26px;
+  background:linear-gradient(135deg,#0b223d 0%,#123763 55%,#0b5da8 100%);
+  color:#fff;box-shadow:0 20px 44px -20px rgba(9,30,58,.58),inset 0 1px 0 rgba(255,255,255,.16);
+  display:grid;grid-template-columns:minmax(0,1fr) auto;gap:18px;align-items:center;
+}
+.home-hero::after{
+  content:"";position:absolute;right:-60px;top:-70px;width:280px;height:280px;border-radius:50%;
+  background:radial-gradient(circle,rgba(124,212,255,.26) 0%,transparent 70%);pointer-events:none;
+}
+.home-hero-l{display:flex;flex-direction:column;gap:8px;position:relative;z-index:1;min-width:0}
+.home-kicker{display:inline-flex;align-items:center;gap:8px;font-size:11.5px;font-weight:650;letter-spacing:.06em;text-transform:uppercase;color:#a8d4ff}
+.home-kicker .home-pill-loc{
+  display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;
+  background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);color:#eef6ff;
+  text-transform:none;letter-spacing:0;font-weight:600;cursor:pointer;transition:background .15s;
+}
+.home-kicker .home-pill-loc:hover{background:rgba(255,255,255,.22)}
+.home-kicker .home-pill-loc svg.i{width:13px;height:13px}
+.home-hero h2{margin:0;font-size:24px;font-weight:750;letter-spacing:-.02em;line-height:1.18;color:#fff}
+.home-hero p{margin:0;font-size:13.5px;color:rgba(232,242,255,.84);max-width:600px;line-height:1.45}
+.home-search{
+  display:flex;align-items:center;gap:9px;margin-top:8px;max-width:520px;height:44px;padding:0 12px;
+  border-radius:12px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.24);
+  backdrop-filter:blur(8px);transition:background .15s,border-color .15s,box-shadow .15s;
+}
+.home-search:focus-within{background:rgba(255,255,255,.18);border-color:#8ed0ff;box-shadow:0 0 0 3px rgba(142,208,255,.25)}
+.home-search svg.i{color:#b7dcff}
+.home-search input{flex:1;min-width:0;border:0;background:transparent;color:#fff;font-size:13.5px;outline:0}
+.home-search input::placeholder{color:rgba(220,237,255,.7)}
+.home-hero-r{display:flex;flex-direction:column;gap:8px;align-items:flex-end;position:relative;z-index:1}
+.home-hero-btn{
+  height:42px;padding:0 16px;border-radius:12px;font-weight:700;font-size:13.2px;
+  display:inline-flex;align-items:center;gap:8px;white-space:nowrap;transition:transform .12s,box-shadow .15s,background .15s;
+}
+.home-hero-btn.primary{background:#fff;color:#0b2b52;box-shadow:0 8px 20px -8px rgba(0,0,0,.45)}
+.home-hero-btn.primary:hover{background:#edf6ff;transform:translateY(-1px)}
+.home-hero-btn.ghost{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.22)}
+.home-hero-btn.ghost:hover{background:rgba(255,255,255,.2)}
+
+.home-resume{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;
+  border-radius:14px;background:var(--surface);border:1px solid var(--brand-line);
+  box-shadow:var(--sh-card);
+}
+.home-resume-l{display:flex;align-items:center;gap:10px;min-width:0}
+.home-resume-ic{width:34px;height:34px;border-radius:10px;background:var(--brand-soft);color:var(--brand);display:grid;place-items:center;flex:none}
+.home-resume-tx{min-width:0}
+.home-resume-tx b{display:block;font-size:13.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.home-resume-tx small{display:block;font-size:11.8px;color:var(--text-3)}
+
+.home-sec-h{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.home-sec-h h3{margin:0;font-size:12px;font-weight:750;letter-spacing:.08em;text-transform:uppercase;color:var(--text-3);display:flex;align-items:center;gap:7px}
+.home-sec-h button{font-size:12.3px;font-weight:650;color:var(--brand);padding:4px 8px;border-radius:8px;transition:background .15s}
+.home-sec-h button:hover{background:var(--brand-soft)}
+
+.home-actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px}
+.home-act{
+  display:flex;align-items:flex-start;gap:12px;padding:14px;border-radius:15px;text-align:left;
+  background:var(--surface);border:1px solid var(--line);box-shadow:var(--sh-card);
+  transition:transform .14s ease,border-color .15s,box-shadow .16s,background .15s;
+}
+.home-act:hover{transform:translateY(-2px);border-color:var(--brand-line);box-shadow:0 12px 26px -14px rgba(11,111,199,.38)}
+.home-act:active{transform:translateY(0)}
+.home-act-ic{
+  width:38px;height:38px;border-radius:11px;display:grid;place-items:center;flex:none;
+  background:color-mix(in srgb,var(--tc,var(--brand)) 12%,transparent);
+  color:var(--tc,var(--brand));border:1px solid color-mix(in srgb,var(--tc,var(--brand)) 22%,transparent);
+}
+.home-act-ic svg.i{width:19px;height:19px}
+.home-act-b{min-width:0}
+.home-act-b b{display:block;font-size:13.5px;font-weight:700;color:var(--text);line-height:1.25}
+.home-act-b small{display:block;font-size:11.8px;color:var(--text-3);margin-top:3px;line-height:1.35}
+.home-act.featured{
+  background:linear-gradient(145deg,var(--brand-soft) 0%,var(--surface) 75%);
+  border-color:var(--brand-line);
+}
+
+.home-cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.home-list{display:flex;flex-direction:column;gap:8px}
+.home-item{
+  display:flex;align-items:center;gap:11px;padding:11px 13px;border-radius:13px;text-align:left;
+  background:var(--surface);border:1px solid var(--line);box-shadow:var(--sh-1);
+  transition:transform .12s,border-color .14s,box-shadow .14s,background .14s;
+}
+.home-item:hover{transform:translateY(-1px);border-color:var(--brand-line);box-shadow:0 8px 20px -12px rgba(11,111,199,.32)}
+.home-item-ic{
+  width:34px;height:34px;border-radius:10px;display:grid;place-items:center;flex:none;
+  background:color-mix(in srgb,var(--tc,var(--brand)) 12%,transparent);color:var(--tc,var(--brand));
+}
+.home-item-b{flex:1;min-width:0}
+.home-item-b b{display:block;font-size:13.2px;font-weight:650;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.home-item-b small{display:block;font-size:11.6px;color:var(--text-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+.home-item-tag{font-size:11px;font-weight:650;padding:3px 8px;border-radius:999px;background:var(--surface-2);color:var(--text-3);border:1px solid var(--line);flex:none}
+.home-empty{padding:18px;border-radius:13px;border:1px dashed var(--line-strong);color:var(--text-3);font-size:12.5px;text-align:center;background:var(--surface-2)}
+
+.home-tr-box{
+  border-radius:16px;padding:16px 18px;background:var(--surface);border:1px solid var(--line);
+  box-shadow:var(--sh-card);display:flex;flex-direction:column;gap:10px;
+}
+.home-tr-box textarea{
+  width:100%;min-height:84px;resize:vertical;padding:10px 12px;border-radius:11px;
+  border:1px solid var(--line-strong);background:var(--surface-2);font-size:13px;line-height:1.45;outline:0;
+  transition:border-color .15s,box-shadow .15s,background .15s;
+}
+.home-tr-box textarea:focus{border-color:var(--brand);box-shadow:var(--focus);background:var(--surface)}
+.home-tr-foot{display:flex;flex-wrap:wrap;align-items:center;gap:8px;justify-content:space-between}
+.home-tr-btns{display:flex;flex-wrap:wrap;gap:6px}
+.home-foot{
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;
+  padding-top:8px;border-top:1px solid var(--line);font-size:12px;color:var(--text-3);
+}
+.home-foot span{display:inline-flex;align-items:center;gap:6px}
+.home-foot svg.i{width:14px;height:14px;color:var(--ok)}
+
+/* Barra contextual do documento acima da prévia A4 */
+.doc-toolbar{
+  display:flex;align-items:center;gap:8px;padding:8px 14px;min-height:44px;
+  background:color-mix(in srgb,var(--surface) 92%,transparent);
+  border-bottom:1px solid var(--line);backdrop-filter:blur(10px);
+  flex:none;z-index:12;
+}
+.doc-toolbar:empty{display:none}
+.doc-tb-info{display:flex;align-items:center;gap:8px;min-width:0;flex:1}
+.doc-tb-title{font-size:13px;font-weight:700;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.doc-tb-acts{display:flex;align-items:center;gap:6px;flex:none}
+.doc-tb-btn{
+  display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 10px;border-radius:8px;
+  font-size:12.2px;font-weight:650;border:1px solid var(--line-strong);background:var(--surface);color:var(--text);
+  transition:background .14s,border-color .14s,color .14s,box-shadow .14s;
+}
+.doc-tb-btn:hover{background:var(--brand-soft);border-color:var(--brand-line);color:var(--brand)}
+.doc-tb-btn.edit-cta{background:var(--brand-soft);border-color:var(--brand-line);color:var(--brand)}
+.doc-tb-btn.edit-cta:hover{background:var(--brand);color:#fff;border-color:var(--brand)}
+.doc-tb-btn svg.i{width:14px;height:14px}
+
+/* Destaque visual claro do Editor */
+.ed-banner{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:6px 14px;background:var(--brand-soft);border-bottom:1px solid var(--brand-line);
+  font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--brand);
+}
+.ed-banner small{font-weight:500;text-transform:none;letter-spacing:0;color:var(--text-3);font-size:11.2px}
+@keyframes pm-ed-pulse{
+  0%{box-shadow:inset 0 0 0 0 rgba(11,111,199,0)}
+  30%{box-shadow:inset 0 0 0 2.5px var(--brand)}
+  100%{box-shadow:inset 0 0 0 0 rgba(11,111,199,0)}
+}
+aside.ed.ed-pulse{animation:pm-ed-pulse .9s ease-out}
+
+/* Prévia clicável para focar o editor */
+.pv-stage .page{cursor:pointer;transition:box-shadow .18s ease}
+.pv-stage .page:hover{box-shadow:0 2px 4px rgba(11,111,199,.12),0 24px 52px -18px rgba(11,111,199,.32)}
+
+/* Texto Rápido v2 — chips ao vivo e banner de conflito não-bloqueante */
+.tr-live{display:flex;flex-wrap:wrap;gap:5px;padding:6px 8px;border-radius:10px;background:var(--surface-2);border:1px solid var(--line)}
+.tr-chip{display:inline-flex;align-items:center;gap:4px;padding:2px 7px;border-radius:999px;font-size:11px;font-weight:600;background:var(--brand-soft);color:var(--brand);border:1px solid var(--brand-line);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tr-chip.ok{background:var(--ok-soft);color:var(--ok);border-color:color-mix(in srgb,var(--ok) 28%,transparent)}
+.tr-chip.warn{background:var(--warn-soft);color:var(--warn);border-color:var(--warn-line)}
+.tr-conflict{padding:9px 10px;border-radius:10px;background:var(--warn-soft);border:1px solid var(--warn-line);color:var(--text);font-size:12px;display:flex;flex-direction:column;gap:7px}
+.tr-conflict-acts{display:flex;flex-wrap:wrap;gap:6px}
+.tr-quick-docs{display:flex;flex-wrap:wrap;gap:5px;margin-top:4px}
+.tr-quick-docs button{font-size:11.5px;padding:4px 8px;border-radius:8px;border:1px solid var(--line-strong);background:var(--surface);color:var(--text);font-weight:600}
+.tr-quick-docs button:hover{border-color:var(--brand);color:var(--brand);background:var(--brand-soft)}
+
+@media (max-width:960px){
+  .home-actions{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .home-cols{grid-template-columns:1fr}
+  .home-hero{grid-template-columns:1fr}
+  .home-hero-r{flex-direction:row;align-items:center;flex-wrap:wrap}
+}
+@media (max-width:860px){
+  .home-view{top:52px;padding:16px 14px 104px}
+  .home-hero{padding:18px}
+  .home-hero h2{font-size:20px}
+  .doc-toolbar{padding:6px 10px;gap:6px}
+  .doc-tb-btn span{display:none}
+  .doc-tb-btn.edit-cta span{display:inline}
+}
+@media (max-width:560px){
+  .home-act{flex-direction:column;gap:8px;padding:12px}
+  .home-act-ic{width:34px;height:34px}
+}
 @media print{
-  .app,.mob-bottom-stack,.mob-nav,.mob-rx-dock,.mob-act-bar,.fila-pop,#tour-bg,#tour-spot,#tour-card,#save-pop,#pinmed-lock{display:none!important}
+  .app,.mob-bottom-stack,.mob-nav,.mob-rx-dock,.mob-act-bar,.fila-pop,#tour-bg,#tour-spot,#tour-card,#save-pop,#pinmed-lock,#home-view,.doc-toolbar{display:none!important}
   body.pm-locked #print-root{display:none!important}
 }
 </style>
@@ -1573,6 +1788,10 @@ body.pm-locked .app{pointer-events:none;user-select:none}
     <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol>
     <symbol id="i-expand" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></symbol>
     <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="i-eye-off" viewBox="0 0 24 24"><path d="M9.9 4.2A10.9 10.9 0 0 1 12 4c6.5 0 10 8 10 8a17.5 17.5 0 0 1-3.2 4.3M6.6 6.6A17.7 17.7 0 0 0 2 12s3.5 8 10 8a10.4 10.4 0 0 0 4.4-1"/><path d="M14.1 14.1a3 3 0 0 1-4.2-4.2"/><path d="m3 3 18 18"/></symbol>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4.5v-6h3v6H18a1 1 0 0 0 1-1V9.5"/></symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></symbol>
+    <symbol id="i-sparkles" viewBox="0 0 24 24"><path d="M12 3l1.6 4.4L18 9l-4.4 1.6L12 15l-1.6-4.4L6 9l4.4-1.6Z"/><path d="M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9Z"/><path d="M5 16l.7 1.6L7.3 18l-1.6.7L5 20.3l-.7-1.6L2.7 18l1.6-.4Z"/></symbol>
     <symbol id="i-merge" viewBox="0 0 24 24"><path d="M5 6h4a4 4 0 0 1 4 4v2a4 4 0 0 0 4 4h2"/><path d="M5 18h4a4 4 0 0 0 4-4v-2a4 4 0 0 1 4-4h2"/><path d="m16 5 3 3-3 3"/><path d="m16 13 3 3-3 3"/></symbol>
   </defs>
 </svg>
@@ -1581,7 +1800,7 @@ body.pm-locked .app{pointer-events:none;user-select:none}
   <h1 class="sr-only">PinMed — Documentos médicos</h1>
   <header class="top">
     <button type="button" class="ib" id="btn-side-open" title="Mostrar biblioteca (Ctrl+B)" aria-label="Mostrar biblioteca"><svg class="i" aria-hidden="true"><use href="#i-panel"/></svg></button>
-    <div class="brand" title="PinMed">
+    <div class="brand" id="btn-brand-home" role="button" tabindex="0" title="PinMed — Voltar para a tela inicial" aria-label="PinMed — Ir para a tela inicial">
       <svg viewBox="6 6 36 39" fill="none" aria-hidden="true">
         <defs><linearGradient id="pm-pin-t" x1="12" y1="8" x2="36" y2="38" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#0b6fc7"/><stop offset="58%" stop-color="#38a6f5"/><stop offset="100%" stop-color="#7cd4ff"/></linearGradient></defs>
         <path d="M24 43.2L22 36.2h4L24 43.2z" fill="#38a6f5"/>
@@ -1592,7 +1811,7 @@ body.pm-locked .app{pointer-events:none;user-select:none}
         <circle cx="24" cy="20.2" r="5.6" fill="var(--surface)" stroke="url(#pm-pin-t)" stroke-width="2.2"/>
         <path d="M24 17.4v5.6M21.2 20.2h5.6" stroke="#0b6fc7" stroke-width="2.2" stroke-linecap="round"/>
       </svg>
-      <span class="brand-wrap"><span class="brand-name">Pin<b>Med</b></span><small class="brand-ver" id="brand-ver">v0.52 beta</small></span>
+      <span class="brand-wrap"><span class="brand-name">Pin<b>Med</b></span><small class="brand-ver" id="brand-ver">v0.53 beta</small></span>
     </div>
 
     <button type="button" class="mob-pac-toggle mob-only" id="btn-mob-pac-toggle" aria-expanded="false" title="Mostrar ou ocultar dados do paciente"><span id="mob-pac-toggle-lbl">Paciente ▾</span></button>
@@ -1653,6 +1872,8 @@ body.pm-locked .app{pointer-events:none;user-select:none}
     </div>
 
     <div class="top-r">
+      <button type="button" class="ib" id="btn-home" title="Tela inicial (Alt+H)" aria-label="Tela inicial"><svg class="i" aria-hidden="true"><use href="#i-home"/></svg></button>
+      <button type="button" class="ib" id="btn-lock-top" title="Bloquear tela (Alt+L)" aria-label="Bloquear tela"><svg class="i" aria-hidden="true"><use href="#i-lock"/></svg></button>
       <button type="button" class="ib" id="btn-tema" aria-label="Alternar tema claro ou escuro"></button>
       <button type="button" class="ib" id="btn-cfg" title="Configurações e dados do médico" aria-label="Configurações" aria-haspopup="menu" aria-expanded="false"><svg class="i" aria-hidden="true"><use href="#i-gear"/></svg><span class="dot hidden" id="cfg-dot"></span></button>
       <span class="vsep" aria-hidden="true"></span>
@@ -1694,10 +1915,11 @@ body.pm-locked .app{pointer-events:none;user-select:none}
         </div>
       </div>
       <div class="side-list" id="side-list" role="tabpanel" aria-labelledby="tab-modelos"></div>
-      <div class="side-f"><button type="button" class="btn btn-secondary" id="btn-novo" aria-haspopup="menu" aria-expanded="false"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg>Novo documento</button></div>
+      <div class="side-f"><button type="button" class="btn btn-secondary" id="btn-novo" aria-haspopup="menu" aria-expanded="false"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg>Novo documento em branco</button></div>
     </aside>
 
     <section class="center" role="main" aria-label="Prévia do documento">
+      <div class="doc-toolbar" id="doc-toolbar" role="toolbar" aria-label="Ações rápidas do documento"></div>
       <div class="strip hidden" id="strip" role="alert" aria-live="polite"></div>
       <div class="pv-scroll" id="pv-scroll"><div class="pv-stage" id="pv-stage"></div></div>
       <div class="pv-zoom-float" role="group" aria-label="Zoom da prévia">
@@ -1724,6 +1946,7 @@ body.pm-locked .app{pointer-events:none;user-select:none}
       <button type="button" class="mob-tab" data-mob="center" aria-pressed="false"><svg class="i" aria-hidden="true"><use href="#i-file"/></svg><span>Prévia</span></button>
     </nav>
   </div>
+  <section class="home-view hidden" id="home-view" aria-label="Tela inicial do PinMed"></section>
   <div class="fila-pop hidden" id="pop-fila-ed" role="dialog" aria-label="Fila de impressão"></div>
   <div class="med-pop-float hidden" id="med-pop-float" role="dialog" aria-label="Visualização rápida da medicação"></div>
   <div class="mob-pv-ov hidden" id="mob-pv-ov" role="dialog" aria-modal="true" aria-label="Visualização rápida"></div>
@@ -1755,10 +1978,14 @@ body.pm-locked .app{pointer-events:none;user-select:none}
       </div>
       <div class="lock-fld">
         <label for="lock-pin">Senha (4 números)</label>
-        <input class="in in-pin" id="lock-pin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" placeholder="••••" autocomplete="current-password" required>
+        <div class="lock-pin-wrap">
+          <input class="in in-pin" id="lock-pin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" placeholder="••••" autocomplete="current-password" required>
+          <button type="button" class="lock-pin-eye" id="lock-pin-eye" title="Mostrar ou ocultar senha" aria-label="Mostrar ou ocultar senha"><svg class="i" aria-hidden="true"><use href="#i-eye"/></svg></button>
+        </div>
       </div>
       <div class="lock-err hidden" id="lock-err" role="alert"></div>
-      <button type="submit" class="btn btn-primary lock-btn"><svg class="i" aria-hidden="true"><use href="#i-lock"/></svg><span>Desbloquear</span></button>
+      <button type="submit" class="btn btn-primary lock-btn" id="lock-submit"><svg class="i" aria-hidden="true"><use href="#i-lock"/></svg><span>Desbloquear</span></button>
+      <div class="lock-sec-foot"><svg class="i" aria-hidden="true"><use href="#i-shield"/></svg><span>100% offline · dados salvos apenas neste dispositivo</span></div>
     </div>
   </form>
 </div>
@@ -5428,6 +5655,7 @@ function renderPreview() {
   const d = draft(), stage = $('#pv-stage');
   if (!d) {
     const pvt = $('#pv-title'); if (pvt) setHTML(pvt, '<span class="muted">Nenhum documento aberto</span>');
+    const dtb = $('#doc-toolbar'); if (dtb) setHTML(dtb, '');
     $('#strip').className = 'strip hidden';
     stage.style.zoom = 1;
     stage.innerHTML = `<div class="empty-st" style="width:420px;margin-top:12vh">${ic('file')}<b>Escolha um modelo na biblioteca</b><p>Ou crie um documento novo para começar.</p><button type="button" class="btn btn-primary btn-sm" data-act="novo">${ic('plus')} Novo documento</button></div>`;
@@ -5454,6 +5682,21 @@ function renderPreview() {
   const badgeFolhas = pages.length > 1 ? `<span class="fmt-badge">${pages.length} folhas</span>` : '';
   const pvt = $('#pv-title');
   if (pvt) setHTML(pvt, `<span class="badge t-${tv}">${ic(infoTipo.icon)}${infoTipo.label}</span><h2>${esc(doc.titulo || 'Sem título')}</h2><span class="fmt">${ic(fmtIco)}${fmtTxt}${badgeFolhas}</span>`);
+  const dtb = $('#doc-toolbar');
+  if (dtb) {
+    setHTML(dtb, `
+      <div class="doc-tb-info">
+        <span class="badge t-${tv}">${ic(infoTipo.icon)}${infoTipo.label}</span>
+        <span class="doc-tb-title" title="${esc(doc.titulo || 'Sem título')}">${esc(doc.titulo || 'Sem título')}</span>
+        <span class="fmt" style="font-size:11.5px;color:var(--text-3);display:inline-flex;align-items:center;gap:4px">${ic(fmtIco)}${fmtTxt}${badgeFolhas}</span>
+      </div>
+      <div class="doc-tb-acts">
+        <button type="button" class="doc-tb-btn edit-cta" data-tb="editar" title="Editar campos deste documento no painel ao lado">${ic('edit')}<span>Editar</span></button>
+        <button type="button" class="doc-tb-btn" data-tb="texto" title="Colar evolução do paciente para preencher automaticamente">${ic('sparkles')}<span>Texto rápido</span></button>
+        <button type="button" class="doc-tb-btn" data-tb="branco" title="Criar um documento novo em branco">${ic('plus')}<span>Em branco</span></button>
+        <button type="button" class="doc-tb-btn" data-tb="inicio" title="Voltar para a tela inicial (Alt+H)">${ic('home')}<span>Início</span></button>
+      </div>`);
+  }
   const s = $('#strip');
   if (!lvl) { s.className = 'strip hidden'; return; }
   s.className = 'strip ' + (lvl === 3 ? 'danger' : 'warn');
@@ -5750,6 +5993,7 @@ function renderEditor() {
   const scroll = $('#ed-body')?.scrollTop || 0, doc = d.doc, tv = tipoVisual(doc);
   ed.classList.remove('title-hide');
   ed.innerHTML = `
+    <div class="ed-banner"><span>${ic('edit')} Editor do documento</span><small>Atualiza a folha em tempo real</small></div>
     <div class="ed-h-wrap"><div class="ed-h">
       <div class="ed-top">
         <select class="in in-sm" data-act="tipo" title="Tipo de documento" aria-label="Tipo de documento">${Object.entries(TIPOS).map(([k, v]) => `<option value="${k}"${tv === k ? ' selected' : ''}>${v.label}</option>`).join('')}</select>
@@ -6715,6 +6959,7 @@ function abrir(key, opts = {}) {
     registrarRecente(key);
     if (!opts.semSalvar && mudouRec) save(false);
   }
+  if (!opts.manterInicio && typeof window.fecharInicio === 'function') window.fecharInicio();
   renderAll();
   const isMob = window.innerWidth <= 860;
   if (opts.fromUser && isMob && typeof setMobTab === 'function') {
@@ -6736,6 +6981,7 @@ function novoDocumento(tipo, itens, opts = {}) {
   S.drafts[key] = { doc, modeloId: null };
   S.ativo = key; S.calcAberta = false;
   if (S.img) S.img.pend = null;
+  if (typeof window.fecharInicio === 'function') window.fecharInicio();
   renderAll();
   const isMob = window.innerWidth <= 860;
   if (isMob && !opts.semTrocarAba && typeof setMobTab === 'function') setMobTab('ed');
@@ -7233,8 +7479,11 @@ function exportar() {
   toast('Backup gerado — guarde o arquivo em local seguro');
 }
 async function importar(file) {
+  if (!file || file.size > 15 * 1024 * 1024) { toast('Arquivo muito grande (máximo 15 MB)', 'err'); return; }
   let dados;
-  try { dados = JSON.parse(await file.text()); } catch { toast('Arquivo inválido ou corrompido', 'err'); return; }
+  try {
+    dados = JSON.parse(await file.text(), (k, v) => (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v);
+  } catch { toast('Arquivo inválido ou corrompido', 'err'); return; }
   if (!dados || typeof dados !== 'object' || Array.isArray(dados) || !Array.isArray(dados.modelos) || !Array.isArray(dados.locais)) { toast('Esse arquivo não é um backup do PinMed', 'err'); return; }
   const locaisValidos = dados.locais.filter(l => l && typeof l === 'object');
   const modelosValidos = dados.modelos.filter(m => m && typeof m === 'object');
@@ -7285,6 +7534,8 @@ function abrirAjuda() {
   d.innerHTML = `${dlgHead('Atalhos do teclado', '', 'dlg-ajuda-t')}<div class="dlg-b"><div class="keys">
     ${k('Ctrl', 'P')}<span>Imprimir a fila (ou a folha aberta)</span>
     ${k('Ctrl', 'Shift', 'P')}<span>Imprimir apenas a folha aberta</span>
+    ${k('Alt', 'H')}<span>Ir para a tela inicial</span>
+    ${k('Alt', 'L')}<span>Bloquear acesso com senha</span>
     ${k('Alt', 'P')}<span>Ir direto para o nome do paciente</span>
     ${k('Ctrl', 'K')}<span>Buscar na biblioteca</span>
     ${k('Ctrl', 'B')}<span>Mostrar ou ocultar a biblioteca</span>
@@ -7364,7 +7615,8 @@ function menuCfg(anchor) {
     '-',
     { icon: 'info', label: 'Tutorial guiado', run: iniciarTutorial },
     { icon: 'keyboard', label: 'Atalhos do teclado', kbd: '?', run: abrirAjuda },
-    { icon: 'lock', label: 'Bloquear acesso', run: () => window.bloquearPinMed?.() }
+    { icon: 'shield', label: 'Bloqueio automático (inatividade)', run: () => window.configurarAutoLock?.() },
+    { icon: 'lock', label: 'Bloquear acesso agora', kbd: 'Alt+L', run: () => window.bloquearPinMed?.() }
   ];
   const jaInstalado = window.matchMedia?.('(display-mode: standalone)')?.matches || window.navigator.standalone;
   if (!window.PINMED_EXE && !jaInstalado) {
@@ -8563,7 +8815,8 @@ window._pinmedBoot = function boot() {
       }
     } catch {}
   } else {
-    abrir(db.recentes.find(getModelo) || db.modelos.find(m => m.fav)?.id || db.modelos[0]?.id, { semSalvar: true });
+    abrir(db.recentes.find(getModelo) || db.modelos.find(m => m.fav)?.id || db.modelos[0]?.id, { semSalvar: true, manterInicio: true });
+    if (typeof window.mostrarInicio === 'function') window.mostrarInicio();
   }
   renderBackupDot();
   initSW();
@@ -11045,31 +11298,46 @@ window._pinmedBoot = function boot() {
 </script>
 <script>
 /* =============================================================================
-   TEXTO RÁPIDO
-   Cola a evolução do paciente na aba lateral e o PinMed preenche o documento aberto.
-   Tudo roda no próprio computador: nada é enviado para fora.
-   O que não for encontrado no texto fica em branco para preencher à mão.
+   TEXTO RÁPIDO INTELIGENTE v2 (100% offline)
+   Entende evoluções sucintas (ex.: cirurgia plástica, ambulatório, PS),
+   texto corrido sem rótulos, formato SOAP (S/O/A/P) ou evoluções completas.
+   Tudo roda localmente no navegador: nenhum dado do paciente sai do computador.
    ============================================================================= */
 (function () {
-  // ---------- Leitura do texto ----------
-  // "dobra" cada caractere (sem acento, minúsculo) mantendo posições UTF-16 idênticas ao texto original (NFC)
-  const dobra = t => Array.from(t, ch => { const f = ch.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); return f.length === ch.length ? f : ch; }).join('');
-  const limpa = v => (v || '').replace(/\s+/g, ' ').replace(/^[\s:;,.\-–]+|[\s;,\-–]+$/g, '').trim();
+  const dobra = t => Array.from(String(t || ''), ch => {
+    const f = ch.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+    return f.length === ch.length ? f : ch;
+  }).join('');
+  const limpa = v => String(v || '').replace(/\s+/g, ' ').replace(/^[\s:;,.\-–—]+|[\s;,\-–—]+$/g, '').trim();
 
   const SECOES = [
     ['motivo', ['motivo do encaminhamento', 'motivo da solicitacao', 'motivo', 'justificativa', 'indicacao']],
-    ['anamnese', ['historia da doenca atual', 'historia clinica', 'historia', 'anamnese', 'hda', 'hma', 'qp', 'queixa principal', 'queixa', 'resumo clinico', 'resumo', 'quadro clinico', 'subjetivo']],
-    ['hpp', ['historia patologica pregressa', 'antecedentes pessoais', 'antecedentes', 'comorbidades', 'hpp', 'app']],
+    ['anamnese', ['historia da doenca atual', 'historia clinica', 'historia', 'anamnese', 'hda', 'hma', 'qp', 'queixa principal', 'queixa', 'resumo clinico', 'resumo', 'quadro clinico', 'subjetivo', 's']],
+    ['hpp', ['historia patologica pregressa', 'antecedentes pessoais', 'antecedentes', 'comorbidades', 'hpp', 'app', 'ap']],
     ['meds', ['medicacoes em uso', 'medicamentos em uso', 'medicacao em uso', 'medicacoes de uso continuo', 'uso continuo', 'em uso', 'muc', 'medicacoes', 'medicamentos', 'prescricao atual']],
     ['alergias', ['alergias', 'alergia']],
     ['exames', ['exames complementares', 'exames laboratoriais', 'exames de imagem', 'exames', 'laboratorio', 'labs', 'lab', 'resultados']],
-    ['ef', ['exame fisico', 'ao exame', 'sinais vitais', 'ssvv', 'ef', 'objetivo']],
-    ['evolucao', ['evolucao clinica', 'evolucao', 'evolui']],
-    ['hd', ['hipoteses diagnosticas', 'hipotese diagnostica', 'diagnosticos', 'diagnostico', 'hds', 'hd', 'dx', 'impressao diagnostica', 'avaliacao']],
-    ['conduta', ['conduta', 'condutas', 'plano terapeutico', 'plano', 'cd']]
+    ['ef', ['exame fisico', 'ao exame', 'sinais vitais', 'ssvv', 'ef', 'objetivo', 'o']],
+    ['evolucao', ['evolucao clinica', 'evolucao', 'evolui', 'retorno', 'pos operatorio', 'pos-operatorio']],
+    ['hd', ['hipoteses diagnosticas', 'hipotese diagnostica', 'diagnosticos', 'diagnostico', 'hds', 'hd', 'dx', 'impressao diagnostica', 'avaliacao', 'a']],
+    ['conduta', ['conduta', 'condutas', 'plano terapeutico', 'plano', 'cd', 'p']]
   ];
   const CURTAS = new Set(['hd', 'alergias', 'conduta']);
   const ROTULOS_SEC = SECOES.flatMap(([k, rs]) => rs.map(r => [k, r])).sort((a, b) => b[1].length - a[1].length);
+
+  // Palavras que NÃO podem ser nome de paciente (evita falsos positivos em evoluções sucintas sem nome)
+  const NAO_NOME = /^(?:evolucao|paciente|pct|pcte|consulta|retorno|avaliacao|alta|internacao|admissao|atendimento|subjetivo|objetivo|plano|conduta|exame|exames|historia|anamnese|queixa|hipotese|diagnostico|procedimento|cirurgia|pos|po|dpo|beg|reg|meg|lote|hda|hma|hpp|ef|hd|cd|cid|pa|fc|fr|tax|spo2|sat|hb|ht|plaq|usg|tc|rm|rx|ecg|solicito|prescrevo|encaminho|mantenho|nega|refere|relata|apresenta|sem|com|em|no|na|de|do|da|dr|dra)\b/i;
+
+  function calcularIdadeDeDN(dnStr) {
+    const m = /^(\d{1,2})\/(\d{1,2})\/(\d{2,4})$/.exec(dnStr || '');
+    if (!m) return '';
+    let dia = +m[1], mes = +m[2], ano = +m[3];
+    if (ano < 100) ano += ano > 30 ? 1900 : 2000;
+    const hoje = new Date();
+    let idade = hoje.getFullYear() - ano;
+    if (hoje.getMonth() + 1 < mes || (hoje.getMonth() + 1 === mes && hoje.getDate() < dia)) idade--;
+    return (idade > 0 && idade < 120) ? String(idade) : '';
+  }
 
   function secoes(O) {
     O = String(O || '').normalize('NFC');
@@ -11079,26 +11347,64 @@ window._pinmedBoot = function boot() {
       const f = dobra(lin);
       let achou = null;
       for (const [k, r] of ROTULOS_SEC) {
-        const re = new RegExp(`^\\s*[#*\\-•>]*\\s*${r.replace(/ /g, '\\s+')}\\b\\s*(?:\\([^)]*\\))?\\s*(?:[:\\-–]|$)`);
+        // Rótulos de 1 letra (SOAP: S:, O:, A:, P:) exigem ':' ou '-' explícito
+        const sep = r.length === 1 ? '[:\\-–]' : '(?:[:\\-–]|$)';
+        const re = new RegExp(`^\\s*[#*\\-•>]*\\s*${r.replace(/ /g, '\\s+')}\\b\\s*(?:\\([^)]*\\))?\\s*${sep}`);
         const m = f.match(re);
         if (m) { achou = [k, lin.slice(m[0].length)]; break; }
       }
       if (achou) {
-        atual = achou[0]; out[atual] = (out[atual] ? out[atual] + '\n' : '') + achou[1].trim();
-        // HD, alergias e conduta costumam caber numa linha: se já veio conteúdo, a próxima linha é outro assunto
+        atual = achou[0];
+        out[atual] = (out[atual] ? out[atual] + '\n' : '') + achou[1].trim();
         if (CURTAS.has(atual) && achou[1].trim()) atual = null;
       } else if (atual) {
-        if (CURTAS.has(atual) && !lin.trim()) atual = null; else out[atual] += '\n' + lin;
+        if (CURTAS.has(atual) && !lin.trim()) atual = null;
+        else out[atual] += '\n' + lin;
       }
     }
-    for (const k in out) { out[k] = out[k].replace(/\n{3,}/g, '\n\n').trim(); if (!out[k]) delete out[k]; }
+    for (const k in out) {
+      out[k] = out[k].replace(/\n{3,}/g, '\n\n').trim();
+      if (!out[k]) delete out[k];
+    }
     return out;
+  }
+
+  // Classifica sentenças livres em evoluções sucintas (sem cabeçalhos HDA/EF/HD/CD)
+  function classificarTextoLivre(O, r) {
+    const linhas = O.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+    const frases = [];
+    for (const lin of linhas) {
+      // Quebra por ponto final ou ponto e vírgula, preservando abreviações comuns e números decimais
+      const partes = lin.split(/(?<=[^0-9])\.(?:\s+|$)|;\s*/).map(s => s.trim()).filter(Boolean);
+      frases.push(...partes);
+    }
+    const efParts = [], exParts = [], cdParts = [], histParts = [];
+    const RE_EF = /\b(?:beg|reg|meg|lote|aaa|corad[oa]|descorad[oa]|hidratad[oa]|desidratad[oa]|acianotic[oa]|anicteric[oa]|afebril|eupneic[oa]|mv\s*\+|rcr|2t|bnf|s\/s|abdome|abdomen|flacid[oa]|indolor|rha\+|fo\b|ferida\s+operatoria|ferida\s+limpa|cicatriz|dreno|curativo|pontos|sutura|edema|hiperemia|flogistic\w*|seroma|hematoma|deiscencia|secrecao|pa\s*[:=]?\s*\d{2,3}\s*[x\/]\s*\d{2,3}|fc\s*[:=]?\s*\d{2,3}|fr\s*[:=]?\s*\d{1,2}|(?:spo2|sat|sato2)\s*[:=]?\s*\d{2,3}|tax\s*[:=]?\s*\d{2}[.,]\d|hgt\s*[:=]?\s*\d{2,3}|ao exame|exame fisico)\b/;
+    const RE_EX = /\b(?:hb|hgb|ht|hto|plaq\w*|leuco\w*|cr\b|creatinina|ur\b|ureia|na\b|sodio|k\b|potassio|glic\w*|inr|rni|tap|ttpa|pcr|tgo|tgp|tsh|eas|urocultura|hemograma|coagulograma|rx\b|raio[\s-]?x|usg\b|ultrass\w*|tc\b|tomografia|rm\b|ressonancia|ecg\b|ecocardiograma|mamografia|doppler)\b/;
+    const RE_CD = /\b(?:solicito|solicitado|pedir|peco|prescrevo|prescrito|mantenho|manter|iniciar|inicio|suspendo|suspender|retorno|retornar|alta\s+(?:medica|hospitalar|ambulatorial)|encaminho|encaminhar|orientado|orientacoes|retirada\s+de\s+(?:pontos|dreno)|troca\s+de\s+curativo|afastamento|repouso|atestado)\b/;
+
+    for (const fr of frases) {
+      const df = dobra(fr);
+      if (df.length < 3) continue;
+      // Ignora linha que é só cabeçalho de nome/idade
+      if (r.nome && df.startsWith(dobra(r.nome)) && df.length <= dobra(r.nome).length + 28) continue;
+      let hit = false;
+      if (RE_EF.test(df)) { efParts.push(fr); hit = true; }
+      if (RE_CD.test(df)) { cdParts.push(fr); hit = true; }
+      if (RE_EX.test(df) && !RE_CD.test(df)) { exParts.push(fr); hit = true; }
+      if (!hit) histParts.push(fr);
+    }
+    return {
+      ef: efParts.join('. ').replace(/\.{2,}/g, '.'),
+      exames: exParts.join('. ').replace(/\.{2,}/g, '.'),
+      conduta: cdParts.join('. ').replace(/\.{2,}/g, '.'),
+      historia: histParts.join('. ').replace(/\.{2,}/g, '.')
+    };
   }
 
   function extrair(O) {
     O = String(O || '').normalize('NFC');
     const F = dobra(O), r = {};
-    // procura no texto dobrado e devolve o pedaço correspondente do texto original (sem usar flag 'd', compatível com Chrome < 90)
     const pega = (re, g = 1) => {
       const m = re.exec(F);
       if (!m || m[g] == null) return '';
@@ -11106,24 +11412,24 @@ window._pinmedBoot = function boot() {
       if (off < 0) off = 0;
       return O.slice(m.index + off, m.index + off + m[g].length);
     };
-    const ate = '([^\\n;|]{2,120}?)(?=\\s*(?:[,;|\\n]|\\.\\s|\\.$|\\s-\\s|\\s{2,}|\\b(?:idade|dn|data de nasc|sexo|cns|cpf|cartao|prontuario|registro|leito|mae|peso|tel|telefone|fone|cel|endereco)\\b|$))';
+    const ate = '([^\\n;|]{2,120}?)(?=\\s*(?:[,;|\\n]|\\.\\s|\\.$|\\s-\\s|\\s{2,}|\\b(?:idade|dn|data de nasc|sexo|cns|cpf|cartao|prontuario|registro|leito|mae|peso|tel|telefone|fone|cel|endereco|po\\b|dpo\\b|\\d{1,3}\\s*(?:a\\b|anos))\\b|$))';
 
+    // 1) Nome com rótulo explícito
     r.nome = limpa(pega(new RegExp(`(?:^|\\n)\\s*(?:nome do paciente|nome completo|paciente|nome|pcte|pct)\\s*[:\\-]\\s*${ate}`)));
     if (/^\d|^(?:de |do |da |com |em )/i.test(r.nome) || r.nome.split(' ').length < 2) r.nome = '';
 
-    // Idade: evita falsos positivos como "há 10 a 15 dias" ou "HAS há 10 anos"
-    let id = pega(/\bidade\s*[:\-]\s*(\d{1,3})\b/);
-    if (!id) {
-      const reId = /\b(\d{1,3})\s*(?:anos(?:\s+de\s+idade)?|a(?=\s*(?:[,;.)\n]|$)))(?!\s*\d)/g;
-      let mId;
-      while ((mId = reId.exec(F))) {
-        const antes = F.slice(Math.max(0, mId.index - 14), mId.index);
-        if (/\b(?:ha|faz|por|durante|ultimos?|aprox\.?|entre)\s*$/.test(antes)) continue;
-        const v = +mId[1];
-        if (v > 0 && v < 120) { id = mId[1]; break; }
+    // 2) Fallback inteligente de Nome na 1ª linha sem rótulo (ex.: "Maria Souza, 38a, F, PO 10d..." ou "João Carlos Pereira - 58 anos")
+    if (!r.nome) {
+      const primeiraLinha = (O.split(/\r?\n/).find(l => l.trim()) || '').trim();
+      const mCab = /^([A-Za-zÀ-ÖØ-öø-ÿ][A-Za-zÀ-ÖØ-öø-ÿ']+(?:\s+(?:da|de|do|dos|das|e|[A-Za-zÀ-ÖØ-öø-ÿ][A-Za-zÀ-ÖØ-öø-ÿ']+)){1,5})\s*(?:[,;\-–(]\s*|\s+)(?=\d{1,3}\s*(?:a\b|anos?|m\b|meses)|\b(?:masc|fem|m\b|f\b|dn\b|cpf\b|cns\b|po\b|dpo\b|pront))/i.exec(primeiraLinha);
+      if (mCab) {
+        const cand = limpa(mCab[1]);
+        const dfCand = dobra(cand);
+        if (!NAO_NOME.test(dfCand) && cand.split(/\s+/).length >= 2 && cand.length <= 70) {
+          r.nome = cand;
+        }
       }
     }
-    if (id && +id > 0 && +id < 120) r.idade = id;
 
     // Data de nascimento (aceita /, -, . e ISO AAAA-MM-DD)
     let dn = pega(/(?:\bdn\b|data de nasc\w*|nascid[oa] em|nasc\.?)\s*[:\-]?\s*(\d{1,2}[\/.\-]\d{1,2}[\/.\-]\d{2,4})/);
@@ -11133,25 +11439,47 @@ window._pinmedBoot = function boot() {
       if (dnIso) r.dn = fmtData(dnIso);
     }
 
-    const sx = pega(/\bsexo\s*[:\-]?\s*(masculino|feminino|masc\.?|fem\.?|m|f)\b/) || pega(/\b(masculino|feminino|masc|fem)\b/);
-    if (sx) r.sexo = /^m/i.test(dobra(sx)) ? 'M' : 'F';
-    else if (/\b(gestante|puerpera|primigesta|secundigesta|multipara|nulipara)\b/.test(F)) r.sexo = 'F';
+    // Idade ultra-flexível: "42a", "42 a", "42anos", "42 anos", "idade: 42", ou calculada pela DN
+    let id = pega(/\bidade\s*[:\-]?\s*(\d{1,3})\b/);
+    if (!id) {
+      const reId = /\b(\d{1,3})\s*(?:anos(?:\s+de\s+idade)?|a(?=\s*(?:[,;.)\-\/\n]|$|\b(?:m|f|masc|fem|masculino|feminino)\b)))(?!\s*\d)/g;
+      let mId;
+      while ((mId = reId.exec(F))) {
+        const antes = F.slice(Math.max(0, mId.index - 16), mId.index);
+        if (/\b(?:ha|faz|por|durante|ultimos?|aprox\.?|entre|po|dpo|dia|dias)\s*$/.test(antes)) continue;
+        const v = +mId[1];
+        if (v > 0 && v < 120) { id = mId[1]; break; }
+      }
+    }
+    if (!id && r.dn) id = calcularIdadeDeDN(r.dn);
+    if (id && +id > 0 && +id < 120) r.idade = id;
 
-    // CNS (aceita espaços, pontos ou hífens)
+    // Sexo ultra-flexível (inclui "42a, F" / "58a M" / "mulher" / "homem")
+    const sx = pega(/\bsexo\s*[:\-]?\s*(masculino|feminino|masc\.?|fem\.?|m|f)\b/)
+      || pega(/\b(masculino|feminino|masc|fem|mulher|homem)\b/)
+      || pega(/\b\d{1,3}\s*(?:a|anos?)\s*[,;\-\/\s]+\s*(m|f)\b/);
+    if (sx) {
+      const ds = dobra(sx);
+      r.sexo = /^(?:m|homem)/.test(ds) ? 'M' : 'F';
+    } else if (/\b(gestante|puerpera|primigesta|secundigesta|multipara|nulipara|mamoplastia|mastopexia|histerectomia|cesarea)\b/.test(F)) {
+      r.sexo = 'F';
+    }
+
+    // CNS
     const cns = pega(/(?:\bcns\b|cartao (?:do )?sus|cartao nacional de saude|n\.?\s*[°º]?\s*sus)\s*[:\-]?\s*((?:\d[\s.\-]?){15})/);
     if (cns) r.cns = cns.replace(/\D/g, '');
 
-    // Registro / prontuário: exige pelo menos 1 dígito (evita "atendimento ambulatorial")
+    // Registro / prontuário / leito / enfermaria / mãe
     r.registro = limpa(pega(/(?:prontuario|\bpront\b\.?|registro|\breg\b\.?|\bbe\b|n[°º.]?\s*atendimento|atendimento\s*(?:n[°º.o]?|[:\-]))\s*(?:n[°º.o]?\s*)?[:\-]?\s*((?=[a-z0-9.\-\/]*\d)[a-z0-9][\w.\-\/]{1,20})/));
     r.leito = limpa(pega(/\bleito\s*[:\-]?\s*([\w\-]{1,10})/));
     r.enf = limpa(pega(/\b(?:enfermaria|enf\.?|setor|ala)\s*[:\-]?\s*([^\n,;|]{1,40}?)(?=\s*(?:[,;|\n]|\.\s|\.$|\s-\s|\s{2,}|\b(?:leito|lt\.?|prontuario|registro|cns|paciente|idade|dn|sexo|peso)\b|$))/));
     r.mae = limpa(pega(new RegExp(`(?:nome da mae|mae|genitora)\\s*[:\\-]\\s*${ate}`)));
 
-    // Peso (aceita pediátrico < 10 kg, ex.: "8 kg", "9,5 kg")
+    // Peso
     const peso = pega(/(?:peso\s*[:\-]?\s*)?\b(\d{1,3}(?:[.,]\d{1,3})?)\s*kg\b/) || pega(/\bpeso\s*[:\-]\s*(\d{1,3}(?:[.,]\d{1,2})?)\b/);
     if (peso && num(peso) > 0 && num(peso) <= 300) r.peso = peso.replace('.', ',') + ' kg';
 
-    // ABO/Rh: exige contexto explícito de tipagem para "positivo/negativo" e bloqueia falsos positivos (Hepatite B+, Influenza A+, Vitamina B-, HBsAg+, COVID, Dengue, HIV, Estreptococo B)
+    // ABO/Rh
     let abo = pega(/(?:tipo sanguineo|tipagem(?: sanguinea)?|abo\s*\/?\s*rh|\babo\b|grupo sanguineo|\bgs\b|\bts\b|fator\s*rh)\s*[:\-=]?\s*((?:ab|a|b|o)\s*(?:rh)?\s*(?:\+|-|positivo|negativo|pos|neg)\b|(?:ab|a|b|o)\s*(?:rh)?\s*[+-])/);
     if (!abo) {
       const RE_NAO_SANGUE = /\b(?:hepatite|hep\.?|influenza|vitamina|vit\.?|hbsag|anti[\s-]?hb\w*|covid|sars|dengue|hiv|htlv|estreptococo|strep|grupo\s+b|toxina|celula|linfocito|hemoglobina|tipo\s+[ab]|grau|classe|estagio|child|nyha|asa|katz|score|escore|bi[\s-]?rads|ti[\s-]?rads|li[\s-]?rads|pi[\s-]?rads|sorologia|antigeno|anticorpo|ig[gma]|swab|cultura|pesquisa|teste)\b/;
@@ -11166,11 +11494,11 @@ window._pinmedBoot = function boot() {
     }
     if (abo) { const t = dobra(abo).replace(/\s|rh/g, ''); const g = t.match(/^(ab|a|b|o)/)[1].toUpperCase(); r.aborh = g + (/\+|pos/.test(t) ? '+' : '-'); }
 
-    // Laboratório
+    // Laboratório (aceita ":", "=", "/", espaço, e "k"/"mil" para plaquetas)
     const numRx = '(\\d+(?:[.,]\\d+)*)';
     r.hb = pega(new RegExp(`\\b(?:hb|hgb|hemoglobina)\\s*(?:de\\s*)?[:=]?\\s*${numRx}`));
     r.ht = pega(new RegExp(`\\b(?:ht|hto|hct|hematocrito)\\s*[:=]?\\s*${numRx}`));
-    const plqM = new RegExp(`\\b(?:plaquetas|plaq|plt|pqt)\\s*[:=]?\\s*${numRx}(?:\\s*(mil)\\b)?`).exec(F);
+    const plqM = new RegExp(`\\b(?:plaquetas|plaq|plt|pqt)\\s*[:=]?\\s*${numRx}(?:\\s*(mil|k)\\b)?`).exec(F);
     if (plqM) r.plaq = plqM[1] + (plqM[2] ? ' mil' : '');
     r.inr = pega(new RegExp(`\\b(?:inr|rni)\\s*[:=]?\\s*${numRx}`));
     r.tap = pega(new RegExp(`\\b(?:tap|\\btp\\b|atividade de protrombina)\\s*[:=]?\\s*${numRx}\\s*%?`));
@@ -11180,20 +11508,57 @@ window._pinmedBoot = function boot() {
       || pega(/(\d{1,2}[\/.\-]\d{1,2}(?:[\/.\-]\d{2,4})?)\s*[\-–:()\s]{0,6}\b(?:exames|laboratorio|labs?|coleta|resultados?)\b/);
     if (r.labData) r.labData = r.labData.replace(/[.\-]/g, '/');
 
-    // Diagnóstico, CID, procedimento, destino
+    // Seções estruturadas + fallback inteligente por frases (para evoluções sucintas / plástica)
     const sec = secoes(O);
+    const livre = classificarTextoLivre(O, r);
+    if (!sec.ef && livre.ef) sec.ef = livre.ef;
+    if (!sec.exames && livre.exames) sec.exames = livre.exames;
+    if (!sec.conduta && livre.conduta) sec.conduta = livre.conduta;
+    if (!sec.anamnese && !sec.evolucao && livre.historia) sec.evolucao = livre.historia;
     r.secoes = sec;
-    r.hd = limpa(sec.hd ? sec.hd.split('\n').map(limpa).filter(Boolean).join('; ') : pega(/\b(?:hd|hipoteses? diagnosticas?|diagnosticos?|dx)\s*[:\-]\s*([^\n]{3,200})/));
-    const cidM = new RegExp(`(?:\\bcid(?:-?10)?\\s*[:\\-]?\\s*)([A-TV-Z]\\d{2}(?:\\.\\d{1,2})?)`, 'i').exec(O) || /\b([A-TV-Z]\d{2}\.\d{1,2})\b/.exec(O) || /\(([A-TV-Z]\d{2}(?:\.\d{1,2})?)\)/.exec(O);
+
+    // Pós-operatório / Procedimento cirúrgico (inclui cirurgia plástica e geral)
+    r.procedimento = limpa(
+      pega(/(?:procedimento(?: proposto| solicitado| cirurgico)?|cirurgia proposta|programad[oa] (?:para|cirurgia de)|sera submetid[oa] a|indicad[oa] (?:cirurgia de|a))\s*[:\-]?\s*([^\n;.]{4,120})/)
+      || pega(/\b(?:d?po\s*\d*\s*d?(?:\s*de)?|pos[\s-]?operatorio(?:\s+(?:imediato|tardio|recente|\d+\s*d(?:ias?)?))?\s+de)\s+([^\n,;.]{4,90})/)
+      || pega(/\b((?:abdominoplastia|lipoabdominoplastia|mamoplastia(?:\s+\w+)?|mastopexia(?:\s+\w+)?|lipoaspiracao(?:\s+\w+)?|rinoplastia|blefaroplastia|ritidoplastia|otoplastia|mentoplastia|ginecomastia|reconstrucao\s+mamaria|protese\s+mamaria|enxerto\s+de\s+pele|retalho\s+\w+|exerese\s+de\s+[^\n,;.]{3,50}|biopsia\s+de\s+[^\n,;.]{3,50}|colecistectomia|hernioplastia(?:\s+\w+)?|apendicectomia|cesarea|histerectomia|artroplastia(?:\s+\w+)?))/)
+    );
+    const poM = /\b(?:d?po\s*(\d{1,3})\s*d?|(?:pos[\s-]?operatorio)\s+(?:de\s+)?(\d{1,3})\s*d(?:ias?)?)\b/.exec(F);
+    if (poM) r.po = `${poM[1] || poM[2]}º PO` + (r.procedimento ? ` de ${r.procedimento}` : '');
+
+    // Diagnóstico / HD / CID
+    r.hd = limpa(
+      sec.hd ? sec.hd.split('\n').map(limpa).filter(Boolean).join('; ')
+      : (pega(/\b(?:hd|hipoteses? diagnosticas?|diagnosticos?|dx)\s*[:\-]\s*([^\n]{3,200})/) || r.po || r.procedimento || '')
+    );
+    const cidM = new RegExp(`(?:\\bcid(?:-?10)?\\s*[:\\-]?\\s*)([A-TV-Z]\\d{2}(?:\\.\\d{1,2})?)`, 'i').exec(O)
+      || /\b([A-TV-Z]\d{2}\.\d{1,2})\b/.exec(O)
+      || /\(([A-TV-Z]\d{2}(?:\.\d{1,2})?)\)/.exec(O);
     if (cidM) r.cid = cidM[1].toUpperCase();
-    r.procedimento = limpa(pega(/(?:procedimento(?: proposto| solicitado| cirurgico)?|cirurgia proposta|programad[oa] (?:para|cirurgia de)|sera submetid[oa] a|indicad[oa] (?:cirurgia de|a))\s*[:\-]?\s*([^\n;.]{4,120})/));
-    r.destino = limpa(pega(/(?:encaminh\w*|solicito avaliacao|solicito parecer|parecer|avaliacao)\s+(?:a[os]?\s+|para\s+(?:[oa]s?\s+)?|com\s+(?:[oa]\s+)?|d[aeo]s?\s+)?(?:servico de\s+|equipe d[ae]\s+)?((?:cardio|nefro|neuro|gastro|endocrino|pneumo|reumato|hemato|uro|gineco|obstetr|orto|oftalmo|otorrino|dermato|psiqui|onco|infecto|geriatr|pediatr|cirurgi|proctolog|mastolog|angiolog|vascular|fisiatr|nutri|psicolog|fisioter|fono)[a-z]*(?:\s+(?:geral|vascular|toracica|pediatrica|plastica|digestiva|do aparelho digestivo|de cabeca e pescoco|oncologica))?)/));
+
+    // Dias de afastamento (para atestado)
+    const diasM = /\b(?:afastamento|repouso|atestado|licenca)\s*(?:de|por|:)?\s*(\d{1,3})\s*d(?:ias?)?\b/.exec(F);
+    if (diasM && +diasM[1] > 0 && +diasM[1] <= 180) r.dias = diasM[1];
+
+    // Exames solicitados na evolução (ex.: "solicito hemograma, coagulograma e USG mamas")
+    const solEx = pega(/\b(?:solicito|solicitado|pedir|peco)\s+(?:exames?\s*[:\-]?\s*)?([^\n.]{4,180})/);
+    if (solEx) {
+      const listaEx = solEx
+        .replace(/\b(?:avaliacao|parecer|encaminhamento|retorno)\b.*$/i, '')
+        .split(/[,;+]|\s+e\s+/i)
+        .map(limpa)
+        .filter(x => x.length >= 2 && x.length <= 80);
+      if (listaEx.length) r.examesSolicitados = listaEx;
+    }
+
+    // Especialidade de destino
+    r.destino = limpa(pega(/(?:encaminh\w*|solicito avaliacao|solicito parecer|parecer|avaliacao)\s+(?:a[os]?\s+|para\s+(?:[oa]s?\s+)?|com\s+(?:[oa]\s+)?|d[aeo]s?\s+)?(?:servico de\s+|equipe d[ae]\s+)?((?:cardio|nefro|neuro|gastro|endocrino|pneumo|reumato|hemato|uro|gineco|obstetr|orto|oftalmo|otorrino|dermato|psiqui|onco|infecto|geriatr|pediatr|cirurgi|proctolog|mastolog|angiolog|vascular|fisiatr|nutri|psicolog|fisioter|fono|plastica)[a-z]*(?:\s+(?:geral|vascular|toracica|pediatrica|plastica|digestiva|do aparelho digestivo|de cabeca e pescoco|oncologica))?)/));
     if (r.destino) r.destino = r.destino.toUpperCase();
     const cpf = pega(/\bcpf\s*[:\-]?\s*(\d{3}\.?\d{3}\.?\d{3}-?\d{2})/); if (cpf) r.cpf = cpf;
     r.endereco = limpa(pega(/(?:endereco|residente (?:a|na|no|em)|reside (?:a|na|no|em))\s*[:\-]?\s*([^\n;]{5,120})/));
     r.tel = pega(/(?:tel\w*|fone|cel\w*|contato)\s*[:\-]?\s*(\(?\d{2}\)?\s?9?\s?\d{4}[\s\-]?\d{4})/);
 
-    // Hemoterapia: verifica negação ANTES e DEPOIS do rótulo para nunca inverter "não" em "sim"
+    // Hemoterapia (negação antes e depois)
     const antNeg = /\b(?:nega(?:ndo)?|sem|ausencia\s+de)\s+(?:historia\s+de\s+|antecedentes?\s+(?:de\s+)?)?(?:\w+\s+){0,3}transfus|\bnunca\s+(?:foi\s+)?transfundid|\bnao\s+(?:foi\s+)?transfundid|\bnao\s+(?:recebeu|possui|tem|relata|refere)\s+(?:\w+\s+){0,2}transfus|\b(?:antecedentes?\s+(?:de\s+)?transfus\w*|transfus\w*\s+(?:previa|anterior|pregressa)s?|historia\s+(?:de\s+)?transfus\w*)\s*[:\-=]?\s*(?:nao\b|nega\w*|nenhum[ao]?|sem\b|ausente|inexistente|desconhec\w*)/;
     const antPos = /\b(?:antecedentes?\s+(?:de\s+)?transfus\w*|transfus\w*\s+(?:previa|anterior|pregressa)s?|historia\s+(?:de\s+)?transfus\w*)\s*[:\-=]\s*(?:sim\b|positiv\w*|presente|\d+\s*(?:bolsas?|ch|unidades?|vezes?)|em\s+\d{4}|ha\s+\d)|\b(?:ja\s+(?:foi\s+)?transfundid|ja\s+recebeu\s+(?:sangue|hemocomp|transfus)|refere\s+transfus|relata\s+transfus|realizou\s+transfus|submetid[oa]\s+a\s+transfus|com\s+historia\s+de\s+transfus|transfus(?:ao|oes)\s+(?:previa|anterior|pregressa)s?(?!\s*[:\-=]?\s*(?:nao\b|nega|nenhum|sem\b|ausente|desconhec|\?)))/;
     if (antNeg.test(F)) r.antTransf = 'nao';
@@ -11218,11 +11583,12 @@ window._pinmedBoot = function boot() {
     }
     const gpa = /\bg\s*(\d{1,2})\s*p\s*(\d{1,2})\s*(?:c\s*\d{1,2}\s*)?a\s*(\d{1,2})\b/.exec(F);
     if (gpa) { r.gestacoes = +gpa[1] > 0 ? 'sim' : 'nao'; r.partos = gpa[2]; r.abortos = gpa[3]; }
-    r.justificativa = limpa(sec.motivo || pega(/(?:justificativa|indicacao da transfusao|indicacao)\s*[:\-]\s*([^\n]{5,300})/));
+    r.justificativa = limpa(sec.motivo || pega(/(?:justificativa|indicacao da transfusao|indicacao)\s*[:\-]\s*([^\n]{5,300})/) || r.hd || '');
 
     // Alergias
-    if (/\bnega\w*\s+alergi|sem\s+alergi|alergias?\s*[:\-]?\s*(?:nega|nenhuma|nao)/.test(F)) r.alergias = 'Nega alergias';
+    if (/\bnega\w*\s+alergi|sem\s+alergi|alergias?\s*[:\-]?\s*(?:nega|nenhuma|nao)\b/.test(F)) r.alergias = 'Nega alergias';
     else r.alergias = limpa(sec.alergias || pega(/(?:alergic[oa]\s+a|alergias?\s*(?:a|ao|aos|as|medicamentosas?)?\s*[:\-]?)\s*([^\n.;]{3,80})/));
+
     for (const k in r) if (r[k] === '' || r[k] == null) delete r[k];
     return r;
   }
@@ -11230,7 +11596,16 @@ window._pinmedBoot = function boot() {
   // ---------- Onde cada dado entra, por tipo de documento ----------
   const comCid = x => [x.hd, x.cid && !(x.hd || '').includes(x.cid) ? `CID ${x.cid}` : ''].filter(Boolean).join(' — ');
   const labTxt = x => [x.hb && `Hb ${x.hb} g/dL`, x.ht && `Ht ${x.ht}%`].filter(Boolean).join(' / ');
-  const historia = x => x.secoes.anamnese || x.secoes.evolucao || '';
+  const historia = x => x.secoes?.anamnese || x.secoes?.evolucao || x.texto || '';
+  const resumoLivre = x => [
+    x.secoes?.anamnese,
+    x.secoes?.evolucao && x.secoes?.evolucao !== x.secoes?.anamnese ? x.secoes.evolucao : '',
+    x.secoes?.ef && `Exame físico: ${x.secoes.ef}`,
+    x.secoes?.exames && `Exames: ${x.secoes.exames}`,
+    x.hd && `HD: ${comCid(x)}`,
+    x.secoes?.conduta && `Conduta: ${x.secoes.conduta}`
+  ].filter(Boolean).join('\n') || x.texto || '';
+
   function campos(doc) {
     const t = doc.tipo;
     if (t === 'hemocomponente') return [
@@ -11247,19 +11622,19 @@ window._pinmedBoot = function boot() {
     ];
     if (t === 'encaminhamento' && doc.layoutRegulacaoJp2) return [
       ['numRegistro', 'Nº do registro', x => x.registro], ['paraEspecialidade', 'Para (especialidade)', x => x.destino],
-      ['resumoRegulacao', 'Resumo clínico', x => [x.idade && `Paciente de ${x.idade} anos.`, historia(x).replace(/\s*\n\s*/g, ' '), x.hd && `HD: ${comCid(x)}.`].filter(Boolean).map(t => t.charAt(0).toUpperCase() + t.slice(1)).join(' ')]
+      ['resumoRegulacao', 'Resumo clínico', x => [x.idade && `Paciente de ${x.idade} anos.`, historia(x).replace(/\s*\n\s*/g, ' '), x.hd && `HD: ${comCid(x)}.`].filter(Boolean).map(s => s.charAt(0).toUpperCase() + s.slice(1)).join(' ')]
     ];
     if (t === 'encaminhamento' && doc.layoutFicha) return [
       ['idadePac', 'Idade', x => x.idade], ['sexoPac', 'Sexo', x => x.sexo], ['destino', 'Especialidade solicitada', x => x.destino],
-      ['motivoEnc', 'Motivo do encaminhamento', x => x.secoes.motivo || x.secoes.conduta || ''],
-      ['anamnese', 'Anamnese', x => [x.secoes.anamnese, x.secoes.hpp && `Antecedentes: ${x.secoes.hpp}`].filter(Boolean).join('\n')],
-      ['exameFisico', 'Exame físico', x => x.secoes.ef], ['evolucao', 'Evolução', x => x.secoes.evolucao || (!Object.keys(x.secoes).length ? x.texto : '')],
-      ['medsUso', 'Medicações em uso', x => x.secoes.meds], ['examesRealizados', 'Exames realizados', x => x.secoes.exames],
+      ['motivoEnc', 'Motivo do encaminhamento', x => x.secoes?.motivo || x.secoes?.conduta || x.hd || ''],
+      ['anamnese', 'Anamnese', x => [x.secoes?.anamnese || x.secoes?.evolucao || x.texto, x.secoes?.hpp && `Antecedentes: ${x.secoes.hpp}`].filter(Boolean).join('\n')],
+      ['exameFisico', 'Exame físico', x => x.secoes?.ef], ['evolucao', 'Evolução', x => x.secoes?.evolucao || x.texto],
+      ['medsUso', 'Medicações em uso', x => x.secoes?.meds], ['examesRealizados', 'Exames realizados', x => x.secoes?.exames],
       ['cid', 'Hipótese diagnóstica', x => comCid(x)]
     ];
     if (t === 'encaminhamento') return [
       ['destino', 'Encaminhar para', x => x.destino], ['cid', 'Hipótese diagnóstica / CID', x => comCid(x)],
-      ['historico', 'Resumo clínico', x => [historia(x), x.secoes.exames && `Exames: ${x.secoes.exames}`].filter(Boolean).join('\n') || (!Object.keys(x.secoes).length ? x.texto : '')]
+      ['historico', 'Resumo clínico', x => resumoLivre(x)]
     ];
     if (t === 'solicitacao_cirurgia' || t === 'preop_exame') return [
       ['dnPac', 'Data de nascimento', x => x.dn], ['sexoPac', 'Sexo', x => x.sexo], ['telPac', 'Telefone', x => x.tel],
@@ -11269,8 +11644,8 @@ window._pinmedBoot = function boot() {
       ['endereco', 'Endereço', x => x.endereco], ['dn', 'Data de nascimento', x => x.dn], ['idade', 'Idade', x => x.idade],
       ['sexo', 'Sexo', x => x.sexo], ['cpf', 'CPF', x => x.cpf], ['telefone', 'Telefone', x => x.tel], ['mae', 'Nome da mãe', x => x.mae],
       ['cns', 'Cartão SUS', x => x.cns], ['cid', 'CID', x => x.cid],
-      ['justificativa', 'Justificativa', x => [historia(x), x.hd && `HD: ${comCid(x)}`].filter(Boolean).join('\n')],
-      ['resultados', 'Resultados de exames', x => x.secoes.exames]
+      ['justificativa', 'Justificativa', x => resumoLivre(x)],
+      ['resultados', 'Resultados de exames', x => x.secoes?.exames]
     ];
     if (t === 'apac') return [
       ['prontuario', 'Nº do prontuário', x => x.registro], ['cns', 'CNS', x => x.cns], ['dn', 'Data de nascimento', x => x.dn],
@@ -11278,56 +11653,73 @@ window._pinmedBoot = function boot() {
       ['ddd', 'DDD', x => (x.tel || '').replace(/\D/g, '').length >= 10 ? x.tel.replace(/\D/g, '').slice(0, 2) : ''],
       ['tel', 'Telefone', x => { const n = (x.tel || '').replace(/\D/g, ''); return n.length >= 10 ? n.slice(2) : n; }],
       ['endereco', 'Endereço', x => x.endereco], ['diag', 'Descrição do diagnóstico', x => x.hd], ['cid1', 'CID10 principal', x => x.cid],
-      ['obs', 'Observações', x => [historia(x), x.secoes.exames && `Exames: ${x.secoes.exames}`].filter(Boolean).join('\n')]
+      ['obs', 'Observações', x => resumoLivre(x)]
     ];
-    if (t === 'risco_cirurgico') return [['cns', 'CNS', x => x.cns], ['procedimento', 'Procedimento proposto', x => x.procedimento]];
+    if (t === 'risco_cirurgico') return [
+      ['cns', 'CNS', x => x.cns], ['procedimento', 'Procedimento proposto', x => x.procedimento]
+    ];
     if (t === 'exame') {
       const lista = [];
       if (doc.layoutPoc || doc.layoutPreOpLab) {
         lista.push(['numRegistro', 'Nº registro / CNS', x => x.registro || x.cns], ['idadePac', 'Idade', x => x.idade]);
       }
-      lista.push(['indicacao', 'Indicação clínica', x => x.hd], ['cid', 'CID-10', x => x.cid]);
+      lista.push(['indicacao', 'Indicação clínica', x => x.hd || x.secoes?.motivo || x.po || ''], ['cid', 'CID-10', x => x.cid]);
       return lista;
     }
+    if (t === 'atestado') return [
+      ['dias', 'Dias de afastamento', x => x.dias],
+      ['cid', 'CID-10', x => x.cid]
+    ];
+    if (t === 'livre') return [
+      ['texto', 'Conteúdo do documento', x => resumoLivre(x)]
+    ];
+    if (t === 'receita' || t === 'especial') return [
+      ['orientacoes', 'Orientações / conduta', x => x.secoes?.conduta]
+    ];
     return [];
   }
 
-  async function preencher() {
-    const d = draft(), txt = (S.textoRapido || '').trim();
-    if (!txt) { toast('Cole a evolução do paciente no quadro', 'warn'); return; }
-    if (!d) { toast('Abra um documento para preencher', 'warn'); return; }
-    const x = extrair(txt); x.texto = txt;
-    const ok = [], vazio = [];
+  let _conflitoPac = null; // conflito não-bloqueante de paciente
+
+  function aplicarPaciente(x, forcarTroca = false) {
+    const ok = [];
     if (x.nome) {
       const atual = (S.paciente.nome || '').trim();
-      if (!atual) {
-        S.paciente.nome = x.nome; fillPaciente(); ok.push(['Paciente', x.nome]);
-      } else if (norm(x.nome) !== norm(atual)) {
-        const resp = await ask({
-          title: 'Outro paciente detectado no texto',
-          msg: `O paciente atual é <b>${esc(atual)}</b>, mas o texto colado traz <b>${esc(x.nome)}</b>.<br>Deseja substituir o paciente atual pelos dados deste texto?`,
-          ok: 'Substituir paciente',
-          cancel: 'Cancelar preenchimento',
-          danger: true
-        });
-        if (!resp) return;
+      if (!atual || forcarTroca) {
+        if (forcarTroca && atual && norm(x.nome) !== norm(atual)) {
+          S.paciente.alergias = '';
+          S.paciente.idade = '';
+          S.paciente.sexo = '';
+          S.paciente.peso = '';
+          S.paciente.gestante = false;
+          S.paciente.lactante = false;
+          S.calc.peso = '';
+        }
         S.paciente.nome = x.nome;
-        S.paciente.alergias = '';
-        S.paciente.idade = '';
-        S.paciente.sexo = '';
-        S.paciente.peso = '';
-        S.paciente.gestante = false;
-        S.paciente.lactante = false;
-        S.calc.peso = '';
         fillPaciente();
         ok.push(['Paciente', x.nome]);
+        _conflitoPac = null;
+      } else if (norm(x.nome) !== norm(atual)) {
+        _conflitoPac = { atual, novo: x.nome, dados: x };
       }
     }
+    if (x.alergias && (!(S.paciente.alergias || '').trim() || forcarTroca)) { S.paciente.alergias = x.alergias; fillPaciente(); ok.push(['Alergias', x.alergias]); }
+    if (x.idade && (!(S.paciente.idade || '').trim() || forcarTroca)) { S.paciente.idade = x.idade; S.paciente.idadeUn = 'anos'; fillPaciente(); ok.push(['Idade', x.idade + ' anos']); }
+    if (x.sexo && (!(S.paciente.sexo || '').trim() || forcarTroca)) { S.paciente.sexo = x.sexo; }
+    if (x.peso && (!(S.paciente.peso || '').trim() || forcarTroca)) { S.paciente.peso = x.peso.replace(/\s*kg\s*$/i, '').trim(); fillPaciente(); ok.push(['Peso', S.paciente.peso + ' kg']); }
+    return ok;
+  }
+
+  async function preencher(opts = {}) {
+    const d = draft(), txt = (S.textoRapido || '').trim();
+    if (!txt) { toast('Cole a evolução do paciente no quadro', 'warn'); return; }
+    if (!d) { toast('Escolha ou crie um documento para preencher', 'warn'); return; }
+    const x = extrair(txt); x.texto = txt;
+    _conflitoPac = null;
     pushUndo(S.ativo, true);
-    if (x.alergias && !(S.paciente.alergias || '').trim()) { S.paciente.alergias = x.alergias; fillPaciente(); ok.push(['Alergias', x.alergias]); }
-    if (x.idade && !(S.paciente.idade || '').trim()) { S.paciente.idade = x.idade + ' anos'; }
-    if (x.sexo && !(S.paciente.sexo || '').trim()) { S.paciente.sexo = x.sexo; }
-    if (x.peso && !(S.paciente.peso || '').trim()) { S.paciente.peso = x.peso.replace(/\s*kg\s*$/i, '').trim(); fillPaciente(); ok.push(['Peso', S.paciente.peso + ' kg']); }
+    const ok = aplicarPaciente(x, !!opts.forcarTroca);
+    const vazio = [];
+
     for (const [campo, rot, fn] of campos(d.doc)) {
       const v = (fn(x) || '').toString().trim();
       if (v) {
@@ -11337,9 +11729,46 @@ window._pinmedBoot = function boot() {
         vazio.push(rot);
       }
     }
+    // Se for pedido de exames (lab ou imagem) e o texto tiver "solicito ...", adiciona os exames encontrados
+    if (d.doc.tipo === 'exame' && Array.isArray(x.examesSolicitados) && x.examesSolicitados.length) {
+      const existentes = new Set((d.doc.exames || []).map(norm));
+      const novos = x.examesSolicitados.filter(e => !existentes.has(norm(e)));
+      if (novos.length) {
+        d.doc.exames = [...(d.doc.exames || []).filter(e => String(e).trim()), ...novos];
+        ok.push(['Exames solicitados', novos.join(', ')]);
+      }
+    }
+
     S.trResultado = { titulo: d.doc.titulo || 'Sem título', ok, vazio, semCampos: !campos(d.doc).length };
     renderEditor(); changed({ forcarSide: true });
-    toast(ok.length ? `${ok.length} campo${ok.length > 1 ? 's' : ''} preenchido${ok.length > 1 ? 's' : ''}` : 'Nenhum dado novo reconhecido no texto', ok.length ? 'ok' : 'warn');
+    if (_conflitoPac) {
+      toast(`Preenchido! Outro paciente detectado (${_conflitoPac.novo}) — confirme na lateral`, 'info');
+    } else {
+      toast(ok.length ? `${ok.length} campo${ok.length > 1 ? 's' : ''} preenchido${ok.length > 1 ? 's' : ''}` : 'Texto analisado — confira os campos no editor', ok.length ? 'ok' : 'info');
+    }
+  }
+
+  function renderChipsAoVivo(txt) {
+    const box = $('#tr-live');
+    if (!box) return;
+    if (!txt || !txt.trim()) { box.innerHTML = ''; box.classList.add('hidden'); return; }
+    const x = extrair(txt);
+    const chips = [];
+    if (x.nome) chips.push(`<span class="tr-chip ok">Paciente: ${esc(x.nome)}</span>`);
+    if (x.idade) chips.push(`<span class="tr-chip">${esc(x.idade)} anos</span>`);
+    if (x.sexo) chips.push(`<span class="tr-chip">${x.sexo === 'M' ? 'Masc' : 'Fem'}</span>`);
+    if (x.peso) chips.push(`<span class="tr-chip">${esc(x.peso)}</span>`);
+    if (x.po) chips.push(`<span class="tr-chip ok">${esc(x.po)}</span>`);
+    else if (x.procedimento) chips.push(`<span class="tr-chip ok">Proc: ${esc(x.procedimento.slice(0, 32))}</span>`);
+    if (x.hd && x.hd !== x.po && x.hd !== x.procedimento) chips.push(`<span class="tr-chip">HD: ${esc(x.hd.slice(0, 34))}</span>`);
+    if (x.cid) chips.push(`<span class="tr-chip">CID ${esc(x.cid)}</span>`);
+    if (x.secoes?.ef) chips.push(`<span class="tr-chip">Exame físico</span>`);
+    if (x.hb || x.ht || x.plaq || x.inr) chips.push(`<span class="tr-chip">Labs</span>`);
+    if (x.examesSolicitados?.length) chips.push(`<span class="tr-chip ok">${x.examesSolicitados.length} exame(s)</span>`);
+    if (x.alergias) chips.push(`<span class="tr-chip warn">${esc(x.alergias.slice(0, 28))}</span>`);
+    if (!chips.length) chips.push(`<span class="tr-chip">Texto livre pronto para resumo clínico</span>`);
+    box.innerHTML = chips.join('');
+    box.classList.remove('hidden');
   }
 
   // ---------- Aba lateral ----------
@@ -11349,19 +11778,40 @@ window._pinmedBoot = function boot() {
     const lista = $('#side-list'), d = draft();
     if (!$('#tr-box', lista)) {
       lista.innerHTML = `<div class="tr" id="tr-box">
-        <div class="side-hint">Cole a evolução do paciente. O PinMed identifica os dados e preenche o documento aberto. O que não estiver no texto fica em branco.</div>
-        <textarea class="in tr-in" id="tr-txt" aria-label="Evolução do paciente para preenchimento rápido" placeholder="Ex.: Paciente: Maria da Silva, 62 anos, sexo feminino. Prontuário 12345, leito 08.\nHD: Anemia sintomática (D64.9)\nHb 6,2 g/dL, plaquetas 98.000, INR 1,2 (exames de 28/10)\nNega transfusões prévias."></textarea>
+        <div class="side-hint">Cole qualquer evolução (sucinta, plástica, SOAP ou completa). O PinMed identifica os dados localmente sem exigir formato fixo.</div>
+        <textarea class="in tr-in" id="tr-txt" aria-label="Evolução do paciente para preenchimento rápido" placeholder="Ex. sucinto: Maria Souza, 38a, F, PO 10d abdominoplastia, FO limpa, sem queixas. Solicito USG parede abdominal.\n\nOu completo: Paciente, idade, HD, exames, conduta..."></textarea>
+        <div class="tr-live hidden" id="tr-live" aria-live="polite"></div>
+        <div id="tr-conflict"></div>
         <div class="tr-alvo" id="tr-alvo"></div>
-        <div class="btn-row"><button type="button" class="btn btn-primary btn-sm" data-act="tr-preencher">${ic('check')} Preencher documento</button><button type="button" class="btn btn-ghost btn-sm" data-act="tr-limpar">Limpar</button></div>
+        <div class="btn-row"><button type="button" class="btn btn-primary btn-sm" data-act="tr-preencher">${ic('sparkles')} Preencher documento</button><button type="button" class="btn btn-ghost btn-sm" data-act="tr-limpar">Limpar</button></div>
         <div id="tr-res"></div></div>`;
       lista._h = null;
       $('#tr-txt', lista).value = S.textoRapido || '';
     }
-    $('#tr-alvo', lista).innerHTML = d ? `Documento aberto: <b>${esc(d.doc.titulo || 'Sem título')}</b>${campos(d.doc).length ? '' : '<br><span class="tr-aviso">Este tipo de documento recebe apenas dados gerais do paciente (nome, alergias, idade, sexo e peso).</span>'}` : 'Abra um documento na aba Modelos.';
+    renderChipsAoVivo(S.textoRapido || '');
+    const cBox = $('#tr-conflict', lista);
+    if (cBox) {
+      cBox.innerHTML = _conflitoPac ? `<div class="tr-conflict">
+        <div><b>Outro paciente detectado:</b> ${esc(_conflitoPac.novo)} (atual: ${esc(_conflitoPac.atual)}).</div>
+        <div class="tr-conflict-acts">
+          <button type="button" class="btn btn-primary btn-sm" data-act="tr-trocar-pac">Usar ${esc(_conflitoPac.novo)}</button>
+          <button type="button" class="btn btn-secondary btn-sm" data-act="tr-manter-pac">Manter atual</button>
+        </div>
+      </div>` : '';
+    }
+    $('#tr-alvo', lista).innerHTML = d
+      ? `Preenchendo: <b>${esc(d.doc.titulo || 'Sem título')}</b>`
+      : `Nenhum documento aberto. Crie um rápido:<div class="tr-quick-docs">
+          <button type="button" data-tr-novo="encaminhamento">Encaminhamento</button>
+          <button type="button" data-tr-novo="exame">Exames</button>
+          <button type="button" data-tr-novo="exame_imagem">Imagem</button>
+          <button type="button" data-tr-novo="atestado">Atestado</button>
+          <button type="button" data-tr-novo="livre">Em branco</button>
+        </div>`;
     const r = S.trResultado;
     $('#tr-res', lista).innerHTML = r ? `<div class="tr-r">
         ${r.ok.length ? `<div class="tr-h">Preenchido (${r.ok.length})</div>${r.ok.map(([k, v]) => `<div class="tr-l"><span>${esc(k)}</span><b>${esc(v.length > 90 ? v.slice(0, 90) + '…' : v)}</b></div>`).join('')}` : ''}
-        ${r.vazio.length ? `<div class="tr-h">Não encontrado — ficou em branco (${r.vazio.length})</div><div class="tr-v">${r.vazio.map(esc).join(' · ')}</div>` : ''}
+        ${r.vazio.length ? `<div class="tr-h">Ficou em branco — edite se quiser (${r.vazio.length})</div><div class="tr-v">${r.vazio.map(esc).join(' · ')}</div>` : ''}
       </div>` : '';
   };
 
@@ -11371,7 +11821,7 @@ window._pinmedBoot = function boot() {
     .side-h .seg button{white-space:nowrap;padding:6px 4px;font-size:12px}
     .tr{display:flex;flex-direction:column;gap:8px;padding:4px 2px}
     .tr .side-hint{padding:2px 2px 0}
-    .tr-in{height:230px!important;min-height:120px;resize:vertical;font-size:12.5px;line-height:1.45;white-space:pre-wrap}
+    .tr-in{height:200px!important;min-height:110px;resize:vertical;font-size:12.5px;line-height:1.45;white-space:pre-wrap}
     .tr-alvo{font-size:12px;color:var(--text-2);line-height:1.4}
     .tr-aviso{color:var(--text-3)}
     .tr-r{border:1px solid var(--line);border-radius:var(--r);padding:8px 10px;background:var(--surface-2);font-size:12px}
@@ -11392,10 +11842,27 @@ window._pinmedBoot = function boot() {
   trocarAba = function (aba) { $('.side').classList.toggle('modo-texto', aba === 'texto'); _trocar(aba); };
 
   const lista = $('#side-list');
-  lista.addEventListener('input', e => { if (e.target.id === 'tr-txt') S.textoRapido = e.target.value; });
+  lista.addEventListener('input', e => {
+    if (e.target.id === 'tr-txt') {
+      S.textoRapido = e.target.value;
+      renderChipsAoVivo(S.textoRapido);
+    }
+  });
   lista.addEventListener('click', e => {
+    const qNew = e.target.closest('[data-tr-novo]');
+    if (qNew) {
+      novoDocumento(qNew.dataset.trNovo);
+      if ((S.textoRapido || '').trim()) preencher();
+      return;
+    }
     if (e.target.closest('[data-act="tr-preencher"]')) preencher();
-    else if (e.target.closest('[data-act="tr-limpar"]')) { S.textoRapido = ''; S.trResultado = null; $('#tr-txt').value = ''; renderTexto(); $('#tr-txt').focus(); }
+    else if (e.target.closest('[data-act="tr-trocar-pac"]')) preencher({ forcarTroca: true });
+    else if (e.target.closest('[data-act="tr-manter-pac"]')) { _conflitoPac = null; renderTexto(); }
+    else if (e.target.closest('[data-act="tr-limpar"]')) {
+      S.textoRapido = ''; S.trResultado = null; _conflitoPac = null;
+      const ta = $('#tr-txt'); if (ta) { ta.value = ''; ta.focus(); }
+      renderTexto();
+    }
   });
 
   window.PinMedTextoRapido = { extrair, secoes, preencher };
@@ -11834,6 +12301,285 @@ window._pinmedBoot = function boot() {
 </script>
 
 <script>
+/* =============================================================================
+   TELA DE INÍCIO (HOME) + BARRA CONTEXTUAL + FOCO NO EDITOR (v0.53)
+   ============================================================================= */
+(function () {
+  const homeEl = document.getElementById('home-view');
+  let homeAberta = false;
+
+  function saudacao() {
+    const h = new Date().getHours();
+    if (h < 12) return 'Bom dia';
+    if (h < 18) return 'Boa tarde';
+    return 'Boa noite';
+  }
+
+  function focarEditor() {
+    const isMob = window.innerWidth <= 860;
+    if (isMob && typeof setMobTab === 'function') {
+      setMobTab('ed');
+    }
+    const ed = document.getElementById('ed');
+    if (!ed) return;
+    ed.classList.remove('ed-pulse');
+    void ed.offsetWidth;
+    ed.classList.add('ed-pulse');
+    const alvo = ed.querySelector('.ed-body input:not([type=hidden]):not([type=checkbox]), .ed-body textarea, .in-title');
+    if (alvo) {
+      setTimeout(() => {
+        try { alvo.focus({ preventScroll: false }); } catch (_) { alvo.focus(); }
+      }, isMob ? 240 : 40);
+    }
+  }
+  window.focarEditorPinMed = focarEditor;
+
+  function renderInicio() {
+    if (!homeEl) return;
+    const P = (db && db.prescritor) || {};
+    const nomeMed = limpoP(P.nome);
+    const loc = localAtivo();
+    const dAtivo = draft();
+    const recentes = (db.recentes || []).map(getModelo).filter(Boolean).slice(0, 6);
+    const favs = (db.modelos || []).filter(m => m.fav).slice(0, 6);
+
+    const ACOES = [
+      { tipo: 'livre', ic: 'edit', tit: 'Documento em branco', sub: 'Escreva livremente na mão (declaração, pedido ou laudo)', feat: true, tc: 'var(--brand)' },
+      { tipo: 'receita', ic: 'pill', tit: 'Nova receita', sub: 'Receituário simples em branco', tc: 'var(--t-receita)' },
+      { tipo: 'especial', ic: 'shield', tit: 'Controle especial', sub: '2 vias · Portaria 344 / Antimicrobiano', tc: 'var(--t-especial)' },
+      { tipo: 'exame', ic: 'flask', tit: 'Exames laboratoriais', sub: 'Pedido de exames de sangue e rotina', tc: 'var(--t-exame)' },
+      { tipo: 'exame_imagem', ic: 'image', tit: 'Exame de imagem', sub: 'RX, USG, TC e RM com montador rápido', tc: 'var(--t-exame_imagem)' },
+      { tipo: 'atestado', ic: 'clip', tit: 'Atestado médico', sub: 'Afastamento com dias por extenso e CID', tc: 'var(--t-atestado)' },
+      { tipo: 'encaminhamento', ic: 'send', tit: 'Encaminhamento', sub: 'Referência clínica para especialista', tc: 'var(--t-encaminhamento)' },
+      { act: 'biblioteca', ic: 'book', tit: 'Explorar modelos', sub: `${db.modelos.length} modelos prontos na biblioteca`, tc: 'var(--brand)' }
+    ];
+
+    const renderCardMod = m => {
+      const tv = tipoVisual(m), info = TIPOS[tv] || TIPOS.receita;
+      return `<button type="button" class="home-item t-${tv}" data-home-mod="${esc(m.id)}">
+        <span class="home-item-ic" aria-hidden="true">${ic(info.icon)}</span>
+        <span class="home-item-b"><b>${esc(m.titulo || 'Sem título')}</b><small>${esc(m.grupo || info.label)}</small></span>
+        <span class="home-item-tag">${esc(info.chip || info.label)}</span>
+      </button>`;
+    };
+
+    homeEl.innerHTML = `<div class="home-wrap">
+      <div class="home-hero">
+        <div class="home-hero-l">
+          <div class="home-kicker">
+            <span>${saudacao()}${nomeMed ? `, ${esc(nomeMed)}` : ''}</span>
+            <button type="button" class="home-pill-loc" data-home-act="local" title="Trocar local de atendimento">${ic('building')}<span>${esc(loc?.nome || 'Selecionar local')}</span></button>
+          </div>
+          <h2>O que vamos gerar agora?</h2>
+          <p>Crie um documento em branco na mão, cole uma evolução no Texto Rápido inteligente ou escolha um modelo pronto.</p>
+          <div class="home-search">
+            ${ic('search')}
+            <input id="home-q" type="search" placeholder="Buscar entre ${db.modelos.length} modelos, medicamentos ou CID e apertar Enter..." autocomplete="off" spellcheck="false" aria-label="Buscar na biblioteca">
+          </div>
+        </div>
+        <div class="home-hero-r">
+          <button type="button" class="home-hero-btn primary" data-home-novo="livre">${ic('edit')}<span>Documento em branco</span></button>
+          <button type="button" class="home-hero-btn ghost" data-home-act="biblioteca">${ic('book')}<span>Abrir biblioteca</span></button>
+        </div>
+      </div>
+
+      ${dAtivo ? `<div class="home-resume">
+        <div class="home-resume-l">
+          <span class="home-resume-ic">${ic('file')}</span>
+          <div class="home-resume-tx">
+            <b>Continuar: ${esc(dAtivo.doc.titulo || 'Sem título')}</b>
+            <small>${S.paciente.nome ? `Paciente: ${esc(S.paciente.nome)}` : 'Documento aberto em rascunho'}${S.fila.length ? ` · ${S.fila.length} na fila` : ''}</small>
+          </div>
+        </div>
+        <button type="button" class="btn btn-primary btn-sm" data-home-act="continuar">${ic('edit')} Voltar ao editor</button>
+      </div>` : ''}
+
+      <div>
+        <div class="home-sec-h"><h3>${ic('plus')} Criar do zero (em branco)</h3><button type="button" data-home-act="todos-tipos">Ver todos os tipos →</button></div>
+        <div class="home-actions">
+          ${ACOES.map(a => `<button type="button" class="home-act${a.feat ? ' featured' : ''}" style="--tc:${a.tc}" ${a.tipo ? `data-home-novo="${a.tipo}"` : `data-home-act="${a.act}"`}>
+            <span class="home-act-ic" aria-hidden="true">${ic(a.ic)}</span>
+            <span class="home-act-b"><b>${a.tit}</b><small>${a.sub}</small></span>
+          </button>`).join('')}
+        </div>
+      </div>
+
+      <div class="home-tr-box">
+        <div class="home-sec-h" style="margin-bottom:0">
+          <h3>${ic('sparkles')} Texto Rápido inteligente (100% offline)</h3>
+          <span class="muted" style="font-size:11.8px">Aceita evolução sucinta, plástica, SOAP ou completa</span>
+        </div>
+        <textarea id="home-tr-txt" placeholder="Cole aqui a evolução do paciente (ex.: Maria Souza, 38a, F, PO 10d abdominoplastia, FO limpa e seca, sem queixas. Solicito USG parede abdominal.) e clique no documento abaixo...">${esc(S.textoRapido || '')}</textarea>
+        <div class="home-tr-foot">
+          <span class="muted" style="font-size:12px">Gerar já preenchido:</span>
+          <div class="home-tr-btns">
+            <button type="button" class="btn btn-primary btn-sm" data-home-tr="encaminhamento">Encaminhamento</button>
+            <button type="button" class="btn btn-secondary btn-sm" data-home-tr="exame">Exames</button>
+            <button type="button" class="btn btn-secondary btn-sm" data-home-tr="exame_imagem">Imagem</button>
+            <button type="button" class="btn btn-secondary btn-sm" data-home-tr="atestado">Atestado</button>
+            <button type="button" class="btn btn-secondary btn-sm" data-home-tr="livre">Doc. livre</button>
+            <button type="button" class="btn btn-ghost btn-sm" data-home-act="ir-tr">Abrir aba Texto rápido</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="home-cols">
+        <div>
+          <div class="home-sec-h"><h3>${ic('clock')} Usados recentemente</h3><button type="button" data-home-act="biblioteca">Ver biblioteca</button></div>
+          <div class="home-list">${recentes.length ? recentes.map(renderCardMod).join('') : '<div class="home-empty">Os modelos que você abrir aparecerão aqui.</div>'}</div>
+        </div>
+        <div>
+          <div class="home-sec-h"><h3>${ic('star')} Favoritos</h3><button type="button" data-home-act="favs">Filtrar favoritos</button></div>
+          <div class="home-list">${favs.length ? favs.map(renderCardMod).join('') : '<div class="home-empty">Clique na estrela de um modelo para fixá-lo aqui.</div>'}</div>
+        </div>
+      </div>
+
+      <div class="home-foot">
+        <span>${ic('shield')} Privacidade garantida: todos os dados ficam apenas neste dispositivo (offline).</span>
+        <span>Atalhos: <kbd>Alt</kbd>+<kbd>H</kbd> Início · <kbd>Ctrl</kbd>+<kbd>K</kbd> Buscar · <kbd>Alt</kbd>+<kbd>L</kbd> Bloquear</span>
+      </div>
+    </div>`;
+  }
+
+  function mostrarInicio() {
+    if (!homeEl) return;
+    homeAberta = true;
+    renderInicio();
+    homeEl.classList.remove('hidden');
+    document.getElementById('btn-home')?.classList.add('on');
+    document.getElementById('btn-home')?.setAttribute('aria-pressed', 'true');
+  }
+
+  function fecharInicio() {
+    if (!homeEl || !homeAberta) return;
+    homeAberta = false;
+    homeEl.classList.add('hidden');
+    document.getElementById('btn-home')?.classList.remove('on');
+    document.getElementById('btn-home')?.setAttribute('aria-pressed', 'false');
+    if (typeof applyZoom === 'function') setTimeout(applyZoom, 30);
+  }
+
+  window.mostrarInicio = mostrarInicio;
+  window.fecharInicio = fecharInicio;
+  window.isInicioAberto = () => homeAberta;
+
+  // Eventos dentro da Tela de Início
+  homeEl?.addEventListener('click', e => {
+    const modBtn = e.target.closest('[data-home-mod]');
+    if (modBtn) { abrir(modBtn.dataset.homeMod, { fromUser: true }); return; }
+
+    const novoBtn = e.target.closest('[data-home-novo]');
+    if (novoBtn) {
+      novoDocumento(novoBtn.dataset.homeNovo);
+      focarEditor();
+      return;
+    }
+
+    const trBtn = e.target.closest('[data-home-tr]');
+    if (trBtn) {
+      const ta = document.getElementById('home-tr-txt');
+      if (ta) S.textoRapido = ta.value;
+      novoDocumento(trBtn.dataset.homeTr);
+      trocarAba('texto');
+      if ((S.textoRapido || '').trim() && window.PinMedTextoRapido) {
+        window.PinMedTextoRapido.preencher();
+      }
+      focarEditor();
+      return;
+    }
+
+    const actBtn = e.target.closest('[data-home-act]');
+    if (!actBtn) return;
+    const act = actBtn.dataset.homeAct;
+    if (act === 'continuar') { fecharInicio(); focarEditor(); }
+    else if (act === 'biblioteca') {
+      fecharInicio();
+      if (window.innerWidth <= 860 && typeof setMobTab === 'function') setMobTab('side');
+      else {
+        $('#app')?.classList.remove('no-side');
+        setTimeout(() => $('#q')?.focus(), 40);
+      }
+    } else if (act === 'favs') {
+      fecharInicio();
+      S.filtro.ctx = 'fav';
+      trocarAba('modelos');
+      if (window.innerWidth <= 860 && typeof setMobTab === 'function') setMobTab('side');
+    } else if (act === 'local') {
+      abrirLocais();
+    } else if (act === 'todos-tipos') {
+      menuNovo(actBtn);
+    } else if (act === 'ir-tr') {
+      const ta = document.getElementById('home-tr-txt');
+      if (ta) S.textoRapido = ta.value;
+      fecharInicio();
+      trocarAba('texto');
+      if (window.innerWidth <= 860 && typeof setMobTab === 'function') setMobTab('side');
+      setTimeout(() => $('#tr-txt')?.focus(), 60);
+    }
+  });
+
+  homeEl?.addEventListener('keydown', e => {
+    if (e.target.id === 'home-q' && e.key === 'Enter') {
+      e.preventDefault();
+      const val = e.target.value.trim();
+      fecharInicio();
+      const qEl = $('#q');
+      if (qEl) {
+        qEl.value = val;
+        qEl.dispatchEvent(new Event('input', { bubbles: true }));
+        qEl.focus();
+      }
+      if (window.innerWidth <= 860 && typeof setMobTab === 'function') setMobTab('side');
+    }
+  });
+
+  // Botões do topo: logo e ícone Início
+  const goHomeToggle = () => homeAberta ? fecharInicio() : mostrarInicio();
+  document.getElementById('btn-home')?.addEventListener('click', goHomeToggle);
+  document.getElementById('btn-brand-home')?.addEventListener('click', mostrarInicio);
+  document.getElementById('btn-brand-home')?.addEventListener('keydown', e => {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); mostrarInicio(); }
+  });
+
+  // Barra contextual do documento acima da prévia A4
+  document.getElementById('doc-toolbar')?.addEventListener('click', e => {
+    const btn = e.target.closest('[data-tb]');
+    if (!btn) return;
+    const tb = btn.dataset.tb;
+    if (tb === 'editar') focarEditor();
+    else if (tb === 'texto') {
+      trocarAba('texto');
+      $('#app')?.classList.remove('no-side');
+      if (window.innerWidth <= 860 && typeof setMobTab === 'function') setMobTab('side');
+      setTimeout(() => $('#tr-txt')?.focus(), 60);
+    } else if (tb === 'branco') {
+      menuNovo(btn);
+    } else if (tb === 'inicio') {
+      mostrarInicio();
+    }
+  });
+
+  // Clicar na folha A4 na prévia foca o editor (evita sensação de "documento travado")
+  document.getElementById('pv-stage')?.addEventListener('click', e => {
+    if (e.target.closest('button, a, input, textarea, select')) return;
+    if (e.target.closest('.page')) {
+      focarEditor();
+    }
+  });
+
+  // Atalhos globais Alt+H (Início) e Alt+L (Bloquear)
+  document.addEventListener('keydown', e => {
+    if (document.body.classList.contains('pm-locked')) return;
+    if (e.altKey && !e.ctrlKey && !e.metaKey) {
+      const k = (e.key || '').toLowerCase();
+      if (k === 'h') { e.preventDefault(); goHomeToggle(); }
+      else if (k === 'l') { e.preventDefault(); window.bloquearPinMed?.(); }
+    }
+  });
+})();
+</script>
+
+<script>
 /* Cabeçalho: médico logado (vem de Configurações > Dados do prescritor) + Boot único do PinMed */
 (function () {
   function renderDoc() {
@@ -11856,17 +12602,36 @@ window._pinmedBoot = function boot() {
 
 <script>
 /* =============================================================================
-   SISTEMA DE CADEADO / ACESSO AUTORIZADO (PinMed)
+   SISTEMA DE CADEADO / ACESSO AUTORIZADO E SEGURANÇA (PinMed v0.53)
    - Pede login ao abrir o app (mantém desbloqueado enquanto a aba ficar aberta).
+   - Proteção contra força bruta (bloqueio progressivo por tentativas incorretas).
+   - Comparação em tempo constante dos hashes SHA-256.
+   - Bloqueio automático por inatividade (configurável em Configurações).
    - Nome: somente letras | Senha: somente 4 dígitos numéricos.
    - Para adicionar novos acessos, inclua o hash SHA-256 de "pinmed-v1:<nome_sem_acento_minusculo>:<4digitos>" abaixo.
    ============================================================================= */
 (function () {
   const SESSION_KEY = 'pinmed_auth_v1';
-  const PINMED_ACESSOS_AUTORIZADOS = new Set([
+  const FAIL_KEY = 'pinmed_auth_fail_v1';
+  const AUTOLOCK_KEY = 'pinmed_autolock_min';
+  const PINMED_ACESSOS_AUTORIZADOS = [
     '3d92c65baaef6d0724102dcd5ba99ef959608bc59681d897898acc9b9e7ff606', // Teste
-    '27c0195dcddebe85f06a96ebdbbd7351fa4427d48556cca019429a4c4a50f9f3' // Bruce
-  ]);
+    '27c0195dcddebe85f06a96ebdbbd7351fa4427d48556cca019429a4c4a50f9f3'  // Bruce
+  ];
+
+  function timingSafeEq(a, b) {
+    if (typeof a !== 'string' || typeof b !== 'string' || a.length !== b.length) return false;
+    let diff = 0;
+    for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+    return diff === 0;
+  }
+  function hashAutorizado(h) {
+    let ok = false;
+    for (const ref of PINMED_ACESSOS_AUTORIZADOS) {
+      if (timingSafeEq(h, ref)) ok = true;
+    }
+    return ok;
+  }
 
   // SHA-256 puro síncrono (funciona 100% offline em https://, http:// e file://)
   function sha256(str) {
@@ -11920,6 +12685,8 @@ window._pinmedBoot = function boot() {
   const card = form;
   const inUser = document.getElementById('lock-user');
   const inPin = document.getElementById('lock-pin');
+  const eyeBtn = document.getElementById('lock-pin-eye');
+  const submitBtn = document.getElementById('lock-submit');
   const errBox = document.getElementById('lock-err');
   const appEl = document.getElementById('app');
   if (!overlay || !form || !inUser || !inPin) return;
@@ -11928,15 +12695,44 @@ window._pinmedBoot = function boot() {
   const limparPin = v => String(v || '').replace(/\D/g, '').slice(0, 4);
   const normUser = v => limparNome(v).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 
+  // Rate limiting persistido em sessionStorage
+  let failState = { n: 0, until: 0 };
+  try { failState = Object.assign(failState, JSON.parse(sessionStorage.getItem(FAIL_KEY) || '{}')); } catch (_) {}
+  const salvarFail = () => { try { sessionStorage.setItem(FAIL_KEY, JSON.stringify(failState)); } catch (_) {} };
+  let lockTimer = 0;
+
+  function atualizarCooldown() {
+    const rest = Math.ceil((failState.until - Date.now()) / 1000);
+    if (rest > 0) {
+      if (submitBtn) submitBtn.disabled = true;
+      if (errBox) {
+        errBox.innerHTML = `${ic('shield')}<span>Muitas tentativas. Aguarde ${rest}s para tentar novamente.</span>`;
+        errBox.classList.remove('hidden');
+      }
+      clearTimeout(lockTimer);
+      lockTimer = setTimeout(atualizarCooldown, 1000);
+      return true;
+    }
+    if (submitBtn) submitBtn.disabled = false;
+    return false;
+  }
+
+  eyeBtn?.addEventListener('click', () => {
+    const mostrar = inPin.type === 'password';
+    inPin.type = mostrar ? 'text' : 'password';
+    eyeBtn.innerHTML = ic(mostrar ? 'eye-off' : 'eye');
+    inPin.focus();
+  });
+
   inUser.addEventListener('input', () => {
     const limpo = limparNome(inUser.value);
     if (inUser.value !== limpo) inUser.value = limpo;
-    errBox?.classList.add('hidden');
+    if (failState.until <= Date.now()) errBox?.classList.add('hidden');
   });
   inPin.addEventListener('input', () => {
     const limpo = limparPin(inPin.value);
     if (inPin.value !== limpo) inPin.value = limpo;
-    errBox?.classList.add('hidden');
+    if (failState.until <= Date.now()) errBox?.classList.add('hidden');
   });
 
   function mostrarErro(msg) {
@@ -11949,48 +12745,106 @@ window._pinmedBoot = function boot() {
     card.classList.add('shake');
   }
 
+  // Bloqueio automático por inatividade (padrão 30 min)
+  let idleTimer = 0;
+  function getAutoLockMin() {
+    try {
+      const v = localStorage.getItem(AUTOLOCK_KEY);
+      if (v === null) return 30;
+      const n = parseInt(v, 10);
+      return Number.isFinite(n) && n >= 0 ? n : 30;
+    } catch (_) { return 30; }
+  }
+  function resetIdle() {
+    clearTimeout(idleTimer);
+    if (document.body.classList.contains('pm-locked')) return;
+    const mins = getAutoLockMin();
+    if (mins > 0) {
+      idleTimer = setTimeout(() => {
+        travar();
+        toast('Sessão bloqueada por inatividade', 'info');
+      }, mins * 60000);
+    }
+  }
+  ['pointerdown', 'keydown', 'scroll', 'touchstart'].forEach(ev =>
+    window.addEventListener(ev, resetIdle, { passive: true, capture: true })
+  );
+
+  window.configurarAutoLock = async function () {
+    const atual = getAutoLockMin();
+    const res = await ask({
+      title: 'Bloqueio automático por inatividade',
+      msg: `Protege os dados dos pacientes caso você saia da mesa. Informe em minutos (<b>0</b> para desativar). Atual: <b>${atual ? atual + ' min' : 'Desativado'}</b>.`,
+      ok: 'Salvar',
+      input: { value: String(atual), placeholder: 'Ex.: 30 (ou 0 para desativar)' }
+    });
+    if (res === null || res === false) return;
+    const n = Math.max(0, Math.min(240, parseInt(String(res).replace(/\D/g, ''), 10) || 0));
+    try { localStorage.setItem(AUTOLOCK_KEY, String(n)); } catch (_) {}
+    resetIdle();
+    toast(n ? `Bloqueio automático definido para ${n} min` : 'Bloqueio automático desativado', 'info');
+  };
+
   function travar() {
+    clearTimeout(idleTimer);
     try { sessionStorage.removeItem(SESSION_KEY); } catch (_) {}
     document.body.classList.add('pm-locked');
     appEl?.setAttribute('aria-hidden', 'true');
     overlay.classList.remove('hidden', 'out');
     inUser.value = '';
     inPin.value = '';
-    errBox?.classList.add('hidden');
+    inPin.type = 'password';
+    if (eyeBtn) eyeBtn.innerHTML = ic('eye');
+    if (!atualizarCooldown()) errBox?.classList.add('hidden');
     setTimeout(() => inUser.focus(), 40);
   }
 
   function destravar(hash) {
+    failState = { n: 0, until: 0 };
+    salvarFail();
+    clearTimeout(lockTimer);
     try { sessionStorage.setItem(SESSION_KEY, hash); } catch (_) {}
     document.body.classList.remove('pm-locked');
     appEl?.removeAttribute('aria-hidden');
     overlay.classList.add('out');
     setTimeout(() => overlay.classList.add('hidden'), 220);
+    resetIdle();
   }
 
   form.addEventListener('submit', e => {
     e.preventDefault();
+    if (atualizarCooldown()) return;
     const u = normUser(inUser.value);
     const p = limparPin(inPin.value);
     if (!u) { mostrarErro('Informe o nome (somente letras).'); inUser.focus(); return; }
     if (p.length !== 4) { mostrarErro('A senha deve conter exatamente 4 números.'); inPin.focus(); return; }
     const hash = sha256(`pinmed-v1:${u}:${p}`);
-    if (PINMED_ACESSOS_AUTORIZADOS.has(hash)) {
+    if (hashAutorizado(hash)) {
       destravar(hash);
       toast('Acesso liberado');
     } else {
-      mostrarErro('Nome ou senha incorretos.');
+      failState.n = (failState.n || 0) + 1;
+      if (failState.n >= 10) failState.until = Date.now() + 300000;
+      else if (failState.n >= 8) failState.until = Date.now() + 120000;
+      else if (failState.n >= 5) failState.until = Date.now() + 30000;
+      salvarFail();
       inPin.value = '';
-      inPin.focus();
+      if (!atualizarCooldown()) {
+        const restTent = Math.max(0, 5 - failState.n);
+        mostrarErro(restTent > 0 ? `Nome ou senha incorretos (${restTent} tentativa${restTent > 1 ? 's' : ''} restante${restTent > 1 ? 's' : ''}).` : 'Nome ou senha incorretos.');
+        inPin.focus();
+      }
     }
   });
 
+  document.getElementById('btn-lock-top')?.addEventListener('click', travar);
   window.bloquearPinMed = travar;
   window._pinmedHashAcesso = (nome, pin) => sha256(`pinmed-v1:${normUser(nome)}:${limparPin(pin)}`);
 
   let sessaoOk = false;
-  try { sessaoOk = PINMED_ACESSOS_AUTORIZADOS.has(sessionStorage.getItem(SESSION_KEY) || ''); } catch (_) {}
+  try { sessaoOk = hashAutorizado(sessionStorage.getItem(SESSION_KEY) || ''); } catch (_) {}
   if (!sessaoOk) travar();
+  else resetIdle();
 })();
 </script>
 </body>
