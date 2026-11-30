@@ -12476,8 +12476,28 @@ window._pinmedBoot = function boot() {
   window.fecharInicio = fecharInicio;
   window.isInicioAberto = () => homeAberta;
 
+  // Long-press (clicar e segurar) nos modelos da Tela de Início abre a prévia rápida no celular
+  let _homeHoldTimer = 0, _homeHoldFired = false;
+  const _cancelHomeHold = () => { clearTimeout(_homeHoldTimer); _homeHoldTimer = 0; };
+  homeEl?.addEventListener('touchstart', e => {
+    const modBtn = e.target.closest('[data-home-mod]');
+    if (!modBtn || e.touches.length !== 1) return;
+    _homeHoldFired = false;
+    const k = modBtn.dataset.homeMod;
+    _cancelHomeHold();
+    _homeHoldTimer = setTimeout(() => {
+      _homeHoldFired = true;
+      navigator.vibrate?.(14);
+      if (typeof abrirMobQuickViewMod === 'function') abrirMobQuickViewMod(k);
+    }, 460);
+  }, { passive: true });
+  homeEl?.addEventListener('touchmove', _cancelHomeHold, { passive: true });
+  homeEl?.addEventListener('touchend', _cancelHomeHold, { passive: true });
+  homeEl?.addEventListener('touchcancel', _cancelHomeHold, { passive: true });
+
   // Eventos dentro da Tela de Início
   homeEl?.addEventListener('click', e => {
+    if (_homeHoldFired) { _homeHoldFired = false; e.preventDefault(); e.stopPropagation(); return; }
     const modBtn = e.target.closest('[data-home-mod]');
     if (modBtn) { abrir(modBtn.dataset.homeMod, { fromUser: true }); return; }
 
