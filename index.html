@@ -1914,7 +1914,7 @@ aside.ed.ed-pulse{animation:pm-ed-pulse .9s ease-out}
         <circle cx="24" cy="20.2" r="5.6" fill="var(--surface)" stroke="url(#pm-pin-t)" stroke-width="2.2"/>
         <path d="M24 17.4v5.6M21.2 20.2h5.6" stroke="#0b6fc7" stroke-width="2.2" stroke-linecap="round"/>
       </svg>
-      <span class="brand-wrap"><span class="brand-name">Pin<b>Med</b></span><small class="brand-ver" id="brand-ver">v0.58 beta</small></span>
+      <span class="brand-wrap"><span class="brand-name">Pin<b>Med</b></span><small class="brand-ver" id="brand-ver">v0.59 beta</small></span>
     </div>
 
     <button type="button" class="mob-pac-toggle mob-only" id="btn-mob-pac-toggle" aria-expanded="false" title="Mostrar ou ocultar dados do paciente"><span id="mob-pac-toggle-lbl">Paciente ▾</span></button>
@@ -4969,7 +4969,7 @@ function hydrate(o = {}) {
     recMeds: Array.isArray(o.recMeds) ? o.recMeds.map(String) : [],
     localAtivoId: locais.some(l => l.id === o.localAtivoId) ? o.localAtivoId : locais[0].id,
     prescritor: { nome: limparPonto(p.nome), crm: limparPonto(p.crm), esp: String(p.esp || p.especialidade || ''), endereco: String(p.endereco || ''), telefone: String(p.telefone || ''), cidade: String(p.cidade || '') },
-    prefs: { tema: prefs.tema || (o.darkMode ? 'escuro' : 'auto'), zoom: +prefs.zoom || 0, zoomMode: prefs.zoomMode === 'page' ? 'page' : 'width', paperDim: !!prefs.paperDim, semBiblioteca: !!prefs.semBiblioteca, modoEstilo7: !!prefs.modoEstilo7, estiloFolha: ['padrao', 'institucional', 'suico', 'hospitalar'].includes(prefs.estiloFolha) ? prefs.estiloFolha : 'padrao', blocosFolha: Array.isArray(prefs.blocosFolha) ? prefs.blocosFolha : null, abertos: Array.isArray(prefs.abertos) ? prefs.abertos.map(String) : [], secFechadas: Array.isArray(prefs.secFechadas) ? prefs.secFechadas.map(String) : null },
+    prefs: { tema: prefs.tema || (o.darkMode ? 'escuro' : 'auto'), zoom: +prefs.zoom || 0, zoomMode: prefs.zoomMode === 'page' ? 'page' : 'width', paperDim: !!prefs.paperDim, semBiblioteca: !!prefs.semBiblioteca, modoEstilo7: !!prefs.modoEstilo7, estiloFolha: ['padrao', 'institucional', 'suico', 'hospitalar'].includes(prefs.estiloFolha) ? prefs.estiloFolha : 'padrao', blocosFolha: Array.isArray(prefs.blocosFolha) ? prefs.blocosFolha : null, perfisPorLocal: (prefs.perfisPorLocal && typeof prefs.perfisPorLocal === 'object' && !Array.isArray(prefs.perfisPorLocal)) ? prefs.perfisPorLocal : {}, abertos: Array.isArray(prefs.abertos) ? prefs.abertos.map(String) : [], secFechadas: Array.isArray(prefs.secFechadas) ? prefs.secFechadas.map(String) : null },
     ultimoBackup: o.ultimoBackup || null, alteradoEm: o.alteradoEm || null
   };
 }
@@ -7707,6 +7707,7 @@ function abrirAjuda() {
     ${k('Ctrl', 'P')}<span>Imprimir a fila (ou a folha aberta)</span>
     ${k('Ctrl', 'Shift', 'P')}<span>Imprimir apenas a folha aberta</span>
     ${k('Alt', 'H')}<span>Ir para a tela inicial</span>
+    ${k('Alt', 'M')}<span>Alternar Modo Unificado (2 colunas) / 3 colunas (ou Ctrl+\)</span>
     ${k('Alt', 'L')}<span>Bloquear acesso com senha</span>
     ${k('Alt', 'P')}<span>Ir direto para o nome do paciente</span>
     ${k('Ctrl', 'K')}<span>Buscar na biblioteca</span>
@@ -12611,7 +12612,7 @@ window._pinmedBoot = function boot() {
 
       <div class="home-foot">
         <span>${ic('shield')} Privacidade garantida: todos os dados ficam apenas neste dispositivo (offline).</span>
-        <span>Atalhos: <kbd>Alt</kbd>+<kbd>H</kbd> Início · <kbd>Ctrl</kbd>+<kbd>K</kbd> Buscar · <kbd>Alt</kbd>+<kbd>L</kbd> Bloquear</span>
+        <span>Atalhos: <kbd>Alt</kbd>+<kbd>H</kbd> Início · <kbd>Alt</kbd>+<kbd>M</kbd> Modo unificado · <kbd>Ctrl</kbd>+<kbd>K</kbd> Buscar · <kbd>Alt</kbd>+<kbd>L</kbd> Bloquear</span>
       </div>
     </div>`;
   }
@@ -13310,6 +13311,18 @@ window._pinmedBoot = function boot() {
       margin-top: 2.5mm; padding-top: 1.8mm; border-top: 0.5pt solid #e2e8f0;
       text-align: center; font-size: 7.6pt; color: #64748b;
     }
+    .pm-ex-cols2 {
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: 7mm; align-items: start;
+    }
+    .half .pm-ex-cols2 { column-gap: 4mm; }
+    .pm-ex-cols2 .ex-list { margin: 0; }
+    .mcfg-scope-bar {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+      padding: 10px 12px; margin-bottom: 14px; border-radius: 12px;
+      background: var(--surface-2); border: 1px solid var(--line-strong);
+    }
+    .mcfg-scope-bar select { flex: 1; min-width: 210px; height: 34px; font-weight: 600; }
   `;
   document.head.appendChild(st);
 
@@ -13433,8 +13446,11 @@ window._pinmedBoot = function boot() {
     const btn = document.getElementById('btn-modo-s7');
     if (btn) {
       btn.setAttribute('aria-pressed', on ? 'true' : 'false');
-      btn.title = on ? 'Voltar ao modo de 3 colunas' : 'Expandir em Modo Unificado (2 colunas)';
+      btn.title = on ? 'Voltar ao modo de 3 colunas (Alt+M ou Ctrl+\\)' : 'Expandir em Modo Unificado — 2 colunas (Alt+M ou Ctrl+\\)';
     }
+    document.querySelectorAll('[data-s7-exit]').forEach(b => {
+      b.title = 'Voltar para 3 colunas (Alt+M ou Ctrl+\\)';
+    });
     document.querySelectorAll('.s7-top-bar .s7-tab').forEach(b => {
       b.classList.toggle('on', b.dataset.s7Go === s7SubTab);
     });
@@ -13449,7 +13465,7 @@ window._pinmedBoot = function boot() {
     if (typeof applyZoom === 'function') setTimeout(applyZoom, 30);
   }
 
-  function alternarModoS7(forcar) {
+  function alternarModoS7(forcar, viaAtalho = false) {
     if (!db?.prefs) return;
     db.prefs.modoEstilo7 = typeof forcar === 'boolean' ? forcar : !db.prefs.modoEstilo7;
     if (db.prefs.modoEstilo7) {
@@ -13457,6 +13473,9 @@ window._pinmedBoot = function boot() {
     }
     injetarBarrasS7();
     save(false);
+    if (viaAtalho) {
+      toast(db.prefs.modoEstilo7 ? 'Modo Unificado (2 colunas) ativado' : 'Modo de 3 colunas restaurado', 'info');
+    }
     if (typeof applyZoom === 'function') setTimeout(applyZoom, 40);
   }
 
@@ -13515,8 +13534,19 @@ window._pinmedBoot = function boot() {
     }
   });
 
+  // Atalho rápido Alt+M ou Ctrl+\ para alternar o Modo Unificado (Estilo 7)
+  document.addEventListener('keydown', e => {
+    if (document.body.classList.contains('pm-locked') || window.innerWidth <= 860) return;
+    const isAltM = e.altKey && !e.ctrlKey && !e.metaKey && (e.key || '').toLowerCase() === 'm';
+    const isCtrlBackslash = (e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.key === '\\';
+    if (isAltM || isCtrlBackslash) {
+      e.preventDefault();
+      alternarModoS7(undefined, true);
+    }
+  });
+
   /* =========================================================================
-     MODELOS DE RECEITUÁRIO EM CONFIGURAÇÕES + CONSTRUTOR DE BLOCOS MÓVEIS
+     MODELOS DE RECEITUÁRIO EM CONFIGURAÇÕES + BLOCOS + PERFIS POR LOCAL
      ========================================================================= */
   const BLOCOS_DEF = [
     { id: 'cabecalho', label: 'Cabeçalho da unidade / Timbrado', desc: 'Espaço oficial da logo ou papel timbrado do local ativo', fixo: true },
@@ -13535,8 +13565,7 @@ window._pinmedBoot = function boot() {
     { id: 'hospitalar', nome: '3. Hospitalar Clássico', desc: 'Moldura fina sóbria com hierarquia hospitalar' }
   ];
 
-  function getBlocosAtuais() {
-    const raw = db?.prefs?.blocosFolha;
+  function normalizarBlocosLista(raw) {
     const defMap = new Map(BLOCOS_DEF.map(b => [b.id, b]));
     const res = [];
     const vistos = new Set();
@@ -13554,19 +13583,71 @@ window._pinmedBoot = function boot() {
     return res;
   }
 
+  function getPerfilEfetivo(locId) {
+    const id = locId || db?.localAtivoId;
+    const map = db?.prefs?.perfisPorLocal;
+    const ov = (id && id !== '__global__' && map && typeof map[id] === 'object' && map[id]) ? map[id] : null;
+    if (ov) {
+      const est = ['padrao', 'institucional', 'suico', 'hospitalar'].includes(ov.estiloFolha) ? ov.estiloFolha : (db?.prefs?.estiloFolha || 'padrao');
+      return { estilo: est, blocos: normalizarBlocosLista(ov.blocosFolha), proprio: true };
+    }
+    return {
+      estilo: db?.prefs?.estiloFolha || 'padrao',
+      blocos: normalizarBlocosLista(db?.prefs?.blocosFolha),
+      proprio: false
+    };
+  }
+
   function ordemPadraoBlocos(blocos) {
     return blocos.length === BLOCOS_DEF.length && blocos.every((b, i) => b.id === BLOCOS_DEF[i].id && b.ativo !== false);
   }
 
-  function docUsaMotorModular(doc) {
+  function docUsaMotorModular(doc, locId) {
     if (!doc) return false;
     if (doc.layoutPoc || doc.layoutSemusa || doc.layoutPreOpLab || doc.layoutRegulacaoJp2) return false;
     if (doc.tipo === 'encaminhamento' && doc.layoutFicha) return false;
     if (!['receita', 'exame', 'atestado', 'livre', 'encaminhamento'].includes(doc.tipo)) return false;
-    const estilo = db?.prefs?.estiloFolha || 'padrao';
-    const blocos = getBlocosAtuais();
+    const { estilo, blocos } = getPerfilEfetivo(locId);
     return estilo !== 'padrao' || !ordemPadraoBlocos(blocos);
   }
+
+  function renderExamesListaHTML(ex, imagem, estilo) {
+    if (!ex.length) return '<p class="empty">Nenhum exame adicionado.</p>';
+    const usarDuasCols = !imagem && ex.length > 6;
+    if (estilo === 'suico') {
+      const renderTbl = (arr, offset) => `<table class="pm-suico-tbl">
+        <thead><tr><th class="pm-suico-n">#</th><th>Exame solicitado</th></tr></thead>
+        <tbody>${arr.map((x, i) => `<tr><td class="pm-suico-n">${String(offset + i + 1).padStart(2, '0')}</td><td style="font-weight:600;color:#0f172a">${esc(x)}</td></tr>`).join('')}</tbody>
+      </table>`;
+      if (usarDuasCols) {
+        const mid = Math.ceil(ex.length / 2);
+        return `<div class="pm-ex-cols2">${renderTbl(ex.slice(0, mid), 0)}${renderTbl(ex.slice(mid), mid)}</div>`;
+      }
+      return renderTbl(ex, 0);
+    }
+    if (usarDuasCols) {
+      const mid = Math.ceil(ex.length / 2);
+      return `<div class="pm-ex-cols2">
+        <ol class="ex-list" start="1">${ex.slice(0, mid).map(x => `<li><span>${esc(x)}</span></li>`).join('')}</ol>
+        <ol class="ex-list" start="${mid + 1}">${ex.slice(mid).map(x => `<li><span>${esc(x)}</span></li>`).join('')}</ol>
+      </div>`;
+    }
+    return `<ol class="ex-list">${ex.map(x => `<li><span>${esc(x)}</span></li>`).join('')}</ol>`;
+  }
+
+  // Também ativa 2 colunas automáticas (> 6 exames laboratoriais) no modo Clássico PinMed padrão
+  const _corpoPadraoOrig = corpo;
+  corpo = function (doc, c) {
+    if (doc && doc.tipo === 'exame' && !doc.imagem && Array.isArray(doc.exames) && doc.exames.length > 6) {
+      const ex = doc.exames;
+      const lista2c = renderExamesListaHTML(ex, false, 'padrao');
+      const extra = (doc.indicacao || doc.cid)
+        ? `<div class="kv-row">${doc.indicacao ? `<div class="box"><div class="cap">Indicação clínica</div>${esc(doc.indicacao)}</div>` : '<div></div>'}${doc.cid ? `<div class="box"><div class="cap">CID-10</div><span class="v">${esc(doc.cid)}</span></div>` : ''}</div>`
+        : '';
+      return lista2c + extra;
+    }
+    return _corpoPadraoOrig(doc, c);
+  };
 
   function corpoPrincipalSemOrientacoes(doc, c, estilo) {
     if (doc.tipo === 'receita') {
@@ -13592,15 +13673,7 @@ window._pinmedBoot = function boot() {
       return corpoRx(docSemOri);
     }
     if (doc.tipo === 'exame') {
-      const ex = doc.exames || [];
-      if (!ex.length) return '<p class="empty">Nenhum exame adicionado.</p>';
-      if (estilo === 'suico') {
-        return `<table class="pm-suico-tbl">
-          <thead><tr><th class="pm-suico-n">#</th><th>Exame solicitado</th></tr></thead>
-          <tbody>${ex.map((x, i) => `<tr><td class="pm-suico-n">${String(i + 1).padStart(2, '0')}</td><td style="font-weight:600;color:#0f172a">${esc(x)}</td></tr>`).join('')}</tbody>
-        </table>`;
-      }
-      return `<ol class="ex-list">${ex.map(x => `<li><span>${esc(x)}</span></li>`).join('')}</ol>`;
+      return renderExamesListaHTML(doc.exames || [], !!doc.imagem, estilo);
     }
     return corpo(doc, c);
   }
@@ -13619,9 +13692,10 @@ window._pinmedBoot = function boot() {
     return '';
   }
 
-  function renderizarFolhaModular(doc, c, isHalf = false, via = 0) {
-    const estilo = db?.prefs?.estiloFolha || 'padrao';
-    const blocos = getBlocosAtuais();
+  function renderizarFolhaModular(doc, c, isHalf = false, via = 0, forceProfile = null) {
+    const perf = forceProfile || getPerfilEfetivo(c?.local?.id);
+    const estilo = perf.estilo;
+    const blocos = perf.blocos;
     const L = c.local, P = c.presc;
     const tituloBase = doc.tipo === 'livre'
       ? (doc.tituloFolha || '')
@@ -13675,27 +13749,32 @@ window._pinmedBoot = function boot() {
 
   const _folhaBaseMod = folhaInteira;
   folhaInteira = function (doc, c) {
-    if (docUsaMotorModular(doc)) return renderizarFolhaModular(doc, c, false, 0);
+    if (docUsaMotorModular(doc, c?.local?.id)) return renderizarFolhaModular(doc, c, false, 0);
     return _folhaBaseMod(doc, c);
   };
 
   const _meiaBaseMod = meiaFolha;
   meiaFolha = function (doc, c, via = 1) {
-    if (docUsaMotorModular(doc) && !(doc.tipo === 'receita' && itensValidos(doc).some(i => ehAtb(i.nome, i.apresentacao)))) {
+    if (docUsaMotorModular(doc, c?.local?.id) && !(doc.tipo === 'receita' && itensValidos(doc).some(i => ehAtb(i.nome, i.apresentacao)))) {
       return renderizarFolhaModular(doc, c, true, via);
     }
     return _meiaBaseMod(doc, c, via);
   };
 
-  /* ---------- Janela de Configurações: Modelos e Blocos ---------- */
+  /* ---------- Janela de Configurações: Modelos, Blocos e Perfis por Local ---------- */
   let _pvTipoCfg = 'receita';
+  let _escopoCfg = '__global__'; // '__global__' ou id de um local
 
   function docExemploCfg(tipo) {
     if (tipo === 'exame') {
       return normDoc({
         tipo: 'exame', titulo: 'Check-up', imagem: false,
-        exames: ['Hemograma completo', 'Glicemia de jejum e HbA1c', 'Colesterol total e frações', 'Creatinina e Ureia', 'TSH e T4 Livre', 'EAS (Urina rotina)'],
-        indicacao: 'Avaliação clínica periódica.', cid: 'Z00.0'
+        exames: [
+          'Hemograma completo', 'Glicemia de jejum', 'Hemoglobina glicada (HbA1c)',
+          'Colesterol total e frações', 'Triglicerídeos', 'Creatinina sérica',
+          'Ureia', 'TGO (AST) e TGP (ALT)', 'TSH e T4 Livre', 'EAS (Urina rotina)'
+        ],
+        indicacao: 'Avaliação clínica periódica (acima de 6 exames divide automaticamente em 2 colunas).', cid: 'Z00.0'
       });
     }
     if (tipo === 'atestado') {
@@ -13715,16 +13794,62 @@ window._pinmedBoot = function boot() {
     });
   }
 
+  function getEscopoEditando() {
+    if (_escopoCfg !== '__global__' && !db.locais.some(l => l.id === _escopoCfg)) {
+      _escopoCfg = '__global__';
+    }
+    if (_escopoCfg === '__global__') {
+      return {
+        escopo: '__global__',
+        temProprio: false,
+        estilo: db.prefs.estiloFolha || 'padrao',
+        blocos: normalizarBlocosLista(db.prefs.blocosFolha)
+      };
+    }
+    const perf = getPerfilEfetivo(_escopoCfg);
+    return {
+      escopo: _escopoCfg,
+      temProprio: perf.proprio,
+      estilo: perf.estilo,
+      blocos: perf.blocos
+    };
+  }
+
+  function salvarEdicaoEscopo(patch) {
+    if (!db.prefs.perfisPorLocal || typeof db.prefs.perfisPorLocal !== 'object') {
+      db.prefs.perfisPorLocal = {};
+    }
+    if (_escopoCfg === '__global__') {
+      if (patch.estilo !== undefined) db.prefs.estiloFolha = patch.estilo;
+      if (patch.blocos !== undefined) db.prefs.blocosFolha = patch.blocos;
+    } else {
+      const atual = getEscopoEditando();
+      db.prefs.perfisPorLocal[_escopoCfg] = {
+        estiloFolha: patch.estilo !== undefined ? patch.estilo : atual.estilo,
+        blocosFolha: patch.blocos !== undefined ? patch.blocos : atual.blocos
+      };
+    }
+    save(false);
+    renderModelosCfg();
+    renderPreview();
+  }
+
   function renderModelosCfg() {
     const dlg = document.getElementById('dlg-modelos-cfg');
     if (!dlg) return;
-    const estiloAtual = db.prefs.estiloFolha || 'padrao';
-    const blocos = getBlocosAtuais();
+    const estado = getEscopoEditando();
+    const estiloAtual = estado.estilo;
+    const blocos = estado.blocos;
     const defMap = new Map(BLOCOS_DEF.map(b => [b.id, b]));
-    const ehInstLocal = localEhPoc() || localEhSemusa();
+    const locPv = _escopoCfg === '__global__'
+      ? localAtivo()
+      : (db.locais.find(l => l.id === _escopoCfg) || localAtivo());
+    const ehInstPv = locPv && (locPv.id === 'loc-poc-sesau-ro' || locPv.id === 'loc-semusa-pvh' || /oswaldo cruz|\bpoc\b|\bsemusa\b/i.test((locPv.nome || '') + ' ' + (locPv.subtitulo || '')));
 
     const cSim = {
       ...ctx(),
+      local: locPv,
+      cidade: locPv?.cidade || db.prescritor.cidade || 'Porto Velho',
       pac: { ...S.paciente, nome: S.paciente.nome || 'Maria da Silva Santos' },
       presc: {
         ...db.prescritor,
@@ -13736,14 +13861,32 @@ window._pinmedBoot = function boot() {
     const docSim = docExemploCfg(_pvTipoCfg);
     const pvHtml = estiloAtual === 'padrao' && ordemPadraoBlocos(blocos)
       ? _folhaBaseMod(docSim, cSim)
-      : renderizarFolhaModular(docSim, cSim, false, 0);
+      : renderizarFolhaModular(docSim, cSim, false, 0, { estilo: estiloAtual, blocos });
 
-    dlg.innerHTML = `${dlgHead('Modelos de receituário e blocos da folha', 'Escolha o estilo minimalista padrão e arraste (ou use as setas) para reorganizar os blocos. O espaço do cabeçalho da unidade é sempre preservado.', 'dlg-modelos-cfg-t')}
+    const mapPerfis = db.prefs.perfisPorLocal || {};
+
+    dlg.innerHTML = `${dlgHead('Modelos de receituário, blocos e perfis por local', 'Configure um modelo padrão global ou personalize um estilo e ordem de blocos exclusivos para cada local de atendimento.', 'dlg-modelos-cfg-t')}
       <div class="dlg-b">
-        ${ehInstLocal ? `<div class="note info" style="margin-bottom:12px">${ic('info')}<p>O local ativo (<b>${esc(localAtivo().nome)}</b>) possui formulário institucional oficial próprio. As escolhas abaixo serão aplicadas automaticamente nos demais locais ou quando você desativar a formatação institucional no editor.</p></div>` : ''}
+        <div class="mcfg-scope-bar">
+          ${ic('building')}
+          <label for="mcfg-escopo" style="font-size:12px;font-weight:700;color:var(--text-2)">Configurando para:</label>
+          <select class="in" id="mcfg-escopo" aria-label="Selecionar local ou padrão global">
+            <option value="__global__"${_escopoCfg === '__global__' ? ' selected' : ''}>Padrão global (todos os locais sem perfil próprio)</option>
+            ${db.locais.map(l => {
+              const temP = !!mapPerfis[l.id];
+              return `<option value="${esc(l.id)}"${_escopoCfg === l.id ? ' selected' : ''}>${esc(l.nome)}${temP ? ' · ● Perfil próprio' : ' · (usa padrão global)'}</option>`;
+            }).join('')}
+          </select>
+          ${_escopoCfg !== '__global__' && estado.temProprio
+            ? `<button type="button" class="btn btn-ghost btn-sm" data-mcfg-clear-loc title="Voltar este local a usar o Padrão global">${ic('trash')} Usar padrão global</button>`
+            : (_escopoCfg !== '__global__' ? `<span class="pill" style="font-size:11px">Herdando padrão global</span>` : '')}
+        </div>
+
+        ${ehInstPv ? `<div class="note info" style="margin-bottom:12px">${ic('info')}<p>A unidade <b>${esc(locPv.nome)}</b> possui formulário institucional oficial próprio ativo por padrão. Este perfil será usado em documentos sem formulário especial ou quando você desligar a formatação institucional no editor.</p></div>` : ''}
+
         <div class="mcfg-grid">
           <div>
-            <div class="grp-h" style="margin-bottom:8px">1. Estilo visual da folha</div>
+            <div class="grp-h" style="margin-bottom:8px">1. Estilo visual da folha${_escopoCfg !== '__global__' ? ` (${esc(locPv.nome)})` : ''}</div>
             <div class="mcfg-styles">
               ${ESTILOS_DEF.map(stItem => `<button type="button" class="mcfg-card${estiloAtual === stItem.id ? ' on' : ''}" data-mcfg-st="${stItem.id}">
                 <b><span>${esc(stItem.nome)}</span>${estiloAtual === stItem.id ? ic('check') : ''}</b>
@@ -13777,10 +13920,10 @@ window._pinmedBoot = function boot() {
 
           <div class="mcfg-pv-wrap">
             <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
-              <b style="font-size:12.5px;font-family:var(--font-display)">Pré-visualização ao vivo</b>
+              <b style="font-size:12.5px;font-family:var(--font-display)">Prévia: ${esc(locPv?.nome || 'Unidade')}</b>
               <div class="seg" style="flex:0 0 auto">
                 <button type="button" class="${_pvTipoCfg === 'receita' ? 'on' : ''}" data-mcfg-pv="receita">Receita</button>
-                <button type="button" class="${_pvTipoCfg === 'exame' ? 'on' : ''}" data-mcfg-pv="exame">Exames</button>
+                <button type="button" class="${_pvTipoCfg === 'exame' ? 'on' : ''}" data-mcfg-pv="exame">Exames (2 col)</button>
                 <button type="button" class="${_pvTipoCfg === 'atestado' ? 'on' : ''}" data-mcfg-pv="atestado">Atestado</button>
               </div>
             </div>
@@ -13795,13 +13938,6 @@ window._pinmedBoot = function boot() {
       </div>`;
   }
 
-  function salvarBlocosCfg(novosBlocos) {
-    db.prefs.blocosFolha = novosBlocos;
-    save(false);
-    renderModelosCfg();
-    renderPreview();
-  }
-
   function initModelosCfg() {
     const dlg = document.getElementById('dlg-modelos-cfg');
     if (!dlg) return;
@@ -13810,10 +13946,7 @@ window._pinmedBoot = function boot() {
     dlg.addEventListener('click', e => {
       const stBtn = e.target.closest('[data-mcfg-st]');
       if (stBtn) {
-        db.prefs.estiloFolha = stBtn.dataset.mcfgSt;
-        save(false);
-        renderModelosCfg();
-        renderPreview();
+        salvarEdicaoEscopo({ estilo: stBtn.dataset.mcfgSt });
         flashSalvo();
         return;
       }
@@ -13823,9 +13956,23 @@ window._pinmedBoot = function boot() {
         renderModelosCfg();
         return;
       }
+      if (e.target.closest('[data-mcfg-clear-loc]')) {
+        if (_escopoCfg !== '__global__' && db.prefs.perfisPorLocal) {
+          delete db.prefs.perfisPorLocal[_escopoCfg];
+          save(false);
+          renderModelosCfg();
+          renderPreview();
+          toast('Este local voltou a usar o padrão global', 'info');
+        }
+        return;
+      }
       if (e.target.closest('[data-mcfg-reset]')) {
-        db.prefs.estiloFolha = 'padrao';
-        db.prefs.blocosFolha = null;
+        if (_escopoCfg === '__global__') {
+          db.prefs.estiloFolha = 'padrao';
+          db.prefs.blocosFolha = null;
+        } else if (db.prefs.perfisPorLocal) {
+          db.prefs.perfisPorLocal[_escopoCfg] = { estiloFolha: 'padrao', blocosFolha: null };
+        }
         save(false);
         renderModelosCfg();
         renderPreview();
@@ -13836,24 +13983,29 @@ window._pinmedBoot = function boot() {
       if (mvBtn && !mvBtn.disabled) {
         const idx = +mvBtn.dataset.idx;
         const delta = +mvBtn.dataset.blkMv;
-        const arr = getBlocosAtuais();
+        const arr = getEscopoEditando().blocos;
         const dest = idx + delta;
         if (dest >= 0 && dest < arr.length) {
           const [it] = arr.splice(idx, 1);
           arr.splice(dest, 0, it);
-          salvarBlocosCfg(arr);
+          salvarEdicaoEscopo({ blocos: arr });
         }
       }
     });
 
     dlg.addEventListener('change', e => {
+      if (e.target.id === 'mcfg-escopo') {
+        _escopoCfg = e.target.value;
+        renderModelosCfg();
+        return;
+      }
       const tog = e.target.closest('[data-blk-tog]');
       if (tog) {
         const idx = +tog.dataset.blkTog;
-        const arr = getBlocosAtuais();
+        const arr = getEscopoEditando().blocos;
         if (arr[idx]) {
           arr[idx].ativo = !!tog.checked;
-          salvarBlocosCfg(arr);
+          salvarEdicaoEscopo({ blocos: arr });
         }
       }
     });
@@ -13883,18 +14035,19 @@ window._pinmedBoot = function boot() {
       e.preventDefault();
       const dropIdx = +row.dataset.blkIdx;
       if (dropIdx !== dragIdx) {
-        const arr = getBlocosAtuais();
+        const arr = getEscopoEditando().blocos;
         const [moved] = arr.splice(dragIdx, 1);
         arr.splice(dropIdx, 0, moved);
         dragIdx = -1;
-        salvarBlocosCfg(arr);
+        salvarEdicaoEscopo({ blocos: arr });
       }
     });
   }
 
-  window.abrirModelosCfg = function () {
+  window.abrirModelosCfg = function (escopoInicial) {
     const dlg = document.getElementById('dlg-modelos-cfg');
     if (!dlg) return;
+    if (typeof escopoInicial === 'string') _escopoCfg = escopoInicial;
     renderModelosCfg();
     dlg.showModal();
   };
