@@ -827,7 +827,7 @@ html:not([data-theme=dark]) .side ::-webkit-scrollbar-thumb{background:rgba(11,2
 html:not([data-theme=dark]) .ed{background:#f4f7fb;border-left:1px solid #e1e8f0}
 
 /* ---------- Cabeçalho ---------- */
-.top{background:var(--surface);border-bottom:1px solid var(--line);padding:0 14px 0 0;gap:10px}
+.top{background:var(--surface);border-bottom:1px solid var(--line);padding:0 14px 0 0;gap:10px;position:relative;z-index:65}
 .top>.brand{display:flex;width:284px;justify-content:center;flex:none;gap:10px;font-size:21px;font-weight:750;letter-spacing:-.025em;color:var(--text);align-items:center}
 .app.no-side .top>.brand{width:auto;padding-left:6px}
 @media (max-width:1400px){.top>.brand{width:260px}}
@@ -1796,10 +1796,9 @@ aside.ed.ed-pulse{animation:pm-ed-pulse .9s ease-out}
 }
 @media (max-width:860px){
   #btn-home,#btn-lock-top{display:none!important}
-  body.pm-home-open .top .pac,
-  body.pm-home-open #btn-mob-pac-toggle,
   body.pm-home-open .mob-act-bar,
   body.pm-home-open .mob-rx-dock{display:none!important}
+  body.pm-home-open .app.mob-pac-open .home-view{top:92px}
   .mob-home-btn{
     height:42px;min-width:64px;padding:0 10px;display:inline-flex;flex-direction:row;align-items:center;justify-content:center;gap:4px;
     border-radius:999px;color:rgba(232,242,255,.82);font-size:11.8px;font-weight:650;transition:background .16s ease,color .16s ease,transform .12s ease;
@@ -1895,6 +1894,8 @@ aside.ed.ed-pulse{animation:pm-ed-pulse .9s ease-out}
     <symbol id="i-edit" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></symbol>
     <symbol id="i-sparkles" viewBox="0 0 24 24"><path d="M12 3l1.6 4.4L18 9l-4.4 1.6L12 15l-1.6-4.4L6 9l4.4-1.6Z"/><path d="M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9Z"/><path d="M5 16l.7 1.6L7.3 18l-1.6.7L5 20.3l-.7-1.6L2.7 18l1.6-.4Z"/></symbol>
     <symbol id="i-merge" viewBox="0 0 24 24"><path d="M5 6h4a4 4 0 0 1 4 4v2a4 4 0 0 0 4 4h2"/><path d="M5 18h4a4 4 0 0 0 4-4v-2a4 4 0 0 1 4-4h2"/><path d="m16 5 3 3-3 3"/><path d="m16 13 3 3-3 3"/></symbol>
+    <symbol id="i-layout" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></symbol>
+    <symbol id="i-grip" viewBox="0 0 24 24"><circle cx="9" cy="6" r="1.2" fill="currentColor" stroke="none"/><circle cx="15" cy="6" r="1.2" fill="currentColor" stroke="none"/><circle cx="9" cy="12" r="1.2" fill="currentColor" stroke="none"/><circle cx="15" cy="12" r="1.2" fill="currentColor" stroke="none"/><circle cx="9" cy="18" r="1.2" fill="currentColor" stroke="none"/><circle cx="15" cy="18" r="1.2" fill="currentColor" stroke="none"/></symbol>
   </defs>
 </svg>
 
@@ -1913,7 +1914,7 @@ aside.ed.ed-pulse{animation:pm-ed-pulse .9s ease-out}
         <circle cx="24" cy="20.2" r="5.6" fill="var(--surface)" stroke="url(#pm-pin-t)" stroke-width="2.2"/>
         <path d="M24 17.4v5.6M21.2 20.2h5.6" stroke="#0b6fc7" stroke-width="2.2" stroke-linecap="round"/>
       </svg>
-      <span class="brand-wrap"><span class="brand-name">Pin<b>Med</b></span><small class="brand-ver" id="brand-ver">v0.57 beta</small></span>
+      <span class="brand-wrap"><span class="brand-name">Pin<b>Med</b></span><small class="brand-ver" id="brand-ver">v0.58 beta</small></span>
     </div>
 
     <button type="button" class="mob-pac-toggle mob-only" id="btn-mob-pac-toggle" aria-expanded="false" title="Mostrar ou ocultar dados do paciente"><span id="mob-pac-toggle-lbl">Paciente ▾</span></button>
@@ -1998,6 +1999,7 @@ aside.ed.ed-pulse{animation:pm-ed-pulse .9s ease-out}
           <div class="alg-res" id="local-results" role="listbox" aria-label="Locais de atendimento"></div>
         </div>
         <button type="button" class="ib" id="btn-side" title="Recolher biblioteca (Ctrl+B)" aria-label="Recolher biblioteca" aria-expanded="true"><svg class="i" aria-hidden="true"><use href="#i-panel"/></svg></button>
+        <button type="button" class="ib btn-s7-tog" id="btn-modo-s7" title="Alternar Modo Unificado (2 colunas com abas)" aria-label="Alternar Modo Unificado" aria-pressed="false"><svg class="i" aria-hidden="true"><use href="#i-chev"/></svg></button>
       </div>
       <div class="side-h">
         <div class="search">
@@ -2098,6 +2100,7 @@ aside.ed.ed-pulse{animation:pm-ed-pulse .9s ease-out}
 <datalist id="dl-grupos"></datalist>
 <dialog class="dlg sm" id="dlg-ask" aria-labelledby="dlg-ask-t"></dialog>
 <dialog class="dlg" id="dlg-locais" aria-labelledby="dlg-locais-t"></dialog>
+<dialog class="dlg dlg-modelos-cfg" id="dlg-modelos-cfg" aria-labelledby="dlg-modelos-cfg-t"></dialog>
 <dialog class="dlg" id="dlg-presc" aria-labelledby="dlg-presc-t"></dialog>
 <dialog class="dlg" id="dlg-backup" aria-labelledby="dlg-backup-t"></dialog>
 <dialog class="dlg sm" id="dlg-ajuda" aria-labelledby="dlg-ajuda-t"></dialog>
@@ -4744,7 +4747,55 @@ const MODELOS_PADRAO = [
     { nome: 'Hidroxizina (Hixizine)', dose: '2 mg/mL xarope', via: 'oral', qtd: '1 frasco', posologia: 'Dar 0,25 mL/kg/dose (máx. 12,5 mL/dose; uso ≥ 6 meses) de 8/8h por 5 dias para controle da coceira.' },
     { nome: 'Dipirona', dose: '500 mg/mL solução oral (gotas)', via: 'oral', qtd: '1 frasco', posologia: 'Dar 1 gota a cada 2 kg (máx. 40 gotas/dose; contraindicado < 3 meses ou < 5 kg) de 6/6h se febre.' },
     { nome: 'Permanganato de potássio', dose: '100 mg comprimido para uso tópico', via: 'topico', qtd: '1 caixa', posologia: 'Diluir 1 comprimido em 4 L de água morna para banho rápido 1x ao dia.' }
-  ], 'PROIBIDO usar AAS (risco de Síndrome de Reye) e evitar Ibuprofeno (risco de infecção bacteriana secundária de pele). Manter unhas bem cortadas.')
+  ], 'PROIBIDO usar AAS (risco de Síndrome de Reye) e evitar Ibuprofeno (risco de infecção bacteriana secundária de pele). Manter unhas bem cortadas.'),
+  {
+    id: 'mod-at-comparecimento', grupo: 'Atestados e Declarações', titulo: 'Declaração de Comparecimento (Horário)', tipo: 'livre', tituloFolha: 'Declaração de Comparecimento',
+    texto: 'Declaro, para os devidos fins, que {paciente} esteve em atendimento médico nesta unidade ({local}) na data de {data}, no período das ____:____ às ____:____ horas, devendo retornar às suas atividades após o atendimento.'
+  },
+  {
+    id: 'mod-at-acompanhante', grupo: 'Atestados e Declarações', titulo: 'Declaração de Acompanhante', tipo: 'livre', tituloFolha: 'Declaração de Acompanhante',
+    texto: 'Declaro, para os devidos fins, que ________________________________________ (CPF/RG: ________________________) esteve nesta unidade ({local}) na data de {data}, das ____:____ às ____:____ horas, na qualidade de acompanhante do(a) paciente {paciente} durante atendimento médico.'
+  },
+  {
+    id: 'mod-at-aptidao-fisica', grupo: 'Atestados e Declarações', titulo: 'Atestado de Aptidão Física (Academia / Piscina)', tipo: 'livre', tituloFolha: 'Atestado de Aptidão Física',
+    texto: 'Atesto, para os devidos fins, que {paciente} foi submetido(a) a avaliação clínica na data de {data}, não apresentando, no momento do exame físico, contraindicações aparentes para a prática de atividades físicas recreativas e/ou aquáticas.'
+  },
+  {
+    id: 'mod-liv-laudo-inss', grupo: 'Laudos e Relatórios', titulo: 'Laudo Médico Pericial / Benefício (INSS)', tipo: 'livre', tituloFolha: 'Laudo Médico',
+    texto: 'Paciente: {paciente}\nData da avaliação: {data}\n\n1. HISTÓRICO CLÍNICO E EVOLUÇÃO:\nPaciente em acompanhamento médico devido a quadro de ________________________________________, com início dos sintomas há cerca de ____________.\n\n2. EXAME FÍSICO E EXAMES COMPLEMENTARES RELEVANTES:\n________________________________________________________________________________\n\n3. LIMITAÇÕES FUNCIONAIS ATUAIS E TRATAMENTO EM CURSO:\nApresenta limitação funcional para atividades laborais habituais que exijam ________________________. Em uso regular de tratamento medicamentoso e acompanhamento especializado.\n\n4. HIPÓTESE DIAGNÓSTICA (CID-10 — mediante autorização do paciente): ____________\n5. TEMPO ESTIMADO DE AFASTAMENTO / REAVALIAÇÃO: ______ dias.'
+  },
+  {
+    id: 'mod-liv-alta-hospitalar', grupo: 'Laudos e Relatórios', titulo: 'Relatório de Alta Hospitalar / Resumo Clínico', tipo: 'livre', tituloFolha: 'Relatório de Alta Médica',
+    texto: 'Paciente: {paciente}\nUnidade: {local} · Data da alta: {data}\n\n• MOTIVO DA INTERNAÇÃO / ADMISSÃO:\n________________________________________________________________________________\n\n• DIAGNÓSTICO PRINCIPAL E SECUNDÁRIOS:\n________________________________________________________________________________\n\n• RESUMO DA EVOLUÇÃO E PROCEDIMENTOS REALIZADOS:\n________________________________________________________________________________\n\n• EXAMES RELEVANTES:\n________________________________________________________________________________\n\n• CONDUTA NA ALTA E ORIENTAÇÕES DE RETORNO:\nSegue de alta em bom estado geral, afebril, hemodinamicamente estável, com receita médica orientativa em anexo. Orientado(a) retorno ambulatorial e procura imediata ao pronto atendimento em caso de sinais de alarme (febre persistente, dispneia, dor refratária ou piora clínica).'
+  },
+  {
+    id: 'mod-liv-recusa-atendimento', grupo: 'Atestados e Declarações', titulo: 'Termo de Recusa Terapêutica / Alta a Pedido', tipo: 'livre', tituloFolha: 'Termo de Esclarecimento e Recusa',
+    texto: 'Eu, {paciente} (ou responsável legal: ________________________________________, documento: ____________________), na data de {data}, declaro que fui devidamente esclarecido(a) pela equipe médica da unidade {local}, em linguagem clara e acessível, sobre meu quadro clínico, a indicação de ________________________________________ e os potenciais riscos decorrentes da não realização do atendimento/procedimento proposto (incluindo agravamento clínico).\n\nMesmo ciente dos riscos explicados, opto livre e espontaneamente por recusar a conduta indicada neste momento, sendo orientado(a) a retornar imediatamente à unidade de saúde a qualquer momento caso deseje retomar o atendimento ou apresente sinais de piora.\n\nAssinatura do paciente / responsável: ________________________________________\nTestemunha 1: ____________________________   Testemunha 2: ____________________________'
+  },
+  RX('mod-rx-uso-continuo-90d', 'Crônicos e Uso Contínuo', 'Receita de Uso Contínuo — HAS e DM2 (90 dias)', [
+    { nome: 'Losartana potássica', dose: '50 mg comprimido', via: 'oral', qtd: '180 comprimidos (uso contínuo — 90 dias)', posologia: 'Tomar 1 comprimido pela manhã e 1 comprimido à noite, todos os dias (uso contínuo).' },
+    { nome: 'Hidroclorotiazida', dose: '25 mg comprimido', via: 'oral', qtd: '90 comprimidos (uso contínuo — 90 dias)', posologia: 'Tomar 1 comprimido pela manhã, todos os dias (uso contínuo).' },
+    { nome: 'Cloridrato de metformina XR', dose: '500 mg comprimido de liberação prolongada', via: 'oral', qtd: '180 comprimidos (uso contínuo — 90 dias)', posologia: 'Tomar 2 comprimidos após o jantar, todos os dias (uso contínuo).' },
+    { nome: 'Sinvastatina', dose: '20 mg comprimido', via: 'oral', qtd: '90 comprimidos (uso contínuo — 90 dias)', posologia: 'Tomar 1 comprimido à noite, todos os dias (uso contínuo).' }
+  ], 'Receita para tratamento de uso contínuo (validade para dispensação por até 90 dias conforme protocolo vigente). Manter dieta com redução de sódio e açúcares, hidratação adequada e aferição periódica de PA e glicemia.'),
+  {
+    id: 'mod-liv-cuidados-curativo', grupo: 'Orientações ao Paciente', titulo: 'Orientações de Curativo e Cuidados Pós-Operatórios', tipo: 'livre', tituloFolha: 'Orientações de Cuidados com a Ferida / Curativo',
+    texto: 'Paciente: {paciente} · Data: {data}\n\n1. HIGIENE DAS MÃOS: Lave bem as mãos com água e sabão antes e após manipular o curativo.\n2. LIMPEZA DIÁRIA: Lave suavemente a região com água corrente limpa e sabonete neutro durante o banho (ou soro fisiológico 0,9%), sem esfregar.\n3. SECAGEM: Seque delicadamente com gaze limpa ou toalha exclusiva limpa, sem friccionar.\n4. COBERTURA: Ocluir com gaze estéril e micropore nas primeiras 24–48h ou conforme orientação específica da equipe.\n5. REMOÇÃO DE PONTOS / REAVALIAÇÃO: Retornar em ______ dias na unidade de saúde.\n\n⚠️ SINAIS DE ALARME (procurar avaliação médica imediata): vermelhidão progressiva, calor local intenso, saída de secreção purulenta, abertura dos pontos, sangramento ativo ou febre (≥ 37,8 °C).'
+  },
+  {
+    id: 'mod-liv-hidratacao-alarme', grupo: 'Orientações ao Paciente', titulo: 'Plano de Hidratação Oral e Sinais de Alarme (Dengue / GECA)', tipo: 'livre', tituloFolha: 'Plano de Hidratação Oral e Sinais de Alarme',
+    texto: 'Paciente: {paciente} · Data: {data}\n\n• META DE HIDRATAÇÃO ORAL DIÁRIA (60 mL/kg/dia em adultos): ingerir aproximadamente ______ Litros de líquidos ao longo do dia.\n  – 1/3 do volume com Soro de Reidratação Oral (SRO).\n  – 2/3 do volume com água, água de coco, sucos naturais claros, chás ou sopas leves.\n• EVITAR AUTOMEDICAÇÃO: NÃO utilizar Ácido Acetilsalicílico (AAS) nem anti-inflamatórios (Ibuprofeno, Diclofenaco, Nimesulida, Cetoprofeno) em suspeita de Dengue.\n\n🚨 SINAIS DE ALARME — PROCURAR PRONTO ATENDIMENTO IMEDIATAMENTE SE APRESENTAR:\n• Dor abdominal intensa e contínua;\n• Vômitos persistentes que impeçam a hidratação oral;\n• Tontura ao levantar, sensação de desmaio ou prostração intensa;\n• Sangramento em gengivas, nariz, urina ou fezes escurecidas;\n• Diminuição importante do volume urinário.'
+  },
+  {
+    id: 'mod-ex-checkup-adulto', grupo: 'Exames Laboratoriais', titulo: 'Check-up Laboratorial Completo (Adulto / Risco Cardiovascular)', tipo: 'exame', imagem: false,
+    exames: ['Hemograma completo', 'Glicemia de jejum', 'Hemoglobina glicada (HbA1c)', 'Colesterol total e frações (HDL, LDL, VLDL)', 'Triglicerídeos', 'Creatinina sérica', 'Ureia', 'Ácido úrico', 'TGO (AST) e TGP (ALT)', 'TSH e T4 Livre', '25-OH Vitamina D', 'Vitamina B12 e Ferritina', 'EAS (Elementos Anormais e Sedimento — Urina tipo I)'],
+    indicacao: 'Avaliação clínica periódica e estratificação metabólica/cardiovascular.', cid: 'Z00.0'
+  },
+  {
+    id: 'mod-ex-ist-sorologias', grupo: 'Exames Laboratoriais', titulo: 'Rastreamento de ISTs / Sorologias Completas', tipo: 'exame', imagem: false,
+    exames: ['Anti-HIV 1 e 2 (4ª geração)', 'VDRL quantitativo (Sífilis)', 'HBsAg (Hepatite B)', 'Anti-HBc total e Anti-HBs', 'Anti-HCV (Hepatite C)'],
+    indicacao: 'Rastreamento sorológico de infecções sexualmente transmissíveis.', cid: 'Z11.3'
+  }
 ].map(normDoc);
 
 const LOCAIS_PADRAO = [
@@ -4805,7 +4856,7 @@ const LOCAIS_PADRAO = [
 ];
 
 /* ---------- Armazenamento ---------- */
-const STORE = 'pinmed_v15', OLD_STORE = 'pinmed_v14', SEED = 21;
+const STORE = 'pinmed_v15', OLD_STORE = 'pinmed_v14', SEED = 22;
 const RE_SAFE_LOGO = /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/;
 const safeLogo = v => (typeof v === 'string' && RE_SAFE_LOGO.test(v.trim())) ? v.trim() : '';
 const RECOVERABLE_IDS = new Set([
@@ -4918,7 +4969,7 @@ function hydrate(o = {}) {
     recMeds: Array.isArray(o.recMeds) ? o.recMeds.map(String) : [],
     localAtivoId: locais.some(l => l.id === o.localAtivoId) ? o.localAtivoId : locais[0].id,
     prescritor: { nome: limparPonto(p.nome), crm: limparPonto(p.crm), esp: String(p.esp || p.especialidade || ''), endereco: String(p.endereco || ''), telefone: String(p.telefone || ''), cidade: String(p.cidade || '') },
-    prefs: { tema: prefs.tema || (o.darkMode ? 'escuro' : 'auto'), zoom: +prefs.zoom || 0, zoomMode: prefs.zoomMode === 'page' ? 'page' : 'width', paperDim: !!prefs.paperDim, semBiblioteca: !!prefs.semBiblioteca, abertos: Array.isArray(prefs.abertos) ? prefs.abertos.map(String) : [], secFechadas: Array.isArray(prefs.secFechadas) ? prefs.secFechadas.map(String) : null },
+    prefs: { tema: prefs.tema || (o.darkMode ? 'escuro' : 'auto'), zoom: +prefs.zoom || 0, zoomMode: prefs.zoomMode === 'page' ? 'page' : 'width', paperDim: !!prefs.paperDim, semBiblioteca: !!prefs.semBiblioteca, modoEstilo7: !!prefs.modoEstilo7, estiloFolha: ['padrao', 'institucional', 'suico', 'hospitalar'].includes(prefs.estiloFolha) ? prefs.estiloFolha : 'padrao', blocosFolha: Array.isArray(prefs.blocosFolha) ? prefs.blocosFolha : null, abertos: Array.isArray(prefs.abertos) ? prefs.abertos.map(String) : [], secFechadas: Array.isArray(prefs.secFechadas) ? prefs.secFechadas.map(String) : null },
     ultimoBackup: o.ultimoBackup || null, alteradoEm: o.alteradoEm || null
   };
 }
@@ -6826,6 +6877,27 @@ function setAlergiasLista(arr) {
   const inp = $('#p-alergias'); if (inp) inp.value = S.paciente.alergias;
   renderTopAlg();
   renderSide(); renderAlerts(); renderPreview();
+  seguro(renderEditor);
+  if (limpo.length) {
+    const conflitos = new Set();
+    const cruzados = new Set();
+    const docsChecar = [];
+    const dAtivo = draft();
+    if (dAtivo?.doc) docsChecar.push(dAtivo.doc);
+    S.fila.forEach(k => { const df = docDe(k); if (df && df !== dAtivo?.doc) docsChecar.push(df); });
+    docsChecar.forEach(dc => {
+      itensAlergicos(dc).forEach(it => conflitos.add(it.nome));
+      alergiaCruzada(dc).forEach(it => cruzados.add(it.nome));
+      exameComContrasteAlergico(dc).forEach(ex => conflitos.add(ex));
+    });
+    if (conflitos.size) {
+      toast(`⚠️ Alergia detectada na prescrição aberta: ${[...conflitos].join(', ')}! Revise o documento.`, 'err');
+      $('#ed-body')?.scrollTo({ top: 0, behavior: 'smooth' });
+    } else if (cruzados.size) {
+      toast(`⚠️ Atenção à reatividade cruzada na prescrição: ${[...cruzados].join(', ')}.`, 'warn');
+      $('#ed-body')?.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  }
   changed();
 }
 function renderTopAlg() {
@@ -7708,6 +7780,7 @@ function statusOfflineTxt() {
 }
 function menuCfg(anchor) {
   const itens = [
+    { icon: 'layout', label: 'Modelos de receituário e blocos', run: () => window.abrirModelosCfg?.() },
     { icon: 'building', label: 'Locais e cabeçalhos', run: abrirLocais },
     { icon: 'doctor', label: 'Dados do prescritor', run: abrirPresc, dot: false },
     { icon: 'db', label: 'Backup e restauração', run: abrirBackup, dot: backupPendente() },
@@ -7756,7 +7829,7 @@ function iniciarTutorial() {
     { sel: '#tab-meds', mob: 'side', deskOnly: true, titulo: 'Receita Simples + Controle Especial (Barra de Vidro)', texto: 'Ao selecionar medicações de níveis diferentes (Receita Simples e Controle Especial/Antibiótico), surge a barra flutuante de vidro embaixo para alternar entre elas, clicar em Juntar (unificando em receita dupla com a controlada como item 1) ou passar o mouse sobre o número para remover (×) e voltar à receita anterior. Ao enviar para a Fila, ela sai da barra.' },
     { sel: '#tab-texto', mob: 'side', titulo: 'Texto rápido (evolução → documento)', texto: 'Para documentos extensos como Hemocomponentes, Encaminhamento, APAC e Risco Cirúrgico, esta aba abre sozinha: cole a evolução e clique em Preencher.' },
     { sel: 'aside.ed', selMob: '.mob-tab[data-mob="ed"]', mob: 'ed', titulo: 'Editor sanfonado e exclusão rápida', texto: isMobInit
-      ? 'Os medicamentos e orientações abrem recolhidos para manter a tela limpa — toque em qualquer item para expandir e editar. Formatação POC e Formato de impressão ficam no rodapé.'
+      ? `Os medicamentos e orientações abrem recolhidos para manter a tela limpa — toque em qualquer item para expandir e editar.${localEhPoc() ? ' Formatação POC e ' : ' '}Formato de impressão ficam no rodapé.`
       : 'Os medicamentos e orientações abrem recolhidos para manter a tela limpa — clique no item para expandir e editar, ou passe o mouse sobre o número da medicação para exibir o × e excluir sem abrir.' },
     { sel: '.pv-zoom-float', selMob: '.mob-tab[data-mob="center"]', mob: 'center', titulo: 'Prévia fiel da folha A4 e Zoom', texto: 'A coluna central exibe a folha A4 sem distrações, com o controle de zoom e tela cheia flutuando no canto inferior direito.' },
     { sel: '#btn-print', mob: 'center', titulo: 'Fila e impressão otimizada', texto: 'Adicione vários documentos da consulta à fila e clique em Imprimir — ao entrar na fila, a receita sai da barra inferior e fica pronta para impressão 2-por-folha e conferência clínica final.' },
@@ -12543,12 +12616,17 @@ window._pinmedBoot = function boot() {
     </div>`;
   }
 
+  let _homeExitTimer = 0;
   function mostrarInicio() {
     if (!homeEl) return;
+    clearTimeout(_homeExitTimer);
     homeAberta = true;
     document.body.classList.add('pm-home-open');
     renderInicio();
-    homeEl.classList.remove('hidden');
+    homeEl.style.transform = '';
+    homeEl.style.opacity = '';
+    homeEl.classList.remove('hidden', 'pm-home-leaving');
+    homeEl.classList.add('pm-home-entering');
     document.getElementById('btn-home')?.classList.add('on');
     document.getElementById('btn-home')?.setAttribute('aria-pressed', 'true');
   }
@@ -12557,11 +12635,74 @@ window._pinmedBoot = function boot() {
     if (!homeEl || !homeAberta) return;
     homeAberta = false;
     document.body.classList.remove('pm-home-open');
-    homeEl.classList.add('hidden');
     document.getElementById('btn-home')?.classList.remove('on');
     document.getElementById('btn-home')?.setAttribute('aria-pressed', 'false');
-    if (typeof applyZoom === 'function') setTimeout(applyZoom, 30);
+    const appNode = document.getElementById('app');
+    if (appNode) {
+      appNode.classList.remove('ws-slide-in');
+      void appNode.offsetWidth;
+      appNode.classList.add('ws-slide-in');
+      setTimeout(() => appNode.classList.remove('ws-slide-in'), 320);
+    }
+    homeEl.style.transform = '';
+    homeEl.style.opacity = '';
+    homeEl.classList.remove('pm-home-entering', 'dragging');
+    homeEl.classList.add('pm-home-leaving');
+    clearTimeout(_homeExitTimer);
+    _homeExitTimer = setTimeout(() => {
+      if (!homeAberta) {
+        homeEl.classList.add('hidden');
+        homeEl.classList.remove('pm-home-leaving');
+      }
+    }, 240);
+    if (typeof applyZoom === 'function') setTimeout(applyZoom, 35);
   }
+
+  // Carrossel horizontal no celular a partir da Página Inicial (arrastar p/ esquerda -> Modelos)
+  let _hmSx = 0, _hmSy = 0, _hmDrag = false, _hmLocked = false;
+  homeEl?.addEventListener('touchstart', e => {
+    if (window.innerWidth > 860 || e.touches.length !== 1) return;
+    if (e.target.closest('input, textarea, select')) return;
+    _hmSx = e.touches[0].clientX;
+    _hmSy = e.touches[0].clientY;
+    _hmDrag = true;
+    _hmLocked = false;
+  }, { passive: true });
+  homeEl?.addEventListener('touchmove', e => {
+    if (!_hmDrag || window.innerWidth > 860) return;
+    const dx = e.touches[0].clientX - _hmSx;
+    const dy = e.touches[0].clientY - _hmSy;
+    if (!_hmLocked) {
+      if (Math.abs(dx) < 14 && Math.abs(dy) < 14) return;
+      if (dx >= 0 || Math.abs(dy) > Math.abs(dx) * 0.95) { _hmDrag = false; return; }
+      _hmLocked = true;
+      _cancelHomeHold();
+      homeEl.classList.add('dragging');
+    }
+    const nx = Math.min(0, dx);
+    homeEl.style.transform = `translate3d(${nx}px,0,0)`;
+    homeEl.style.opacity = String(Math.max(0.35, 1 + nx / (window.innerWidth * 1.15)));
+  }, { passive: true });
+  const _endHmSwipe = e => {
+    if (!_hmDrag) return;
+    _hmDrag = false;
+    homeEl.classList.remove('dragging');
+    if (!_hmLocked || window.innerWidth > 860) {
+      homeEl.style.transform = '';
+      homeEl.style.opacity = '';
+      return;
+    }
+    const dx = (e.changedTouches?.[0]?.clientX ?? _hmSx) - _hmSx;
+    if (dx < -55) {
+      if (typeof setMobTab === 'function') setMobTab('side');
+      else fecharInicio();
+    } else {
+      homeEl.style.transform = '';
+      homeEl.style.opacity = '';
+    }
+  };
+  homeEl?.addEventListener('touchend', _endHmSwipe, { passive: true });
+  homeEl?.addEventListener('touchcancel', _endHmSwipe, { passive: true });
 
   window.mostrarInicio = mostrarInicio;
   window.fecharInicio = fecharInicio;
@@ -12711,6 +12852,1066 @@ window._pinmedBoot = function boot() {
       else if (k === 'l') { e.preventDefault(); window.bloquearPinMed?.(); }
     }
   });
+})();
+</script>
+
+<script>
+/* =============================================================================
+   ESTÚDIO PINMED v0.58:
+   1. Parte 1 Opção C (Cabeçalho Azul Profundo + Painéis Flutuantes + Mesa Pontilhada)
+   2. Parte 2 Opção B (Transição Horizontal Deslizante Início <-> Colunas)
+   3. Parte 3 Modo Estilo 7 (2 Colunas Unificadas com Seta Rotativa)
+   4. Modelos Minimalistas em Configurações + Construtor de Blocos Móveis
+   ============================================================================= */
+(function () {
+  const st = document.createElement('style');
+  st.id = 'pm-v58-studio';
+  st.textContent = `
+    /* --- Transição Horizontal (Parte 2 · Opção B) --- */
+    @keyframes pm-home-slide-in {
+      from { opacity: 0; transform: translate3d(-36px, 0, 0); }
+      to   { opacity: 1; transform: translate3d(0, 0, 0); }
+    }
+    @keyframes pm-home-slide-out {
+      from { opacity: 1; transform: translate3d(0, 0, 0); }
+      to   { opacity: 0; transform: translate3d(-36px, 0, 0); }
+    }
+    @keyframes pm-ws-slide-in {
+      from { opacity: 0.25; transform: translate3d(28px, 0, 0); }
+      to   { opacity: 1; transform: translate3d(0, 0, 0); }
+    }
+    .home-view { animation: none; }
+    .home-view.pm-home-entering { animation: pm-home-slide-in .25s cubic-bezier(.22, 1, .36, 1) both; }
+    .home-view.pm-home-leaving  { animation: pm-home-slide-out .22s cubic-bezier(.22, 1, .36, 1) both; pointer-events: none; }
+    .home-view.dragging { animation: none !important; transition: none !important; }
+    @media (min-width: 861px) {
+      .app.ws-slide-in > .main > .side,
+      .app.ws-slide-in > .main > .center,
+      .app.ws-slide-in > .main > .ed {
+        animation: pm-ws-slide-in .26s cubic-bezier(.22, 1, .36, 1) both;
+      }
+    }
+
+    /* --- Parte 1 · Opção C: Cabeçalho Azul Profundo unificado com a Home --- */
+    .top {
+      background: linear-gradient(125deg, #050f1e 0%, #0a1f3d 48%, #0048c4 100%) !important;
+      border-bottom: 1px solid rgba(120, 169, 255, .24) !important;
+      box-shadow: 0 10px 28px -12px rgba(5, 15, 30, .55) !important;
+      color: #ffffff;
+    }
+    .top > .brand,
+    .top > .brand .brand-name { color: #ffffff !important; }
+    .top > .brand .brand-name b { color: #8ec0ff !important; }
+    .top > .brand .brand-ver { color: rgba(216, 233, 255, .68) !important; opacity: .85 !important; }
+    .top .pf {
+      background: rgba(255, 255, 255, .11) !important;
+      border: 1px solid rgba(255, 255, 255, .22) !important;
+      color: #ffffff !important;
+      backdrop-filter: blur(8px);
+    }
+    .top .pf:hover { border-color: rgba(255, 255, 255, .38) !important; background: rgba(255, 255, 255, .15) !important; }
+    .top .pf:focus-within { background: rgba(255, 255, 255, .18) !important; border-color: #93c5fd !important; box-shadow: 0 0 0 3px rgba(147, 197, 253, .26) !important; }
+    .top .pf input { color: #ffffff !important; color-scheme: dark; }
+    .top .pf input::placeholder { color: rgba(216, 233, 255, .72) !important; }
+    .top .pf-btn .pf-v { color: #ffffff !important; }
+    .top .pf-btn .pf-v.ph { color: rgba(216, 233, 255, .75) !important; }
+    .top .pf-alg-btn.has-val { background: rgba(225, 29, 72, .32) !important; border-color: rgba(254, 202, 202, .62) !important; }
+    .top .pf-alg-btn.has-val .pf-v { color: #ffe4e6 !important; }
+    .top .pf-cond-btn.has-val { background: rgba(59, 130, 246, .30) !important; border-color: rgba(191, 219, 254, .58) !important; }
+    .top .pf-cond-btn.has-val .pf-v { color: #e0f2fe !important; }
+    .top .pf-cond-btn.has-gest { background: rgba(219, 39, 119, .34) !important; border-color: rgba(251, 207, 232, .62) !important; }
+    .top .pf-cond-btn.has-gest .pf-v { color: #fce7f3 !important; }
+    .top > .ib,
+    .top > .pac > .ib,
+    .top .top-r > .ib {
+      color: #eef5ff !important;
+      background: rgba(255, 255, 255, .10) !important;
+      border: 1px solid rgba(255, 255, 255, .18) !important;
+    }
+    .top > .ib:hover:not(:disabled),
+    .top > .pac > .ib:hover:not(:disabled),
+    .top .top-r > .ib:hover:not(:disabled),
+    .top .top-r > .ib.on {
+      background: rgba(255, 255, 255, .20) !important;
+      border-color: rgba(255, 255, 255, .34) !important;
+      color: #ffffff !important;
+    }
+    .top .vsep { background: rgba(255, 255, 255, .20) !important; }
+    .top #btn-fila {
+      background: rgba(255, 255, 255, .11) !important;
+      border: 1px solid rgba(255, 255, 255, .24) !important;
+      color: #ffffff !important;
+      box-shadow: none !important;
+    }
+    .top #btn-fila:hover { background: rgba(255, 255, 255, .19) !important; }
+    .top #btn-fila .count { background: rgba(255, 255, 255, .22) !important; color: #ffffff !important; }
+    .top #btn-print {
+      background: #ffffff !important;
+      color: #061830 !important;
+      border: 1px solid #ffffff !important;
+      font-weight: 700 !important;
+      box-shadow: 0 8px 22px -6px rgba(0, 0, 0, .42) !important;
+    }
+    .top #btn-print svg.i { color: #0062fe !important; }
+    .top #btn-print:hover { background: #f0f7ff !important; }
+    .top .mob-pac-toggle,
+    .top .mob-pill-btn {
+      background: rgba(255, 255, 255, .13) !important;
+      border-color: rgba(255, 255, 255, .24) !important;
+      color: #ffffff !important;
+    }
+    /* Garante contraste normal dentro dos popovers abertos no cabeçalho */
+    .top .top-pop {
+      color: var(--text) !important;
+      background: var(--surface) !important;
+    }
+    .top .top-pop .in,
+    .top .top-pop input,
+    .top .top-pop select {
+      color: var(--text) !important;
+      background: var(--surface) !important;
+      border-color: var(--line-strong) !important;
+      color-scheme: normal;
+    }
+    html[data-theme=dark] .top .top-pop .in,
+    html[data-theme=dark] .top .top-pop input,
+    html[data-theme=dark] .top .top-pop select { color-scheme: dark; }
+
+    /* --- Painéis Flutuantes sobre Mesa Pontilhada no Desktop --- */
+    @media (min-width: 861px) {
+      .app {
+        background:
+          radial-gradient(960px 420px at 8% -10%, rgba(0, 98, 254, .08), transparent 62%),
+          radial-gradient(760px 380px at 94% 2%, rgba(14, 122, 70, .05), transparent 58%),
+          radial-gradient(rgba(11, 22, 38, .065) 1px, transparent 1px),
+          var(--bg) !important;
+        background-size: auto, auto, 20px 20px, auto !important;
+        padding: 0 12px 12px;
+        column-gap: 12px;
+        row-gap: 12px;
+        grid-template-rows: 54px minmax(0, 1fr) !important;
+      }
+      html[data-theme=dark] .app {
+        background:
+          radial-gradient(980px 440px at 8% -10%, rgba(69, 137, 255, .16), transparent 62%),
+          radial-gradient(760px 380px at 94% 2%, rgba(61, 219, 217, .07), transparent 58%),
+          radial-gradient(rgba(148, 184, 228, .075) 1px, transparent 1px),
+          var(--bg) !important;
+        background-size: auto, auto, 20px 20px, auto !important;
+      }
+      .app > .top { margin: 0 -12px; }
+      .center { background: transparent !important; }
+      .center .pv-scroll { background: transparent !important; }
+      .center .doc-toolbar {
+        margin: 0 8px;
+        border-radius: 14px;
+        border: 1px solid var(--line-strong);
+        box-shadow: var(--sh-card);
+      }
+      html:not([data-theme=dark]) .side {
+        --bg: #ffffff; --surface: #ffffff; --surface-2: #f6f9fd; --surface-3: #edf3fa;
+        --line: #e2e9f2; --line-strong: #cbd6e4;
+        --text: #0b1626; --text-2: #3d4f66; --text-3: #64778f;
+        --brand: #0062fe; --brand-soft: #edf4ff; --brand-line: #b5d1ff;
+        background: rgba(255, 255, 255, .96) !important;
+        color: #0b1626 !important;
+        border: 1px solid #d5e0ee !important;
+        border-radius: 18px;
+        box-shadow: 0 16px 38px -20px rgba(10, 28, 56, .22), 0 1px 2px rgba(10, 28, 56, .04);
+      }
+      html:not([data-theme=dark]) .ed {
+        background: rgba(255, 255, 255, .96) !important;
+        border: 1px solid #d5e0ee !important;
+        border-radius: 18px;
+        box-shadow: 0 16px 38px -20px rgba(10, 28, 56, .22), 0 1px 2px rgba(10, 28, 56, .04);
+        overflow: hidden;
+      }
+      html[data-theme=dark] .side,
+      html[data-theme=dark] .ed {
+        background: rgba(13, 21, 35, .94) !important;
+        border: 1px solid rgba(148, 184, 228, .15) !important;
+        border-radius: 18px;
+        box-shadow: 0 22px 46px -20px rgba(0, 0, 0, .72), inset 0 1px 0 rgba(255, 255, 255, .04);
+        overflow: hidden;
+      }
+    }
+
+    /* --- Carrossel Mobile: rolagem suave se tela estreita --- */
+    @media (max-width: 860px) {
+      .mob-nav {
+        overflow-x: auto;
+        scrollbar-width: none;
+        -webkit-overflow-scrolling: touch;
+        justify-content: flex-start;
+      }
+      .mob-nav::-webkit-scrollbar { display: none; }
+      .btn-s7-tog, .s7-top-bar, .s7-quick-box { display: none !important; }
+    }
+
+    /* --- Parte 3 · Modo Estilo 7 (Painel Unificado 2 Colunas + Seta Rotativa) --- */
+    .btn-s7-tog svg.i {
+      transition: transform .24s cubic-bezier(.22, 1, .36, 1);
+    }
+    .app.modo-s7 .btn-s7-tog svg.i,
+    .s7-top-bar .btn-s7-back svg.i {
+      transform: rotate(180deg);
+    }
+    .btn-s7-tog:hover {
+      background: var(--brand-soft) !important;
+      color: var(--brand) !important;
+    }
+    .s7-top-bar, .s7-quick-box { display: none; }
+
+    @media (min-width: 861px) {
+      .app.modo-s7 {
+        grid-template-columns: minmax(430px, 1.04fr) minmax(0, 0.96fr) !important;
+        grid-template-areas: "top top" "s7left center" !important;
+      }
+      .app.modo-s7 .s7-top-bar {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        padding: 10px 12px;
+        border-bottom: 1px solid var(--line);
+        background: var(--surface-2);
+        flex: none;
+      }
+      .s7-tabs {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        flex: 1;
+        min-width: 0;
+      }
+      .s7-tab {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        height: 32px;
+        padding: 0 11px;
+        border-radius: 9px;
+        font-family: var(--font-display);
+        font-size: 12.2px;
+        font-weight: 650;
+        color: var(--text-2);
+        white-space: nowrap;
+        transition: background .15s, color .15s, border-color .15s;
+        border: 1px solid transparent;
+      }
+      .s7-tab svg.i { width: 14px; height: 14px; }
+      .s7-tab:hover { background: var(--surface-3); color: var(--text); }
+      .s7-tab.on {
+        background: var(--brand-soft);
+        color: var(--brand);
+        border-color: var(--brand-line);
+      }
+      .s7-top-acts { display: flex; align-items: center; gap: 4px; margin-left: auto; }
+      .s7-top-acts .btn-s7-back {
+        background: var(--brand-soft);
+        color: var(--brand);
+        border: 1px solid var(--brand-line);
+      }
+      .app.modo-s7[data-s7="ed"] .ed { grid-area: s7left !important; display: flex !important; }
+      .app.modo-s7[data-s7="ed"] .side { display: none !important; }
+      .app.modo-s7[data-s7="side"] .side { grid-area: s7left !important; display: flex !important; }
+      .app.modo-s7[data-s7="side"] .ed { display: none !important; }
+      .app.modo-s7 .side .side-local { padding-top: 8px; }
+      .app.modo-s7 .side #btn-modo-s7,
+      .app.modo-s7 .side #btn-side { display: none; }
+      .app.modo-s7 .side .side-filters .seg { display: none; }
+
+      /* Busca rápida inline no topo do Editor no Modo Estilo 7 */
+      .app.modo-s7[data-s7="ed"] .s7-quick-box {
+        display: block;
+        position: relative;
+        padding: 10px 14px 6px;
+        border-bottom: 1px solid var(--line);
+        background: var(--surface);
+      }
+      .s7-q-in {
+        display: flex; align-items: center; gap: 8px; height: 36px;
+        padding: 0 11px; border-radius: 10px;
+        border: 1px solid var(--brand-line); background: var(--surface-2);
+      }
+      .s7-q-in svg.i { width: 15px; height: 15px; color: var(--brand); flex: none; }
+      .s7-q-in input {
+        flex: 1; border: 0; outline: 0; background: transparent;
+        font-size: 12.6px; color: var(--text); min-width: 0;
+      }
+      .s7-q-drop {
+        position: absolute; left: 14px; right: 14px; top: calc(100% + 2px);
+        z-index: 50; max-height: 260px; overflow-y: auto;
+        background: var(--surface); border: 1px solid var(--line-strong);
+        border-radius: 12px; box-shadow: var(--sh-2); padding: 5px;
+        display: flex; flex-direction: column; gap: 2px;
+      }
+      .s7-q-it {
+        display: flex; align-items: center; justify-content: space-between; gap: 8px;
+        padding: 7px 10px; border-radius: 8px; text-align: left; font-size: 12.4px;
+        color: var(--text);
+      }
+      .s7-q-it:hover { background: var(--brand-soft); }
+      .s7-q-it small { color: var(--text-3); font-size: 11px; }
+    }
+
+    /* --- Modal Configurações: Modelos de Receituário + Construtor de Blocos --- */
+    dialog.dlg-modelos-cfg { width: min(1040px, calc(100vw - 24px)); max-height: min(88dvh, 820px); }
+    .mcfg-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(320px, 0.95fr);
+      gap: 20px;
+      align-items: start;
+    }
+    @media (max-width: 820px) {
+      .mcfg-grid { grid-template-columns: 1fr; }
+    }
+    .mcfg-styles {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 9px;
+    }
+    @media (max-width: 520px) {
+      .mcfg-styles { grid-template-columns: 1fr; }
+    }
+    .mcfg-card {
+      text-align: left; padding: 11px 13px; border-radius: 12px;
+      border: 1.5px solid var(--line-strong); background: var(--surface);
+      transition: border-color .15s, background .15s, box-shadow .15s;
+      display: flex; flex-direction: column; gap: 3px; cursor: pointer;
+    }
+    .mcfg-card:hover { border-color: var(--brand-line); background: var(--surface-2); }
+    .mcfg-card.on {
+      border-color: var(--brand);
+      background: var(--brand-soft);
+      box-shadow: 0 0 0 2px color-mix(in srgb, var(--brand) 18%, transparent);
+    }
+    .mcfg-card b { font-family: var(--font-display); font-size: 13px; color: var(--text); display: flex; align-items: center; justify-content: space-between; }
+    .mcfg-card small { font-size: 11.4px; color: var(--text-3); line-height: 1.35; }
+    .mcfg-blks { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+    .mcfg-blk {
+      display: flex; align-items: center; gap: 9px; padding: 8px 10px;
+      border-radius: 10px; border: 1px solid var(--line-strong);
+      background: var(--surface); user-select: none;
+      transition: border-color .14s, background .14s, opacity .14s;
+    }
+    .mcfg-blk[draggable="true"] { cursor: grab; }
+    .mcfg-blk.dragging { opacity: .45; border-style: dashed; }
+    .mcfg-blk.drag-over { border-color: var(--brand); background: var(--brand-soft); }
+    .mcfg-blk.off { opacity: .55; background: var(--surface-2); }
+    .mcfg-grip { color: var(--text-3); display: grid; place-items: center; flex: none; }
+    .mcfg-grip svg.i { width: 15px; height: 15px; }
+    .mcfg-blk-tx { flex: 1; min-width: 0; }
+    .mcfg-blk-tx b { display: block; font-size: 12.5px; font-weight: 620; color: var(--text); }
+    .mcfg-blk-tx small { display: block; font-size: 11px; color: var(--text-3); }
+    .mcfg-blk-acts { display: flex; align-items: center; gap: 3px; flex: none; }
+    .mcfg-pv-wrap {
+      background: var(--surface-2); border: 1px solid var(--line);
+      border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 10px;
+      position: sticky; top: 0;
+    }
+    .mcfg-pv-stage {
+      height: 440px; overflow: auto; display: flex; justify-content: center; align-items: flex-start;
+      padding: 10px; border-radius: 10px;
+      background: radial-gradient(rgba(11, 22, 38, .08) 1px, transparent 1px), var(--canvas);
+      background-size: 16px 16px, auto;
+    }
+    .mcfg-pv-scale {
+      width: 210mm; min-height: 297mm; background: #fff; color: #000;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, .22);
+      transform: scale(0.46); transform-origin: top center;
+      margin-bottom: -158mm; pointer-events: none;
+    }
+
+    /* --- Estilos Minimalistas Profissionais da Folha (Impressão & Prévia) --- */
+    .pm-mod-sheet {
+      display: flex; flex-direction: column; height: 100%; min-height: 273mm;
+      color: #111827; background: #fff; box-sizing: border-box;
+      font-family: "Inter", "Segoe UI", Arial, sans-serif;
+    }
+    .half .pm-mod-sheet { min-height: 0; height: 100%; font-size: 8.8pt; }
+    .pm-mod-sheet .sh-head, .pm-mod-sheet .banner { margin-bottom: 4mm; }
+    .half .pm-mod-sheet .sh-head, .half .pm-mod-sheet .banner { margin-bottom: 2.5mm; }
+
+    /* Estilo 1: Clínico Institucional */
+    .pm-st-inst .pm-b-tipo {
+      display: flex; justify-content: space-between; align-items: flex-end;
+      border-bottom: 1.3pt solid #111827; padding-bottom: 2mm; margin-bottom: 3.5mm;
+    }
+    .pm-st-inst .pm-kicker { font-size: 7.2pt; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: #64748b; margin-bottom: 0.6mm; }
+    .pm-st-inst .pm-tt-main { font-family: "Instrument Sans", "Inter", sans-serif; font-size: 15pt; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: #111827; line-height: 1.05; }
+    .half .pm-st-inst .pm-tt-main { font-size: 11.5pt; }
+    .pm-st-inst .pm-dt-top { font-size: 9pt; font-weight: 600; color: #475569; }
+    .pm-st-inst .pm-b-pac {
+      padding-bottom: 2.8mm; margin-bottom: 4mm; border-bottom: 0.6pt solid #cbd5e1;
+    }
+    .pm-st-inst .pm-pac-lbl { display: block; font-size: 7pt; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: #64748b; margin-bottom: 0.6mm; }
+    .pm-st-inst .pm-pac-nm { font-family: "Instrument Sans", "Inter", sans-serif; font-size: 12.2pt; font-weight: 700; color: #0f172a; }
+    .half .pm-st-inst .pm-pac-nm { font-size: 10pt; }
+
+    /* Estilo 2: Suíço Tabular */
+    .pm-st-suico .pm-b-tipo {
+      display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 3mm;
+    }
+    .pm-st-suico .pm-tt-main { font-family: "Instrument Sans", "Inter", sans-serif; font-size: 15pt; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #111827; }
+    .half .pm-st-suico .pm-tt-main { font-size: 11.5pt; }
+    .pm-st-suico .pm-dt-top { font-size: 8.8pt; font-weight: 600; color: #64748b; }
+    .pm-st-suico .pm-b-pac {
+      border-top: 1.2pt solid #111827; border-bottom: 0.6pt solid #cbd5e1;
+      padding: 2.5mm 0; margin-bottom: 4mm;
+    }
+    .pm-st-suico .pm-pac-lbl { display: block; font-size: 6.8pt; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: #64748b; margin-bottom: 0.5mm; }
+    .pm-st-suico .pm-pac-nm { font-family: "Instrument Sans", "Inter", sans-serif; font-size: 12pt; font-weight: 700; color: #0f172a; }
+    .pm-suico-tbl { width: 100%; border-collapse: collapse; }
+    .pm-suico-tbl th {
+      text-align: left; font-size: 7pt; font-weight: 700; letter-spacing: .09em;
+      text-transform: uppercase; color: #64748b; padding: 0 0 1.6mm; border-bottom: 0.8pt solid #94a3b8;
+    }
+    .pm-suico-tbl td { padding: 2.4mm 0; border-bottom: 0.5pt solid #e2e8f0; vertical-align: top; }
+    .pm-suico-n { width: 8mm; font-family: "Instrument Sans", sans-serif; font-weight: 700; font-size: 9.5pt; color: #64748b; }
+    .pm-suico-q { width: 26mm; text-align: right; font-weight: 600; font-size: 9.2pt; color: #334155; white-space: nowrap; padding-left: 2mm !important; }
+
+    /* Estilo 3: Hospitalar Clássico (Moldura Fina Sóbria) */
+    .pm-st-hosp {
+      border: 0.85pt solid #1e293b; padding: 5mm 6mm 4mm;
+    }
+    .half .pm-st-hosp { padding: 3mm 3.5mm 2.5mm; }
+    .pm-st-hosp .pm-b-tipo {
+      text-align: center; padding-bottom: 2.8mm; border-bottom: 0.75pt solid #1e293b; margin-bottom: 3mm;
+    }
+    .pm-st-hosp .pm-tt-main { font-family: "Instrument Sans", "Inter", sans-serif; font-size: 13.5pt; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: #111827; }
+    .half .pm-st-hosp .pm-tt-main { font-size: 10.5pt; }
+    .pm-st-hosp .pm-b-pac {
+      display: flex; justify-content: space-between; align-items: baseline; gap: 4mm;
+      padding-bottom: 2.5mm; border-bottom: 0.6pt solid #cbd5e1; margin-bottom: 3.5mm; font-size: 9.8pt;
+    }
+    .pm-st-hosp .pm-pac-lbl { font-size: 8.5pt; color: #64748b; margin-right: 1.5mm; }
+    .pm-st-hosp .pm-pac-nm { font-family: "Instrument Sans", "Inter", sans-serif; font-size: 11.2pt; font-weight: 700; color: #0f172a; }
+
+    /* Blocos comuns compartilhados */
+    .pm-b-corpo { flex: 1; min-height: 0; margin-bottom: 3mm; }
+    .pm-b-ori {
+      padding-top: 2.4mm; margin-bottom: 3mm; border-top: 0.5pt dashed #cbd5e1;
+      font-size: 9.2pt; color: #334155; line-height: 1.42; white-space: pre-line;
+    }
+    .pm-b-sign {
+      margin-top: auto; padding-top: 3mm; border-top: 0.6pt solid #cbd5e1;
+      display: flex; justify-content: space-between; align-items: flex-end; gap: 6mm;
+    }
+    .pm-st-hosp .pm-b-sign { border-top: 0.75pt solid #1e293b; }
+    .pm-sign-loc { font-size: 8.8pt; color: #475569; }
+    .pm-sign-med {
+      text-align: center; border-top: 0.8pt solid #111827; padding-top: 1.2mm;
+      min-width: 56mm; font-size: 8.6pt; color: #334155; line-height: 1.28; margin-left: auto;
+    }
+    .half .pm-sign-med { min-width: 42mm; font-size: 7.6pt; }
+    .pm-sign-med b { color: #111827; font-size: 9.4pt; display: block; }
+    .half .pm-sign-med b { font-size: 8.2pt; }
+    .pm-b-foot {
+      margin-top: 2.5mm; padding-top: 1.8mm; border-top: 0.5pt solid #e2e8f0;
+      text-align: center; font-size: 7.6pt; color: #64748b;
+    }
+  `;
+  document.head.appendChild(st);
+
+  /* =========================================================================
+     PARTE 3 · MODO ESTILO 7 (2 COLUNAS UNIFICADAS COM SETA ROTATIVA)
+     ========================================================================= */
+  let s7SubTab = 'ed'; // 'ed' | 'modelos' | 'meds' | 'texto'
+
+  function criarBarraS7(hostId) {
+    const bar = document.createElement('div');
+    bar.className = 's7-top-bar';
+    bar.dataset.s7Host = hostId;
+    bar.innerHTML = `
+      <div class="s7-tabs" role="tablist" aria-label="Painel unificado">
+        <button type="button" class="s7-tab" data-s7-go="ed">${ic('edit')}<span>Editor</span></button>
+        <button type="button" class="s7-tab" data-s7-go="modelos">${ic('book')}<span>Modelos</span></button>
+        <button type="button" class="s7-tab" data-s7-go="meds">${ic('pill')}<span>Meds</span></button>
+        <button type="button" class="s7-tab" data-s7-go="texto">${ic('sparkles')}<span>Texto</span></button>
+      </div>
+      <div class="s7-top-acts">
+        <button type="button" class="ib ib-sm btn-s7-back" data-s7-exit title="Voltar para 3 colunas" aria-label="Voltar para 3 colunas"><svg class="i" aria-hidden="true"><use href="#i-chev"/></svg></button>
+      </div>`;
+    return bar;
+  }
+
+  function injetarBarrasS7() {
+    const sideEl = document.querySelector('aside.side');
+    const edEl = document.getElementById('ed');
+    if (sideEl && !sideEl.querySelector('.s7-top-bar')) {
+      sideEl.insertAdjacentElement('afterbegin', criarBarraS7('side'));
+    }
+    if (edEl && !edEl.querySelector('.s7-top-bar')) {
+      edEl.insertAdjacentElement('afterbegin', criarBarraS7('ed'));
+      const qBox = document.createElement('div');
+      qBox.className = 's7-quick-box';
+      qBox.innerHTML = `
+        <div class="s7-q-in">
+          ${ic('search')}
+          <input type="search" id="s7-ed-q" placeholder="Adicionar medicamento na receita ou trocar modelo rapidamente..." autocomplete="off" spellcheck="false">
+        </div>
+        <div class="s7-q-drop hidden" id="s7-q-drop"></div>`;
+      const bar = edEl.querySelector('.s7-top-bar');
+      bar.insertAdjacentElement('afterend', qBox);
+      bindS7QuickSearch(qBox);
+    }
+    sincronizarUIS7();
+  }
+
+  function bindS7QuickSearch(qBox) {
+    const inp = qBox.querySelector('#s7-ed-q');
+    const drop = qBox.querySelector('#s7-q-drop');
+    if (!inp || !drop) return;
+    const renderDrop = () => {
+      const q = normBusca(inp.value);
+      if (!q) { drop.classList.add('hidden'); drop.innerHTML = ''; return; }
+      const termos = q.split(/\s+/).filter(Boolean);
+      const meds = [];
+      CATALOGO.forEach((m, idx) => {
+        if (meds.length >= 6) return;
+        const h = normBusca(`${m.n} ${m.a} ${m.c || ''}`);
+        if (termos.every(t => h.includes(t))) meds.push([idx, m]);
+      });
+      const mods = (db.modelos || []).filter(m => {
+        const h = normBusca(`${m.titulo} ${m.grupo || ''}`);
+        return termos.every(t => h.includes(t));
+      }).slice(0, 4);
+      if (!meds.length && !mods.length) {
+        drop.innerHTML = `<div style="padding:8px 10px;font-size:12px;color:var(--text-3)">Nenhum medicamento ou modelo encontrado.</div>`;
+        drop.classList.remove('hidden');
+        return;
+      }
+      let out = '';
+      meds.forEach(([idx, m]) => {
+        out += `<button type="button" class="s7-q-it" data-s7-med="${idx}"><span><b>+ ${esc(m.n)}</b> <small>${esc(m.a || '')}</small></span><small>Medicamento</small></button>`;
+      });
+      mods.forEach(m => {
+        out += `<button type="button" class="s7-q-it" data-s7-mod="${esc(m.id)}"><span><b>${esc(m.titulo)}</b></span><small>Abrir modelo</small></button>`;
+      });
+      drop.innerHTML = out;
+      drop.classList.remove('hidden');
+    };
+    inp.addEventListener('input', renderDrop);
+    inp.addEventListener('keydown', e => {
+      if (e.key === 'Escape') { drop.classList.add('hidden'); inp.blur(); }
+      else if (e.key === 'Enter') {
+        e.preventDefault();
+        const first = drop.querySelector('[data-s7-med], [data-s7-mod]');
+        if (first) first.click();
+      }
+    });
+    drop.addEventListener('click', e => {
+      const bm = e.target.closest('[data-s7-med]');
+      const bmod = e.target.closest('[data-s7-mod]');
+      if (bm) {
+        addMed(+bm.dataset.s7Med);
+        inp.value = '';
+        drop.classList.add('hidden');
+      } else if (bmod) {
+        abrir(bmod.dataset.s7Mod, { fromUser: true });
+        inp.value = '';
+        drop.classList.add('hidden');
+      }
+    });
+    document.addEventListener('pointerdown', ev => {
+      if (!qBox.contains(ev.target)) drop.classList.add('hidden');
+    });
+  }
+
+  function sincronizarUIS7() {
+    const app = document.getElementById('app');
+    if (!app || !db?.prefs) return;
+    const on = !!db.prefs.modoEstilo7;
+    app.classList.toggle('modo-s7', on);
+    if (on) {
+      app.classList.remove('no-side');
+      app.dataset.s7 = s7SubTab === 'ed' ? 'ed' : 'side';
+    } else {
+      delete app.dataset.s7;
+      app.classList.toggle('no-side', !!db.prefs.semBiblioteca);
+    }
+    const btn = document.getElementById('btn-modo-s7');
+    if (btn) {
+      btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+      btn.title = on ? 'Voltar ao modo de 3 colunas' : 'Expandir em Modo Unificado (2 colunas)';
+    }
+    document.querySelectorAll('.s7-top-bar .s7-tab').forEach(b => {
+      b.classList.toggle('on', b.dataset.s7Go === s7SubTab);
+    });
+  }
+
+  function irAbaS7(alvo) {
+    s7SubTab = alvo;
+    if (alvo === 'modelos' || alvo === 'meds' || alvo === 'texto') {
+      if (S.aba !== alvo) trocarAba(alvo);
+    }
+    sincronizarUIS7();
+    if (typeof applyZoom === 'function') setTimeout(applyZoom, 30);
+  }
+
+  function alternarModoS7(forcar) {
+    if (!db?.prefs) return;
+    db.prefs.modoEstilo7 = typeof forcar === 'boolean' ? forcar : !db.prefs.modoEstilo7;
+    if (db.prefs.modoEstilo7) {
+      s7SubTab = draft() ? 'ed' : 'modelos';
+    }
+    injetarBarrasS7();
+    save(false);
+    if (typeof applyZoom === 'function') setTimeout(applyZoom, 40);
+  }
+
+  // Re-injeta a barra S7 sempre que renderEditor() reconstruir o #ed
+  const _renderEditorOrig = renderEditor;
+  renderEditor = function (...args) {
+    const r = _renderEditorOrig.apply(this, args);
+    injetarBarrasS7();
+    return r;
+  };
+
+  // Quando abrir documento no Modo Estilo 7, foca automaticamente a aba Editor
+  const _abrirOrig = abrir;
+  abrir = function (key, opts = {}) {
+    const r = _abrirOrig.call(this, key, opts);
+    if (db?.prefs?.modoEstilo7 && key) {
+      s7SubTab = 'ed';
+      sincronizarUIS7();
+    }
+    return r;
+  };
+
+  const _novoDocOrig = novoDocumento;
+  novoDocumento = function (tipo, itens, opts = {}) {
+    const r = _novoDocOrig.call(this, tipo, itens, opts);
+    if (db?.prefs?.modoEstilo7) {
+      s7SubTab = 'ed';
+      sincronizarUIS7();
+    }
+    return r;
+  };
+
+  if (typeof window.focarEditorPinMed === 'function') {
+    const _focarOrig = window.focarEditorPinMed;
+    window.focarEditorPinMed = function (...args) {
+      if (db?.prefs?.modoEstilo7) {
+        s7SubTab = 'ed';
+        sincronizarUIS7();
+      }
+      return _focarOrig.apply(this, args);
+    };
+  }
+
+  document.addEventListener('click', e => {
+    if (e.target.closest('#btn-modo-s7')) {
+      alternarModoS7();
+      return;
+    }
+    if (e.target.closest('[data-s7-exit]')) {
+      alternarModoS7(false);
+      return;
+    }
+    const tabBtn = e.target.closest('[data-s7-go]');
+    if (tabBtn) {
+      irAbaS7(tabBtn.dataset.s7Go);
+    }
+  });
+
+  /* =========================================================================
+     MODELOS DE RECEITUÁRIO EM CONFIGURAÇÕES + CONSTRUTOR DE BLOCOS MÓVEIS
+     ========================================================================= */
+  const BLOCOS_DEF = [
+    { id: 'cabecalho', label: 'Cabeçalho da unidade / Timbrado', desc: 'Espaço oficial da logo ou papel timbrado do local ativo', fixo: true },
+    { id: 'tipo', label: 'Tipo do documento', desc: 'Título principal (Receituário, Solicitação de Exames, Atestado...)', fixo: false },
+    { id: 'identificacao', label: 'Identificação do paciente', desc: 'Nome do paciente em destaque e data do atendimento', fixo: true },
+    { id: 'corpo', label: 'Prescrição / Solicitação', desc: 'Lista de medicamentos, exames solicitados ou texto clínico', fixo: true },
+    { id: 'orientacoes', label: 'Orientações / Indicação clínica', desc: 'Bloco complementar de orientações ao paciente ou indicação/CID', fixo: false },
+    { id: 'assinatura', label: 'Data, local e assinatura médica', desc: 'Cidade/data à esquerda e identificação/CRM do médico ao final à direita', fixo: true },
+    { id: 'rodape', label: 'Rodapé institucional', desc: 'Endereço e telefone da unidade de saúde', fixo: false }
+  ];
+
+  const ESTILOS_DEF = [
+    { id: 'padrao', nome: 'Clássico PinMed', desc: 'Visual tradicional equilibrado com suporte aos blocos' },
+    { id: 'institucional', nome: '1. Clínico Institucional', desc: 'Minimalista limpo com foco no tipo e no paciente' },
+    { id: 'suico', nome: '2. Suíço Tabular', desc: 'Grade organizada numerada de leitura rápida' },
+    { id: 'hospitalar', nome: '3. Hospitalar Clássico', desc: 'Moldura fina sóbria com hierarquia hospitalar' }
+  ];
+
+  function getBlocosAtuais() {
+    const raw = db?.prefs?.blocosFolha;
+    const defMap = new Map(BLOCOS_DEF.map(b => [b.id, b]));
+    const res = [];
+    const vistos = new Set();
+    if (Array.isArray(raw)) {
+      raw.forEach(x => {
+        if (!x || !defMap.has(x.id) || vistos.has(x.id)) return;
+        vistos.add(x.id);
+        const d = defMap.get(x.id);
+        res.push({ id: d.id, ativo: d.fixo ? true : x.ativo !== false });
+      });
+    }
+    BLOCOS_DEF.forEach(d => {
+      if (!vistos.has(d.id)) res.push({ id: d.id, ativo: true });
+    });
+    return res;
+  }
+
+  function ordemPadraoBlocos(blocos) {
+    return blocos.length === BLOCOS_DEF.length && blocos.every((b, i) => b.id === BLOCOS_DEF[i].id && b.ativo !== false);
+  }
+
+  function docUsaMotorModular(doc) {
+    if (!doc) return false;
+    if (doc.layoutPoc || doc.layoutSemusa || doc.layoutPreOpLab || doc.layoutRegulacaoJp2) return false;
+    if (doc.tipo === 'encaminhamento' && doc.layoutFicha) return false;
+    if (!['receita', 'exame', 'atestado', 'livre', 'encaminhamento'].includes(doc.tipo)) return false;
+    const estilo = db?.prefs?.estiloFolha || 'padrao';
+    const blocos = getBlocosAtuais();
+    return estilo !== 'padrao' || !ordemPadraoBlocos(blocos);
+  }
+
+  function corpoPrincipalSemOrientacoes(doc, c, estilo) {
+    if (doc.tipo === 'receita') {
+      const its = itensValidos(doc);
+      if (!its.length) return '<p class="empty">Nenhum medicamento adicionado.</p>';
+      if (estilo === 'suico') {
+        return `<table class="pm-suico-tbl">
+          <thead><tr><th class="pm-suico-n">#</th><th>Medicamento e posologia</th><th class="pm-suico-q">Qtd</th></tr></thead>
+          <tbody>${its.map((it, idx) => {
+            const ap = apresVisivel(it.nome, it.apresentacao);
+            const viaLbl = VIAS[it.via] || VIAS.outro;
+            return `<tr>
+              <td class="pm-suico-n">${String(idx + 1).padStart(2, '0')}</td>
+              <td><div style="font-weight:700;color:#0f172a">${esc(it.nome)}${ap ? ` <span style="font-weight:500;color:#475569">${esc(ap)}</span>` : ''}</div>
+                <div style="font-size:.92em;color:#334155;margin-top:1mm">${esc(viaLbl)}${it.posologia ? ' · ' + esc(it.posologia) : ''}</div>
+                ${it.obs ? `<div style="font-size:.86em;color:#64748b;margin-top:.6mm">${esc(it.obs)}</div>` : ''}
+              </td>
+              <td class="pm-suico-q">${esc(it.qtd || '')}</td>
+            </tr>`;
+          }).join('')}</tbody></table>`;
+      }
+      const docSemOri = { ...doc, orientacoes: '' };
+      return corpoRx(docSemOri);
+    }
+    if (doc.tipo === 'exame') {
+      const ex = doc.exames || [];
+      if (!ex.length) return '<p class="empty">Nenhum exame adicionado.</p>';
+      if (estilo === 'suico') {
+        return `<table class="pm-suico-tbl">
+          <thead><tr><th class="pm-suico-n">#</th><th>Exame solicitado</th></tr></thead>
+          <tbody>${ex.map((x, i) => `<tr><td class="pm-suico-n">${String(i + 1).padStart(2, '0')}</td><td style="font-weight:600;color:#0f172a">${esc(x)}</td></tr>`).join('')}</tbody>
+        </table>`;
+      }
+      return `<ol class="ex-list">${ex.map(x => `<li><span>${esc(x)}</span></li>`).join('')}</ol>`;
+    }
+    return corpo(doc, c);
+  }
+
+  function blocoOrientacoesHTML(doc) {
+    if (doc.tipo === 'receita') {
+      const o = (doc.orientacoes || '').trim();
+      return o ? `<div class="pm-b-ori"><b>Orientações:</b> ${esc(o)}</div>` : '';
+    }
+    if (doc.tipo === 'exame') {
+      const partes = [];
+      if ((doc.indicacao || '').trim()) partes.push(`<b>Indicação clínica:</b> ${esc(doc.indicacao.trim())}`);
+      if ((doc.cid || '').trim()) partes.push(`<b>CID-10:</b> ${esc(doc.cid.trim())}`);
+      return partes.length ? `<div class="pm-b-ori">${partes.join(' &nbsp;·&nbsp; ')}</div>` : '';
+    }
+    return '';
+  }
+
+  function renderizarFolhaModular(doc, c, isHalf = false, via = 0) {
+    const estilo = db?.prefs?.estiloFolha || 'padrao';
+    const blocos = getBlocosAtuais();
+    const L = c.local, P = c.presc;
+    const tituloBase = doc.tipo === 'livre'
+      ? (doc.tituloFolha || '')
+      : (doc.tipo === 'exame' && doc.imagem ? 'Solicitação de Exame de Imagem' : (TIPOS[doc.tipo]?.folha || 'Documento Médico'));
+    const kickerMap = {
+      receita: 'Prescrição Médica',
+      exame: doc.imagem ? 'Diagnóstico por Imagem' : 'Exames Complementares',
+      atestado: 'Documento Médico',
+      encaminhamento: 'Referência Clínica',
+      livre: 'Documento Médico'
+    };
+    const clsSt = estilo === 'institucional' ? 'pm-st-inst' : estilo === 'suico' ? 'pm-st-suico' : estilo === 'hospitalar' ? 'pm-st-hosp' : 'pm-st-inst';
+    const viaBadge = isHalf && doc.duasVias && via ? ` <span style="font-size:7.5pt;font-weight:700;padding:1px 6px;border:0.7pt solid #334155;border-radius:4px;margin-left:4px">${via === 1 ? '1ª via' : '2ª via'}</span>` : '';
+
+    const pNome = limpoP(P.nome);
+    const pCrmEsp = [limpoP(P.crm), limpoP(P.esp)].filter(Boolean).join(' · ');
+
+    const mapaHTML = {
+      cabecalho: () => `<div class="pm-b-cab">${cabecalho(L)}</div>`,
+      tipo: () => {
+        if (!tituloBase) return '';
+        if (estilo === 'hospitalar') {
+          return `<div class="pm-b-tipo"><div class="pm-tt-main">${esc(tituloBase)}${viaBadge}</div></div>`;
+        }
+        if (estilo === 'suico') {
+          return `<div class="pm-b-tipo"><div class="pm-tt-main">${esc(tituloBase)}${viaBadge}</div><div class="pm-dt-top">${esc(c.data)}</div></div>`;
+        }
+        return `<div class="pm-b-tipo"><div><div class="pm-kicker">${esc(kickerMap[doc.tipo] || 'Documento Médico')}</div><div class="pm-tt-main">${esc(tituloBase)}${viaBadge}</div></div><div class="pm-dt-top">${esc(c.data)}</div></div>`;
+      },
+      identificacao: () => {
+        if (estilo === 'hospitalar') {
+          return `<div class="pm-b-pac"><div><span class="pm-pac-lbl">Paciente:</span><span class="pm-pac-nm">${c.pac.nome ? esc(c.pac.nome) : blank(75)}</span></div><div><span class="pm-pac-lbl">Data:</span><b>${esc(c.data)}</b></div></div>`;
+        }
+        return `<div class="pm-b-pac"><span class="pm-pac-lbl">Paciente</span><div class="pm-pac-nm">${c.pac.nome ? esc(c.pac.nome) : blank(90)}</div></div>`;
+      },
+      corpo: () => `<div class="pm-b-corpo fit-box">${corpoPrincipalSemOrientacoes(doc, c, estilo)}</div>`,
+      orientacoes: () => blocoOrientacoesHTML(doc),
+      assinatura: () => `<div class="pm-b-sign">
+        <div class="pm-sign-loc">${c.cidade ? esc(c.cidade) + ', ' : ''}${esc(isHalf ? c.data : c.dataExt)}</div>
+        <div class="pm-sign-med">${pNome ? `<b>${esc(pNome)}</b>` : '<div style="height:3mm"></div>'}${pCrmEsp ? `<span>${esc(pCrmEsp)}</span>` : '<span>Assinatura e Carimbo Médico</span>'}</div>
+      </div>`,
+      rodape: () => (L.rodape && !(L.logo && L.modoCab === 'timbrado')) ? `<footer class="pm-b-foot">${esc(L.rodape)}</footer>` : ''
+    };
+
+    const inner = blocos.filter(b => b.ativo !== false).map(b => mapaHTML[b.id] ? mapaHTML[b.id]() : '').join('');
+    if (isHalf) {
+      return `<div class="half fit-host" style="padding:7mm 8mm"><div class="pm-mod-sheet ${clsSt}">${inner}</div></div>`;
+    }
+    return `<div class="sheet fit-host"><div class="pm-mod-sheet ${clsSt}">${inner}</div></div>`;
+  }
+
+  const _folhaBaseMod = folhaInteira;
+  folhaInteira = function (doc, c) {
+    if (docUsaMotorModular(doc)) return renderizarFolhaModular(doc, c, false, 0);
+    return _folhaBaseMod(doc, c);
+  };
+
+  const _meiaBaseMod = meiaFolha;
+  meiaFolha = function (doc, c, via = 1) {
+    if (docUsaMotorModular(doc) && !(doc.tipo === 'receita' && itensValidos(doc).some(i => ehAtb(i.nome, i.apresentacao)))) {
+      return renderizarFolhaModular(doc, c, true, via);
+    }
+    return _meiaBaseMod(doc, c, via);
+  };
+
+  /* ---------- Janela de Configurações: Modelos e Blocos ---------- */
+  let _pvTipoCfg = 'receita';
+
+  function docExemploCfg(tipo) {
+    if (tipo === 'exame') {
+      return normDoc({
+        tipo: 'exame', titulo: 'Check-up', imagem: false,
+        exames: ['Hemograma completo', 'Glicemia de jejum e HbA1c', 'Colesterol total e frações', 'Creatinina e Ureia', 'TSH e T4 Livre', 'EAS (Urina rotina)'],
+        indicacao: 'Avaliação clínica periódica.', cid: 'Z00.0'
+      });
+    }
+    if (tipo === 'atestado') {
+      return normDoc({
+        tipo: 'atestado', dias: 2, cid: 'J06.9', cidAutorizado: true,
+        texto: TXT_ATESTADO
+      });
+    }
+    return normDoc({
+      tipo: 'receita', titulo: 'Receita exemplo',
+      itens: [
+        { nome: 'Dipirona sódica', apresentacao: '500 mg comprimido', qtd: '10 comp', posologia: 'Tomar 1 comprimido via oral de 6/6 horas se dor ou febre.', via: 'oral' },
+        { nome: 'Ibuprofeno', apresentacao: '600 mg comprimido', qtd: '15 comp', posologia: 'Tomar 1 comprimido via oral de 8/8 horas após as refeições por 5 dias.', via: 'oral' },
+        { nome: 'Omeprazol', apresentacao: '20 mg cápsula', qtd: '14 cáps', posologia: 'Tomar 1 cápsula em jejum pela manhã por 14 dias.', via: 'oral' }
+      ],
+      orientacoes: 'Manter boa hidratação oral. Retornar em caso de persistência dos sintomas.'
+    });
+  }
+
+  function renderModelosCfg() {
+    const dlg = document.getElementById('dlg-modelos-cfg');
+    if (!dlg) return;
+    const estiloAtual = db.prefs.estiloFolha || 'padrao';
+    const blocos = getBlocosAtuais();
+    const defMap = new Map(BLOCOS_DEF.map(b => [b.id, b]));
+    const ehInstLocal = localEhPoc() || localEhSemusa();
+
+    const cSim = {
+      ...ctx(),
+      pac: { ...S.paciente, nome: S.paciente.nome || 'Maria da Silva Santos' },
+      presc: {
+        ...db.prescritor,
+        nome: limpoP(db.prescritor.nome) || 'Dr(a). Nome do Médico',
+        crm: limpoP(db.prescritor.crm) || 'CRM-UF 00000',
+        esp: limpoP(db.prescritor.esp) || 'Clínica Médica'
+      }
+    };
+    const docSim = docExemploCfg(_pvTipoCfg);
+    const pvHtml = estiloAtual === 'padrao' && ordemPadraoBlocos(blocos)
+      ? _folhaBaseMod(docSim, cSim)
+      : renderizarFolhaModular(docSim, cSim, false, 0);
+
+    dlg.innerHTML = `${dlgHead('Modelos de receituário e blocos da folha', 'Escolha o estilo minimalista padrão e arraste (ou use as setas) para reorganizar os blocos. O espaço do cabeçalho da unidade é sempre preservado.', 'dlg-modelos-cfg-t')}
+      <div class="dlg-b">
+        ${ehInstLocal ? `<div class="note info" style="margin-bottom:12px">${ic('info')}<p>O local ativo (<b>${esc(localAtivo().nome)}</b>) possui formulário institucional oficial próprio. As escolhas abaixo serão aplicadas automaticamente nos demais locais ou quando você desativar a formatação institucional no editor.</p></div>` : ''}
+        <div class="mcfg-grid">
+          <div>
+            <div class="grp-h" style="margin-bottom:8px">1. Estilo visual da folha</div>
+            <div class="mcfg-styles">
+              ${ESTILOS_DEF.map(stItem => `<button type="button" class="mcfg-card${estiloAtual === stItem.id ? ' on' : ''}" data-mcfg-st="${stItem.id}">
+                <b><span>${esc(stItem.nome)}</span>${estiloAtual === stItem.id ? ic('check') : ''}</b>
+                <small>${esc(stItem.desc)}</small>
+              </button>`).join('')}
+            </div>
+
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-top:18px;margin-bottom:4px">
+              <div class="grp-h" style="margin:0">2. Blocos da folha (arraste ou use ↑ ↓)</div>
+              <button type="button" class="btn btn-ghost btn-sm" data-mcfg-reset>${ic('refresh')} Restaurar padrão</button>
+            </div>
+            <small style="color:var(--text-3);display:block;margin-bottom:6px">Mova a posição do Tipo, Identificação, Prescrição, Orientações e Assinatura para montar seu modelo.</small>
+            <div class="mcfg-blks" id="mcfg-blks">
+              ${blocos.map((b, idx) => {
+                const info = defMap.get(b.id);
+                return `<div class="mcfg-blk${b.ativo === false ? ' off' : ''}" draggable="true" data-blk-idx="${idx}" data-blk-id="${b.id}">
+                  <span class="mcfg-grip" title="Arrastar bloco">${ic('grip')}</span>
+                  <div class="mcfg-blk-tx">
+                    <b>${esc(info.label)}</b>
+                    <small>${esc(info.desc)}</small>
+                  </div>
+                  <div class="mcfg-blk-acts">
+                    ${info.fixo ? `<span class="pill" style="font-size:10px">Fixo</span>` : `<label class="switch" title="Mostrar ou ocultar bloco" style="padding:0"><input type="checkbox" data-blk-tog="${idx}"${b.ativo !== false ? ' checked' : ''}></label>`}
+                    <button type="button" class="ib ib-sm" data-blk-mv="-1" data-idx="${idx}" title="Mover para cima" aria-label="Mover bloco para cima"${idx === 0 ? ' disabled' : ''}>${ic('up')}</button>
+                    <button type="button" class="ib ib-sm" data-blk-mv="1" data-idx="${idx}" title="Mover para baixo" aria-label="Mover bloco para baixo"${idx === blocos.length - 1 ? ' disabled' : ''}>${ic('down')}</button>
+                  </div>
+                </div>`;
+              }).join('')}
+            </div>
+          </div>
+
+          <div class="mcfg-pv-wrap">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+              <b style="font-size:12.5px;font-family:var(--font-display)">Pré-visualização ao vivo</b>
+              <div class="seg" style="flex:0 0 auto">
+                <button type="button" class="${_pvTipoCfg === 'receita' ? 'on' : ''}" data-mcfg-pv="receita">Receita</button>
+                <button type="button" class="${_pvTipoCfg === 'exame' ? 'on' : ''}" data-mcfg-pv="exame">Exames</button>
+                <button type="button" class="${_pvTipoCfg === 'atestado' ? 'on' : ''}" data-mcfg-pv="atestado">Atestado</button>
+              </div>
+            </div>
+            <div class="mcfg-pv-stage">
+              <div class="mcfg-pv-scale">${pvHtml}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="dlg-f">
+        <button type="button" class="btn btn-primary" data-close>Concluir e aplicar</button>
+      </div>`;
+  }
+
+  function salvarBlocosCfg(novosBlocos) {
+    db.prefs.blocosFolha = novosBlocos;
+    save(false);
+    renderModelosCfg();
+    renderPreview();
+  }
+
+  function initModelosCfg() {
+    const dlg = document.getElementById('dlg-modelos-cfg');
+    if (!dlg) return;
+    let dragIdx = -1;
+
+    dlg.addEventListener('click', e => {
+      const stBtn = e.target.closest('[data-mcfg-st]');
+      if (stBtn) {
+        db.prefs.estiloFolha = stBtn.dataset.mcfgSt;
+        save(false);
+        renderModelosCfg();
+        renderPreview();
+        flashSalvo();
+        return;
+      }
+      const pvBtn = e.target.closest('[data-mcfg-pv]');
+      if (pvBtn) {
+        _pvTipoCfg = pvBtn.dataset.mcfgPv;
+        renderModelosCfg();
+        return;
+      }
+      if (e.target.closest('[data-mcfg-reset]')) {
+        db.prefs.estiloFolha = 'padrao';
+        db.prefs.blocosFolha = null;
+        save(false);
+        renderModelosCfg();
+        renderPreview();
+        toast('Modelo e blocos restaurados ao padrão', 'info');
+        return;
+      }
+      const mvBtn = e.target.closest('[data-blk-mv]');
+      if (mvBtn && !mvBtn.disabled) {
+        const idx = +mvBtn.dataset.idx;
+        const delta = +mvBtn.dataset.blkMv;
+        const arr = getBlocosAtuais();
+        const dest = idx + delta;
+        if (dest >= 0 && dest < arr.length) {
+          const [it] = arr.splice(idx, 1);
+          arr.splice(dest, 0, it);
+          salvarBlocosCfg(arr);
+        }
+      }
+    });
+
+    dlg.addEventListener('change', e => {
+      const tog = e.target.closest('[data-blk-tog]');
+      if (tog) {
+        const idx = +tog.dataset.blkTog;
+        const arr = getBlocosAtuais();
+        if (arr[idx]) {
+          arr[idx].ativo = !!tog.checked;
+          salvarBlocosCfg(arr);
+        }
+      }
+    });
+
+    dlg.addEventListener('dragstart', e => {
+      const row = e.target.closest('.mcfg-blk');
+      if (!row) return;
+      dragIdx = +row.dataset.blkIdx;
+      row.classList.add('dragging');
+      if (e.dataTransfer) e.dataTransfer.effectAllowed = 'move';
+    });
+    dlg.addEventListener('dragend', e => {
+      e.target.closest('.mcfg-blk')?.classList.remove('dragging');
+      dlg.querySelectorAll('.mcfg-blk.drag-over').forEach(el => el.classList.remove('drag-over'));
+      dragIdx = -1;
+    });
+    dlg.addEventListener('dragover', e => {
+      const row = e.target.closest('.mcfg-blk');
+      if (!row || dragIdx < 0) return;
+      e.preventDefault();
+      dlg.querySelectorAll('.mcfg-blk.drag-over').forEach(el => { if (el !== row) el.classList.remove('drag-over'); });
+      row.classList.add('drag-over');
+    });
+    dlg.addEventListener('drop', e => {
+      const row = e.target.closest('.mcfg-blk');
+      if (!row || dragIdx < 0) return;
+      e.preventDefault();
+      const dropIdx = +row.dataset.blkIdx;
+      if (dropIdx !== dragIdx) {
+        const arr = getBlocosAtuais();
+        const [moved] = arr.splice(dragIdx, 1);
+        arr.splice(dropIdx, 0, moved);
+        dragIdx = -1;
+        salvarBlocosCfg(arr);
+      }
+    });
+  }
+
+  window.abrirModelosCfg = function () {
+    const dlg = document.getElementById('dlg-modelos-cfg');
+    if (!dlg) return;
+    renderModelosCfg();
+    dlg.showModal();
+  };
+
+  initModelosCfg();
+  const _bootOrig = window._pinmedBoot;
+  if (typeof _bootOrig === 'function') {
+    window._pinmedBoot = function (...args) {
+      const r = _bootOrig.apply(this, args);
+      injetarBarrasS7();
+      if (db?.prefs?.modoEstilo7) {
+        s7SubTab = draft() ? 'ed' : 'modelos';
+        sincronizarUIS7();
+      }
+      return r;
+    };
+  }
 })();
 </script>
 
