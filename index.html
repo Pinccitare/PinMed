@@ -1099,10 +1099,9 @@ dialog.dlg::backdrop{background:rgba(8,20,40,.45);backdrop-filter:blur(4px)}
 .side .ctx-pills,.side .chips,.side .grp-t .n,.side .sec-t .n{display:none!important}
 .loc-btn{flex:1;min-width:0;cursor:pointer;text-align:left;justify-content:flex-start;padding:0 28px 0 10px}
 .loc-btn-tx{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px;font-weight:600;color:#f1f6fc}
-.pop-local-side{position:absolute;top:calc(100% - 2px);left:10px;width:min(310px,calc(100vw - 24px));z-index:130;color:var(--text);color-scheme:light dark}
-.side .pop-local-side{--surface:#ffffff;--surface-2:#f6f8fb;--line:#e2e8f0;--line-strong:#cbd5e1;--text:#0f1c2e;--text-2:#46556a;--text-3:#5b6b80;--brand-soft:#e8f2fc;--info:#0b6fc7;--info-soft:#e8f2fc;--info-line:#b6d4f4}
-[data-theme=dark] .side .pop-local-side{--surface:#0f1d2e;--surface-2:#132438;--line:#1f3249;--line-strong:#2b4360;--text:#e8eef6;--text-2:#a9b8cb;--text-3:#8ca1ba;--brand-soft:#11294a;--info:#4ea3f5;--info-soft:#11294a;--info-line:#1f4c7d}
-.side .pop-local-side .in{background:var(--surface-2);border-color:var(--line-strong);color:var(--text)}
+.pop-local-side{position:fixed;top:64px;left:14px;width:min(360px,calc(100vw - 24px));max-height:min(72dvh,520px);z-index:260;color:var(--text);color-scheme:light dark;--surface:#ffffff;--surface-2:#f6f8fb;--line:#e2e8f0;--line-strong:#cbd5e1;--text:#0f1c2e;--text-2:#46556a;--text-3:#5b6b80;--brand-soft:#e8f2fc;--info:#0b6fc7;--info-soft:#e8f2fc;--info-line:#b6d4f4;box-shadow:0 20px 50px rgba(8,20,38,.28),0 0 0 1px var(--line-strong)}
+[data-theme=dark] .pop-local-side{--surface:#0f1d2e;--surface-2:#132438;--line:#1f3249;--line-strong:#2b4360;--text:#e8eef6;--text-2:#a9b8cb;--text-3:#8ca1ba;--brand-soft:#11294a;--info:#4ea3f5;--info-soft:#11294a;--info-line:#1f4c7d}
+.pop-local-side .in{background:var(--surface-2);border-color:var(--line-strong);color:var(--text)}
 .pv-zoom-float .zoom-fit{width:30px;height:30px;padding:0;display:inline-grid;place-items:center}
 .pv-zoom-float .zoom-fit svg.i{width:15px;height:15px}
 .side .hsel{position:relative;max-width:none;width:100%;height:38px;border-radius:10px;padding:0 10px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);color:#f1f6fc;transition:background .15s,border-color .15s,box-shadow .15s}
@@ -1914,7 +1913,7 @@ aside.ed.ed-pulse{animation:pm-ed-pulse .9s ease-out}
         <circle cx="24" cy="20.2" r="5.6" fill="var(--surface)" stroke="url(#pm-pin-t)" stroke-width="2.2"/>
         <path d="M24 17.4v5.6M21.2 20.2h5.6" stroke="#0b6fc7" stroke-width="2.2" stroke-linecap="round"/>
       </svg>
-      <span class="brand-wrap"><span class="brand-name">Pin<b>Med</b></span><small class="brand-ver" id="brand-ver">v0.59 beta</small></span>
+      <span class="brand-wrap"><span class="brand-name">Pin<b>Med</b></span><small class="brand-ver" id="brand-ver">v0.60 beta</small></span>
     </div>
 
     <button type="button" class="mob-pac-toggle mob-only" id="btn-mob-pac-toggle" aria-expanded="false" title="Mostrar ou ocultar dados do paciente"><span id="mob-pac-toggle-lbl">Paciente ▾</span></button>
@@ -1976,7 +1975,6 @@ aside.ed.ed-pulse{animation:pm-ed-pulse .9s ease-out}
 
     <div class="top-r">
       <button type="button" class="ib" id="btn-home" title="Tela inicial (Alt+H)" aria-label="Tela inicial"><svg class="i" aria-hidden="true"><use href="#i-home"/></svg></button>
-      <button type="button" class="ib" id="btn-lock-top" title="Bloquear tela (Alt+L)" aria-label="Bloquear tela"><svg class="i" aria-hidden="true"><use href="#i-lock"/></svg></button>
       <button type="button" class="ib" id="btn-tema" aria-label="Alternar tema claro ou escuro"></button>
       <button type="button" class="ib" id="btn-cfg" title="Configurações e dados do médico" aria-label="Configurações" aria-haspopup="menu" aria-expanded="false"><svg class="i" aria-hidden="true"><use href="#i-gear"/></svg><span class="dot hidden" id="cfg-dot"></span></button>
       <span class="vsep" aria-hidden="true"></span>
@@ -2023,7 +2021,6 @@ aside.ed.ed-pulse{animation:pm-ed-pulse .9s ease-out}
     </aside>
 
     <section class="center" role="main" aria-label="Prévia do documento">
-      <div class="doc-toolbar" id="doc-toolbar" role="toolbar" aria-label="Ações rápidas do documento"></div>
       <div class="strip hidden" id="strip" role="alert" aria-live="polite"></div>
       <div class="pv-scroll" id="pv-scroll"><div class="pv-stage" id="pv-stage"></div></div>
       <div class="pv-zoom-float" role="group" aria-label="Zoom da prévia">
@@ -7816,25 +7813,28 @@ function menuCfg(anchor) {
   menu(anchor, itens, `<div class="m-foot">${ic('ok')}${statusOfflineTxt()}</div>`);
 }
 function iniciarTutorial() {
+  if (window.isInicioAberto?.()) window.fecharInicio?.();
   const isMobInit = window.innerWidth <= 860;
   const passos = [
-    { sel: '#btn-cfg', mob: 'side', titulo: 'Cadastre seus dados médicos', texto: 'Acesse Configurações (⚙) → Dados do prescritor para informar Nome, CRM e especialidade uma única vez para sair automaticamente nas assinaturas e receitas.' },
-    { sel: '#btn-local', selMob: '#btn-cfg', mob: 'side', titulo: 'Local de atendimento com busca', texto: isMobInit ? 'Acesse Configurações (⚙) → Locais e cabeçalhos para buscar e trocar a unidade ou hospital onde está atendendo.' : 'Clique para buscar e trocar a unidade ou hospital onde está atendendo.' },
-    { sel: '.pf-nome', selMob: '#btn-mob-pac', mob: 'side', titulo: 'Nome do paciente', texto: 'Preencha o nome do paciente uma vez na barra superior para replicar automaticamente em todas as receitas, exames e atestados da consulta.' },
-    { sel: '#pf-alg', mob: 'side', titulo: 'Alergias com busca inteligente', texto: 'Clique para pesquisar medicamentos ou classes; modelos incompatíveis são ocultados na biblioteca e bloqueados antes da impressão.' },
-    { sel: '#btn-cond', mob: 'side', titulo: 'Condições clínicas (Gestante, Lactante, Idade e Peso)', texto: 'Oculta prescrições contraindicadas na gestação, lactação ou faixa etária, alerta riscos clínicos e calcula doses pediátricas por peso.' },
-    { sel: '.side .search', mob: 'side', titulo: 'Busca, Medicamentos e listas interligadas', texto: isMobInit
-      ? 'Pesquise por doença, CID ou remédio (texto ou voz) e alterne entre Modelos, Medicamentos e Texto rápido. Favoritos, Recentes e Nesta consulta continuam visíveis ao trocar de aba. Toque em várias medicações seguidas para montar a receita sem sair da lista, ou segure sobre qualquer medicação ou modelo para abrir uma visualização rápida.'
-      : 'Pesquise por doença, CID ou remédio (texto ou voz) e alterne entre Modelos, Medicamentos e Texto rápido. Favoritos, Recentes e Nesta consulta continuam visíveis ao trocar de aba. Clique na medicação para adicionar na receita aberta (antibióticos e C1 vão para Controle Especial) ou no ícone de olho para abrir o balão de visualização rápida.' },
-    { sel: '#side-list', selMob: '#side-list', mob: 'side', mobOnly: true, demo: 'swipe', titulo: 'Arraste para o lado (Fila) e Barra de Vidro', texto: 'Arraste um modelo ou medicação da esquerda para a direita para enviar direto à Fila (sem abrir o Editor). Quando houver Receita Simples e Controle Especial, a barra inferior de vidro aparece: toque nela (ou em Juntar) para abrir direto no Editor, ou segure sobre o tipo para exibir a lixeira acima.' },
-    { sel: '#tab-meds', mob: 'side', deskOnly: true, titulo: 'Receita Simples + Controle Especial (Barra de Vidro)', texto: 'Ao selecionar medicações de níveis diferentes (Receita Simples e Controle Especial/Antibiótico), surge a barra flutuante de vidro embaixo para alternar entre elas, clicar em Juntar (unificando em receita dupla com a controlada como item 1) ou passar o mouse sobre o número para remover (×) e voltar à receita anterior. Ao enviar para a Fila, ela sai da barra.' },
-    { sel: '#tab-texto', mob: 'side', titulo: 'Texto rápido (evolução → documento)', texto: 'Para documentos extensos como Hemocomponentes, Encaminhamento, APAC e Risco Cirúrgico, esta aba abre sozinha: cole a evolução e clique em Preencher.' },
-    { sel: 'aside.ed', selMob: '.mob-tab[data-mob="ed"]', mob: 'ed', titulo: 'Editor sanfonado e exclusão rápida', texto: isMobInit
-      ? `Os medicamentos e orientações abrem recolhidos para manter a tela limpa — toque em qualquer item para expandir e editar.${localEhPoc() ? ' Formatação POC e ' : ' '}Formato de impressão ficam no rodapé.`
-      : 'Os medicamentos e orientações abrem recolhidos para manter a tela limpa — clique no item para expandir e editar, ou passe o mouse sobre o número da medicação para exibir o × e excluir sem abrir.' },
-    { sel: '.pv-zoom-float', selMob: '.mob-tab[data-mob="center"]', mob: 'center', titulo: 'Prévia fiel da folha A4 e Zoom', texto: 'A coluna central exibe a folha A4 sem distrações, com o controle de zoom e tela cheia flutuando no canto inferior direito.' },
-    { sel: '#btn-print', mob: 'center', titulo: 'Fila e impressão otimizada', texto: 'Adicione vários documentos da consulta à fila e clique em Imprimir — ao entrar na fila, a receita sai da barra inferior e fica pronta para impressão 2-por-folha e conferência clínica final.' },
-    { sel: '#btn-cfg', mob: 'side', titulo: 'Configurações, Cadeado, Backup e Download', texto: 'No botão ⚙ você altera o Local de atendimento, bloqueia o acesso com o cadeado, faz backup dos modelos e baixa/instala o PinMed como aplicativo.' }
+    { sel: '#btn-home', selMob: '#btn-mob-home', mob: 'side', titulo: 'Tela Inicial e acesso rápido', texto: isMobInit
+      ? 'Toque aqui a qualquer momento para voltar à Tela Inicial com atalhos de consulta, busca imediata e carrossel de modelos rápidos.'
+      : 'Volte à Tela Inicial a qualquer momento por aqui (ou com Alt+H) para iniciar consultas com busca rápida, atalhos e modelos prontos.' },
+    { sel: '#btn-cfg', mob: 'side', titulo: 'Configurações, Modelos de folha e Cadeado', texto: 'No botão ⚙ você cadastra seus dados (Nome e CRM), personaliza os Modelos de receituário com blocos móveis (global ou por local), bloqueia a tela com o Cadeado (Alt+L), faz backup e instala o PinMed como app.' },
+    { sel: '#btn-local', selMob: '#btn-cfg', mob: 'side', titulo: 'Local de atendimento', texto: isMobInit
+      ? 'Em ⚙ Configurações → Locais e cabeçalhos você troca a unidade de atendimento. Locais como POC e SEMUSA ativam automaticamente o modelo oficial.'
+      : 'Clique para abrir a lista flutuante com busca e trocar de hospital ou unidade. Locais como POC e SEMUSA ativam automaticamente seu formulário institucional próprio.' },
+    { sel: '.pf-nome', selMob: '#btn-mob-pac', mob: 'side', titulo: 'Paciente, Alergias e Condições clínicas', texto: 'Informe o nome do paciente uma única vez para replicar em todos os documentos. Ao registrar uma alergia, o PinMed bloqueia itens incompatíveis e avisa na hora se o remédio já estiver aberto na receita. Em Condições, ative Gestante, Lactante, Idade e Peso (cálculo pediátrico).' },
+    { sel: '.side .search', mob: 'side', titulo: 'Busca, Modelos, Medicamentos e Texto rápido', texto: isMobInit
+      ? 'Busque por doença, CID ou remédio e alterne entre Modelos, Medicamentos e Texto rápido (cola a evolução e preenche documentos longos). Toque em várias medicações seguidas para montar a receita ou segure sobre um item para ver a prévia rápida.'
+      : 'Busque por doença, CID ou remédio (texto ou voz) e alterne entre Modelos, Medicamentos e Texto rápido (cola a evolução e preenche documentos longos). Clique no remédio para adicionar à receita ou no olho para abrir a prévia rápida.' },
+    { sel: '#btn-modo-s7', mob: 'side', deskOnly: true, titulo: 'Modo Unificado em 2 colunas (seta >)', texto: 'Clique nesta seta (ou use Alt+M / Ctrl+\\) para unir Biblioteca e Editor à esquerda em abas e ampliar a folha A4 à direita. Clique novamente quando quiser voltar às 3 colunas clássicas.' },
+    { sel: '#side-list', selMob: '#side-list', mob: 'side', mobOnly: true, demo: 'swipe', titulo: 'Arraste para a Fila e Barra de Vidro', texto: 'Arraste um modelo ou medicação da esquerda para a direita para enviar direto à Fila. Quando houver Receita Simples e Controle Especial, a barra de vidro inferior aparece: toque nela (ou em Juntar) para abrir o editor.' },
+    { sel: '#tab-meds', mob: 'side', deskOnly: true, titulo: 'Receita Simples + Controle Especial', texto: 'Ao escolher medicações comuns e controladas/antibióticos na mesma consulta, a barra flutuante de vidro surge embaixo para alternar entre elas ou clicar em Juntar (unificando em receita dupla).' },
+    { sel: 'aside.ed', selMob: '.mob-tab[data-mob="ed"]', mob: 'ed', titulo: 'Editor sanfonado e exames em 2 colunas', texto: isMobInit
+      ? 'Os itens abrem recolhidos para manter a tela limpa — toque para expandir e editar. Pedidos com mais de 6 exames laboratoriais se dividem automaticamente em 2 colunas na folha A4.'
+      : 'Os itens abrem recolhidos para manter a tela organizada — clique para expandir ou passe o mouse sobre o número para excluir rápido. Pedidos com mais de 6 exames laboratoriais se dividem automaticamente em 2 colunas.' },
+    { sel: '.pv-zoom-float', selMob: '.mob-tab[data-mob="center"]', mob: 'center', titulo: 'Prévia A4 limpa e Zoom', texto: 'A área central exibe a folha A4 limpa, exatamente como será impressa, com o controle de zoom e tela cheia flutuando no canto inferior direito.' },
+    { sel: '#btn-print', mob: 'center', titulo: 'Fila da consulta e Impressão', texto: 'Adicione quantos documentos precisar à Fila (receitas, exames, atestados) e clique em Imprimir para gerar a folha otimizada (inclusive 2-por-folha) com conferência clínica final.' }
   ].filter(p => (!p.mobOnly || isMobInit) && (!p.deskOnly || !isMobInit)).map((p, i) => ({ ...p, titulo: `${i + 1}. ${p.titulo}` }));
   let idx = 0, _tPos = 0;
   const fechar = () => {
@@ -8450,13 +8450,25 @@ function bind() {
   });
   $('#p-data').addEventListener('change', e => { if (!e.target.value) { S.paciente.data = hojeISO(); e.target.value = S.paciente.data; changed(); } });
   $('#btn-nova').onclick = novaConsulta;
-  $('#btn-local')?.addEventListener('click', () => {
+  $('#btn-local')?.addEventListener('click', e => {
     const pop = $('#pop-local-side'); if (!pop) return;
     const abrirPop = pop.classList.contains('hidden');
     fecharTopPopovers(false); closeMenu(false);
     if (abrirPop) {
+      if (pop.parentElement !== document.body) document.body.appendChild(pop);
       const inp = $('#local-search'); if (inp) inp.value = '';
       renderLocalResultados('');
+      const r = e.currentTarget.getBoundingClientRect();
+      const wPop = Math.min(360, window.innerWidth - 20);
+      const left = Math.max(10, Math.min(window.innerWidth - wPop - 10, r.left));
+      const top = Math.min(window.innerHeight - 220, r.bottom + 6);
+      pop.style.position = 'fixed';
+      pop.style.left = left + 'px';
+      pop.style.top = top + 'px';
+      pop.style.right = 'auto';
+      pop.style.width = wPop + 'px';
+      pop.style.maxHeight = Math.max(220, window.innerHeight - top - 16) + 'px';
+      pop.style.zIndex = '260';
       pop.classList.remove('hidden');
       $('#btn-local')?.setAttribute('aria-expanded', 'true');
       setTimeout(() => inp?.focus(), 10);
@@ -13156,14 +13168,14 @@ window._pinmedBoot = function boot() {
     }
 
     /* --- Modal Configurações: Modelos de Receituário + Construtor de Blocos --- */
-    dialog.dlg-modelos-cfg { width: min(1040px, calc(100vw - 24px)); max-height: min(88dvh, 820px); }
+    dialog.dlg-modelos-cfg { width: min(1140px, calc(100vw - 24px)); max-height: min(90dvh, 860px); }
     .mcfg-grid {
       display: grid;
-      grid-template-columns: minmax(0, 1.05fr) minmax(320px, 0.95fr);
+      grid-template-columns: minmax(0, 1.02fr) minmax(380px, 0.98fr);
       gap: 20px;
       align-items: start;
     }
-    @media (max-width: 820px) {
+    @media (max-width: 860px) {
       .mcfg-grid { grid-template-columns: 1fr; }
     }
     .mcfg-styles {
@@ -13210,17 +13222,45 @@ window._pinmedBoot = function boot() {
       border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 10px;
       position: sticky; top: 0;
     }
+    .mcfg-pv-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    }
     .mcfg-pv-stage {
-      height: 440px; overflow: auto; display: flex; justify-content: center; align-items: flex-start;
-      padding: 10px; border-radius: 10px;
+      height: min(560px, 60dvh);
+      overflow: auto;
+      display: flex; justify-content: center; align-items: flex-start;
+      padding: 14px; border-radius: 12px;
       background: radial-gradient(rgba(11, 22, 38, .08) 1px, transparent 1px), var(--canvas);
       background-size: 16px 16px, auto;
     }
+    .mcfg-pv-frame {
+      position: relative;
+      flex: none;
+      width: calc(794px * var(--pv-sc, 0.47));
+      height: calc(1123px * var(--pv-sc, 0.47));
+      border-radius: 6px;
+      background: #fff;
+      box-shadow: 0 14px 34px rgba(10, 24, 48, .22), 0 0 0 1px rgba(15, 23, 42, .08);
+      overflow: hidden;
+    }
     .mcfg-pv-scale {
-      width: 210mm; min-height: 297mm; background: #fff; color: #000;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, .22);
-      transform: scale(0.46); transform-origin: top center;
-      margin-bottom: -158mm; pointer-events: none;
+      position: absolute;
+      top: 0; left: 0;
+      width: 794px;
+      height: 1123px;
+      background: #fff; color: #000;
+      transform: scale(var(--pv-sc, 0.47));
+      transform-origin: top left;
+      pointer-events: none;
+    }
+    .mcfg-pv-scale > .sheet {
+      width: 794px !important;
+      height: 1123px !important;
+      min-height: 1123px !important;
+      margin: 0 !important;
+      box-shadow: none !important;
+      border-radius: 0 !important;
+      box-sizing: border-box !important;
     }
 
     /* --- Estilos Minimalistas Profissionais da Folha (Impressão & Prévia) --- */
@@ -13919,16 +13959,21 @@ window._pinmedBoot = function boot() {
           </div>
 
           <div class="mcfg-pv-wrap">
-            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+            <div class="mcfg-pv-head">
               <b style="font-size:12.5px;font-family:var(--font-display)">Prévia: ${esc(locPv?.nome || 'Unidade')}</b>
-              <div class="seg" style="flex:0 0 auto">
-                <button type="button" class="${_pvTipoCfg === 'receita' ? 'on' : ''}" data-mcfg-pv="receita">Receita</button>
-                <button type="button" class="${_pvTipoCfg === 'exame' ? 'on' : ''}" data-mcfg-pv="exame">Exames (2 col)</button>
-                <button type="button" class="${_pvTipoCfg === 'atestado' ? 'on' : ''}" data-mcfg-pv="atestado">Atestado</button>
+              <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+                <div class="seg" style="flex:0 0 auto">
+                  <button type="button" class="${_pvTipoCfg === 'receita' ? 'on' : ''}" data-mcfg-pv="receita">Receita</button>
+                  <button type="button" class="${_pvTipoCfg === 'exame' ? 'on' : ''}" data-mcfg-pv="exame">Exames</button>
+                  <button type="button" class="${_pvTipoCfg === 'atestado' ? 'on' : ''}" data-mcfg-pv="atestado">Atestado</button>
+                </div>
+                <button type="button" class="btn btn-ghost btn-sm" data-mcfg-zoom title="${_pvZoomCfg ? 'Ajustar folha inteira' : 'Ampliar leitura'}" style="padding:4px 8px;font-size:11.5px">${_pvZoomCfg ? 'Ajustar' : 'Ampliar'}</button>
               </div>
             </div>
-            <div class="mcfg-pv-stage">
-              <div class="mcfg-pv-scale">${pvHtml}</div>
+            <div class="mcfg-pv-stage" id="mcfg-pv-stage">
+              <div class="mcfg-pv-frame" id="mcfg-pv-frame">
+                <div class="mcfg-pv-scale">${pvHtml}</div>
+              </div>
             </div>
           </div>
         </div>
@@ -13936,7 +13981,24 @@ window._pinmedBoot = function boot() {
       <div class="dlg-f">
         <button type="button" class="btn btn-primary" data-close>Concluir e aplicar</button>
       </div>`;
+    requestAnimationFrame(ajustarEscalaPvCfg);
   }
+
+  let _pvZoomCfg = false;
+  function ajustarEscalaPvCfg() {
+    const stage = document.getElementById('mcfg-pv-stage');
+    const frame = document.getElementById('mcfg-pv-frame');
+    if (!stage || !frame) return;
+    const availW = stage.clientWidth - 28;
+    const availH = stage.clientHeight - 28;
+    if (availW <= 40 || availH <= 40) return;
+    const scFit = Math.min(availW / 794, availH / 1123);
+    const sc = _pvZoomCfg ? Math.min(0.86, Math.max(availW / 794, 0.68)) : Math.min(0.62, Math.max(0.32, scFit));
+    frame.style.setProperty('--pv-sc', sc.toFixed(4));
+  }
+  window.addEventListener('resize', () => {
+    if (document.getElementById('dlg-modelos-cfg')?.open) ajustarEscalaPvCfg();
+  });
 
   function initModelosCfg() {
     const dlg = document.getElementById('dlg-modelos-cfg');
@@ -13953,6 +14015,11 @@ window._pinmedBoot = function boot() {
       const pvBtn = e.target.closest('[data-mcfg-pv]');
       if (pvBtn) {
         _pvTipoCfg = pvBtn.dataset.mcfgPv;
+        renderModelosCfg();
+        return;
+      }
+      if (e.target.closest('[data-mcfg-zoom]')) {
+        _pvZoomCfg = !_pvZoomCfg;
         renderModelosCfg();
         return;
       }
@@ -14050,6 +14117,7 @@ window._pinmedBoot = function boot() {
     if (typeof escopoInicial === 'string') _escopoCfg = escopoInicial;
     renderModelosCfg();
     dlg.showModal();
+    requestAnimationFrame(ajustarEscalaPvCfg);
   };
 
   initModelosCfg();
