@@ -1123,20 +1123,35 @@ dialog.dlg::backdrop{background:rgba(8,20,40,.45);backdrop-filter:blur(4px)}
 /* Tutorial guiado (Spotlight Tour) */
 #tour-bg{position:fixed;inset:0;background:rgba(8,18,32,.56);z-index:9990;pointer-events:auto;transition:opacity .18s}
 #tour-spot{position:fixed;z-index:9991;border-radius:12px;border:2px solid #4fc3f7;box-shadow:0 0 0 9999px rgba(8,18,32,.62),0 0 0 4px rgba(79,195,247,.32);pointer-events:none;transition:top .2s ease,left .2s ease,width .2s ease,height .2s ease}
-#tour-card{position:fixed;z-index:9992;width:min(360px,calc(100vw - 24px));background:#ffffff;color:#0b1c30;border:1px solid #cbd8e6;border-radius:16px;padding:16px 18px;box-shadow:0 20px 52px rgba(6,16,30,.38);display:flex;flex-direction:column;gap:10px}
+#tour-card{position:fixed;z-index:9992;width:min(420px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow-y:auto;background:#ffffff;color:#0b1c30;border:1px solid #cbd8e6;border-radius:16px;padding:16px 18px;box-shadow:0 20px 52px rgba(6,16,30,.38);display:flex;flex-direction:column;gap:9px}
 [data-theme=dark] #tour-card{background:#0f1f33;color:#f5f9ff;border-color:#2b4564;box-shadow:0 20px 56px rgba(0,0,0,.65)}
-#tour-card .tour-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#tour-card .tour-top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+#tour-card .tour-badges{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 #tour-card .tour-badge{font-size:11px;font-weight:750;letter-spacing:.04em;text-transform:uppercase;color:#0b5fa8;background:#e3f1ff;padding:3px 10px;border-radius:99px}
 [data-theme=dark] #tour-card .tour-badge{color:#8fd0ff;background:rgba(94,176,255,.18)}
-#tour-card .tour-skip{background:none;border:0;color:#475c73;font-size:12.5px;font-weight:650;cursor:pointer;padding:4px 8px;border-radius:7px}
+#tour-card .tour-phase{font-size:11px;font-weight:650;color:#475c73;background:#eef3f8;padding:3px 9px;border-radius:99px}
+[data-theme=dark] #tour-card .tour-phase{color:#bdd1e6;background:rgba(255,255,255,.08)}
+#tour-card .tour-prog{height:4px;border-radius:99px;background:#e4ecf4;overflow:hidden}
+[data-theme=dark] #tour-card .tour-prog{background:rgba(255,255,255,.1)}
+#tour-card .tour-prog>i{display:block;height:100%;background:linear-gradient(90deg,#0b6fc7,#3b9eff);border-radius:99px;transition:width .22s ease}
+#tour-card .tour-skip{background:none;border:0;color:#475c73;font-size:12px;font-weight:650;cursor:pointer;padding:4px 8px;border-radius:7px}
 #tour-card .tour-skip:hover{background:rgba(15,28,46,.07);color:#0b1c30}
 [data-theme=dark] #tour-card .tour-skip{color:#a8c0da}
 [data-theme=dark] #tour-card .tour-skip:hover{background:rgba(255,255,255,.08);color:#ffffff}
 #tour-card h3{margin:0;font-size:15.5px;font-weight:750;line-height:1.3;color:#0b1c30}
 [data-theme=dark] #tour-card h3{color:#f5f9ff}
-#tour-card p{margin:0;font-size:13.5px;line-height:1.52;color:#24364a;font-weight:450}
+#tour-card p{margin:0;font-size:13.2px;line-height:1.5;color:#24364a;font-weight:450}
 [data-theme=dark] #tour-card p{color:#d8e4f2}
-#tour-card .tour-act{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:4px}
+#tour-card .tour-list{margin:0;padding-left:17px;display:flex;flex-direction:column;gap:5px;font-size:12.6px;line-height:1.45;color:#24364a}
+[data-theme=dark] #tour-card .tour-list{color:#d8e4f2}
+#tour-card .tour-list li b{color:#0b1c30;font-weight:700}
+[data-theme=dark] #tour-card .tour-list li b{color:#ffffff}
+#tour-card .tour-tip{font-size:12px;line-height:1.42;padding:8px 10px;border-radius:10px;background:#eef6ff;border:1px solid #cce3ff;color:#143b66}
+[data-theme=dark] #tour-card .tour-tip{background:rgba(78,163,245,.12);border-color:rgba(78,163,245,.28);color:#c7e2ff}
+#tour-card .tour-act{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:4px;padding-top:6px;border-top:1px solid #e6edf5}
+[data-theme=dark] #tour-card .tour-act{border-top-color:rgba(255,255,255,.1)}
+#tour-card .tour-kbd{font-size:11px;color:#5b6b80}
+[data-theme=dark] #tour-card .tour-kbd{color:#8fa6bf}
 #tour-card .tour-nav{display:flex;gap:8px;margin-left:auto}
 .tour-demo{position:relative;overflow:hidden;border-radius:11px;height:52px;background:#eaf4ff;border:1px solid #c9e2ff;margin:2px 0;user-select:none}
 .tour-demo-bg{position:absolute;inset:0;display:flex;align-items:center;gap:7px;padding-left:14px;color:#0b4a8a;font-size:12px;font-weight:750}
@@ -1913,7 +1928,7 @@ aside.ed.ed-pulse{animation:pm-ed-pulse .9s ease-out}
         <circle cx="24" cy="20.2" r="5.6" fill="var(--surface)" stroke="url(#pm-pin-t)" stroke-width="2.2"/>
         <path d="M24 17.4v5.6M21.2 20.2h5.6" stroke="#0b6fc7" stroke-width="2.2" stroke-linecap="round"/>
       </svg>
-      <span class="brand-wrap"><span class="brand-name">Pin<b>Med</b></span><small class="brand-ver" id="brand-ver">v0.60 beta</small></span>
+      <span class="brand-wrap"><span class="brand-name">Pin<b>Med</b></span><small class="brand-ver" id="brand-ver">v0.61 beta</small></span>
     </div>
 
     <button type="button" class="mob-pac-toggle mob-only" id="btn-mob-pac-toggle" aria-expanded="false" title="Mostrar ou ocultar dados do paciente"><span id="mob-pac-toggle-lbl">Paciente ▾</span></button>
@@ -7813,28 +7828,190 @@ function menuCfg(anchor) {
   menu(anchor, itens, `<div class="m-foot">${ic('ok')}${statusOfflineTxt()}</div>`);
 }
 function iniciarTutorial() {
-  if (window.isInicioAberto?.()) window.fecharInicio?.();
   const isMobInit = window.innerWidth <= 860;
   const passos = [
-    { sel: '#btn-home', selMob: '#btn-mob-home', mob: 'side', titulo: 'Tela Inicial e acesso rápido', texto: isMobInit
-      ? 'Toque aqui a qualquer momento para voltar à Tela Inicial com atalhos de consulta, busca imediata e carrossel de modelos rápidos.'
-      : 'Volte à Tela Inicial a qualquer momento por aqui (ou com Alt+H) para iniciar consultas com busca rápida, atalhos e modelos prontos.' },
-    { sel: '#btn-cfg', mob: 'side', titulo: 'Configurações, Modelos de folha e Cadeado', texto: 'No botão ⚙ você cadastra seus dados (Nome e CRM), personaliza os Modelos de receituário com blocos móveis (global ou por local), bloqueia a tela com o Cadeado (Alt+L), faz backup e instala o PinMed como app.' },
-    { sel: '#btn-local', selMob: '#btn-cfg', mob: 'side', titulo: 'Local de atendimento', texto: isMobInit
-      ? 'Em ⚙ Configurações → Locais e cabeçalhos você troca a unidade de atendimento. Locais como POC e SEMUSA ativam automaticamente o modelo oficial.'
-      : 'Clique para abrir a lista flutuante com busca e trocar de hospital ou unidade. Locais como POC e SEMUSA ativam automaticamente seu formulário institucional próprio.' },
-    { sel: '.pf-nome', selMob: '#btn-mob-pac', mob: 'side', titulo: 'Paciente, Alergias e Condições clínicas', texto: 'Informe o nome do paciente uma única vez para replicar em todos os documentos. Ao registrar uma alergia, o PinMed bloqueia itens incompatíveis e avisa na hora se o remédio já estiver aberto na receita. Em Condições, ative Gestante, Lactante, Idade e Peso (cálculo pediátrico).' },
-    { sel: '.side .search', mob: 'side', titulo: 'Busca, Modelos, Medicamentos e Texto rápido', texto: isMobInit
-      ? 'Busque por doença, CID ou remédio e alterne entre Modelos, Medicamentos e Texto rápido (cola a evolução e preenche documentos longos). Toque em várias medicações seguidas para montar a receita ou segure sobre um item para ver a prévia rápida.'
-      : 'Busque por doença, CID ou remédio (texto ou voz) e alterne entre Modelos, Medicamentos e Texto rápido (cola a evolução e preenche documentos longos). Clique no remédio para adicionar à receita ou no olho para abrir a prévia rápida.' },
-    { sel: '#btn-modo-s7', mob: 'side', deskOnly: true, titulo: 'Modo Unificado em 2 colunas (seta >)', texto: 'Clique nesta seta (ou use Alt+M / Ctrl+\\) para unir Biblioteca e Editor à esquerda em abas e ampliar a folha A4 à direita. Clique novamente quando quiser voltar às 3 colunas clássicas.' },
-    { sel: '#side-list', selMob: '#side-list', mob: 'side', mobOnly: true, demo: 'swipe', titulo: 'Arraste para a Fila e Barra de Vidro', texto: 'Arraste um modelo ou medicação da esquerda para a direita para enviar direto à Fila. Quando houver Receita Simples e Controle Especial, a barra de vidro inferior aparece: toque nela (ou em Juntar) para abrir o editor.' },
-    { sel: '#tab-meds', mob: 'side', deskOnly: true, titulo: 'Receita Simples + Controle Especial', texto: 'Ao escolher medicações comuns e controladas/antibióticos na mesma consulta, a barra flutuante de vidro surge embaixo para alternar entre elas ou clicar em Juntar (unificando em receita dupla).' },
-    { sel: 'aside.ed', selMob: '.mob-tab[data-mob="ed"]', mob: 'ed', titulo: 'Editor sanfonado e exames em 2 colunas', texto: isMobInit
-      ? 'Os itens abrem recolhidos para manter a tela limpa — toque para expandir e editar. Pedidos com mais de 6 exames laboratoriais se dividem automaticamente em 2 colunas na folha A4.'
-      : 'Os itens abrem recolhidos para manter a tela organizada — clique para expandir ou passe o mouse sobre o número para excluir rápido. Pedidos com mais de 6 exames laboratoriais se dividem automaticamente em 2 colunas.' },
-    { sel: '.pv-zoom-float', selMob: '.mob-tab[data-mob="center"]', mob: 'center', titulo: 'Prévia A4 limpa e Zoom', texto: 'A área central exibe a folha A4 limpa, exatamente como será impressa, com o controle de zoom e tela cheia flutuando no canto inferior direito.' },
-    { sel: '#btn-print', mob: 'center', titulo: 'Fila da consulta e Impressão', texto: 'Adicione quantos documentos precisar à Fila (receitas, exames, atestados) e clique em Imprimir para gerar a folha otimizada (inclusive 2-por-folha) com conferência clínica final.' }
+    // FASE 1 — TELA INICIAL
+    {
+      fase: 'Tela Inicial', home: true, sel: '.home-hero',
+      titulo: 'Bem-vindo ao PinMed — Tela Inicial',
+      texto: 'O PinMed funciona 100% offline e salva seus dados com segurança no aparelho. A Tela Inicial é o seu ponto de partida rápido para iniciar qualquer consulta:',
+      itens: [
+        '<b>Local de atendimento no topo:</b> clique na pílula do hospital/unidade para trocar rapidamente.',
+        '<b>Busca global imediata:</b> digite uma doença, CID ou medicamento e aperte Enter para abrir direto na biblioteca.',
+        '<b>Voltar ao Início:</b> clique no ícone de casinha no topo (ou use <b>Alt+H</b>) sempre que quiser retornar aqui.'
+      ],
+      dica: 'Dica: quando houver um documento em andamento, aparece automaticamente um banner “Continuar” para voltar de onde parou.'
+    },
+    {
+      fase: 'Tela Inicial', home: true, sel: '.home-actions',
+      titulo: 'Criar do zero, Recentes e Favoritos',
+      texto: 'Sem precisar procurar em menus, você pode começar um documento novo em 1 clique:',
+      itens: [
+        '<b>Cartões de criação rápida:</b> Documento em branco (livre), Receita simples, Controle especial (2 vias), Exames laboratoriais, Exame de imagem (RX/USG/TC/RM), Atestado e Encaminhamento.',
+        '<b>Usados recentemente e Favoritos:</b> logo abaixo ficam seus modelos mais usados e os fixados com estrela (★) para acesso instantâneo.'
+      ],
+      dica: isMobInit ? 'No celular, deslize o carrossel lateralmente e segure sobre qualquer modelo da Tela Inicial para ver a prévia rápida.' : 'Clique em “Explorar modelos” ou “Ver todos os tipos” para abrir a biblioteca completa.'
+    },
+    {
+      fase: 'Tela Inicial', home: true, sel: '.home-tr-box',
+      titulo: 'Texto Rápido direto na Tela Inicial',
+      texto: 'Já tem a evolução do prontuário copiada? Cole o texto aqui e o PinMed preenche o documento inteiro sozinho, 100% offline:',
+      itens: [
+        'Aceita <b>evolução sucinta, SOAP, pós-operatório ou completa</b>.',
+        'Escolha abaixo se deseja gerar <b>Encaminhamento, Exames, Imagem, Atestado ou Documento livre</b> já estruturado.'
+      ],
+      dica: 'Nos próximos passos vamos entrar no Espaço de Trabalho e dominar todas as ferramentas de configuração, segurança clínica e criação de modelos.'
+    },
+
+    // FASE 2 — CONFIGURAÇÕES E PERSONALIZAÇÃO
+    {
+      fase: 'Configurações', home: false, sel: '#btn-cfg', mob: 'side',
+      titulo: 'Tudo que existe em Configurações (⚙)',
+      texto: 'Antes da primeira prescrição, clique no botão ⚙ no canto superior direito. Lá ficam centralizados os ajustes do seu consultório e segurança:',
+      itens: [
+        '<b>Dados do prescritor:</b> cadastre Nome, CRM, RQE/Especialidade e Cidade uma única vez — eles saem automaticamente em todas as folhas e assinaturas.',
+        '<b>Locais e cabeçalhos:</b> cadastre hospitais/clínicas, suba logo ou papel timbrado e defina rodapés.',
+        '<b>Modelos de receituário e blocos:</b> escolha o design da folha e mova os blocos como preferir.',
+        '<b>Backup e restauração:</b> exporte/importe um arquivo com seus modelos e ajustes para nunca perder nada.',
+        '<b>Cadeado e segurança:</b> bloqueie a tela imediatamente (<b>Alt+L</b>) ou ative o <b>Bloqueio automático por inatividade</b>.',
+        '<b>Atalhos (?) e Instalar app:</b> consulte os atalhos de teclado e instale o PinMed como aplicativo no computador ou celular.'
+      ]
+    },
+    {
+      fase: 'Configurações', home: false, sel: '#btn-cfg', mob: 'side',
+      titulo: 'Modelos de receituário, Blocos móveis e Perfis por local',
+      texto: 'Dentro de <b>⚙ → Modelos de receituário e blocos</b> você tem controle total sobre o visual da impressão:',
+      itens: [
+        '<b>4 estilos profissionais:</b> Padrão clássico, Clínico Institucional, Suíço Tabular e Hospitalar.',
+        '<b>Blocos móveis:</b> arraste (ou use ↑ ↓) os blocos de Cabeçalho, Tipo, Identificação do Paciente, Prescrição, Orientações e Assinatura para montar seu próprio layout — podendo ocultar blocos opcionais.',
+        '<b>Padrão global ou Perfil por local:</b> use um modelo geral ou crie um visual exclusivo para cada unidade onde atende.',
+        '<b>Prévia A4 ao vivo:</b> alterne entre Receita, Exames e Atestado e use o botão <b>Ampliar</b> para conferir cada detalhe.'
+      ],
+      dica: 'Unidades institucionais como POC e SEMUSA mantêm seu formulário oficial próprio por padrão, mas você pode alternar no editor quando quiser.'
+    },
+    {
+      fase: 'Configurações', home: false, sel: '#btn-local', selMob: '#btn-cfg', mob: 'side',
+      titulo: 'Troca rápida de Local de atendimento',
+      texto: isMobInit
+        ? 'Em ⚙ Configurações → Locais e cabeçalhos você troca a unidade de atendimento. O cabeçalho e o perfil de folha mudam automaticamente.'
+        : 'Clique neste seletor para abrir o <b>pop-up flutuante com busca</b> e alternar entre seus locais de atendimento em segundos.',
+      itens: [
+        '<b>Formulários institucionais automáticos:</b> ao selecionar <b>POC (SESAU-RO)</b> ou <b>SEMUSA (Porto Velho)</b>, o modelo oficial da unidade (Receita Simples e Controle Especial) é ativado automaticamente.',
+        '<b>Seus próprios locais:</b> adicione consultórios particulares ou outros hospitais em ⚙ → Locais e cabeçalhos.'
+      ]
+    },
+
+    // FASE 3 — SEGURANÇA CLÍNICA (PACIENTE, ALERGIAS E CONDIÇÕES)
+    {
+      fase: 'Segurança Clínica', home: false, sel: '.pf-nome', selMob: '#btn-mob-pac', mob: 'side',
+      titulo: 'Nome do paciente (preenchimento único)',
+      texto: 'Digite o nome completo do paciente uma única vez na barra superior. Ele será replicado automaticamente em todas as receitas, pedidos de exame, atestados e encaminhamentos desta consulta.',
+      dica: 'Ao finalizar a consulta, use o botão de limpar paciente para iniciar o próximo atendimento com a ficha zerada.'
+    },
+    {
+      fase: 'Segurança Clínica', home: false, sel: '#pf-alg', mob: 'side',
+      titulo: 'Alergias com proteção em tempo real',
+      texto: 'Clique aqui e pesquise por <b>medicamento ou classe farmacológica</b> (ex.: Dipirona, Penicilinas, AINEs, Sulfas):',
+      itens: [
+        '<b>Filtro na biblioteca:</b> modelos incompatíveis com a alergia são ocultados ou sinalizados automaticamente.',
+        '<b>Alerta imediato na receita aberta:</b> se você registrar a alergia depois de já ter prescrito o remédio, o PinMed exibe um aviso na hora.',
+        '<b>Trava antes da impressão:</b> impede que um medicamento alergênico passe despercebido na hora de imprimir.'
+      ]
+    },
+    {
+      fase: 'Segurança Clínica', home: false, sel: '#btn-cond', mob: 'side',
+      titulo: 'Condições clínicas (Gestante, Lactante, Idade e Peso)',
+      texto: 'Configure o perfil clínico do paciente para ativar verificações automáticas durante a prescrição:',
+      itens: [
+        '<b>Gestante e Lactante:</b> oculta modelos contraindicados e alerta riscos específicos de cada droga.',
+        '<b>Idade e Peso (kg):</b> habilita o <b>cálculo automático de doses pediátricas</b> por peso e alertas de faixa etária.'
+      ]
+    },
+
+    // FASE 4 — PRESCRIÇÃO, TEXTO RÁPIDO, CRIAÇÃO DE MODELOS E IMPRESSÃO
+    {
+      fase: 'Prescrição', home: false, sel: '.side .search', mob: 'side',
+      titulo: 'Biblioteca de Modelos e Medicamentos',
+      texto: 'Use a busca unificada (por texto ou voz) para encontrar qualquer <b>doença, CID ou medicamento</b> e alterne entre as abas:',
+      itens: [
+        '<b>Aba Modelos:</b> prescrições e documentos prontos. Clique na <b>estrela ★</b> para favoritar; Favoritos, Recentes e Nesta consulta continuam sempre acessíveis.',
+        '<b>Aba Medicamentos:</b> adicione remédios avulsos à receita aberta (no celular, toque em vários seguidos sem sair da lista).',
+        isMobInit
+          ? '<b>Prévia rápida:</b> toque e segure sobre qualquer medicação ou modelo para abrir o balão flutuante com os detalhes sem sair da busca.'
+          : '<b>Prévia rápida:</b> clique no <b>ícone de olho</b> ao lado de um medicamento ou modelo para ver a posologia/conteúdo antes de adicionar.'
+      ]
+    },
+    {
+      fase: 'Seus Modelos', home: false, sel: '#btn-novo', selMob: '#btn-novo', mob: 'side',
+      titulo: 'Como criar e salvar seus próprios modelos',
+      texto: 'Você pode montar sua biblioteca pessoal exatamente do seu jeito em 3 passos simples:',
+      itens: [
+        '<b>1. Crie do zero:</b> clique em <b>+ Novo</b> (aqui embaixo) e escolha o tipo — Receita, Controle Especial, Exames, Imagem, Atestado, Encaminhamento, APAC, Hemocomponentes, Risco Cirúrgico ou Livre.',
+        '<b>2. Personalize no Editor:</b> adicione medicamentos, ajuste doses, posologias, orientações ou lista de exames.',
+        '<b>3. Salve na biblioteca:</b> clique em <b>Salvar como modelo</b> no Editor, dê um título, grupo e CID. Ele passa a aparecer na busca, nos Favoritos e na Tela Inicial!'
+      ],
+      dica: 'Você também pode abrir qualquer modelo pronto, modificar do seu jeito e salvar como um novo modelo próprio. Lembre-se de exportar um Backup em ⚙ periodicamente.'
+    },
+    {
+      fase: 'Texto Rápido', home: false, sel: '#tab-texto', mob: 'side',
+      titulo: 'Texto Rápido: como funciona e quando usar',
+      texto: 'Transforme uma evolução clínica copiada do prontuário em um documento estruturado em segundos — 100% offline:',
+      itens: [
+        '<b>Como funciona:</b> cole o texto da evolução/anamnese na aba <b>Texto rápido</b> e clique em <b>Preencher</b>. O PinMed extrai automaticamente história clínica, exame físico, CID, exames e conduta para os campos certos.',
+        '<b>Para quais modelos é mais indicado:</b> documentos extensos e detalhados como <b>Encaminhamento / Interconsulta</b>, <b>APAC / Laudo</b>, <b>Risco Cirúrgico</b>, <b>Requisição de Hemocomponentes</b>, <b>Relatório / Sumário Médico</b> e <b>Pedidos de Exame/Imagem</b>.'
+      ],
+      dica: 'Quando você escolhe um desses documentos longos (como APAC, Hemocomponentes ou Encaminhamento), a aba Texto rápido abre automaticamente para agilizar seu preenchimento.'
+    },
+    {
+      fase: 'Prescrição', home: false, sel: '#tab-meds', mob: 'side', deskOnly: true,
+      titulo: 'Receita Simples + Controle Especial (Barra de Vidro)',
+      texto: 'Não precisa separar receitas manualmente — o PinMed identifica automaticamente a classe de cada medicamento:',
+      itens: [
+        '<b>Separação inteligente:</b> antibióticos e controlados (Portaria 344 / C1) vão para <b>Controle Especial (2 vias)</b> enquanto os demais ficam na <b>Receita Simples</b>.',
+        '<b>Barra de Vidro inferior:</b> quando houver os dois tipos, ela surge embaixo para alternar entre eles, clicar em <b>Juntar</b> (unificando em receita dupla com a controlada como item 1) ou excluir rápido.'
+      ]
+    },
+    {
+      fase: 'Prescrição', home: false, sel: '#side-list', selMob: '#side-list', mob: 'side', mobOnly: true, demo: 'swipe',
+      titulo: 'Arraste para a Fila e Barra de Vidro',
+      texto: 'No celular, montar vários documentos na mesma consulta fica muito mais rápido:',
+      itens: [
+        '<b>Arraste da esquerda para a direita:</b> envia o modelo ou medicação direto para a <b>Fila</b> sem precisar abrir o Editor.',
+        '<b>Barra de Vidro inferior:</b> quando houver Receita Simples e Controle Especial, toque na barra (ou em <b>Juntar</b>) para abrir direto no Editor, ou segure sobre o tipo para exibir a lixeira.'
+      ]
+    },
+    {
+      fase: 'Layout', home: false, sel: '#btn-modo-s7', mob: 'side', deskOnly: true,
+      titulo: 'Modo 3 Colunas × Modo Unificado 2 Colunas (seta >)',
+      texto: 'Prefere mais espaço para enxergar a folha A4 enquanto prescreve?',
+      itens: [
+        'Clique nesta <b>seta (>)</b> ao lado do botão de recolher — ou use o atalho <b>Alt+M</b> / <b>Ctrl+\\</b>.',
+        'A <b>Biblioteca e o Editor se unem à esquerda em abas</b>, e a folha A4 ganha destaque máximo à direita.',
+        'Clique novamente na seta quando quiser retornar às 3 colunas clássicas.'
+      ]
+    },
+    {
+      fase: 'Editor e Folha', home: false, sel: 'aside.ed', selMob: '.mob-tab[data-mob="ed"]', mob: 'ed',
+      titulo: 'Editor sanfonado, Exames em 2 colunas e Prévia A4',
+      texto: 'O Editor organiza os itens de forma limpa e atualiza a folha A4 em tempo real:',
+      itens: [
+        isMobInit
+          ? '<b>Itens em sanfona:</b> medicamentos e orientações abrem recolhidos — toque para expandir e editar.'
+          : '<b>Itens em sanfona:</b> medicamentos e orientações abrem recolhidos — clique para expandir, ou passe o mouse sobre o número para exibir o × e excluir sem abrir.',
+        '<b>Exames laboratoriais em 2 colunas:</b> pedidos com <b>mais de 6 exames</b> dividem automaticamente em 2 colunas na folha A4.',
+        '<b>Prévia A4 limpa:</b> a folha central mostra exatamente como sairá no papel, com zoom e tela cheia no canto inferior direito.'
+      ]
+    },
+    {
+      fase: 'Impressão', home: false, sel: '#btn-print', mob: 'center',
+      titulo: 'Fila da consulta e Impressão inteligente',
+      texto: 'Reúna todos os documentos do paciente e imprima tudo de uma só vez:',
+      itens: [
+        '<b>Fila da consulta:</b> clique em <b>Adicionar à fila</b> para acumular receitas, controle especial, exames e atestados.',
+        '<b>Impressão otimizada:</b> clique em <b>Imprimir</b> para conferência clínica final e aproveitamento automático de <b>2-por-folha</b> quando aplicável.'
+      ],
+      dica: 'Pronto! Você já conhece todo o PinMed. Sempre que quiser rever este guia, acesse ⚙ Configurações → Tutorial guiado.'
+    }
   ].filter(p => (!p.mobOnly || isMobInit) && (!p.deskOnly || !isMobInit)).map((p, i) => ({ ...p, titulo: `${i + 1}. ${p.titulo}` }));
   let idx = 0, _tPos = 0;
   const fechar = () => {
@@ -7855,8 +8032,8 @@ function iniciarTutorial() {
     const isMob = window.innerWidth <= 860;
     const sel = (isMob && p.selMob) ? p.selMob : p.sel;
     let alvo = document.querySelector(sel);
-    if (!alvo || alvo.getBoundingClientRect().width < 4) alvo = document.querySelector('.top') || document.querySelector('.side-h');
-    if (alvo && !isMob) alvo.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'nearest' });
+    if (!alvo || alvo.getBoundingClientRect().width < 4) alvo = p.home ? document.querySelector('#home-view .home-hero') : (document.querySelector('.top') || document.querySelector('.side-h'));
+    if (alvo) alvo.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'nearest' });
     const r = alvo ? alvo.getBoundingClientRect() : { top: 64, left: 16, width: Math.min(260, window.innerWidth - 32), height: 44 };
     const pad = isMob ? 4 : 6;
     const sl = Math.max(4, Math.min(window.innerWidth - 28, r.left - pad));
@@ -7867,8 +8044,8 @@ function iniciarTutorial() {
     spot.style.width = Math.round(sw) + 'px'; spot.style.height = Math.round(sh) + 'px';
     bg.style.background = 'transparent';
 
-    const cw = Math.min(card.offsetWidth || 340, window.innerWidth - 20);
-    const ch = card.offsetHeight || 190;
+    const cw = Math.min(card.offsetWidth || 400, window.innerWidth - 20);
+    const ch = Math.min(card.offsetHeight || 260, window.innerHeight - 24);
     const gap = 12, m = 10;
     let top, left;
     if (st + sh + gap + ch <= window.innerHeight - m) {
@@ -7891,7 +8068,26 @@ function iniciarTutorial() {
     const p = passos[idx];
     const isMob = window.innerWidth <= 860;
     clearTimeout(_tPos);
-    if (isMob && p.mob && typeof setMobTab === 'function' && $('#app')?.dataset.mob !== p.mob) {
+    const querHome = !!p.home;
+    const estaHome = !!window.isInicioAberto?.();
+    if (querHome && !estaHome && typeof window.mostrarInicio === 'function') {
+      window.mostrarInicio();
+      _tPos = setTimeout(aplicarCaixa, 290);
+      return;
+    }
+    if (!querHome && estaHome && typeof window.fecharInicio === 'function') {
+      window.fecharInicio();
+      _tPos = setTimeout(() => {
+        if (isMob && p.mob && typeof setMobTab === 'function' && $('#app')?.dataset.mob !== p.mob) {
+          setMobTab(p.mob);
+          _tPos = setTimeout(aplicarCaixa, 260);
+        } else {
+          aplicarCaixa();
+        }
+      }, 270);
+      return;
+    }
+    if (!querHome && isMob && p.mob && typeof setMobTab === 'function' && $('#app')?.dataset.mob !== p.mob) {
       setMobTab(p.mob);
       _tPos = setTimeout(aplicarCaixa, 290);
       return;
@@ -7901,6 +8097,9 @@ function iniciarTutorial() {
 
   function renderPasso() {
     const p = passos[idx];
+    const pct = Math.round(((idx + 1) / passos.length) * 100);
+    const listHtml = p.itens?.length ? `<ul class="tour-list">${p.itens.map(t => `<li>${t}</li>`).join('')}</ul>` : '';
+    const tipHtml = p.dica ? `<div class="tour-tip">${p.dica}</div>` : '';
     const demoHtml = p.demo === 'swipe'
       ? `<div class="tour-demo" aria-hidden="true">
           <div class="tour-demo-bg">${ic('layers')}<span>Adc. à Fila</span></div>
@@ -7913,13 +8112,20 @@ function iniciarTutorial() {
         </div>`
       : '';
     card.innerHTML = `<div class="tour-top">
-        <span class="tour-badge">Passo ${idx + 1} de ${passos.length}</span>
+        <div class="tour-badges">
+          <span class="tour-badge">Passo ${idx + 1} de ${passos.length}</span>
+          ${p.fase ? `<span class="tour-phase">${esc(p.fase)}</span>` : ''}
+        </div>
         <button type="button" class="tour-skip" id="tour-skip">Pular tudo</button>
       </div>
+      <div class="tour-prog" aria-hidden="true"><i style="width:${pct}%"></i></div>
       <h3>${esc(p.titulo)}</h3>
-      <p>${esc(p.texto)}</p>
+      <p>${p.texto}</p>
+      ${listHtml}
       ${demoHtml}
+      ${tipHtml}
       <div class="tour-act">
+        ${!isMobInit ? '<span class="tour-kbd">← → navegar · Esc sair</span>' : '<span></span>'}
         <div class="tour-nav">
           ${idx > 0 ? '<button type="button" class="btn btn-secondary" id="tour-prev">Anterior</button>' : ''}
           <button type="button" class="btn btn-primary" id="tour-next">${idx === passos.length - 1 ? 'Concluir' : 'Próximo'}</button>
