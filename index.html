@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://hhtsbyckqmhionkuamqb.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self';">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#243b55">
 <meta name="description" content="Gerador offline de documentos médicos: receitas, controle especial, exames laboratoriais e de imagem, encaminhamentos, atestados, hemocomponentes, pré-operatório e APAC.">
@@ -17,8 +17,9 @@
 <link rel="apple-touch-icon" sizes="180x180" href="icon-192.png">
 <script>
   (function () {
+    try { var ss = JSON.parse(localStorage.getItem('pinmed_sess_v2') || 'null'); window.PINMED_UID = (ss && ss.user && ss.user.id) || ''; } catch (e) { window.PINMED_UID = ''; }
     try {
-      var s = JSON.parse(localStorage.getItem('pinmed_v15') || '{}');
+      var s = JSON.parse(localStorage.getItem(window.PINMED_UID ? 'pinmed_v15_' + window.PINMED_UID : 'pinmed_v15_anon') || localStorage.getItem('pinmed_v15') || '{}');
       var t = (s.prefs && s.prefs.tema) || 'auto';
       if (t === 'auto') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'escuro' : 'claro';
       var dark = t === 'escuro';
@@ -1848,6 +1849,40 @@ aside.ed.ed-pulse{animation:pm-ed-pulse .9s ease-out}
   .app,.mob-bottom-stack,.mob-nav,.mob-rx-dock,.mob-act-bar,.fila-pop,#tour-bg,#tour-spot,#tour-card,#save-pop,#pinmed-lock,#home-view,.doc-toolbar{display:none!important}
   body.pm-locked #print-root{display:none!important}
 }
+
+/* ---------- Contas (v0.62): entrar, criar conta, recuperar senha ---------- */
+#pinmed-lock{overflow-y:auto}
+.lock-card{max-height:calc(100dvh - 32px);overflow-y:auto;overscroll-behavior:contain}
+.lock-view.hidden{display:none!important}
+.lock-lbl-row{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.lock-link{background:none;border:0;padding:2px 0;font:inherit;font-size:12.5px;font-weight:650;color:var(--accent,#0062fe);cursor:pointer;text-decoration:none;border-radius:4px}
+.lock-link:hover{text-decoration:underline}
+.lock-link:focus-visible{outline:2px solid var(--accent,#0062fe);outline-offset:2px}
+.lock-lbl-row .lock-link{font-size:11.5px;text-transform:none;letter-spacing:0}
+.lock-fld-foot{display:flex;justify-content:flex-end;margin-top:-1px}
+.lock-alt{margin:2px 0 0;text-align:center;font-size:12.8px;color:var(--text-2)}
+.lock-opt{text-transform:none;letter-spacing:0;font-weight:500;color:var(--text-3)}
+.lock-fld .in{width:100%}
+.lock-pin-wrap .in{padding-right:44px}
+.lock-forca{display:flex;align-items:center;gap:8px;font-size:11.5px;color:var(--text-3);min-height:16px}
+.lock-forca i{flex:0 0 72px;height:5px;border-radius:3px;background:var(--surface-3,#e6ebf2);position:relative;overflow:hidden}
+.lock-forca i::after{content:"";position:absolute;inset:0 auto 0 0;width:var(--f,0%);background:var(--fc,#c4122f);border-radius:3px;transition:width .2s ease,background .2s ease}
+.lock-ok-ic{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;margin:4px auto 0;background:var(--ok-soft,rgba(16,150,90,.12));color:var(--ok,#10965a)}
+.lock-ok-ic svg.i{width:24px;height:24px}
+.lock-ok-t{margin:0;text-align:center;font-family:var(--font-display);font-size:18px;font-weight:750;letter-spacing:-.02em}
+.lock-view[data-view="enviado"] .lock-sub{text-align:center}
+.lock-hint{margin:0;font-size:12px;line-height:1.45;color:var(--text-3);text-align:center}
+.lock-user{display:flex;align-items:center;gap:12px;padding:4px 0 2px}
+.lock-user b{display:block;font-size:15px;font-weight:700;color:var(--text)}
+.lock-user small{display:block;font-size:12.5px;color:var(--text-3);margin-top:2px;word-break:break-all}
+.lock-av{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-weight:750;font-size:16px;color:#fff;background:linear-gradient(135deg,#0b2344,#0062fe)}
+.lock-sr{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;left:-9999px}
+.lock-btn[disabled]{opacity:.65;cursor:progress}
+.lock-btn .lock-spin{width:16px;height:16px;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;animation:pm-spin .7s linear infinite}
+@keyframes pm-spin{to{transform:rotate(360deg)}}
+.lock-sec-foot{margin:0 24px;padding:12px 0 16px}
+.lock-err.ok{background:var(--ok-soft,rgba(16,150,90,.12));border-color:rgba(16,150,90,.35);color:var(--ok,#10965a)}
+@media (max-width:420px){.lock-body{padding:18px 18px 16px}.lock-sec-foot{margin:0 18px}.lock-head{padding:18px}}
 </style>
 </head>
 <body>
@@ -1928,7 +1963,7 @@ aside.ed.ed-pulse{animation:pm-ed-pulse .9s ease-out}
         <circle cx="24" cy="20.2" r="5.6" fill="var(--surface)" stroke="url(#pm-pin-t)" stroke-width="2.2"/>
         <path d="M24 17.4v5.6M21.2 20.2h5.6" stroke="#0b6fc7" stroke-width="2.2" stroke-linecap="round"/>
       </svg>
-      <span class="brand-wrap"><span class="brand-name">Pin<b>Med</b></span><small class="brand-ver" id="brand-ver">v0.61 beta</small></span>
+      <span class="brand-wrap"><span class="brand-name">Pin<b>Med</b></span><small class="brand-ver" id="brand-ver">v0.62</small></span>
     </div>
 
     <button type="button" class="mob-pac-toggle mob-only" id="btn-mob-pac-toggle" aria-expanded="false" title="Mostrar ou ocultar dados do paciente"><span id="mob-pac-toggle-lbl">Paciente ▾</span></button>
@@ -2070,7 +2105,7 @@ aside.ed.ed-pulse{animation:pm-ed-pulse .9s ease-out}
 </div>
 
 <div id="pinmed-lock" class="hidden" role="dialog" aria-modal="true" aria-labelledby="lock-title">
-  <form class="lock-card" id="f-lock" autocomplete="off" novalidate>
+  <div class="lock-card" id="lock-card">
     <div class="lock-head">
       <div class="lock-brand">
         <svg viewBox="6 6 36 39" fill="none" aria-hidden="true">
@@ -2083,28 +2118,127 @@ aside.ed.ed-pulse{animation:pm-ed-pulse .9s ease-out}
           <circle cx="24" cy="20.2" r="5.6" fill="#0c2340" stroke="url(#pm-pin-lk)" stroke-width="2.2"/>
           <path d="M24 17.4v5.6M21.2 20.2h5.6" stroke="#4fc3f7" stroke-width="2.2" stroke-linecap="round"/>
         </svg>
-        <span id="lock-title">Pin<b>Med</b><small>Acesso autorizado</small></span>
+        <span id="lock-title">Pin<b>Med</b><small id="lock-kicker">Entrar</small></span>
       </div>
       <span class="lock-badge" aria-hidden="true"><svg class="i"><use href="#i-lock"/></svg></span>
     </div>
-    <div class="lock-body">
-      <p class="lock-sub">Informe seu nome e a senha numérica de 4 dígitos para desbloquear o PinMed.</p>
+
+    <!-- Entrar -->
+    <form class="lock-body lock-view" data-view="login" id="f-login" novalidate>
+      <p class="lock-sub">Entre com o e-mail e a senha da sua conta PinMed.</p>
       <div class="lock-fld">
-        <label for="lock-user">Nome (somente letras)</label>
-        <input class="in" id="lock-user" type="text" placeholder="Ex.: Teste" autocomplete="username" autocapitalize="words" spellcheck="false" required>
+        <label for="lg-email">E-mail</label>
+        <input class="in" id="lg-email" type="email" inputmode="email" autocomplete="username" autocapitalize="off" spellcheck="false" placeholder="voce@email.com" required>
       </div>
       <div class="lock-fld">
-        <label for="lock-pin">Senha (4 números)</label>
+        <label for="lg-senha">Senha</label>
         <div class="lock-pin-wrap">
-          <input class="in in-pin" id="lock-pin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" placeholder="••••" autocomplete="current-password" required>
-          <button type="button" class="lock-pin-eye" id="lock-pin-eye" title="Mostrar ou ocultar senha" aria-label="Mostrar ou ocultar senha"><svg class="i" aria-hidden="true"><use href="#i-eye"/></svg></button>
+          <input class="in" id="lg-senha" type="password" autocomplete="current-password" placeholder="Sua senha" required>
+          <button type="button" class="lock-pin-eye" data-eye="lg-senha" title="Mostrar senha" aria-label="Mostrar senha"><svg class="i" aria-hidden="true"><use href="#i-eye"/></svg></button>
+        </div>
+        <div class="lock-fld-foot"><button type="button" class="lock-link" data-go="esqueci">Esqueci minha senha</button></div>
+      </div>
+      <div class="lock-err hidden" role="alert"></div>
+      <button type="submit" class="btn btn-primary lock-btn"><span>Entrar</span></button>
+      <p class="lock-alt">Ainda não tem conta? <button type="button" class="lock-link" data-go="cadastro">Criar conta</button></p>
+    </form>
+
+    <!-- Criar conta -->
+    <form class="lock-body lock-view hidden" data-view="cadastro" id="f-cadastro" novalidate>
+      <p class="lock-sub">Seus documentos e dados de pacientes ficam só neste aparelho. A conta guarda apenas seu nome, CRM e e-mail.</p>
+      <div class="lock-fld">
+        <label for="cd-nome">Nome completo</label>
+        <input class="in" id="cd-nome" type="text" autocomplete="name" placeholder="Dra. Maria Souza" required>
+      </div>
+      <div class="lock-fld">
+        <label for="cd-crm">CRM <span class="lock-opt">(opcional)</span></label>
+        <input class="in" id="cd-crm" type="text" autocomplete="off" placeholder="CRM-RO 12345">
+      </div>
+      <div class="lock-fld">
+        <label for="cd-email">E-mail</label>
+        <input class="in" id="cd-email" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="voce@email.com" required>
+      </div>
+      <div class="lock-fld">
+        <label for="cd-senha">Senha</label>
+        <div class="lock-pin-wrap">
+          <input class="in" id="cd-senha" type="password" autocomplete="new-password" placeholder="Mínimo de 8 caracteres" required aria-describedby="cd-forca">
+          <button type="button" class="lock-pin-eye" data-eye="cd-senha" title="Mostrar senha" aria-label="Mostrar senha"><svg class="i" aria-hidden="true"><use href="#i-eye"/></svg></button>
+        </div>
+        <div class="lock-forca" id="cd-forca" aria-live="polite"><i></i><span>Use letras e números</span></div>
+      </div>
+      <div class="lock-fld">
+        <label for="cd-senha2">Confirmar senha</label>
+        <input class="in" id="cd-senha2" type="password" autocomplete="new-password" placeholder="Repita a senha" required>
+      </div>
+      <div class="lock-err hidden" role="alert"></div>
+      <button type="submit" class="btn btn-primary lock-btn"><span>Criar conta</span></button>
+      <p class="lock-alt">Já tem conta? <button type="button" class="lock-link" data-go="login">Entrar</button></p>
+    </form>
+
+    <!-- Esqueci a senha -->
+    <form class="lock-body lock-view hidden" data-view="esqueci" id="f-esqueci" novalidate>
+      <p class="lock-sub">Informe o e-mail da sua conta. Vamos enviar um link para você criar uma senha nova.</p>
+      <div class="lock-fld">
+        <label for="eq-email">E-mail</label>
+        <input class="in" id="eq-email" type="email" inputmode="email" autocomplete="username" autocapitalize="off" spellcheck="false" placeholder="voce@email.com" required>
+      </div>
+      <div class="lock-err hidden" role="alert"></div>
+      <button type="submit" class="btn btn-primary lock-btn"><span>Enviar link</span></button>
+      <p class="lock-alt"><button type="button" class="lock-link" data-go="login">Voltar para entrar</button></p>
+    </form>
+
+    <!-- Aviso de e-mail enviado -->
+    <div class="lock-body lock-view hidden" data-view="enviado">
+      <div class="lock-ok-ic"><svg class="i" aria-hidden="true"><use href="#i-send"/></svg></div>
+      <p class="lock-ok-t" id="env-titulo">Confira seu e-mail</p>
+      <p class="lock-sub" id="env-msg"></p>
+      <p class="lock-hint">Não chegou? Olhe a caixa de spam ou lixo eletrônico. O link vale por 1 hora.</p>
+      <div class="lock-err hidden" role="alert"></div>
+      <button type="button" class="btn btn-ghost lock-btn" id="env-reenviar"><span>Reenviar e-mail</span></button>
+      <p class="lock-alt"><button type="button" class="lock-link" data-go="login">Voltar para entrar</button></p>
+    </div>
+
+    <!-- Nova senha (vindo do link do e-mail) -->
+    <form class="lock-body lock-view hidden" data-view="nova" id="f-nova" novalidate>
+      <p class="lock-sub" id="nv-sub">Crie uma senha nova para sua conta.</p>
+      <div class="lock-fld">
+        <label for="nv-senha">Nova senha</label>
+        <div class="lock-pin-wrap">
+          <input class="in" id="nv-senha" type="password" autocomplete="new-password" placeholder="Mínimo de 8 caracteres" required aria-describedby="nv-forca">
+          <button type="button" class="lock-pin-eye" data-eye="nv-senha" title="Mostrar senha" aria-label="Mostrar senha"><svg class="i" aria-hidden="true"><use href="#i-eye"/></svg></button>
+        </div>
+        <div class="lock-forca" id="nv-forca" aria-live="polite"><i></i><span>Use letras e números</span></div>
+      </div>
+      <div class="lock-fld">
+        <label for="nv-senha2">Confirmar nova senha</label>
+        <input class="in" id="nv-senha2" type="password" autocomplete="new-password" placeholder="Repita a senha" required>
+      </div>
+      <div class="lock-err hidden" role="alert"></div>
+      <button type="submit" class="btn btn-primary lock-btn"><span>Salvar nova senha</span></button>
+      <p class="lock-alt"><button type="button" class="lock-link" data-go="login">Cancelar</button></p>
+    </form>
+
+    <!-- Tela bloqueada -->
+    <form class="lock-body lock-view hidden" data-view="bloqueio" id="f-bloqueio" novalidate>
+      <div class="lock-user">
+        <span class="lock-av" id="bq-av" aria-hidden="true"></span>
+        <span><b id="bq-nome"></b><small id="bq-email"></small></span>
+      </div>
+      <input type="email" id="bq-user" autocomplete="username" class="lock-sr" tabindex="-1" aria-hidden="true">
+      <div class="lock-fld">
+        <label for="bq-senha">Senha</label>
+        <div class="lock-pin-wrap">
+          <input class="in" id="bq-senha" type="password" autocomplete="current-password" placeholder="Sua senha" required>
+          <button type="button" class="lock-pin-eye" data-eye="bq-senha" title="Mostrar senha" aria-label="Mostrar senha"><svg class="i" aria-hidden="true"><use href="#i-eye"/></svg></button>
         </div>
       </div>
-      <div class="lock-err hidden" id="lock-err" role="alert"></div>
-      <button type="submit" class="btn btn-primary lock-btn" id="lock-submit"><svg class="i" aria-hidden="true"><use href="#i-lock"/></svg><span>Desbloquear</span></button>
-      <div class="lock-sec-foot"><svg class="i" aria-hidden="true"><use href="#i-shield"/></svg><span>100% offline · dados salvos apenas neste dispositivo</span></div>
-    </div>
-  </form>
+      <div class="lock-err hidden" role="alert"></div>
+      <button type="submit" class="btn btn-primary lock-btn"><svg class="i" aria-hidden="true"><use href="#i-lock"/></svg><span>Desbloquear</span></button>
+      <p class="lock-alt"><button type="button" class="lock-link" data-go="esqueci">Esqueci minha senha</button> · <button type="button" class="lock-link" id="bq-trocar">Entrar com outra conta</button></p>
+    </form>
+
+    <div class="lock-sec-foot" id="lock-foot"><svg class="i" aria-hidden="true"><use href="#i-shield"/></svg><span id="lock-foot-t">Dados de pacientes salvos apenas neste aparelho</span></div>
+  </div>
 </div>
 
 <div id="print-root" aria-hidden="true"></div>
@@ -4868,7 +5002,8 @@ const LOCAIS_PADRAO = [
 ];
 
 /* ---------- Armazenamento ---------- */
-const STORE = 'pinmed_v15', OLD_STORE = 'pinmed_v14', SEED = 22;
+// cada conta tem os próprios dados neste aparelho; 'pinmed_v15' (antes das contas) vai para a primeira conta que entrar
+const LEGACY_STORE = 'pinmed_v15', STORE = window.PINMED_UID ? 'pinmed_v15_' + window.PINMED_UID : 'pinmed_v15_anon', OLD_STORE = 'pinmed_v14', SEED = 22;
 const RE_SAFE_LOGO = /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/;
 const safeLogo = v => (typeof v === 'string' && RE_SAFE_LOGO.test(v.trim())) ? v.trim() : '';
 const RECOVERABLE_IDS = new Set([
@@ -4987,7 +5122,11 @@ function hydrate(o = {}) {
 }
 function load() {
   try {
-    const raw = localStorage.getItem(STORE);
+    let raw = localStorage.getItem(STORE);
+    if (!raw && window.PINMED_UID && !localStorage.getItem('pinmed_v15_dono')) {
+      raw = localStorage.getItem(LEGACY_STORE);
+      if (raw) localStorage.setItem('pinmed_v15_dono', window.PINMED_UID);
+    }
     if (raw) {
       const o = JSON.parse(raw);
       db = hydrate(o);
@@ -4998,8 +5137,9 @@ function load() {
       }
       return;
     }
-    const old = localStorage.getItem(OLD_STORE);
+    const old = window.PINMED_UID && !localStorage.getItem('pinmed_v15_dono') ? localStorage.getItem(OLD_STORE) : null;
     if (old) {
+      localStorage.setItem('pinmed_v15_dono', window.PINMED_UID);
       db = hydrate(JSON.parse(old));
       invalidarBusca();
       save();
@@ -7386,6 +7526,12 @@ window.checarSegurancaImpressao = checarSegurancaImpressao;
 async function imprimirAgora(keys) {
   const docs = keys.map(k => docDe(k)).filter(Boolean);
   if (!docs.length) { toast('Nada para imprimir', 'warn'); return; }
+  const vazias = docs.filter(d => (d.tipo === 'receita' || d.tipo === 'especial') && !(d.itens || []).some(i => (i.nome || '').trim()));
+  if (vazias.length && !await ask({
+    title: vazias.length > 1 ? 'Receitas sem medicamentos' : 'Receita sem medicamentos',
+    msg: vazias.length > 1 ? `Estas receitas estão sem nenhum medicamento: <b>${vazias.map(d => esc(d.titulo || TIPOS[d.tipo]?.label || 'Receita')).join(', ')}</b>. Imprimir mesmo assim?` : 'Esta receita está sem nenhum medicamento. Imprimir mesmo assim?',
+    ok: 'Imprimir assim', cancel: 'Voltar e adicionar'
+  })) return;
   const { avisos, critico } = checarSegurancaImpressao(docs);
   if (avisos.length) {
     const okSeg = await ask({
@@ -7720,7 +7866,7 @@ function abrirAjuda() {
     ${k('Ctrl', 'Shift', 'P')}<span>Imprimir apenas a folha aberta</span>
     ${k('Alt', 'H')}<span>Ir para a tela inicial</span>
     ${k('Alt', 'M')}<span>Alternar Modo Unificado (2 colunas) / 3 colunas (ou Ctrl+\)</span>
-    ${k('Alt', 'L')}<span>Bloquear acesso com senha</span>
+    ${k('Alt', 'L')}<span>Bloquear a tela</span>
     ${k('Alt', 'P')}<span>Ir direto para o nome do paciente</span>
     ${k('Ctrl', 'K')}<span>Buscar na biblioteca</span>
     ${k('Ctrl', 'B')}<span>Mostrar ou ocultar a biblioteca</span>
@@ -7802,7 +7948,11 @@ function menuCfg(anchor) {
     { icon: 'info', label: 'Tutorial guiado', run: iniciarTutorial },
     { icon: 'keyboard', label: 'Atalhos do teclado', kbd: '?', run: abrirAjuda },
     { icon: 'shield', label: 'Bloqueio automático (inatividade)', run: () => window.configurarAutoLock?.() },
-    { icon: 'lock', label: 'Bloquear acesso agora', kbd: 'Alt+L', run: () => window.bloquearPinMed?.() }
+    { icon: 'lock', label: 'Bloquear tela agora', kbd: 'Alt+L', run: () => window.bloquearPinMed?.() },
+    '-',
+    { icon: 'doctor', label: window.pinmedConta?.()?.email ? 'Minha conta · ' + window.pinmedConta().email : 'Minha conta', run: () => window.abrirConta?.() },
+    { icon: 'refresh', label: 'Trocar senha', run: () => window.trocarSenhaConta?.() },
+    { icon: 'send', label: 'Sair da conta', run: () => window.sairDaConta?.() }
   ];
   const jaInstalado = window.matchMedia?.('(display-mode: standalone)')?.matches || window.navigator.standalone;
   if (!window.PINMED_EXE && !jaInstalado) {
@@ -14365,249 +14515,601 @@ window._pinmedBoot = function boot() {
 
 <script>
 /* =============================================================================
-   SISTEMA DE CADEADO / ACESSO AUTORIZADO E SEGURANÇA (PinMed v0.53)
-   - Pede login ao abrir o app (mantém desbloqueado enquanto a aba ficar aberta).
-   - Proteção contra força bruta (bloqueio progressivo por tentativas incorretas).
-   - Comparação em tempo constante dos hashes SHA-256.
-   - Bloqueio automático por inatividade (configurável em Configurações).
-   - Nome: somente letras | Senha: somente 4 dígitos numéricos.
-   - Para adicionar novos acessos, inclua o hash SHA-256 de "pinmed-v1:<nome_sem_acento_minusculo>:<4digitos>" abaixo.
+   CONTAS PINMED (v0.62)
+   - Criar conta, entrar, recuperar senha por e-mail e definir nova senha (Supabase Auth).
+   - Depois do primeiro acesso com internet, o PinMed abre e desbloqueia offline
+     (a senha é conferida neste aparelho por um hash PBKDF2; nada de paciente sai daqui).
+   - Cada conta tem os próprios modelos, locais e prescritor neste aparelho.
+   - Bloqueio ao abrir, por inatividade (configurável) e pelo atalho Alt+L.
    ============================================================================= */
 (function () {
-  const SESSION_KEY = 'pinmed_auth_v1';
-  const FAIL_KEY = 'pinmed_auth_fail_v1';
+  const SB_URL = 'https://hhtsbyckqmhionkuamqb.supabase.co';
+  const SB_KEY = 'sb_publishable_2hBzJ2NMrPQEpYbSrhDi9w_bTWvtclC'; // chave pública (publishable): pode ficar no app
+  const SESS_KEY = 'pinmed_sess_v2';
+  const HASH_KEY = 'pinmed_unlock_v2';
+  const UNLOCK_KEY = 'pinmed_unlocked_v2';
+  const FAIL_KEY = 'pinmed_auth_fail_v2';
   const AUTOLOCK_KEY = 'pinmed_autolock_min';
-  const PINMED_ACESSOS_AUTORIZADOS = [
-    '3d92c65baaef6d0724102dcd5ba99ef959608bc59681d897898acc9b9e7ff606', // Teste
-    '27c0195dcddebe85f06a96ebdbbd7351fa4427d48556cca019429a4c4a50f9f3'  // Bruce
-  ];
+  const OFFLINE_DIAS = 30;
+  const MIN_SENHA = 8;
 
-  function timingSafeEq(a, b) {
-    if (typeof a !== 'string' || typeof b !== 'string' || a.length !== b.length) return false;
-    let diff = 0;
-    for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
-    return diff === 0;
+  const overlay = document.getElementById('pinmed-lock');
+  const card = document.getElementById('lock-card');
+  const appEl = document.getElementById('app');
+  if (!overlay || !card) return;
+  const $l = s => card.querySelector(s);
+  const views = [...card.querySelectorAll('.lock-view')];
+  const kicker = document.getElementById('lock-kicker');
+  const footT = document.getElementById('lock-foot-t');
+  const KICK = { login: 'Entrar', cadastro: 'Criar conta', esqueci: 'Recuperar senha', enviado: 'Verifique seu e-mail', nova: 'Nova senha', bloqueio: 'Tela bloqueada' };
+  let viewAtual = 'login';
+
+  /* ---------- armazenamento ---------- */
+  const lsGet = k => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (_) { return null; } };
+  const lsSet = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} };
+  const ssGet = k => { try { return sessionStorage.getItem(k); } catch (_) { return null; } };
+  const ssSet = (k, v) => { try { v == null ? sessionStorage.removeItem(k) : sessionStorage.setItem(k, v); } catch (_) {} };
+  const getSess = () => lsGet(SESS_KEY);
+  function setSess(tok, extra) {
+    const prev = getSess() || {};
+    const u = tok.user || prev.user || {};
+    const md = u.user_metadata || {};
+    const s = {
+      access_token: tok.access_token || prev.access_token,
+      refresh_token: tok.refresh_token || prev.refresh_token,
+      expires_at: tok.expires_at || (tok.expires_in ? Math.floor(Date.now() / 1000) + tok.expires_in : prev.expires_at || 0),
+      user: { id: u.id || prev.user?.id, email: u.email || prev.user?.email || '', nome: md.nome || prev.user?.nome || '', crm: md.crm || prev.user?.crm || '' },
+      verificadoEm: Date.now(),
+      ...(extra || {})
+    };
+    lsSet(SESS_KEY, s);
+    return s;
   }
-  function hashAutorizado(h) {
-    let ok = false;
-    for (const ref of PINMED_ACESSOS_AUTORIZADOS) {
-      if (timingSafeEq(h, ref)) ok = true;
+
+  /* ---------- API ---------- */
+  async function api(path, { method = 'POST', body, token, query = '' } = {}) {
+    const ctrl = new AbortController();
+    const t = setTimeout(() => ctrl.abort(), 15000);
+    let r;
+    try {
+      r = await fetch(`${SB_URL}/auth/v1/${path}${query}`, {
+        method,
+        headers: { apikey: SB_KEY, 'Content-Type': 'application/json', ...(token ? { Authorization: 'Bearer ' + token } : {}) },
+        body: body ? JSON.stringify(body) : undefined,
+        signal: ctrl.signal
+      });
+    } catch (e) {
+      const n = new Error('network'); n.code = 'network'; throw n;
+    } finally { clearTimeout(t); }
+    const txt = await r.text();
+    let j = {};
+    try { j = txt ? JSON.parse(txt) : {}; } catch (_) {}
+    if (!r.ok) {
+      const e = new Error(j.msg || j.error_description || j.message || ('HTTP ' + r.status));
+      e.code = j.error_code || j.code || j.error || ''; e.status = r.status;
+      throw e;
     }
-    return ok;
+    return j;
+  }
+  const redirectTo = () => {
+    if (!/^https?:$/.test(location.protocol)) return '';
+    return location.origin + location.pathname;
+  };
+  const qRedirect = () => { const r = redirectTo(); return r ? '?redirect_to=' + encodeURIComponent(r) : ''; };
+
+  function msgErro(e) {
+    const c = String(e?.code || ''), m = String(e?.message || '');
+    if (c === 'network') return 'Sem conexão com a internet. Para entrar ou criar conta é preciso estar conectado uma vez; depois o PinMed funciona offline.';
+    if (c === 'invalid_credentials' || /invalid login credentials/i.test(m)) return 'E-mail ou senha incorretos.';
+    if (c === 'email_not_confirmed' || /not confirmed/i.test(m)) return 'Seu e-mail ainda não foi confirmado. Abra o link que enviamos para a sua caixa de entrada (confira também o spam).';
+    if (c === 'user_already_exists' || c === 'email_exists' || /already registered/i.test(m)) return 'Já existe uma conta com este e-mail. Entre ou use “Esqueci minha senha”.';
+    if (c === 'weak_password' || /password should/i.test(m)) return `Senha fraca. Use pelo menos ${MIN_SENHA} caracteres, com letras e números.`;
+    if (c === 'same_password') return 'A nova senha precisa ser diferente da anterior.';
+    if (/rate_limit/.test(c) || e?.status === 429) return 'Muitas tentativas em pouco tempo. Aguarde alguns minutos e tente de novo.';
+    if (c === 'email_address_invalid' || c === 'validation_failed' || /invalid format|is invalid/i.test(m)) return 'Confira o e-mail digitado.';
+    if (c === 'email_address_not_authorized' || /not authorized/i.test(m)) return 'O envio de e-mails do PinMed ainda não está liberado para este endereço. Fale com o suporte do PinMed.';
+    if (c === 'signup_disabled') return 'Novos cadastros estão temporariamente fechados.';
+    if (c === 'session_not_found' || c === 'bad_jwt' || e?.status === 401 || e?.status === 403) return 'O link expirou ou já foi usado. Peça um novo.';
+    if (/sending/i.test(m)) return 'Não conseguimos enviar o e-mail agora. Tente de novo em alguns minutos.';
+    return 'Não foi possível concluir agora. Tente novamente.';
   }
 
-  // SHA-256 puro síncrono (funciona 100% offline em https://, http:// e file://)
+  /* ---------- hash local para desbloquear offline ---------- */
   function sha256(str) {
     const bytes = new TextEncoder().encode(str);
-    const K = [
-      0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
-      0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
-      0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
-      0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
-      0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
-      0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
-      0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
-      0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2
-    ];
+    const K = [0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
     let H = [0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
-    const len = bytes.length, bitLen = len * 8;
-    const total = ((len + 9 + 63) >> 6) << 6;
-    const buf = new Uint8Array(total);
-    buf.set(bytes);
-    buf[len] = 0x80;
+    const len = bytes.length, total = ((len + 9 + 63) >> 6) << 6, buf = new Uint8Array(total);
+    buf.set(bytes); buf[len] = 0x80;
     const dv = new DataView(buf.buffer);
-    dv.setUint32(total - 8, Math.floor(bitLen / 0x100000000), false);
-    dv.setUint32(total - 4, bitLen >>> 0, false);
-    const W = new Uint32Array(64);
-    const rotr = (x, n) => (x >>> n) | (x << (32 - n));
+    dv.setUint32(total - 8, Math.floor(len * 8 / 0x100000000), false); dv.setUint32(total - 4, (len * 8) >>> 0, false);
+    const W = new Uint32Array(64), rotr = (x, n) => (x >>> n) | (x << (32 - n));
     for (let off = 0; off < total; off += 64) {
       for (let i = 0; i < 16; i++) W[i] = dv.getUint32(off + i * 4, false);
-      for (let i = 16; i < 64; i++) {
-        const s0 = rotr(W[i - 15], 7) ^ rotr(W[i - 15], 18) ^ (W[i - 15] >>> 3);
-        const s1 = rotr(W[i - 2], 17) ^ rotr(W[i - 2], 19) ^ (W[i - 2] >>> 10);
-        W[i] = (W[i - 16] + s0 + W[i - 7] + s1) >>> 0;
-      }
+      for (let i = 16; i < 64; i++) { const s0 = rotr(W[i-15],7)^rotr(W[i-15],18)^(W[i-15]>>>3), s1 = rotr(W[i-2],17)^rotr(W[i-2],19)^(W[i-2]>>>10); W[i] = (W[i-16]+s0+W[i-7]+s1)>>>0; }
       let [a, b, c, d, e, f, g, h] = H;
-      for (let i = 0; i < 64; i++) {
-        const S1 = rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25);
-        const ch = (e & f) ^ (~e & g);
-        const t1 = (h + S1 + ch + K[i] + W[i]) >>> 0;
-        const S0 = rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22);
-        const maj = (a & b) ^ (a & c) ^ (b & c);
-        const t2 = (S0 + maj) >>> 0;
-        h = g; g = f; f = e; e = (d + t1) >>> 0;
-        d = c; c = b; b = a; a = (t1 + t2) >>> 0;
-      }
+      for (let i = 0; i < 64; i++) { const t1 = (h + (rotr(e,6)^rotr(e,11)^rotr(e,25)) + ((e&f)^(~e&g)) + K[i] + W[i])>>>0, t2 = ((rotr(a,2)^rotr(a,13)^rotr(a,22)) + ((a&b)^(a&c)^(b&c)))>>>0; h=g; g=f; f=e; e=(d+t1)>>>0; d=c; c=b; b=a; a=(t1+t2)>>>0; }
       H = [(H[0]+a)>>>0,(H[1]+b)>>>0,(H[2]+c)>>>0,(H[3]+d)>>>0,(H[4]+e)>>>0,(H[5]+f)>>>0,(H[6]+g)>>>0,(H[7]+h)>>>0];
     }
     return H.map(x => x.toString(16).padStart(8, '0')).join('');
   }
-
-  const overlay = document.getElementById('pinmed-lock');
-  const form = document.getElementById('f-lock');
-  const card = form;
-  const inUser = document.getElementById('lock-user');
-  const inPin = document.getElementById('lock-pin');
-  const eyeBtn = document.getElementById('lock-pin-eye');
-  const submitBtn = document.getElementById('lock-submit');
-  const errBox = document.getElementById('lock-err');
-  const appEl = document.getElementById('app');
-  if (!overlay || !form || !inUser || !inPin) return;
-
-  const limparNome = v => String(v || '').replace(/[^A-Za-zÀ-ÖØ-öø-ÿ]/g, '');
-  const limparPin = v => String(v || '').replace(/\D/g, '').slice(0, 4);
-  const normUser = v => limparNome(v).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-
-  // Rate limiting persistido em sessionStorage
-  let failState = { n: 0, until: 0 };
-  try { failState = Object.assign(failState, JSON.parse(sessionStorage.getItem(FAIL_KEY) || '{}')); } catch (_) {}
-  const salvarFail = () => { try { sessionStorage.setItem(FAIL_KEY, JSON.stringify(failState)); } catch (_) {} };
-  let lockTimer = 0;
-
-  function atualizarCooldown() {
-    const rest = Math.ceil((failState.until - Date.now()) / 1000);
-    if (rest > 0) {
-      if (submitBtn) submitBtn.disabled = true;
-      if (errBox) {
-        errBox.innerHTML = `${ic('shield')}<span>Muitas tentativas. Aguarde ${rest}s para tentar novamente.</span>`;
-        errBox.classList.remove('hidden');
-      }
-      clearTimeout(lockTimer);
-      lockTimer = setTimeout(atualizarCooldown, 1000);
-      return true;
+  const hex = buf => [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
+  async function derivar(senha, salt, alg) {
+    if (alg === 'pbkdf2' && window.crypto?.subtle) {
+      const k = await crypto.subtle.importKey('raw', new TextEncoder().encode(senha), 'PBKDF2', false, ['deriveBits']);
+      return hex(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: new TextEncoder().encode(salt), iterations: 150000 }, k, 256));
     }
-    if (submitBtn) submitBtn.disabled = false;
-    return false;
+    let h = salt + ':' + senha;
+    for (let i = 0; i < 3000; i++) h = sha256(h + senha);
+    return h;
   }
-
-  eyeBtn?.addEventListener('click', () => {
-    const mostrar = inPin.type === 'password';
-    inPin.type = mostrar ? 'text' : 'password';
-    eyeBtn.innerHTML = ic(mostrar ? 'eye-off' : 'eye');
-    inPin.focus();
-  });
-
-  inUser.addEventListener('input', () => {
-    const limpo = limparNome(inUser.value);
-    if (inUser.value !== limpo) inUser.value = limpo;
-    if (failState.until <= Date.now()) errBox?.classList.add('hidden');
-  });
-  inPin.addEventListener('input', () => {
-    const limpo = limparPin(inPin.value);
-    if (inPin.value !== limpo) inPin.value = limpo;
-    if (failState.until <= Date.now()) errBox?.classList.add('hidden');
-  });
-
-  function mostrarErro(msg) {
-    if (errBox) {
-      errBox.innerHTML = `${ic('alert')}<span>${esc(msg)}</span>`;
-      errBox.classList.remove('hidden');
-    }
-    card.classList.remove('shake');
-    void card.offsetWidth;
-    card.classList.add('shake');
-  }
-
-  // Bloqueio automático por inatividade (padrão 30 min)
-  let idleTimer = 0;
-  function getAutoLockMin() {
+  async function guardarHash(uid, senha) {
     try {
-      const v = localStorage.getItem(AUTOLOCK_KEY);
-      if (v === null) return 30;
-      const n = parseInt(v, 10);
-      return Number.isFinite(n) && n >= 0 ? n : 30;
-    } catch (_) { return 30; }
+      const salt = uid + ':' + hex(crypto.getRandomValues(new Uint8Array(16)));
+      const alg = window.crypto?.subtle ? 'pbkdf2' : 'sha';
+      lsSet(HASH_KEY, { uid, salt, alg, h: await derivar(senha, salt, alg) });
+    } catch (_) {}
   }
-  function resetIdle() {
-    clearTimeout(idleTimer);
-    if (document.body.classList.contains('pm-locked')) return;
-    const mins = getAutoLockMin();
-    if (mins > 0) {
-      idleTimer = setTimeout(() => {
-        travar();
-        toast('Sessão bloqueada por inatividade', 'info');
-      }, mins * 60000);
+  async function conferirHash(uid, senha) {
+    const r = lsGet(HASH_KEY);
+    if (!r || r.uid !== uid) return null;
+    const h = await derivar(senha, r.salt, r.alg);
+    if (h.length !== r.h.length) return false;
+    let d = 0; for (let i = 0; i < h.length; i++) d |= h.charCodeAt(i) ^ r.h.charCodeAt(i);
+    return d === 0;
+  }
+
+  /* ---------- interface ---------- */
+  function mostrarView(v, { foco = true } = {}) {
+    viewAtual = v;
+    views.forEach(el => el.classList.toggle('hidden', el.dataset.view !== v));
+    if (kicker) kicker.textContent = KICK[v] || 'Entrar';
+    card.querySelectorAll('.lock-err').forEach(el => { el.classList.add('hidden'); el.classList.remove('ok'); });
+    atualizarRodape();
+    card.scrollTop = 0;
+    if (foco) setTimeout(() => {
+      const el = card.querySelector(`.lock-view[data-view="${v}"] input:not([tabindex="-1"]):not([type=hidden])`);
+      if (el && !el.value) el.focus(); else el?.closest('form')?.querySelector('input[type=password]')?.focus();
+    }, 60);
+  }
+  function erro(v, msg, ok = false) {
+    const box = card.querySelector(`.lock-view[data-view="${v}"] .lock-err`);
+    if (!box) return;
+    box.innerHTML = `${ic(ok ? 'ok' : 'alert')}<span>${esc(msg)}</span>`;
+    box.classList.toggle('ok', ok);
+    box.classList.remove('hidden');
+    if (!ok) { card.classList.remove('shake'); void card.offsetWidth; card.classList.add('shake'); }
+  }
+  function ocupado(form, on, txt) {
+    const b = form.querySelector('.lock-btn');
+    if (!b) return;
+    if (on) { b.dataset.txt = b.dataset.txt || b.querySelector('span')?.textContent || ''; b.disabled = true; b.innerHTML = `<i class="lock-spin" aria-hidden="true"></i><span>${esc(txt || 'Aguarde…')}</span>`; }
+    else { b.disabled = false; b.innerHTML = `${form.id === 'f-bloqueio' ? ic('lock') : ''}<span>${esc(b.dataset.txt || '')}</span>`; }
+  }
+  function atualizarRodape() {
+    if (!footT) return;
+    if (!navigator.onLine && ['login', 'cadastro', 'esqueci', 'nova', 'enviado'].includes(viewAtual)) footT.textContent = 'Sem internet: conecte-se para entrar pela primeira vez';
+    else footT.textContent = 'Dados de pacientes salvos apenas neste aparelho';
+  }
+  window.addEventListener('online', atualizarRodape);
+  window.addEventListener('offline', atualizarRodape);
+
+  card.addEventListener('click', e => {
+    const go = e.target.closest('[data-go]');
+    if (go) {
+      e.preventDefault();
+      const dest = go.dataset.go;
+      const email = ($l('#lg-email').value || getSess()?.user?.email || '').trim();
+      if (dest === 'esqueci' && email && !$l('#eq-email').value) $l('#eq-email').value = email;
+      if (dest === 'cadastro' && email && !$l('#cd-email').value) $l('#cd-email').value = email;
+      if (dest === 'login' && viewAtual === 'nova') history.replaceState?.(null, '', location.pathname + location.search);
+      mostrarView(dest);
+      return;
     }
+    const eye = e.target.closest('[data-eye]');
+    if (eye) {
+      const inp = document.getElementById(eye.dataset.eye);
+      const mostrar = inp.type === 'password';
+      inp.type = mostrar ? 'text' : 'password';
+      eye.innerHTML = ic(mostrar ? 'eye-off' : 'eye');
+      eye.setAttribute('aria-label', mostrar ? 'Ocultar senha' : 'Mostrar senha');
+      eye.title = mostrar ? 'Ocultar senha' : 'Mostrar senha';
+      inp.focus();
+    }
+  });
+  card.addEventListener('input', e => {
+    const f = e.target.closest('.lock-view');
+    if (f && viewAtual !== 'enviado') f.querySelector('.lock-err')?.classList.add('hidden');
+  });
+
+  function forca(senha) {
+    let p = 0;
+    if (senha.length >= MIN_SENHA) p++;
+    if (senha.length >= 12) p++;
+    if (/[a-z]/i.test(senha) && /\d/.test(senha)) p++;
+    if (/[^a-z0-9]/i.test(senha) || (/[a-z]/.test(senha) && /[A-Z]/.test(senha))) p++;
+    return p;
   }
-  ['pointerdown', 'keydown', 'scroll', 'touchstart'].forEach(ev =>
-    window.addEventListener(ev, resetIdle, { passive: true, capture: true })
-  );
-
-  window.configurarAutoLock = async function () {
-    const atual = getAutoLockMin();
-    const res = await ask({
-      title: 'Bloqueio automático por inatividade',
-      msg: `Protege os dados dos pacientes caso você saia da mesa. Informe em minutos (<b>0</b> para desativar). Atual: <b>${atual ? atual + ' min' : 'Desativado'}</b>.`,
-      ok: 'Salvar',
-      input: { value: String(atual), placeholder: 'Ex.: 30 (ou 0 para desativar)' }
+  function bindForca(inpId, boxId) {
+    const inp = document.getElementById(inpId), box = document.getElementById(boxId);
+    if (!inp || !box) return;
+    inp.addEventListener('input', () => {
+      const s = inp.value, p = forca(s);
+      const nv = !s ? ['0%', '#c4122f', 'Use letras e números'] : s.length < MIN_SENHA ? ['20%', '#c4122f', `Faltam ${MIN_SENHA - s.length} caractere${MIN_SENHA - s.length > 1 ? 's' : ''}`] : p <= 1 ? ['45%', '#d97706', 'Razoável: misture letras e números'] : p === 2 ? ['70%', '#0b8f5a', 'Boa'] : ['100%', '#0b8f5a', 'Forte'];
+      const bar = box.querySelector('i');
+      bar.style.setProperty('--f', nv[0]); bar.style.setProperty('--fc', nv[1]);
+      box.querySelector('span').textContent = nv[2];
     });
-    if (res === null || res === false) return;
-    const n = Math.max(0, Math.min(240, parseInt(String(res).replace(/\D/g, ''), 10) || 0));
-    try { localStorage.setItem(AUTOLOCK_KEY, String(n)); } catch (_) {}
-    resetIdle();
-    toast(n ? `Bloqueio automático definido para ${n} min` : 'Bloqueio automático desativado', 'info');
-  };
+  }
+  bindForca('cd-senha', 'cd-forca');
+  bindForca('nv-senha', 'nv-forca');
+  const emailOk = v => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);
+  function validarSenha(v, s1, s2) {
+    if (s1.length < MIN_SENHA) { erro(v, `A senha precisa ter pelo menos ${MIN_SENHA} caracteres.`); return false; }
+    if (!/[a-z]/i.test(s1) || !/\d/.test(s1)) { erro(v, 'Use letras e números na senha.'); return false; }
+    if (s1 !== s2) { erro(v, 'As senhas não são iguais.'); return false; }
+    return true;
+  }
 
-  function travar() {
-    clearTimeout(idleTimer);
-    try { sessionStorage.removeItem(SESSION_KEY); } catch (_) {}
+  /* ---------- abrir / fechar o app ---------- */
+  function iniciais(s) {
+    const p = String(s.user?.nome || s.user?.email || '?').replace(/^(dra?\.?\s+)/i, '').trim().split(/\s+/);
+    return ((p[0]?.[0] || '') + (p.length > 1 ? p[p.length - 1][0] : '')).toUpperCase() || '?';
+  }
+  function mostrarOverlay() {
     document.body.classList.add('pm-locked');
     appEl?.setAttribute('aria-hidden', 'true');
     overlay.classList.remove('hidden', 'out');
-    inUser.value = '';
-    inPin.value = '';
-    inPin.type = 'password';
-    if (eyeBtn) eyeBtn.innerHTML = ic('eye');
-    if (!atualizarCooldown()) errBox?.classList.add('hidden');
-    setTimeout(() => inUser.focus(), 40);
   }
-
-  function destravar(hash) {
-    failState = { n: 0, until: 0 };
-    salvarFail();
-    clearTimeout(lockTimer);
-    try { sessionStorage.setItem(SESSION_KEY, hash); } catch (_) {}
+  function liberar(s) {
+    clearTimeout(cooldownTimer);
+    ssSet(UNLOCK_KEY, s.user.id);
+    lsSet(FAIL_KEY, null); failState = { n: 0, until: 0 };
+    // o app carregou os dados de outra conta (ou de ninguém): recarrega com os dados desta conta
+    if ((window.PINMED_UID || '') !== s.user.id) { location.reload(); return; }
+    preencherPrescritor(s);
     document.body.classList.remove('pm-locked');
     appEl?.removeAttribute('aria-hidden');
     overlay.classList.add('out');
     setTimeout(() => overlay.classList.add('hidden'), 220);
     resetIdle();
   }
+  function preencherPrescritor(s) {
+    try {
+      if (typeof db === 'undefined' || !db?.prescritor) return;
+      if (!db.prescritor.nome && s.user.nome) {
+        db.prescritor.nome = s.user.nome;
+        if (!db.prescritor.crm && s.user.crm) db.prescritor.crm = s.user.crm;
+        save();
+        if (typeof window.renderDoc === 'function') window.renderDoc();
+        try { renderPreview(); } catch (_) {}
+      }
+    } catch (_) {}
+  }
+  function travar() {
+    const s = getSess();
+    clearTimeout(idleTimer);
+    ssSet(UNLOCK_KEY, null);
+    mostrarOverlay();
+    card.querySelectorAll('input[type=password]').forEach(i => { i.value = ''; i.type = 'password'; });
+    card.querySelectorAll('[data-eye]').forEach(b => { b.innerHTML = ic('eye'); });
+    if (s?.user?.id) {
+      $l('#bq-nome').textContent = s.user.nome || 'Sua conta';
+      $l('#bq-email').textContent = s.user.email || '';
+      $l('#bq-user').value = s.user.email || '';
+      $l('#bq-av').textContent = iniciais(s);
+      mostrarView('bloqueio');
+      atualizarCooldown();
+    } else mostrarView('login');
+  }
 
-  form.addEventListener('submit', e => {
+  async function entrarCom(tok, senha, { lembrarEmail = true } = {}) {
+    const s = setSess(tok);
+    if (senha) await guardarHash(s.user.id, senha);
+    if (lembrarEmail) lsSet('pinmed_ultimo_email', s.user.email);
+    marcarAcesso(s);
+    liberar(s);
+    if (overlay.classList.contains('out')) toast(`Bem-vindo${s.user.nome ? ', ' + s.user.nome.split(' ')[0] : ''}`);
+  }
+  function marcarAcesso(s) {
+    try {
+      fetch(`${SB_URL}/rest/v1/profiles?id=eq.${s.user.id}`, {
+        method: 'PATCH',
+        headers: { apikey: SB_KEY, Authorization: 'Bearer ' + s.access_token, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+        body: JSON.stringify({ ultimo_acesso: new Date().toISOString() })
+      }).catch(() => {});
+    } catch (_) {}
+  }
+
+  /* ---------- formulários ---------- */
+  $l('#f-login').addEventListener('submit', async e => {
+    e.preventDefault();
+    const f = e.currentTarget;
+    const email = $l('#lg-email').value.trim().toLowerCase(), senha = $l('#lg-senha').value;
+    if (!emailOk(email)) { erro('login', 'Informe um e-mail válido.'); $l('#lg-email').focus(); return; }
+    if (!senha) { erro('login', 'Informe a senha.'); $l('#lg-senha').focus(); return; }
+    ocupado(f, true, 'Entrando…');
+    try {
+      const tok = await api('token', { query: '?grant_type=password', body: { email, password: senha } });
+      await entrarCom(tok, senha);
+    } catch (err) {
+      erro('login', msgErro(err));
+      if (err.code === 'email_not_confirmed') pendente = { tipo: 'signup', email };
+      $l('#lg-senha').select();
+    } finally { ocupado(f, false); }
+  });
+
+  let pendente = null; // { tipo: 'signup' | 'recovery', email }
+  let reenvioAte = 0;
+  function irEnviado(tipo, email) {
+    pendente = { tipo, email };
+    $l('#env-titulo').textContent = tipo === 'signup' ? 'Confirme seu e-mail' : 'Confira seu e-mail';
+    $l('#env-msg').innerHTML = tipo === 'signup'
+      ? `Enviamos um link de confirmação para <b>${esc(email)}</b>. Abra o e-mail neste aparelho e toque no link para ativar sua conta.`
+      : `Se existir uma conta com <b>${esc(email)}</b>, enviamos um link para criar uma senha nova. Abra o e-mail neste aparelho.`;
+    reenvioAte = Date.now() + 60000;
+    mostrarView('enviado', { foco: false });
+    tickReenvio();
+  }
+  function tickReenvio() {
+    const b = $l('#env-reenviar'); if (!b) return;
+    const rest = Math.ceil((reenvioAte - Date.now()) / 1000);
+    if (rest > 0 && viewAtual === 'enviado') { b.disabled = true; b.querySelector('span').textContent = `Reenviar em ${rest}s`; setTimeout(tickReenvio, 1000); }
+    else { b.disabled = false; b.querySelector('span').textContent = 'Reenviar e-mail'; }
+  }
+  $l('#env-reenviar').addEventListener('click', async () => {
+    if (!pendente) return mostrarView('login');
+    const b = $l('#env-reenviar'); b.disabled = true;
+    try {
+      if (pendente.tipo === 'signup') await api('resend', { query: qRedirect(), body: { type: 'signup', email: pendente.email } });
+      else await api('recover', { query: qRedirect(), body: { email: pendente.email } });
+      erro('enviado', 'E-mail reenviado.', true);
+      reenvioAte = Date.now() + 60000; tickReenvio();
+    } catch (err) { erro('enviado', msgErro(err)); b.disabled = false; }
+  });
+
+  $l('#f-cadastro').addEventListener('submit', async e => {
+    e.preventDefault();
+    const f = e.currentTarget;
+    const nome = $l('#cd-nome').value.trim().replace(/\s+/g, ' ');
+    const crm = $l('#cd-crm').value.trim();
+    const email = $l('#cd-email').value.trim().toLowerCase();
+    const s1 = $l('#cd-senha').value, s2 = $l('#cd-senha2').value;
+    if (nome.length < 3) { erro('cadastro', 'Informe seu nome completo.'); $l('#cd-nome').focus(); return; }
+    if (!emailOk(email)) { erro('cadastro', 'Informe um e-mail válido.'); $l('#cd-email').focus(); return; }
+    if (!validarSenha('cadastro', s1, s2)) return;
+    ocupado(f, true, 'Criando conta…');
+    try {
+      const r = await api('signup', { query: qRedirect(), body: { email, password: s1, data: { nome, crm } } });
+      if (r.access_token) { await entrarCom(r, s1); return; }
+      // conta já existente devolve um usuário sem identidades (o servidor não revela isso por segurança)
+      if (r.user?.identities?.length === 0 || (Array.isArray(r.identities) && r.identities.length === 0)) { erro('cadastro', 'Já existe uma conta com este e-mail. Entre ou use “Esqueci minha senha”.'); return; }
+      $l('#lg-email').value = email;
+      irEnviado('signup', email);
+    } catch (err) { erro('cadastro', msgErro(err)); }
+    finally { ocupado(f, false); }
+  });
+
+  $l('#f-esqueci').addEventListener('submit', async e => {
+    e.preventDefault();
+    const f = e.currentTarget;
+    const email = $l('#eq-email').value.trim().toLowerCase();
+    if (!emailOk(email)) { erro('esqueci', 'Informe um e-mail válido.'); $l('#eq-email').focus(); return; }
+    ocupado(f, true, 'Enviando…');
+    try { await api('recover', { query: qRedirect(), body: { email } }); irEnviado('recovery', email); }
+    catch (err) { erro('esqueci', msgErro(err)); }
+    finally { ocupado(f, false); }
+  });
+
+  let tokRecuperacao = null;
+  $l('#f-nova').addEventListener('submit', async e => {
+    e.preventDefault();
+    const f = e.currentTarget;
+    const s1 = $l('#nv-senha').value, s2 = $l('#nv-senha2').value;
+    if (!validarSenha('nova', s1, s2)) return;
+    if (!tokRecuperacao) { erro('nova', 'O link expirou ou já foi usado. Peça um novo.'); return; }
+    ocupado(f, true, 'Salvando…');
+    try {
+      const u = await api('user', { method: 'PUT', token: tokRecuperacao.access_token, body: { password: s1 } });
+      await entrarCom({ ...tokRecuperacao, user: u }, s1);
+      tokRecuperacao = null;
+      toast('Senha alterada');
+    } catch (err) { erro('nova', msgErro(err)); }
+    finally { ocupado(f, false); }
+  });
+
+  /* ---------- desbloquear (funciona offline) ---------- */
+  let failState = Object.assign({ n: 0, until: 0 }, lsGet(FAIL_KEY) || {});
+  let cooldownTimer = 0;
+  function atualizarCooldown() {
+    const rest = Math.ceil((failState.until - Date.now()) / 1000);
+    const btn = $l('#f-bloqueio .lock-btn');
+    if (rest > 0) {
+      if (btn) btn.disabled = true;
+      erro('bloqueio', `Muitas tentativas. Aguarde ${rest}s para tentar de novo.`);
+      clearTimeout(cooldownTimer); cooldownTimer = setTimeout(atualizarCooldown, 1000);
+      return true;
+    }
+    if (btn && !btn.querySelector('.lock-spin')) btn.disabled = false;
+    return false;
+  }
+  $l('#f-bloqueio').addEventListener('submit', async e => {
     e.preventDefault();
     if (atualizarCooldown()) return;
-    const u = normUser(inUser.value);
-    const p = limparPin(inPin.value);
-    if (!u) { mostrarErro('Informe o nome (somente letras).'); inUser.focus(); return; }
-    if (p.length !== 4) { mostrarErro('A senha deve conter exatamente 4 números.'); inPin.focus(); return; }
-    const hash = sha256(`pinmed-v1:${u}:${p}`);
-    if (hashAutorizado(hash)) {
-      destravar(hash);
-      toast('Acesso liberado');
-    } else {
+    const f = e.currentTarget, s = getSess();
+    if (!s?.user?.id) return mostrarView('login');
+    const senha = $l('#bq-senha').value;
+    if (!senha) { erro('bloqueio', 'Informe a senha.'); return; }
+    ocupado(f, true, 'Conferindo…');
+    try {
+      let ok = await conferirHash(s.user.id, senha);
+      if (ok === null) {
+        // sem hash local (ex.: entrou pelo link do e-mail): confere no servidor
+        try {
+          const tok = await api('token', { query: '?grant_type=password', body: { email: s.user.email, password: senha } });
+          setSess(tok); await guardarHash(s.user.id, senha); ok = true;
+        } catch (err) {
+          if (err.code === 'network') { erro('bloqueio', 'Conecte-se à internet para desbloquear desta vez.'); return; }
+          ok = false;
+        }
+      }
+      if (ok) { liberar(getSess()); return; }
       failState.n = (failState.n || 0) + 1;
       if (failState.n >= 10) failState.until = Date.now() + 300000;
       else if (failState.n >= 8) failState.until = Date.now() + 120000;
       else if (failState.n >= 5) failState.until = Date.now() + 30000;
-      salvarFail();
-      inPin.value = '';
+      lsSet(FAIL_KEY, failState);
+      $l('#bq-senha').value = '';
       if (!atualizarCooldown()) {
-        const restTent = Math.max(0, 5 - failState.n);
-        mostrarErro(restTent > 0 ? `Nome ou senha incorretos (${restTent} tentativa${restTent > 1 ? 's' : ''} restante${restTent > 1 ? 's' : ''}).` : 'Nome ou senha incorretos.');
-        inPin.focus();
+        const r = Math.max(0, 5 - failState.n);
+        erro('bloqueio', r > 0 ? `Senha incorreta (${r} tentativa${r > 1 ? 's' : ''} antes de uma pausa).` : 'Senha incorreta.');
+      }
+    } finally { ocupado(f, false); atualizarCooldown(); $l('#bq-senha').focus(); }
+  });
+  $l('#bq-trocar').addEventListener('click', () => sair({ silencioso: true }));
+
+  async function sair({ silencioso = false } = {}) {
+    const s = getSess();
+    if (s?.access_token) api('logout', { query: '?scope=local', token: s.access_token }).catch(() => {});
+    lsSet(SESS_KEY, null); lsSet(HASH_KEY, null); ssSet(UNLOCK_KEY, null);
+    if (s?.user?.email) $l('#lg-email').value = s.user.email;
+    $l('#lg-senha').value = '';
+    mostrarOverlay();
+    mostrarView('login');
+    if (!silencioso) toast('Você saiu da conta', 'info');
+  }
+
+  /* ---------- sessão em segundo plano ---------- */
+  async function validarSessao() {
+    const s = getSess();
+    if (!s?.refresh_token || !navigator.onLine) return;
+    try {
+      let at = s.access_token;
+      if (!s.expires_at || s.expires_at - 120 < Date.now() / 1000) {
+        const tok = await api('token', { query: '?grant_type=refresh_token', body: { refresh_token: s.refresh_token } });
+        at = setSess(tok).access_token;
+      }
+      const u = await api('user', { method: 'GET', token: at });
+      setSess({ user: u });
+    } catch (err) {
+      if (err.code === 'network' || (err.status >= 500)) return;
+      if (err.status === 400 || err.status === 401 || err.status === 403) {
+        lsSet(SESS_KEY, null); lsSet(HASH_KEY, null); ssSet(UNLOCK_KEY, null);
+        mostrarOverlay(); mostrarView('login');
+        erro('login', 'Sua sessão terminou. Entre novamente.');
       }
     }
-  });
+  }
+  window.addEventListener('online', () => setTimeout(validarSessao, 1500));
+  setInterval(validarSessao, 30 * 60000);
 
-  document.getElementById('btn-lock-top')?.addEventListener('click', travar);
+  /* ---------- bloqueio por inatividade ---------- */
+  let idleTimer = 0;
+  function getAutoLockMin() {
+    try { const v = localStorage.getItem(AUTOLOCK_KEY); if (v === null) return 30; const n = parseInt(v, 10); return Number.isFinite(n) && n >= 0 ? n : 30; } catch (_) { return 30; }
+  }
+  function resetIdle() {
+    clearTimeout(idleTimer);
+    if (document.body.classList.contains('pm-locked')) return;
+    const mins = getAutoLockMin();
+    if (mins > 0) idleTimer = setTimeout(() => { travar(); toast('Tela bloqueada por inatividade', 'info'); }, mins * 60000);
+  }
+  ['pointerdown', 'keydown', 'scroll', 'touchstart'].forEach(ev => window.addEventListener(ev, resetIdle, { passive: true, capture: true }));
+  window.configurarAutoLock = async function () {
+    const atual = getAutoLockMin();
+    const res = await ask({
+      title: 'Bloqueio automático por inatividade',
+      msg: `Protege os dados dos pacientes caso você saia da mesa. Informe em minutos (<b>0</b> para desativar). Atual: <b>${atual ? atual + ' min' : 'Desativado'}</b>.`,
+      ok: 'Salvar', input: { label: 'Minutos', value: String(atual), ph: 'Ex.: 30 (ou 0 para desativar)' }
+    });
+    if (res === null || res === false) return;
+    const n = Math.max(0, Math.min(240, parseInt(String(res).replace(/\D/g, ''), 10) || 0));
+    try { localStorage.setItem(AUTOLOCK_KEY, String(n)); } catch (_) {}
+    resetIdle();
+    toast(n ? `Bloqueio automático: ${n} min` : 'Bloqueio automático desativado', 'info');
+  };
+
+  /* ---------- conta (menu de configurações) ---------- */
+  window.pinmedConta = () => getSess()?.user || null;
+  window.abrirConta = async function () {
+    const s = getSess();
+    if (!s?.user) return;
+    const r = await ask({
+      title: 'Minha conta',
+      msg: `<b>${esc(s.user.nome || 'Sem nome')}</b>${s.user.crm ? ' · ' + esc(s.user.crm) : ''}<br>${esc(s.user.email)}<br><br>Seus modelos, locais e dados do prescritor ficam salvos neste aparelho, separados por conta. Ao sair, eles continuam aqui para quando você entrar de novo.`,
+      ok: 'Sair da conta', cancel: 'Fechar', danger: true
+    });
+    if (r) sair();
+  };
+  window.trocarSenhaConta = async function () {
+    const s = getSess();
+    if (!s?.user?.email) return;
+    const r = await ask({ title: 'Trocar senha', msg: `Vamos enviar um link para <b>${esc(s.user.email)}</b>. Abra o e-mail neste aparelho para criar a senha nova.`, ok: 'Enviar link' });
+    if (!r) return;
+    try { await api('recover', { query: qRedirect(), body: { email: s.user.email } }); toast('Link enviado. Confira seu e-mail.'); }
+    catch (err) { toast(msgErro(err), 'err'); }
+  };
+  window.sairDaConta = () => sair();
   window.bloquearPinMed = travar;
-  window._pinmedHashAcesso = (nome, pin) => sha256(`pinmed-v1:${normUser(nome)}:${limparPin(pin)}`);
+  document.getElementById('btn-lock-top')?.addEventListener('click', travar);
 
-  let sessaoOk = false;
-  try { sessaoOk = hashAutorizado(sessionStorage.getItem(SESSION_KEY) || ''); } catch (_) {}
-  if (!sessaoOk) travar();
-  else resetIdle();
+  /* ---------- volta do link do e-mail (#access_token=...&type=...) ---------- */
+  async function tratarRetornoEmail() {
+    const h = location.hash.startsWith('#') ? new URLSearchParams(location.hash.slice(1)) : null;
+    if (!h || (!h.get('access_token') && !h.get('error') && !h.get('error_code'))) return false;
+    const limpar = () => { try { history.replaceState(null, '', location.pathname + location.search); } catch (_) {} };
+    if (h.get('error') || h.get('error_code')) {
+      limpar();
+      mostrarOverlay(); mostrarView(h.get('error_code') === 'otp_expired' ? 'esqueci' : 'login');
+      erro(viewAtual, h.get('error_code') === 'otp_expired' ? 'Este link expirou ou já foi usado. Peça um novo abaixo.' : 'Não foi possível abrir o link. Peça um novo.');
+      return true;
+    }
+    const tok = { access_token: h.get('access_token'), refresh_token: h.get('refresh_token'), expires_in: +h.get('expires_in') || 3600, expires_at: +h.get('expires_at') || 0 };
+    const tipo = h.get('type');
+    limpar();
+    mostrarOverlay();
+    if (tipo === 'recovery') {
+      tokRecuperacao = tok;
+      try { const u = await api('user', { method: 'GET', token: tok.access_token }); tokRecuperacao.user = u; $l('#nv-sub').innerHTML = `Crie uma senha nova para <b>${esc(u.email)}</b>.`; } catch (_) {}
+      mostrarView('nova');
+      return true;
+    }
+    // confirmação de cadastro, troca de e-mail ou link mágico: já entra
+    try {
+      const u = await api('user', { method: 'GET', token: tok.access_token });
+      setSess({ ...tok, user: u });
+      lsSet(HASH_KEY, null);
+      liberar(getSess());
+      if (!overlay.classList.contains('hidden')) toast('E-mail confirmado. Conta ativada!');
+    } catch (err) {
+      mostrarView('login');
+      erro('login', msgErro(err));
+    }
+    return true;
+  }
+
+  window.addEventListener('hashchange', () => { tratarRetornoEmail(); });
+
+  /* ---------- início ---------- */
+  (async function iniciar() {
+    lsSet('pinmed_auth_v1', null);
+    try { sessionStorage.removeItem('pinmed_auth_v1'); } catch (_) {}
+    const ult = lsGet('pinmed_ultimo_email');
+    if (ult) $l('#lg-email').value = ult;
+    if (await tratarRetornoEmail()) return;
+    const s = getSess();
+    if (!s?.user?.id) { mostrarOverlay(); mostrarView('login'); return; }
+    // sem confirmar com o servidor há muito tempo: pede internet uma vez
+    const dias = (Date.now() - (s.verificadoEm || 0)) / 86400000;
+    if (dias > OFFLINE_DIAS && !navigator.onLine) {
+      mostrarOverlay(); mostrarView('login');
+      erro('login', `Faz mais de ${OFFLINE_DIAS} dias sem conexão. Conecte-se à internet e entre de novo para continuar.`);
+      return;
+    }
+    if (ssGet(UNLOCK_KEY) === s.user.id && (window.PINMED_UID || '') === s.user.id) { liberar(s); }
+    else travar();
+    validarSessao();
+  })();
 })();
 </script>
 </body>
