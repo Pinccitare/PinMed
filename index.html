@@ -2387,6 +2387,13 @@ const ehAtb = (nome, apres = '') => {
   return ANTIMICROB.some(r => temRaiz(s, r));
 };
 const ehListaAB = nome => { const n = nomeBaseMed(nome); return !!n && LISTA_AB.some(r => temRaiz(n, r)); };
+// Notificação A (amarela): entorpecentes A1/A2 e psicotrópicos A3. As demais da LISTA_AB são B1/B2 (azul).
+const LISTA_A_NOTIF = ['morfina', 'metadona', 'oxicodona', 'fentanil', 'petidina', 'meperidina', 'tapentadol', 'buprenorfina', 'metilfenidato', 'lisdexanfetamina'];
+const notifAB = itens => {
+  const a = itens.filter(i => LISTA_A_NOTIF.some(r => temRaiz(nomeBaseMed(i.nome), r)));
+  const b = itens.filter(i => !a.includes(i));
+  return [a.length ? `<b>${a.map(i => esc(i.nome)).join(', ')}</b>: Notificação de Receita A (amarela)` : '', b.length ? `<b>${b.map(i => esc(i.nome)).join(', ')}</b>: Notificação de Receita B (azul)` : ''].filter(Boolean).join('; ');
+};
 const ehListaC1 = nome => {
   const n = nomeBaseMed(nome); if (!n) return false;
   // Etinilestradiol + ciproterona 2 mg (Diane 35 / Selene) é isento de controle especial (adendo Port. 344/98)
@@ -6646,7 +6653,7 @@ function alertas(doc) {
     const ab = itensValidos(doc).filter(i => ehListaAB(i.nome));
     if (ab.length) {
       if (hosp) a.push(['info', `Protocolo de uso interno/PS: <b>${ab.map(i => esc(i.nome)).join(', ')}</b> pertence às listas A/B (se prescrito para farmácia comercial, exige Notificação de Receita A/B em talonário próprio).`]);
-      else a.push(['danger', `<b>${ab.map(i => esc(i.nome)).join(', ')}</b> pertence às listas A ou B da Portaria 344/98, que exigem Notificação de Receita em talonário próprio (A amarela / B1 azul) — não dispensável neste receituário.`]);
+      else a.push(['danger', `Exige talonário próprio da Portaria 344/98 — ${notifAB(ab)}. Não é dispensado com este receituário.`]);
     }
     const c2 = itensValidos(doc).filter(i => ehListaC2(i.nome, i.apresentacao));
     if (c2.length) a.push(['danger', `<b>${c2.map(i => esc(i.nome)).join(', ')}</b> pertence à Lista C2 (retinoides sistêmicos) — exige Notificação de Receita Especial + Termo de Consentimento Pós-Informação.`]);
@@ -7506,7 +7513,7 @@ function checarSegurancaImpressao(docs) {
     if (temPlaceholders(d)) add(d, 'Há campos de peso/dose pendentes (ex.: <b>[Peso ÷ ...]</b> ou <b>____</b>).');
     if (d.tipo === 'receita' || d.tipo === 'especial') {
       const ab = itensValidos(d).filter(i => ehListaAB(i.nome));
-      if (ab.length && !hosp) add(d, `<b>${ab.map(i => esc(i.nome)).join(', ')}</b> exige Notificação de Receita A/B (talonário próprio — Port. 344/98).`, true);
+      if (ab.length && !hosp) add(d, `${notifAB(ab)}, em talonário próprio (Portaria 344/98). Este receituário não serve para a farmácia dispensar.`, true);
       const c2 = itensValidos(d).filter(i => ehListaC2(i.nome, i.apresentacao));
       if (c2.length) add(d, `<b>${c2.map(i => esc(i.nome)).join(', ')}</b> exige Notificação Especial C2 + Termo.`, true);
       const c5 = itensValidos(d).filter(i => ehListaC5(i.nome));
