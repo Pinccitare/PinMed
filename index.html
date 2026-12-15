@@ -126,6 +126,7 @@ select.in{padding-right:6px;cursor:pointer}
 .row{display:grid;gap:8px}
 .c2{grid-template-columns:repeat(2,minmax(0,1fr))}
 .c-item{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}
+@media (max-width:560px){.row.c-item{grid-template-columns:minmax(0,1fr)}}
 .c-calc{grid-template-columns:100px minmax(0,1fr)}
 
 /* Chips */
@@ -6294,7 +6295,7 @@ function corpoEditor(doc) {
   } else if (t === 'atestado') {
     h += `<div class="fld"><label class="lbl" for="f-dias">Dias de afastamento</label><div class="btn-row"><input class="in" id="f-dias" style="width:76px" data-b="dias" inputmode="numeric" value="${esc(doc.dias)}">${[1, 2, 3, 5, 7, 10, 15].map(n => `<button type="button" class="chip${+doc.dias === n ? ' on' : ''}" data-act="dias" data-v="${n}">${n}</button>`).join('')}</div></div>`;
     h += area('Texto do atestado', 'data-b="texto" id="ta-texto"', doc.texto, '', 6, '', '', tokenBar('ta-texto', true));
-    h += `<div class="row c-item">${fld('CID-10', 'data-b="cid"', doc.cid, 'Opcional')}<div></div></div>`;
+    h += fld('CID-10', 'data-b="cid"', doc.cid, 'Opcional');
     h += `<label class="switch"><input type="checkbox" data-b="cidAutorizado"${doc.cidAutorizado ? ' checked' : ''}><span><b>Paciente autorizou incluir o CID</b><small>Sem autorização, o CID não é impresso (Res. CFM 1.658/2002).</small></span></label>`;
   } else if (t === 'livre') {
     h += fld('Título na folha', 'data-b="tituloFolha"', doc.tituloFolha, 'Ex.: Declaração, Relatório médico');
@@ -12936,7 +12937,7 @@ window._pinmedBoot = function boot() {
           <p>Crie um documento em branco na mão, cole uma evolução no Texto Rápido inteligente ou escolha um modelo pronto.</p>
           <div class="home-search">
             ${ic('search')}
-            <input id="home-q" type="search" placeholder="Buscar entre ${db.modelos.length} modelos, medicamentos ou CID..." autocomplete="off" spellcheck="false" aria-label="Buscar na biblioteca">
+            <input id="home-q" type="search" placeholder="${innerWidth <= 560 ? 'Buscar modelo, remédio ou CID' : `Buscar entre ${db.modelos.length} modelos, medicamentos ou CID...`}" autocomplete="off" spellcheck="false" aria-label="Buscar na biblioteca">
             <kbd aria-hidden="true">Enter ↵</kbd>
           </div>
         </div>
