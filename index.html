@@ -386,6 +386,7 @@ dialog.drawer[open]{animation:slide .2s ease-out}
 .loc-b{flex:1;min-width:0;display:flex;flex-direction:column}
 .loc-b b{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .loc-b small{font-size:11.5px;color:var(--text-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+[aria-current="true"] .loc-b small{color:var(--text-2)}
 .loc.add{justify-content:center;gap:6px;color:var(--text-2);font-weight:600;border-style:dashed;padding:10px}
 .form-sep{border-top:1px solid var(--line);margin:4px 0 0;padding-top:14px}
 .logo-drop{border:1.5px dashed var(--line-strong);border-radius:var(--r-lg);background:#fff;min-height:92px;display:grid;place-items:center;overflow:hidden;position:relative;cursor:pointer;transition:border-color .15s}
@@ -433,7 +434,7 @@ dialog.drawer[open]{animation:slide .2s ease-out}
 .page *{box-sizing:border-box}
 .page b{font-weight:650}
 .blank{display:inline-block;border-bottom:.6pt solid #777;height:1em;vertical-align:-.22em;max-width:100%}
-.cap{font-size:7pt;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#6b7280;margin-bottom:.8mm}
+.cap{font-size:7pt;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#545b67;margin-bottom:.8mm}
 .pre{white-space:pre-line}
 .empty{color:#aaa;font-style:italic;margin:0}
 .k{font-size:7pt;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:#6b7280;margin-right:2mm}
@@ -476,7 +477,7 @@ dialog.drawer[open]{animation:slide .2s ease-out}
 .rx-dots{flex:1;min-width:6mm;border-bottom:1pt dotted #9ca3af;transform:translateY(-.25em)}
 .rx-qtd{font-weight:600;white-space:nowrap}
 .rx-pos{padding-left:7mm;margin-top:.2em}
-.rx-obs{padding-left:7mm;font-size:.86em;color:#6b7280;font-style:italic;margin-top:.1em}
+.rx-obs{padding-left:7mm;font-size:.86em;color:#4b5563;font-style:italic;margin-top:.1em}
 .rx-orient{margin-top:1.3em;padding-top:.7em;border-top:.5pt solid #e5e7eb}
 
 /* Exames */
@@ -590,7 +591,7 @@ dialog.drawer[open]{animation:slide .2s ease-out}
   --font-brand:"Instrument Sans","Inter",system-ui,sans-serif;
   --bg:#f4f7fb; --canvas:#eaeff6; --surface:#ffffff; --surface-2:#f7f9fc; --surface-3:#edf2f8;
   --line:#e1e8f0; --line-strong:#cbd5e2;
-  --text:#0b1626; --text-2:#3d4f66; --text-3:#64778f;
+  --text:#0b1626; --text-2:#3d4f66; --text-3:#536579;
   --brand:#0062fe; --brand-hover:#004fd1; --brand-soft:#edf4ff; --brand-line:#b5d1ff;
   --brand-btn:#0062fe; --brand-btn-hover:#004fd1;
   --navy:#081526; --navy-2:#0d2038; --navy-3:#142f52;
@@ -755,7 +756,7 @@ body{font-size:13.3px;letter-spacing:-.006em;font-feature-settings:"cv11","ss01"
 html:not([data-theme=dark]) .side{
   --bg:#f1f5fa; --surface:#ffffff; --surface-2:#f8fafd; --surface-3:#e6edf6;
   --line:#dde5f0; --line-strong:#c6d3e3;
-  --text:#0b1626; --text-2:#384b63; --text-3:#64778f;
+  --text:#0b1626; --text-2:#384b63; --text-3:#536579;
   --brand:#0062fe; --brand-soft:#e8f1ff; --brand-line:#a8cbff;
   --t-receita:#0058e6; --t-especial:#b25000; --t-exame:#00726c; --t-encaminhamento:#6929c4; --t-atestado:#0e7a46; --t-livre:#52667d;
   --t-hemocomponente:#da1e28; --t-risco_cirurgico:#006a80; --t-solicitacao_cirurgia:#00539a; --t-preop_exame:#006e78;
@@ -1452,7 +1453,7 @@ html:not([data-theme=dark]) .side .md-fav.fav-on{color:#d99a00}
   html:not([data-theme=dark]){
     --bg:#edf5fd; --canvas:#dce8f6; --surface:#ffffff; --surface-2:#f3f8fe; --surface-3:#e3effc;
     --line:#cfe0f3; --line-strong:#b4cde9;
-    --text:#0e223b; --text-2:#3b5472; --text-3:#5a7494;
+    --text:#0e223b; --text-2:#3b5472; --text-3:#4b6583;
     --brand:#0b6fc7; --brand-hover:#0859a3; --brand-soft:#e2f0fe; --brand-line:#a8cff4;
     --brand-btn:#0b6fc7; --brand-btn-hover:#0859a3;
     --focus:0 0 0 3px rgba(11,111,199,.18);
@@ -2075,7 +2076,7 @@ aside.ed.ed-pulse{animation:pm-ed-pulse .9s ease-out}
 
     <section class="center" role="main" aria-label="Prévia do documento">
       <div class="strip hidden" id="strip" role="alert" aria-live="polite"></div>
-      <div class="pv-scroll" id="pv-scroll"><div class="pv-stage" id="pv-stage"></div></div>
+      <div class="pv-scroll" id="pv-scroll" tabindex="0" role="region" aria-label="Prévia da folha"><div class="pv-stage" id="pv-stage"></div></div>
       <div class="pv-zoom-float" role="group" aria-label="Zoom da prévia">
         <button type="button" class="ib ib-dim" id="btn-dim" title="Conforto noturno no papel — suaviza o brilho da folha na tela (não afeta a impressão)" aria-label="Conforto noturno no papel" aria-pressed="false"><svg class="i" aria-hidden="true"><use href="#i-contrast"/></svg></button>
         <div class="zoom">
@@ -13400,7 +13401,7 @@ window._pinmedBoot = function boot() {
       html:not([data-theme=dark]) .side {
         --bg: #ffffff; --surface: #ffffff; --surface-2: #f6f9fd; --surface-3: #edf3fa;
         --line: #e2e9f2; --line-strong: #cbd6e4;
-        --text: #0b1626; --text-2: #3d4f66; --text-3: #64778f;
+        --text: #0b1626; --text-2: #3d4f66; --text-3: #536579;
         --brand: #0062fe; --brand-soft: #edf4ff; --brand-line: #b5d1ff;
         background: rgba(255, 255, 255, .96) !important;
         color: #0b1626 !important;
