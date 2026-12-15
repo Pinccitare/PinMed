@@ -38,6 +38,25 @@ diretamente no navegador, sem servidor obrigatório e sem internet.
 
 As instruções completas para o usuário final estão em `LEIA-ME.txt`.
 
+## Contas de usuário (Supabase Auth)
+
+Desde a v0.62 o acesso é por conta: criar conta, entrar com e-mail e senha, recuperar a senha
+por e-mail e definir uma nova senha pelo link recebido. O app usa a API REST do Supabase Auth
+direto (sem biblioteca), então continua um único `index.html`.
+
+- Projeto Supabase: `pinmed` (`hhtsbyckqmhionkuamqb`, região São Paulo).
+- A chave no código é a **publishable** (pública por definição); a segurança vem das regras de
+  acesso (RLS) no banco. Nenhuma chave secreta fica no repositório.
+- Tabela `public.profiles` (nome, CRM, e-mail, criado_em, ultimo_acesso), preenchida por gatilho
+  ao criar a conta, com RLS: cada usuário lê e atualiza só o próprio perfil.
+- Depois do primeiro login com internet, a senha é conferida localmente (hash PBKDF2-SHA256,
+  150 mil iterações) para desbloquear offline. Sem contato com o servidor por 30 dias, pede login.
+- Os dados do app ficam no `localStorage` separados por conta (`pinmed_v15_<id-da-conta>`).
+  Os dados antigos (`pinmed_v15`) vão para a primeira conta que entrar no aparelho.
+
+A configuração que precisa ser feita no painel do Supabase (endereço do site e envio de e-mails)
+está em [`SUPABASE.md`](SUPABASE.md).
+
 ## Uso em pen drive (opcional)
 
 - **Modo direto (esta pasta)**: basta copiar esta pasta estática para o pen drive e abrir
@@ -60,6 +79,8 @@ As instruções completas para o usuário final estão em `LEIA-ME.txt`.
 | `icon-512.png` | Ícone PNG 512×512 |
 | `icon-maskable-512.png` | Ícone PNG 512×512 full-bleed em zona segura (maskable para Android/Windows/ChromeOS) |
 | `LEIA-ME.txt` | Manual completo do usuário final (médicos e prescritores) |
+| `SUPABASE.md` | Configuração do Supabase: endereço do site, SMTP e modelos de e-mail |
+| `supabase/migrations/` | SQL da tabela de perfis e do gatilho de cadastro |
 | `README.md` | Documentação técnica do projeto |
 
 ## Publicar uma versão nova
@@ -79,6 +100,7 @@ git push -u origin main
 
 ## Privacidade
 
-Todos os dados (modelos, locais, prescritor, paciente em tela e histórico) permanecem localmente no
-navegador (`localStorage`). Nenhuma informação é enviada para a internet — inclusive os textos
-colados na aba **Texto rápido**.
+Todos os dados clínicos (modelos, locais, prescritor, paciente em tela e histórico) permanecem
+localmente no navegador (`localStorage`). Nenhum dado de paciente é enviado para a internet,
+inclusive os textos colados na aba **Texto rápido**. O servidor guarda apenas a conta: e-mail,
+senha (criptografada pelo Supabase), nome, CRM e data do último acesso.

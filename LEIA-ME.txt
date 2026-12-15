@@ -2,8 +2,25 @@ PinMed — Documentos médicos offline
 ===================================
 
 COMO ABRIR
-- Dê dois cliques em index.html. Abre no navegador (Chrome ou Edge recomendados).
-- Não precisa de internet. Nada é enviado para fora do computador.
+- Endereço: https://pinccitare.github.io/PinMed/ (ou dois cliques em index.html).
+  Chrome ou Edge recomendados.
+- No primeiro acesso de cada aparelho é preciso internet para entrar na conta. Depois disso o
+  PinMed abre e funciona sem internet.
+- Os dados de pacientes e os documentos nunca saem do aparelho.
+
+SUA CONTA
+- Criar conta: na tela de entrada, toque em "Criar conta" e informe nome completo, CRM
+  (opcional), e-mail e uma senha de pelo menos 8 caracteres, com letras e números.
+- Confirme o e-mail: abra a mensagem do PinMed e toque no link. Confira também o spam.
+- Entrar: e-mail e senha. Seu nome e CRM já entram nos dados do prescritor.
+- Esqueci minha senha: informe o e-mail e abra o link recebido para criar uma senha nova.
+  O link vale por 1 hora.
+- Tela bloqueada: ao abrir o PinMed, depois de 30 minutos sem uso (ajustável) ou com Alt+L,
+  basta digitar a senha. Isso funciona sem internet.
+- Sem internet por mais de 30 dias seguidos, o PinMed pede para conectar e entrar de novo.
+- Configurações (engrenagem): Minha conta, Trocar senha e Sair da conta.
+- Cada conta tem os próprios modelos, locais e dados do prescritor neste aparelho. Ao sair, eles
+  continuam guardados para quando você entrar de novo.
 
 INSTALAR COMO APLICATIVO — PWA (opcional)
 - A opção "Instalar como aplicativo" só fica disponível no Chrome ou no Edge quando o PinMed é
@@ -23,7 +40,8 @@ ONDE FICAM OS DADOS
 - Limpar os dados de navegação apaga tudo. Faça backup periódico em:
   Configurações > Backup e restauração.
 - O arquivo de backup (.json) também serve para levar seus modelos e locais a outro computador.
-- Se você usava a versão anterior neste mesmo navegador, seus modelos são importados sozinhos.
+- Se você usava a versão anterior neste mesmo navegador, seus modelos vão para a primeira conta
+  que entrar nele.
 
 TELA E LOCAIS DE ATENDIMENTO
 - Barra lateral esquerda: marca PinMed, seletor de Local de atendimento (cabeçalho das folhas),
