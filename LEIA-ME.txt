@@ -19,6 +19,8 @@ SUA CONTA
   basta digitar a senha. Isso funciona sem internet.
 - Sem internet por mais de 30 dias seguidos, o PinMed pede para conectar e entrar de novo.
 - Configurações (engrenagem): Minha conta, Trocar senha e Sair da conta.
+- Texto rápido: se a evolução colada for de outro paciente, o PinMed pergunta se deve trocar o
+  paciente da tela antes de preencher o documento.
 - Cada conta tem os próprios modelos, locais e dados do prescritor neste aparelho. Ao sair, eles
   continuam guardados para quando você entrar de novo.
 

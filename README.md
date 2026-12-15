@@ -80,6 +80,7 @@ está em [`SUPABASE.md`](SUPABASE.md).
 | `icon-maskable-512.png` | Ícone PNG 512×512 full-bleed em zona segura (maskable para Android/Windows/ChromeOS) |
 | `LEIA-ME.txt` | Manual completo do usuário final (médicos e prescritores) |
 | `SUPABASE.md` | Configuração do Supabase: endereço do site, SMTP e modelos de e-mail |
+| `REVISAO.md` | Revisão geral da v0.62: o que foi testado e corrigido |
 | `supabase/migrations/` | SQL da tabela de perfis e do gatilho de cadastro |
 | `README.md` | Documentação técnica do projeto |
 
