@@ -1967,7 +1967,7 @@ aside.ed.ed-pulse{animation:pm-ed-pulse .9s ease-out}
         <circle cx="24" cy="20.2" r="5.6" fill="var(--surface)" stroke="url(#pm-pin-t)" stroke-width="2.2"/>
         <path d="M24 17.4v5.6M21.2 20.2h5.6" stroke="#0b6fc7" stroke-width="2.2" stroke-linecap="round"/>
       </svg>
-      <span class="brand-wrap"><span class="brand-name">Pin<b>Med</b></span><small class="brand-ver" id="brand-ver">v0.63 beta</small></span>
+      <span class="brand-wrap"><span class="brand-name">Pin<b>Med</b></span><small class="brand-ver" id="brand-ver">v0.64 beta</small></span>
     </div>
 
     <button type="button" class="mob-pac-toggle mob-only" id="btn-mob-pac-toggle" aria-expanded="false" title="Mostrar ou ocultar dados do paciente"><span id="mob-pac-toggle-lbl">Paciente ▾</span></button>
@@ -5869,6 +5869,68 @@ function renderMedBtnHTML({ m, i }) {
     <button type="button" class="md" data-med="${i}" title="${esc(obsIdade ? `${obsIdade}\n${m.p}` : m.p)}"><span class="md-b"><b>${esc(m.n)}</b><small>${esc(m.a)} · ${esc(m.q)}</small>${obsIdade ? `<small style="color:${idDanger ? '#ff99a8' : '#f6be7e'}">⚠ ${esc(obsIdade)}</small>` : ''}</span>${medAlergico(m.n) ? '<span class="tg tg-alg" title="Paciente com alergia registrada">Alergia</span>' : ''}${idTag}${m.t === 'C1' ? '<span class="tg tg-c1">C1</span>' : m.t === 'ATB' ? '<span class="tg tg-atb">ATB</span>' : ''}<span class="md-act"><span class="md-fav${fav ? ' fav-on' : ''}" data-med-fav="${i}" role="button" tabindex="0" title="${fav ? 'Remover dos favoritos' : 'Favoritar'}" aria-label="${fav ? 'Remover dos favoritos' : 'Favoritar'}">${ic(fav ? 'star-f' : 'star')}</span><span class="md-view${aberto ? ' on' : ''}" data-med-view="${i}" role="button" tabindex="0" title="${aberto ? 'Ocultar visualização' : 'Visualizar medicação'}" aria-label="Visualizar medicação" aria-expanded="${aberto ? 'true' : 'false'}">${ic('eye')}</span></span></button>
   </div>`;
 }
+/* ---------- Base oficial ANVISA/CMED (carregamento sob demanda, offline-first) ---------- */
+let MEDS_BASE = null, _medsBaseLoad = null, MEDS_BASE_META = null;
+function carregarMedsBase() {
+  if (MEDS_BASE || _medsBaseLoad) return _medsBaseLoad;
+  if (location.protocol === 'file:') return null;
+  _medsBaseLoad = fetch('./meds-base.json')
+    .then(r => (r.ok ? r.json() : null))
+    .then(data => {
+      const arr = Array.isArray(data) ? data : (Array.isArray(data?.itens) ? data.itens : []);
+      MEDS_BASE = arr.map(x => ({ n: x[0] || '', a: x[1] || '', t: x[2] || '', _h: normBusca(`${x[0] || ''} ${x[1] || ''} ${x[2] || ''}`) }));
+      MEDS_BASE_META = data && !Array.isArray(data) ? { fonte: data.fonte || 'ANVISA/CMED', total: arr.length } : { fonte: 'ANVISA/CMED', total: arr.length };
+      if (S.aba === 'meds' && (S.filtro.q || '').trim().length >= 2) renderMeds();
+    })
+    .catch(() => { MEDS_BASE = []; });
+  return _medsBaseLoad;
+}
+function addMedBase(idx) {
+  const m = MEDS_BASE && MEDS_BASE[idx];
+  if (!m) return;
+  const ehEsp = ['A', 'B', 'C1', 'C2', 'C5', 'ATB'].includes(m.t) || ehListaAB(m.n) || ehListaC1(m.n) || ehAtb(m.n, m.a);
+  const item = novoItem({ nome: m.n, apresentacao: m.a, qtd: '', posologia: '', obs: '', via: 'oral' });
+  const tipoAlvo = ehEsp ? 'especial' : 'receita';
+  const slotAlvo = ehEsp ? 'especial' : 'simples';
+  const d = draft(), tipoAtual = d?.doc?.tipo;
+  if (d && !S.fila.includes(S.ativo) && tipoAtual === 'receita' && itensValidos(d.doc).length) S.rxNiveis.simples = S.ativo;
+  else if (d && !S.fila.includes(S.ativo) && tipoAtual === 'especial' && itensValidos(d.doc).length) S.rxNiveis.especial = S.ativo;
+  const focarPos = () => setTimeout(() => {
+    const c = $$('.card.open', $('#ed')).pop() || $$('.card', $('#ed')).pop();
+    if (c) c.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    $('[data-f="posologia"]', c)?.focus({ preventScroll: true });
+  }, 50);
+  if (d && tipoAtual === tipoAlvo) {
+    pushUndo(S.ativo, true);
+    const its = d.doc.itens, vazio = its.findIndex(x => !x.nome.trim());
+    const idxItem = vazio >= 0 ? vazio : its.length;
+    if (vazio >= 0) its[vazio] = item; else its.push(item);
+    if (ehEsp) { d.doc.duasVias = true; d.doc.meiaFolha = false; }
+    S.edAbertos.add('item-' + idxItem);
+    if (!S.fila.includes(S.ativo)) S.rxNiveis[slotAlvo] = S.ativo;
+    renderEditor(); changed({ forcarSide: true }); renderMobRxDock(); focarPos();
+    toast(`${m.n} inserido — preencha a posologia`);
+    return;
+  }
+  let keyAlvo = S.rxNiveis[slotAlvo];
+  if (keyAlvo && S.drafts[keyAlvo] && !S.fila.includes(keyAlvo) && S.drafts[keyAlvo].doc.tipo === tipoAlvo) {
+    pushUndo(keyAlvo, true);
+    const docAlvo = S.drafts[keyAlvo].doc;
+    const its = docAlvo.itens, vazio = its.findIndex(x => !x.nome.trim());
+    const idxItem = vazio >= 0 ? vazio : its.length;
+    if (vazio >= 0) its[vazio] = item; else its.push(item);
+    if (ehEsp) { docAlvo.duasVias = true; docAlvo.meiaFolha = false; }
+    S.ativo = keyAlvo; S.edAbertos.add('item-' + idxItem);
+    renderAll(); renderMobRxDock(); focarPos();
+    toast(`${m.n} inserido em ${ehEsp ? 'Controle Especial' : 'Receita Simples'} — preencha a posologia`);
+    return;
+  }
+  const key = novoDocumento(tipoAlvo, [item], { semTrocarAba: true });
+  if (!S.fila.includes(key)) S.rxNiveis[slotAlvo] = key;
+  focarPos();
+  toast(`${m.n} inserido — preencha a posologia`);
+}
+
 function renderMeds() {
   $('#chips').classList.add('hidden');
   $('#ctx-pills')?.classList.add('hidden');
@@ -5930,7 +5992,36 @@ function renderMeds() {
       html += secao(`Modelos (${modHit.length})`, 'book', modHit.map(m => itemHTML(m.id, S.drafts[m.id]?.doc || m, false, true)));
     }
   }
-  if (!lista.length && !modHitCount) {
+  // Base oficial ANVISA/CMED (carregada sob demanda, sem posologia pronta)
+  let baseHitCount = 0;
+  if (termos.length && qNorm.length >= 2) {
+    carregarMedsBase();
+    if (Array.isArray(MEDS_BASE) && MEDS_BASE.length) {
+      const catKeys = new Set(lista.map(({ m }) => `${norm(m.n)}|${norm(m.a)}`));
+      const hits = [];
+      for (let bi = 0; bi < MEDS_BASE.length; bi++) {
+        const bm = MEDS_BASE[bi];
+        if (!termos.every(t => bm._h.includes(t))) continue;
+        if (catKeys.has(`${norm(bm.n)}|${norm(bm.a)}`)) continue;
+        hits.push({ bm, bi });
+        if (hits.length >= 25) break;
+      }
+      baseHitCount = hits.length;
+      if (hits.length) {
+        html += secao(`ANVISA / CMED (${hits.length}${hits.length === 25 ? '+' : ''}) · sem posologia pronta`, 'book', hits.map(({ bm, bi }) => {
+          const tg = bm.t === 'A' ? '<span class="tg tg-c1" title="Notificação A (amarela)">Lista A</span>'
+            : bm.t === 'B' ? '<span class="tg tg-c1" title="Notificação B (azul)">Lista B</span>'
+            : bm.t === 'C1' ? '<span class="tg tg-c1">C1</span>'
+            : bm.t === 'C2' ? '<span class="tg tg-c1">C2</span>'
+            : bm.t === 'C5' ? '<span class="tg tg-c1">C5</span>'
+            : bm.t === 'ATB' ? '<span class="tg tg-atb">ATB</span>' : '';
+          const alg = medAlergico(bm.n) ? '<span class="tg tg-alg" title="Paciente com alergia registrada">Alergia</span>' : '';
+          return `<div class="md-wrap"><button type="button" class="md" data-med-base="${bi}" title="Inserir da base oficial ANVISA/CMED (preencha a posologia no editor)"><span class="md-b"><b>${esc(bm.n)}</b><small>${esc(bm.a || 'Apresentação não especificada')}</small></span>${alg}${tg}</button></div>`;
+        }));
+      }
+    }
+  }
+  if (!lista.length && !modHitCount && !baseHitCount) {
     html += `<div class="empty-st">${ic('pill')}<b>Nenhum resultado encontrado</b><p>Você pode digitar qualquer medicamento direto no editor.</p></div>`;
   }
   setHTML($('#side-list'), html);
@@ -8965,6 +9056,11 @@ function bind() {
     const mView = e.target.closest('[data-med-view]');
     if (mView) { e.stopPropagation(); return toggleMedView(+mView.dataset.medView, mView); }
     if (e.target.closest('.md-view-pop')) return;
+    const mdBase = e.target.closest('[data-med-base]');
+    if (mdBase) {
+      addMedBase(+mdBase.dataset.medBase);
+      return;
+    }
     const md = e.target.closest('.md');
     if (md) {
       addMed(+md.dataset.med);
