@@ -1967,7 +1967,7 @@ aside.ed.ed-pulse{animation:pm-ed-pulse .9s ease-out}
         <circle cx="24" cy="20.2" r="5.6" fill="var(--surface)" stroke="url(#pm-pin-t)" stroke-width="2.2"/>
         <path d="M24 17.4v5.6M21.2 20.2h5.6" stroke="#0b6fc7" stroke-width="2.2" stroke-linecap="round"/>
       </svg>
-      <span class="brand-wrap"><span class="brand-name">Pin<b>Med</b></span><small class="brand-ver" id="brand-ver">v0.62</small></span>
+      <span class="brand-wrap"><span class="brand-name">Pin<b>Med</b></span><small class="brand-ver" id="brand-ver">v0.63 beta</small></span>
     </div>
 
     <button type="button" class="mob-pac-toggle mob-only" id="btn-mob-pac-toggle" aria-expanded="false" title="Mostrar ou ocultar dados do paciente"><span id="mob-pac-toggle-lbl">Paciente ▾</span></button>
@@ -6268,7 +6268,7 @@ function corpoEditor(doc) {
     // 2 vias / meia folha: escolhido no seletor "Formato de impressão" no topo do editor
     h += `<div class="grp"><div class="grp-h">Medicamentos <span class="n">${itensValidos(doc).length}</span></div>
       ${doc.itens.map((it, i) => cardItem(it, i, doc.itens.length)).join('')}
-      <div class="btn-row"><button type="button" class="btn btn-secondary btn-sm" data-act="add-item">${ic('plus')} Adicionar</button><button type="button" class="btn btn-ghost btn-sm" data-act="catalogo">${ic('pill')} Do catálogo</button>${!S.calcAberta ? `<button type="button" class="btn ${destPed ? 'btn-ped' : 'btn-ghost'} btn-sm" data-act="calc">${ic('calc')} Dose pediátrica</button>` : ''}</div>
+      <div class="btn-row"><button type="button" class="btn btn-secondary btn-sm" data-act="add-item">${ic('plus')} Adicionar</button>${!S.calcAberta ? `<button type="button" class="btn ${destPed ? 'btn-ped' : 'btn-ghost'} btn-sm" data-act="calc">${ic('calc')} Dose pediátrica</button>` : ''}</div>
       ${S.calcAberta ? calcHTML() : ''}</div>`;
     const orientAberto = S.edAbertos.has('orient');
     const orientTxt = (doc.orientacoes || '').trim();
@@ -9113,7 +9113,7 @@ function bind() {
         b.setAttribute('aria-expanded', abrirA ? 'true' : 'false');
         return;
       }
-      case 'add-item': pushUndo(S.ativo, true); its.push(novoItem()); S.edAbertos.add('item-' + (its.length - 1)); renderEditor(); changed({ forcarSide: true }); setTimeout(() => { const eb = $('#ed-body'); if (eb) eb.scrollTo({ top: eb.scrollHeight, behavior: 'smooth' }); const c = $$('.card', ed).pop(); $('[data-f="nome"]', c)?.focus({ preventScroll: true }); }, 40); break;
+      case 'add-item': pushUndo(S.ativo, true); its.push(novoItem()); S.edAbertos.add('item-' + (its.length - 1)); renderEditor(); changed({ forcarSide: true }); setTimeout(() => { const c = $$('.card', ed).pop(); if (c) c.scrollIntoView({ block: 'center', behavior: 'smooth' }); else { const eb = $('#ed-body'); if (eb) eb.scrollTo({ top: eb.scrollHeight, behavior: 'smooth' }); } $('[data-f="nome"]', c)?.focus({ preventScroll: true }); }, 50); break;
       case 'rm-item': if (i >= 0 && i < its.length) {
         pushUndo(S.ativo, true); its.splice(i, 1); if (!its.length) its.push(novoItem());
         const alvoIdx = Math.min(i, its.length - 1);
@@ -9141,7 +9141,7 @@ function bind() {
       case 'calc':
         if (!S.calcAberta && !S.calc.peso && S.paciente.peso) S.calc.peso = String(S.paciente.peso).replace(/\s*kg\s*$/i, '').trim();
         S.calcAberta = !S.calcAberta; renderEditor();
-        if (S.calcAberta) setTimeout(() => { $('#calc')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); $('#calc-peso')?.focus(); }, 20);
+        if (S.calcAberta) setTimeout(() => { $('#calc')?.scrollIntoView({ block: 'center', behavior: 'smooth' }); $('#calc-peso')?.focus({ preventScroll: true }); }, 50);
         break;
       case 'calc-ins': {
         updateCalcRes();
@@ -10080,8 +10080,7 @@ window._pinmedBoot = function boot() {
             <div style="padding-left:6mm;font-weight:600">${c.data ? esc(c.data) : '____/____/_______'}</div>
           </div>
           <div style="padding:2mm 3mm;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-end">
-            ${medStr ? `<div style="font-size:8.5pt;font-weight:700;margin-bottom:1mm;width:78%;text-align:center">${esc(medStr)}</div>` : ''}
-            <div style="border-top:0.7pt solid #000;width:78%;text-align:center;padding-top:0.8mm;font-size:9pt">ASSINATURA E CARIMBO/MÉDICO</div>
+            <div style="border-top:0.7pt solid #000;width:78%;text-align:center;padding-top:0.8mm;font-size:${medStr ? '8.5pt;font-weight:700' : '9pt'}">${medStr ? esc(medStr) : 'ASSINATURA E CARIMBO/MÉDICO'}</div>
           </div>
         </div>
       </div>
@@ -10130,8 +10129,7 @@ window._pinmedBoot = function boot() {
         <div style="border-top:0.8pt solid #000;height:21mm;display:flex;align-items:flex-end;justify-content:space-between;padding:2.5mm 6mm;font-size:9.5pt">
           <div>${orig ? 'PORTO VELHO' : esc((c.cidade || 'PORTO VELHO').toUpperCase())} ${c.data ? `<b>${esc(c.data)}</b>` : '____/____/_____'}</div>
           <div style="text-align:center;min-width:78mm">
-            ${medStr ? `<div style="font-size:8.5pt;font-weight:700;margin-bottom:1mm">${esc(medStr)}</div>` : ''}
-            <div style="border-top:0.7pt solid #000;padding-top:1mm;font-size:9pt">ASSINATURA E CARIMBO DO MÉDICO</div>
+            <div style="border-top:0.7pt solid #000;padding-top:1mm;font-size:${medStr ? '8.5pt;font-weight:700' : '9pt'}">${medStr ? esc(medStr) : 'ASSINATURA E CARIMBO DO MÉDICO'}</div>
           </div>
         </div>
         <span class="poc-vtag">AADT-FAT-POC-2024</span>
@@ -10294,8 +10292,7 @@ window._pinmedBoot = function boot() {
               </div>
               <div style="display:flex;justify-content:flex-end">
                 <div style="min-width:85mm;text-align:center">
-                  ${medStr ? `<div style="font-size:8.5pt;font-weight:700;margin-bottom:1mm">${esc(medStr)}</div>` : ''}
-                  <div style="border-top:0.7pt solid #000;padding-top:1mm;font-size:9pt;font-weight:700">ASSINATURA E CARIMBO DO PROFISSIONAL</div>
+                  <div style="border-top:0.7pt solid #000;padding-top:1mm;font-size:${medStr ? '8.5pt' : '9pt'};font-weight:700">${medStr ? esc(medStr) : 'ASSINATURA E CARIMBO DO PROFISSIONAL'}</div>
                 </div>
               </div>
             </div>
@@ -11005,8 +11002,7 @@ window._pinmedBoot = function boot() {
         <div style="border-top:0.7pt solid #000;height:15mm;display:flex;align-items:flex-end;justify-content:space-between;padding:2mm 4mm;font-size:8pt">
           <div>${orig ? 'PORTO VELHO' : esc((c.cidade || 'PORTO VELHO').toUpperCase())} ${c.data ? `<b>${esc(c.data)}</b>` : '___/___/____'}</div>
           <div style="text-align:center;min-width:54mm">
-            ${medStr ? `<div style="font-size:7.2pt;font-weight:700;margin-bottom:0.6mm">${esc(medStr)}</div>` : ''}
-            <div style="border-top:0.6pt solid #000;padding-top:0.8mm;font-size:7.5pt">ASSINATURA E CARIMBO DO MÉDICO</div>
+            <div style="border-top:0.6pt solid #000;padding-top:0.8mm;font-size:${medStr ? '7.2pt;font-weight:700' : '7.5pt'}">${medStr ? esc(medStr) : 'ASSINATURA E CARIMBO DO MÉDICO'}</div>
           </div>
         </div>
       </div>
@@ -11069,8 +11065,7 @@ window._pinmedBoot = function boot() {
               </div>
               <div style="display:flex;justify-content:flex-end">
                 <div style="min-width:58mm;text-align:center">
-                  ${medStr ? `<div style="font-size:7pt;font-weight:700;margin-bottom:0.6mm">${esc(medStr)}</div>` : ''}
-                  <div style="border-top:0.6pt solid #000;padding-top:0.8mm;font-size:7.2pt;font-weight:700">ASSINATURA E CARIMBO DO PROFISSIONAL</div>
+                  <div style="border-top:0.6pt solid #000;padding-top:0.8mm;font-size:${medStr ? '7pt' : '7.2pt'};font-weight:700">${medStr ? esc(medStr) : 'ASSINATURA E CARIMBO DO PROFISSIONAL'}</div>
                 </div>
               </div>
             </div>
@@ -13715,7 +13710,7 @@ window._pinmedBoot = function boot() {
       margin-top: auto; padding-top: 3mm; border-top: 0.6pt solid #cbd5e1;
       display: flex; justify-content: space-between; align-items: flex-end; gap: 6mm;
     }
-    .pm-st-hosp .pm-b-sign { border-top: 0.75pt solid #1e293b; }
+    .pm-st-hosp .pm-b-sign { border-top: 0; }
     .pm-sign-loc { font-size: 8.8pt; color: #475569; }
     .pm-sign-med {
       text-align: center; border-top: 0.8pt solid #111827; padding-top: 1.2mm;
@@ -13976,11 +13971,21 @@ window._pinmedBoot = function boot() {
   ];
 
   const ESTILOS_DEF = [
-    { id: 'padrao', nome: 'Clássico PinMed', desc: 'Visual tradicional equilibrado com suporte aos blocos' },
-    { id: 'institucional', nome: '1. Clínico Institucional', desc: 'Minimalista limpo com foco no tipo e no paciente' },
-    { id: 'suico', nome: '2. Suíço Tabular', desc: 'Grade organizada numerada de leitura rápida' },
-    { id: 'hospitalar', nome: '3. Hospitalar Clássico', desc: 'Moldura fina sóbria com hierarquia hospitalar' }
+    { id: 'padrao', nome: 'Clássico', desc: 'Visual tradicional equilibrado com suporte aos blocos' },
+    { id: 'institucional', nome: 'Clínico Institucional', desc: 'Minimalista limpo com foco no tipo e no paciente' },
+    { id: 'nativo', nome: 'Nativo', desc: 'Fiel aos modelos oficiais enviados em foto (POC / SEMUSA)' },
+    { id: 'hospitalar', nome: 'Hospitalar Clássico', desc: 'Moldura fina sóbria com hierarquia hospitalar' }
   ];
+
+  function localTemModeloNativo(loc) {
+    if (!loc) return false;
+    return loc.id === 'loc-poc-sesau-ro' || loc.id === 'loc-semusa-pvh' || /oswaldo cruz|\bpoc\b|\bsemusa\b/i.test((loc.nome || '') + ' ' + (loc.subtitulo || ''));
+  }
+
+  function localEhSemusaObj(loc) {
+    if (!loc) return false;
+    return loc.id === 'loc-semusa-pvh' || /\bsemusa\b/i.test((loc.nome || '') + ' ' + (loc.subtitulo || ''));
+  }
 
   function normalizarBlocosLista(raw) {
     const defMap = new Map(BLOCOS_DEF.map(b => [b.id, b]));
@@ -14002,14 +14007,17 @@ window._pinmedBoot = function boot() {
 
   function getPerfilEfetivo(locId) {
     const id = locId || db?.localAtivoId;
+    const locObj = (db?.locais || []).find(l => l.id === id);
     const map = db?.prefs?.perfisPorLocal;
     const ov = (id && id !== '__global__' && map && typeof map[id] === 'object' && map[id]) ? map[id] : null;
     if (ov) {
-      const est = ['padrao', 'institucional', 'suico', 'hospitalar'].includes(ov.estiloFolha) ? ov.estiloFolha : (db?.prefs?.estiloFolha || 'padrao');
-      return { estilo: est, blocos: normalizarBlocosLista(ov.blocosFolha), proprio: true };
+      const est = ['padrao', 'institucional', 'nativo', 'suico', 'hospitalar'].includes(ov.estiloFolha) ? ov.estiloFolha : (db?.prefs?.estiloFolha || 'padrao');
+      const estFinal = (est === 'nativo' && !localTemModeloNativo(locObj)) || est === 'suico' ? 'padrao' : est;
+      return { estilo: estFinal, blocos: normalizarBlocosLista(ov.blocosFolha), proprio: true };
     }
+    const estGlob = db?.prefs?.estiloFolha || 'padrao';
     return {
-      estilo: db?.prefs?.estiloFolha || 'padrao',
+      estilo: (estGlob === 'nativo' && !localTemModeloNativo(locObj)) || estGlob === 'suico' ? 'padrao' : estGlob,
       blocos: normalizarBlocosLista(db?.prefs?.blocosFolha),
       proprio: false
     };
@@ -14025,6 +14033,7 @@ window._pinmedBoot = function boot() {
     if (doc.tipo === 'encaminhamento' && doc.layoutFicha) return false;
     if (!['receita', 'exame', 'atestado', 'livre', 'encaminhamento'].includes(doc.tipo)) return false;
     const { estilo, blocos } = getPerfilEfetivo(locId);
+    if (estilo === 'nativo') return false;
     return estilo !== 'padrao' || !ordemPadraoBlocos(blocos);
   }
 
@@ -14261,7 +14270,9 @@ window._pinmedBoot = function boot() {
     const locPv = _escopoCfg === '__global__'
       ? localAtivo()
       : (db.locais.find(l => l.id === _escopoCfg) || localAtivo());
-    const ehInstPv = locPv && (locPv.id === 'loc-poc-sesau-ro' || locPv.id === 'loc-semusa-pvh' || /oswaldo cruz|\bpoc\b|\bsemusa\b/i.test((locPv.nome || '') + ' ' + (locPv.subtitulo || '')));
+    const ehInstPv = _escopoCfg !== '__global__' && localTemModeloNativo(locPv);
+    const ehSemusaPv = ehInstPv && localEhSemusaObj(locPv);
+    const estiloExib = (ehInstPv && !estado.temProprio && estiloAtual === 'padrao') ? 'nativo' : (estiloAtual === 'nativo' && !ehInstPv ? 'padrao' : estiloAtual);
 
     const cSim = {
       ...ctx(),
@@ -14276,9 +14287,18 @@ window._pinmedBoot = function boot() {
       }
     };
     const docSim = docExemploCfg(_pvTipoCfg);
-    const pvHtml = estiloAtual === 'padrao' && ordemPadraoBlocos(blocos)
+    if (estiloExib === 'nativo' && ehInstPv) {
+      if (ehSemusaPv && (_pvTipoCfg === 'receita' || _pvTipoCfg === 'especial')) {
+        docSim.layoutSemusa = true; docSim.layoutPoc = false; docSim.usarCabOriginal = true;
+      } else if (!ehSemusaPv && (_pvTipoCfg === 'receita' || _pvTipoCfg === 'especial' || _pvTipoCfg === 'exame')) {
+        docSim.layoutPoc = true; docSim.layoutSemusa = false; docSim.usarCabOriginal = true;
+      }
+    }
+    const pvHtml = (estiloExib === 'nativo' && (docSim.layoutPoc || docSim.layoutSemusa))
       ? _folhaBaseMod(docSim, cSim)
-      : renderizarFolhaModular(docSim, cSim, false, 0, { estilo: estiloAtual, blocos });
+      : (estiloExib === 'padrao' || estiloExib === 'nativo') && ordemPadraoBlocos(blocos)
+        ? _folhaBaseMod(docSim, cSim)
+        : renderizarFolhaModular(docSim, cSim, false, 0, { estilo: estiloExib === 'nativo' ? 'padrao' : estiloExib, blocos });
 
     const mapPerfis = db.prefs.perfisPorLocal || {};
 
@@ -14305,10 +14325,17 @@ window._pinmedBoot = function boot() {
           <div>
             <div class="grp-h" style="margin-bottom:8px">1. Estilo visual da folha${_escopoCfg !== '__global__' ? ` (${esc(locPv.nome)})` : ''}</div>
             <div class="mcfg-styles">
-              ${ESTILOS_DEF.map(stItem => `<button type="button" class="mcfg-card${estiloAtual === stItem.id ? ' on' : ''}" data-mcfg-st="${stItem.id}">
-                <b><span>${esc(stItem.nome)}</span>${estiloAtual === stItem.id ? ic('check') : ''}</b>
-                <small>${esc(stItem.desc)}</small>
-              </button>`).join('')}
+              ${ESTILOS_DEF.map(stItem => {
+                const natBloq = stItem.id === 'nativo' && !ehInstPv;
+                const ativo = estiloExib === stItem.id;
+                const subTxt = natBloq
+                  ? 'Disponível apenas em locais com modelo oficial em foto (POC / SEMUSA)'
+                  : stItem.desc;
+                return `<button type="button" class="mcfg-card${ativo ? ' on' : ''}" data-mcfg-st="${stItem.id}"${natBloq ? ' disabled style="opacity:.52;cursor:not-allowed"' : ''}>
+                  <b><span>${esc(stItem.nome)}</span>${ativo ? ic('check') : ''}</b>
+                  <small>${esc(subTxt)}</small>
+                </button>`;
+              }).join('')}
             </div>
 
             <div style="display:flex;align-items:center;justify-content:space-between;margin-top:18px;margin-bottom:4px">
@@ -14384,7 +14411,7 @@ window._pinmedBoot = function boot() {
 
     dlg.addEventListener('click', e => {
       const stBtn = e.target.closest('[data-mcfg-st]');
-      if (stBtn) {
+      if (stBtn && !stBtn.disabled) {
         salvarEdicaoEscopo({ estilo: stBtn.dataset.mcfgSt });
         flashSalvo();
         return;
