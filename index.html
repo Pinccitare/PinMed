@@ -1967,7 +1967,7 @@ aside.ed.ed-pulse{animation:pm-ed-pulse .9s ease-out}
         <circle cx="24" cy="20.2" r="5.6" fill="var(--surface)" stroke="url(#pm-pin-t)" stroke-width="2.2"/>
         <path d="M24 17.4v5.6M21.2 20.2h5.6" stroke="#0b6fc7" stroke-width="2.2" stroke-linecap="round"/>
       </svg>
-      <span class="brand-wrap"><span class="brand-name">Pin<b>Med</b></span><small class="brand-ver" id="brand-ver">v0.64 beta</small></span>
+      <span class="brand-wrap"><span class="brand-name">Pin<b>Med</b></span><small class="brand-ver" id="brand-ver">v0.65 beta</small></span>
     </div>
 
     <button type="button" class="mob-pac-toggle mob-only" id="btn-mob-pac-toggle" aria-expanded="false" title="Mostrar ou ocultar dados do paciente"><span id="mob-pac-toggle-lbl">Paciente ▾</span></button>
@@ -5885,11 +5885,32 @@ function carregarMedsBase() {
     .catch(() => { MEDS_BASE = []; });
   return _medsBaseLoad;
 }
+function posologiaPadraoPorForma(apres) {
+  const s = norm(apres || '');
+  if (/sublingual/.test(s)) return { via: 'sublingual', posologia: 'Colocar 1 comprimido sob a língua de __/__ horas, se necessário.', qtd: '__ comprimidos' };
+  if (/comprimido|capsula/.test(s)) return { via: 'oral', posologia: 'Tomar 1 __ via oral de __/__ horas, por __ dias.', qtd: '__ comprimidos' };
+  if (/gotas/.test(s)) return { via: 'oral', posologia: 'Tomar __ gotas via oral de __/__ horas, se necessário.', qtd: '1 frasco' };
+  if (/xarope|solucao oral|suspensao oral|elixir|gel oral|po oral|granulado/.test(s)) return { via: 'oral', posologia: 'Tomar __ mL via oral de __/__ horas, por __ dias.', qtd: '1 frasco' };
+  if (/oftalmica|colirio|pomada oftalmica|gel oftalmico/.test(s)) return { via: 'oftalmico', posologia: 'Instilar __ gota(s) no(s) olho(s) afetado(s) de __/__ horas, por __ dias.', qtd: '1 frasco' };
+  if (/otologica/.test(s)) return { via: 'otologico', posologia: 'Instilar __ gota(s) no(s) ouvido(s) afetado(s) de __/__ horas, por __ dias.', qtd: '1 frasco' };
+  if (/nasal/.test(s)) return { via: 'nasal', posologia: 'Aplicar __ jato(s) em cada narina __ vezes ao dia, por __ dias.', qtd: '1 frasco' };
+  if (/vaginal|ovulo/.test(s)) return { via: 'vaginal', posologia: 'Aplicar __ via vaginal à noite, ao deitar, por __ dias.', qtd: '1 bisnaga / caixa' };
+  if (/supositorio/.test(s)) return { via: 'retal', posologia: 'Introduzir 1 supositório por via retal de __/__ horas, se necessário.', qtd: '__ supositórios' };
+  if (/creme|pomada|gel|locao|xampu/.test(s)) return { via: 'topico', posologia: 'Aplicar fina camada sobre a região afetada __ vezes ao dia, por __ dias.', qtd: '1 bisnaga / frasco' };
+  if (/adesivo transdermico/.test(s)) return { via: 'topico', posologia: 'Aplicar 1 adesivo sobre pele limpa e seca a cada __ horas/dias.', qtd: '__ adesivos' };
+  if (/inalacao|aerossol/.test(s)) return { via: 'inalatorio', posologia: 'Realizar __ jato(s) / inalação de __/__ horas, se necessário.', qtd: '1 frasco' };
+  if (/injetavel/.test(s)) {
+    const via = /\bsc\b/.test(s) ? 'sc' : (/\bim\b/.test(s) ? 'im' : (/\biv\b|\bev\b/.test(s) ? 'ev' : 'im'));
+    return { via, posologia: `Administrar __ por via ${via.toUpperCase()} de __/__ horas, conforme prescrição.`, qtd: '__ ampola(s) / frasco(s)' };
+  }
+  return { via: 'oral', posologia: 'Usar __ via oral de __/__ horas, por __ dias.', qtd: '' };
+}
 function addMedBase(idx) {
   const m = MEDS_BASE && MEDS_BASE[idx];
   if (!m) return;
   const ehEsp = ['A', 'B', 'C1', 'C2', 'C5', 'ATB'].includes(m.t) || ehListaAB(m.n) || ehListaC1(m.n) || ehAtb(m.n, m.a);
-  const item = novoItem({ nome: m.n, apresentacao: m.a, qtd: '', posologia: '', obs: '', via: 'oral' });
+  const pad = posologiaPadraoPorForma(m.a);
+  const item = novoItem({ nome: m.n, apresentacao: m.a, qtd: pad.qtd, posologia: pad.posologia, obs: '', via: pad.via });
   const tipoAlvo = ehEsp ? 'especial' : 'receita';
   const slotAlvo = ehEsp ? 'especial' : 'simples';
   const d = draft(), tipoAtual = d?.doc?.tipo;
@@ -6008,7 +6029,7 @@ function renderMeds() {
       }
       baseHitCount = hits.length;
       if (hits.length) {
-        html += secao(`ANVISA / CMED (${hits.length}${hits.length === 25 ? '+' : ''}) · sem posologia pronta`, 'book', hits.map(({ bm, bi }) => {
+        html += secao(`ANVISA / CMED (${hits.length}${hits.length === 25 ? '+' : ''}) · modelo padrão`, 'book', hits.map(({ bm, bi }) => {
           const tg = bm.t === 'A' ? '<span class="tg tg-c1" title="Notificação A (amarela)">Lista A</span>'
             : bm.t === 'B' ? '<span class="tg tg-c1" title="Notificação B (azul)">Lista B</span>'
             : bm.t === 'C1' ? '<span class="tg tg-c1">C1</span>'
