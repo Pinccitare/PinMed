@@ -1967,7 +1967,7 @@ aside.ed.ed-pulse{animation:pm-ed-pulse .9s ease-out}
         <circle cx="24" cy="20.2" r="5.6" fill="var(--surface)" stroke="url(#pm-pin-t)" stroke-width="2.2"/>
         <path d="M24 17.4v5.6M21.2 20.2h5.6" stroke="#0b6fc7" stroke-width="2.2" stroke-linecap="round"/>
       </svg>
-      <span class="brand-wrap"><span class="brand-name">Pin<b>Med</b></span><small class="brand-ver" id="brand-ver">v0.65 beta</small></span>
+      <span class="brand-wrap"><span class="brand-name">Pin<b>Med</b></span><small class="brand-ver" id="brand-ver">v0.66 beta</small></span>
     </div>
 
     <button type="button" class="mob-pac-toggle mob-only" id="btn-mob-pac-toggle" aria-expanded="false" title="Mostrar ou ocultar dados do paciente"><span id="mob-pac-toggle-lbl">Paciente ▾</span></button>
@@ -5885,31 +5885,75 @@ function carregarMedsBase() {
     .catch(() => { MEDS_BASE = []; });
   return _medsBaseLoad;
 }
-function posologiaPadraoPorForma(apres) {
+function posologiaPadraoPorForma(apres, nome, tarja) {
   const s = norm(apres || '');
-  if (/sublingual/.test(s)) return { via: 'sublingual', posologia: 'Colocar 1 comprimido sob a língua de __/__ horas, se necessário.', qtd: '__ comprimidos' };
-  if (/comprimido|capsula/.test(s)) return { via: 'oral', posologia: 'Tomar 1 __ via oral de __/__ horas, por __ dias.', qtd: '__ comprimidos' };
-  if (/gotas/.test(s)) return { via: 'oral', posologia: 'Tomar __ gotas via oral de __/__ horas, se necessário.', qtd: '1 frasco' };
-  if (/xarope|solucao oral|suspensao oral|elixir|gel oral|po oral|granulado/.test(s)) return { via: 'oral', posologia: 'Tomar __ mL via oral de __/__ horas, por __ dias.', qtd: '1 frasco' };
-  if (/oftalmica|colirio|pomada oftalmica|gel oftalmico/.test(s)) return { via: 'oftalmico', posologia: 'Instilar __ gota(s) no(s) olho(s) afetado(s) de __/__ horas, por __ dias.', qtd: '1 frasco' };
-  if (/otologica/.test(s)) return { via: 'otologico', posologia: 'Instilar __ gota(s) no(s) ouvido(s) afetado(s) de __/__ horas, por __ dias.', qtd: '1 frasco' };
-  if (/nasal/.test(s)) return { via: 'nasal', posologia: 'Aplicar __ jato(s) em cada narina __ vezes ao dia, por __ dias.', qtd: '1 frasco' };
-  if (/vaginal|ovulo/.test(s)) return { via: 'vaginal', posologia: 'Aplicar __ via vaginal à noite, ao deitar, por __ dias.', qtd: '1 bisnaga / caixa' };
-  if (/supositorio/.test(s)) return { via: 'retal', posologia: 'Introduzir 1 supositório por via retal de __/__ horas, se necessário.', qtd: '__ supositórios' };
-  if (/creme|pomada|gel|locao|xampu/.test(s)) return { via: 'topico', posologia: 'Aplicar fina camada sobre a região afetada __ vezes ao dia, por __ dias.', qtd: '1 bisnaga / frasco' };
-  if (/adesivo transdermico/.test(s)) return { via: 'topico', posologia: 'Aplicar 1 adesivo sobre pele limpa e seca a cada __ horas/dias.', qtd: '__ adesivos' };
-  if (/inalacao|aerossol/.test(s)) return { via: 'inalatorio', posologia: 'Realizar __ jato(s) / inalação de __/__ horas, se necessário.', qtd: '1 frasco' };
+  const n = norm(nome || '');
+  const ehContinuo = tarja === 'C1' || tarja === 'A' || tarja === 'B' ||
+    /\b(losartana|valsartana|olmesartana|candesartana|telmisartana|irbesartana|enalapril|captopril|ramipril|lisinopril|perindopril|anlodipino|nifedipino|felodipino|atenolol|propranolol|metoprolol|bisoprolol|carvedilol|nebivolol|hidroclorotiazida|clortalidona|indapamida|furosemida|espironolactona|atorvastatina|sinvastatina|rosuvastatina|pravastatina|ezetimiba|fenofibrato|ciprofibrato|metformina|gliclazida|glimepirida|glibenclamida|empagliflozina|dapagliflozina|sitagliptina|vildagliptina|linagliptina|pioglitazona|levotiroxina|metimazol|propiltiouracil|aas|acido acetilsalicilico|clopidogrel|varfarina|rivaroxabana|apixabana|dabigatrana|edoxabana|omeprazol|pantoprazol|esomeprazol|lansoprazol|dexlansoprazol|alopurinol|tansulosina|finasterida|dutasterida|doxazosina|donepezila|memantina|levodopa|pramipexol|carbidopa|alendronato|risedronato|ibandronato|digoxina|amiodarona|propafenona|diltiazem|verapamil|hidralazina|metildopa|clonidina|montelucaste|sertralina|fluoxetina|escitalopram|citalopram|paroxetina|venlafaxina|desvenlafaxina|duloxetina|bupropiona|amitriptilina|nortriptilina|mirtazapina|trazodona|quetiapina|risperidona|olanzapina|aripiprazol|haloperidol|clorpromazina|litio|carbamazepina|oxcarbazepina|fenitoina|fenobarbital|valproato|divalproato|acido valproico|lamotrigina|topiramato|levetiracetam|pregabalina|gabapentina)\b/.test(n);
+  const ehAtbItem = tarja === 'ATB' || ehAtb(nome || '', apres || '');
+  const ehPrn = /\b(dipirona|paracetamol|escopolamina|ondansetrona|metoclopramida|bromoprida|dimenidrinato|domperidona|simeticona|loperamida|salbutamol|fenoterol|sumatriptana|naratriptana|zolmitriptana|diclofenaco|ibuprofeno|cetoprofeno|nimesulida|naproxeno|meloxicam|celecoxibe|etoricoxibe|ciclobenzaprina|orphenadrina|orfenadrina)\b/.test(n);
+  const formaOral = /capsula/.test(s) ? 'cápsula' : 'comprimido';
+  const formaPlural = /capsula/.test(s) ? 'cápsulas' : 'comprimidos';
+
+  if (/sublingual/.test(s)) {
+    return ehContinuo
+      ? { via: 'sublingual', posologia: 'Colocar 1 comprimido sob a língua 1 vez ao dia, uso contínuo.', qtd: '30 comprimidos' }
+      : { via: 'sublingual', posologia: 'Colocar 1 comprimido sob a língua de 8/8 horas, se necessário.', qtd: '10 comprimidos' };
+  }
+  if (/comprimido|capsula/.test(s)) {
+    if (ehAtbItem) return { via: 'oral', posologia: `Tomar 1 ${formaOral} via oral de 12/12 horas, por 7 dias.`, qtd: `14 ${formaPlural}` };
+    if (ehContinuo) return { via: 'oral', posologia: `Tomar 1 ${formaOral} via oral 1 vez ao dia, uso contínuo.`, qtd: `30 ${formaPlural}` };
+    if (ehPrn) return { via: 'oral', posologia: `Tomar 1 ${formaOral} via oral de 8/8 horas, se dor ou sintomas, por até 5 dias.`, qtd: `15 ${formaPlural}` };
+    return { via: 'oral', posologia: `Tomar 1 ${formaOral} via oral de 12/12 horas, por 7 dias.`, qtd: `14 ${formaPlural}` };
+  }
+  if (/gotas/.test(s)) {
+    return { via: 'oral', posologia: 'Tomar 20 gotas via oral de 8/8 horas, se necessário.', qtd: '1 frasco (20 mL)' };
+  }
+  if (/xarope|solucao oral|suspensao oral|elixir|gel oral|po oral|granulado/.test(s)) {
+    if (ehAtbItem) return { via: 'oral', posologia: 'Tomar 5 mL via oral de 12/12 horas, por 7 dias.', qtd: '1 frasco' };
+    return { via: 'oral', posologia: 'Tomar 10 mL via oral de 8/8 horas, por 5 dias.', qtd: '1 frasco' };
+  }
+  if (/oftalmica|colirio|pomada oftalmica|gel oftalmico/.test(s)) {
+    return ehContinuo
+      ? { via: 'oftalmico', posologia: 'Instilar 1 gota no(s) olho(s) afetado(s) 1 vez ao dia, uso contínuo.', qtd: '1 frasco' }
+      : { via: 'oftalmico', posologia: 'Instilar 1 gota no(s) olho(s) afetado(s) de 6/6 horas, por 7 dias.', qtd: '1 frasco' };
+  }
+  if (/otologica/.test(s)) {
+    return { via: 'otologico', posologia: 'Instilar 3 gotas no(s) ouvido(s) afetado(s) de 12/12 horas, por 7 dias.', qtd: '1 frasco' };
+  }
+  if (/nasal/.test(s)) {
+    return { via: 'nasal', posologia: 'Aplicar 1 a 2 jatos em cada narina 2 vezes ao dia, por 10 dias.', qtd: '1 frasco' };
+  }
+  if (/vaginal|ovulo/.test(s)) {
+    return { via: 'vaginal', posologia: 'Aplicar 1 aplicador (ou óvulo) por via vaginal à noite, ao deitar, por 7 dias.', qtd: '1 bisnaga / caixa' };
+  }
+  if (/supositorio/.test(s)) {
+    return { via: 'retal', posologia: 'Introduzir 1 supositório por via retal de 12/12 horas, se necessário.', qtd: '1 caixa (10 supositórios)' };
+  }
+  if (/creme|pomada|gel|locao|xampu/.test(s)) {
+    return { via: 'topico', posologia: 'Aplicar fina camada sobre a região afetada 2 vezes ao dia, por 7 dias.', qtd: '1 bisnaga / frasco' };
+  }
+  if (/adesivo transdermico/.test(s)) {
+    return { via: 'topico', posologia: 'Aplicar 1 adesivo sobre pele limpa e seca a cada 24 horas, uso contínuo.', qtd: '1 caixa (30 adesivos)' };
+  }
+  if (/inalacao|aerossol/.test(s)) {
+    return ehContinuo
+      ? { via: 'inalatorio', posologia: 'Realizar 1 jato por via inalatória de 12/12 horas, uso contínuo.', qtd: '1 frasco' }
+      : { via: 'inalatorio', posologia: 'Realizar 2 jatos por via inalatória de 6/6 horas, se falta de ar.', qtd: '1 frasco' };
+  }
   if (/injetavel/.test(s)) {
     const via = /\bsc\b/.test(s) ? 'sc' : (/\bim\b/.test(s) ? 'im' : (/\biv\b|\bev\b/.test(s) ? 'ev' : 'im'));
-    return { via, posologia: `Administrar __ por via ${via.toUpperCase()} de __/__ horas, conforme prescrição.`, qtd: '__ ampola(s) / frasco(s)' };
+    return { via, posologia: `Administrar 1 ampola/frasco por via ${via.toUpperCase()}, conforme prescrição médica.`, qtd: '1 ampola / frasco' };
   }
-  return { via: 'oral', posologia: 'Usar __ via oral de __/__ horas, por __ dias.', qtd: '' };
+  return ehContinuo
+    ? { via: 'oral', posologia: 'Usar conforme orientação 1 vez ao dia, uso contínuo.', qtd: '1 caixa' }
+    : { via: 'oral', posologia: 'Usar conforme orientação de 12/12 horas, por 7 dias.', qtd: '1 caixa' };
 }
 function addMedBase(idx) {
   const m = MEDS_BASE && MEDS_BASE[idx];
   if (!m) return;
   const ehEsp = ['A', 'B', 'C1', 'C2', 'C5', 'ATB'].includes(m.t) || ehListaAB(m.n) || ehListaC1(m.n) || ehAtb(m.n, m.a);
-  const pad = posologiaPadraoPorForma(m.a);
+  const pad = posologiaPadraoPorForma(m.a, m.n, m.t);
   const item = novoItem({ nome: m.n, apresentacao: m.a, qtd: pad.qtd, posologia: pad.posologia, obs: '', via: pad.via });
   const tipoAlvo = ehEsp ? 'especial' : 'receita';
   const slotAlvo = ehEsp ? 'especial' : 'simples';
@@ -5930,7 +5974,7 @@ function addMedBase(idx) {
     S.edAbertos.add('item-' + idxItem);
     if (!S.fila.includes(S.ativo)) S.rxNiveis[slotAlvo] = S.ativo;
     renderEditor(); changed({ forcarSide: true }); renderMobRxDock(); focarPos();
-    toast(`${m.n} inserido — preencha a posologia`);
+    toast(`${m.n} inserido — confira dose, quantidade e duração`);
     return;
   }
   let keyAlvo = S.rxNiveis[slotAlvo];
@@ -5943,13 +5987,13 @@ function addMedBase(idx) {
     if (ehEsp) { docAlvo.duasVias = true; docAlvo.meiaFolha = false; }
     S.ativo = keyAlvo; S.edAbertos.add('item-' + idxItem);
     renderAll(); renderMobRxDock(); focarPos();
-    toast(`${m.n} inserido em ${ehEsp ? 'Controle Especial' : 'Receita Simples'} — preencha a posologia`);
+    toast(`${m.n} inserido em ${ehEsp ? 'Controle Especial' : 'Receita Simples'} — confira dose, quantidade e duração`);
     return;
   }
   const key = novoDocumento(tipoAlvo, [item], { semTrocarAba: true });
   if (!S.fila.includes(key)) S.rxNiveis[slotAlvo] = key;
   focarPos();
-  toast(`${m.n} inserido — preencha a posologia`);
+  toast(`${m.n} inserido — confira dose, quantidade e duração`);
 }
 
 function renderMeds() {
