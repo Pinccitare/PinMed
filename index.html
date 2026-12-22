@@ -1967,7 +1967,7 @@ aside.ed.ed-pulse{animation:pm-ed-pulse .9s ease-out}
         <circle cx="24" cy="20.2" r="5.6" fill="var(--surface)" stroke="url(#pm-pin-t)" stroke-width="2.2"/>
         <path d="M24 17.4v5.6M21.2 20.2h5.6" stroke="#0b6fc7" stroke-width="2.2" stroke-linecap="round"/>
       </svg>
-      <span class="brand-wrap"><span class="brand-name">Pin<b>Med</b></span><small class="brand-ver" id="brand-ver">v0.66 beta</small></span>
+      <span class="brand-wrap"><span class="brand-name">Pin<b>Med</b></span><small class="brand-ver" id="brand-ver">v0.67 beta</small></span>
     </div>
 
     <button type="button" class="mob-pac-toggle mob-only" id="btn-mob-pac-toggle" aria-expanded="false" title="Mostrar ou ocultar dados do paciente"><span id="mob-pac-toggle-lbl">Paciente ▾</span></button>
@@ -7131,10 +7131,21 @@ function cbSelecionar(m) {
   }
   changed({ forcarSide: true });
 }
+function usuarioEhLucasPinccitare() {
+  try {
+    const conta = window.pinmedConta?.() || {};
+    const txt = `${conta.nome || ''} ${conta.email || ''} ${db?.prescritor?.nome || ''}`;
+    return /pinccitare|lucas\s+pin/i.test(txt);
+  } catch (_) { return false; }
+}
+function locaisVisiveis() {
+  const ehLucas = usuarioEhLucasPinccitare();
+  return (db?.locais || []).filter(l => l.id !== 'loc-pitra-medicina' || ehLucas);
+}
 function renderLocalResultados(q = '') {
   const box = $('#local-results'); if (!box) return;
   const termos = normBusca(q).split(/\s+/).filter(Boolean);
-  const res = db.locais.filter(l => {
+  const res = locaisVisiveis().filter(l => {
     if (!termos.length) return true;
     const h = normBusca(`${l.nome} ${l.subtitulo || ''} ${l.cidade || ''}`);
     return termos.every(t => h.includes(t));
@@ -7150,7 +7161,7 @@ function renderLocalResultados(q = '') {
 }
 function renderLocalSel() {
   const sel = $('#sel-local');
-  if (sel) sel.innerHTML = db.locais.map(l => `<option value="${esc(l.id)}"${l.id === db.localAtivoId ? ' selected' : ''}>${esc(l.nome)}</option>`).join('');
+  if (sel) sel.innerHTML = locaisVisiveis().map(l => `<option value="${esc(l.id)}"${l.id === db.localAtivoId ? ' selected' : ''}>${esc(l.nome)}</option>`).join('');
   const ativo = localAtivo();
   const ls = $('#local-summary');
   if (ls && ativo) ls.textContent = ativo.nome;
@@ -7824,7 +7835,7 @@ function renderLocais() {
   d.innerHTML = `${dlgHead('Locais e cabeçalhos', 'Cada local tem seu cabeçalho e rodapé. Troque o local ativo na barra lateral, em "Local de atendimento".', 'dlg-locais-t')}
   <div class="dlg-b">
     <div class="loc-list">
-      ${db.locais.map(x => `<div class="loc${x.id === L.id ? ' on' : ''}" data-id="${esc(x.id)}">
+      ${locaisVisiveis().map(x => `<div class="loc${x.id === L.id ? ' on' : ''}" data-id="${esc(x.id)}">
         <button type="button" class="loc-main" data-act="loc-edit"${x.id === L.id ? ' aria-current="true"' : ''}>
           <span class="loc-logo">${x.logo ? `<img src="${esc(x.logo)}" alt="">` : ic('building')}</span>
           <span class="loc-b"><b>${esc(x.nome)}</b><small>${esc(x.subtitulo || x.rodape || '—')}</small></span>
@@ -11522,7 +11533,7 @@ window._pinmedBoot = function boot() {
   // Listener consolidado para switches de layout (exclusão mútua entre POC <-> Pré-Op Lab e Ficha <-> JP II)
   document.getElementById('ed')?.addEventListener('change', e => {
     const b = e.target.dataset.b;
-    if (['layoutPoc', 'layoutSemusa', 'layoutFicha', 'layoutRegulacaoJp2', 'layoutPreOpLab', 'usarCabOriginal', 'duasVias', 'meiaFolha'].includes(b)) {
+    if (['layoutPoc', 'layoutSemusa', 'layoutPitra', 'layoutFicha', 'layoutRegulacaoJp2', 'layoutPreOpLab', 'usarCabOriginal', 'duasVias', 'meiaFolha'].includes(b)) {
       const d = draft();
       if (d) {
         if (b === 'usarCabOriginal') d.doc.usarCabOriginal = e.target.checked;
@@ -14140,7 +14151,12 @@ window._pinmedBoot = function boot() {
 
   function localTemModeloNativo(loc) {
     if (!loc) return false;
-    return loc.id === 'loc-poc-sesau-ro' || loc.id === 'loc-semusa-pvh' || /oswaldo cruz|\bpoc\b|\bsemusa\b/i.test((loc.nome || '') + ' ' + (loc.subtitulo || ''));
+    return loc.id === 'loc-poc-sesau-ro' || loc.id === 'loc-semusa-pvh' || loc.id === 'loc-pitra-medicina' || /oswaldo cruz|\bpoc\b|\bsemusa\b|\bpitra\b/i.test((loc.nome || '') + ' ' + (loc.subtitulo || ''));
+  }
+
+  function localEhPitraObj(loc) {
+    if (!loc) return false;
+    return loc.id === 'loc-pitra-medicina' || /\bpitra\b/i.test((loc.nome || '') + ' ' + (loc.subtitulo || ''));
   }
 
   function localEhSemusaObj(loc) {
@@ -14190,7 +14206,7 @@ window._pinmedBoot = function boot() {
 
   function docUsaMotorModular(doc, locId) {
     if (!doc) return false;
-    if (doc.layoutPoc || doc.layoutSemusa || doc.layoutPreOpLab || doc.layoutRegulacaoJp2) return false;
+    if (doc.layoutPoc || doc.layoutSemusa || doc.layoutPitra || doc.layoutPreOpLab || doc.layoutRegulacaoJp2) return false;
     if (doc.tipo === 'encaminhamento' && doc.layoutFicha) return false;
     if (!['receita', 'exame', 'atestado', 'livre', 'encaminhamento'].includes(doc.tipo)) return false;
     const { estilo, blocos } = getPerfilEfetivo(locId);
@@ -14433,6 +14449,7 @@ window._pinmedBoot = function boot() {
       : (db.locais.find(l => l.id === _escopoCfg) || localAtivo());
     const ehInstPv = _escopoCfg !== '__global__' && localTemModeloNativo(locPv);
     const ehSemusaPv = ehInstPv && localEhSemusaObj(locPv);
+    const ehPitraPv = ehInstPv && localEhPitraObj(locPv);
     const estiloExib = (ehInstPv && !estado.temProprio && estiloAtual === 'padrao') ? 'nativo' : (estiloAtual === 'nativo' && !ehInstPv ? 'padrao' : estiloAtual);
 
     const cSim = {
@@ -14449,13 +14466,15 @@ window._pinmedBoot = function boot() {
     };
     const docSim = docExemploCfg(_pvTipoCfg);
     if (estiloExib === 'nativo' && ehInstPv) {
-      if (ehSemusaPv && (_pvTipoCfg === 'receita' || _pvTipoCfg === 'especial')) {
-        docSim.layoutSemusa = true; docSim.layoutPoc = false; docSim.usarCabOriginal = true;
-      } else if (!ehSemusaPv && (_pvTipoCfg === 'receita' || _pvTipoCfg === 'especial' || _pvTipoCfg === 'exame')) {
-        docSim.layoutPoc = true; docSim.layoutSemusa = false; docSim.usarCabOriginal = true;
+      if (ehPitraPv && (_pvTipoCfg === 'receita' || _pvTipoCfg === 'especial' || _pvTipoCfg === 'exame')) {
+        docSim.layoutPitra = true; docSim.layoutPoc = false; docSim.layoutSemusa = false;
+      } else if (ehSemusaPv && (_pvTipoCfg === 'receita' || _pvTipoCfg === 'especial')) {
+        docSim.layoutSemusa = true; docSim.layoutPoc = false; docSim.layoutPitra = false; docSim.usarCabOriginal = true;
+      } else if (!ehSemusaPv && !ehPitraPv && (_pvTipoCfg === 'receita' || _pvTipoCfg === 'especial' || _pvTipoCfg === 'exame')) {
+        docSim.layoutPoc = true; docSim.layoutSemusa = false; docSim.layoutPitra = false; docSim.usarCabOriginal = true;
       }
     }
-    const pvHtml = (estiloExib === 'nativo' && (docSim.layoutPoc || docSim.layoutSemusa))
+    const pvHtml = (estiloExib === 'nativo' && (docSim.layoutPoc || docSim.layoutSemusa || docSim.layoutPitra))
       ? _folhaBaseMod(docSim, cSim)
       : (estiloExib === 'padrao' || estiloExib === 'nativo') && ordemPadraoBlocos(blocos)
         ? _folhaBaseMod(docSim, cSim)
@@ -14470,7 +14489,7 @@ window._pinmedBoot = function boot() {
           <label for="mcfg-escopo" style="font-size:12px;font-weight:700;color:var(--text-2)">Configurando para:</label>
           <select class="in" id="mcfg-escopo" aria-label="Selecionar local ou padrão global">
             <option value="__global__"${_escopoCfg === '__global__' ? ' selected' : ''}>Padrão global (todos os locais sem perfil próprio)</option>
-            ${db.locais.map(l => {
+            ${locaisVisiveis().map(l => {
               const temP = !!mapPerfis[l.id];
               return `<option value="${esc(l.id)}"${_escopoCfg === l.id ? ' selected' : ''}>${esc(l.nome)}${temP ? ' · ● Perfil próprio' : ' · (usa padrão global)'}</option>`;
             }).join('')}
@@ -15319,6 +15338,327 @@ window._pinmedBoot = function boot() {
     else travar();
     validarSessao();
   })();
+})();
+</script>
+<style>
+  /* ================= PITRA MEDICINA (Exclusivo Dr. Lucas Pinccitare) ================= */
+  .pitra-page, .pitra-half {
+    position: relative;
+    background: #F6F3ED !important;
+    color: #112A2D !important;
+    font-family: "Inter", "Montserrat", "Segoe UI", Arial, sans-serif;
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+    overflow: hidden;
+  }
+  .pitra-page { width: 210mm; min-height: 297mm; padding: 14mm 18mm 12mm; }
+  .pitra-half { height: 100%; padding: 7mm 9mm 6mm; font-size: 8.6pt; }
+  .pitra-wm {
+    position: absolute; top: 50%; left: 50%;
+    transform: translate(-50%, -48%);
+    width: 66%; max-width: 112mm;
+    opacity: 0.065; pointer-events: none; z-index: 0;
+  }
+  .pitra-half .pitra-wm { width: 52%; max-width: 60mm; opacity: 0.06; }
+  .pitra-inner { position: relative; z-index: 1; display: flex; flex-direction: column; flex: 1; min-height: 0; }
+  .pitra-hr { border: 0; border-top: 0.65pt solid #C8B089; margin: 0; width: 100%; }
+  .pitra-hdr-vert { display: flex; flex-direction: column; align-items: center; text-align: center; padding-bottom: 5mm; }
+  .pitra-half .pitra-hdr-vert { padding-bottom: 2.5mm; }
+  .pitra-hdr-horiz { display: flex; align-items: center; justify-content: center; gap: 5mm; padding-bottom: 4mm; }
+  .pitra-brand-main {
+    font-family: "Cinzel", "Cormorant Garamond", Georgia, "Times New Roman", serif;
+    font-weight: 500; letter-spacing: 0.24em; text-transform: uppercase;
+    color: #112A2D; line-height: 1; text-indent: 0.24em;
+  }
+  .pitra-brand-sub {
+    font-family: "Inter", "Montserrat", sans-serif;
+    font-weight: 300; letter-spacing: 0.42em; text-transform: uppercase;
+    color: #51625B; line-height: 1; text-indent: 0.42em;
+  }
+  .pitra-pill {
+    display: inline-block; align-self: center;
+    margin: 4mm 0 4.5mm; padding: 1.5mm 7mm;
+    border: 0.75pt solid #C8B089; border-radius: 99px;
+    font-size: 8.6pt; font-weight: 500; letter-spacing: 0.2em;
+    text-transform: uppercase; color: #51625B; background: rgba(246, 243, 237, .7);
+  }
+  .pitra-row-pac {
+    display: flex; align-items: flex-end; gap: 6mm;
+    margin: 5mm 0 3.5mm; font-size: 8.8pt; letter-spacing: 0.08em; color: #51625B;
+  }
+  .pitra-field { display: flex; align-items: baseline; gap: 2mm; flex: 1; min-width: 0; }
+  .pitra-field.dt { flex: 0 0 42mm; }
+  .pitra-field .lbl { font-size: 7.4pt; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: #51625B; white-space: nowrap; }
+  .pitra-field .val {
+    flex: 1; border-bottom: 0.65pt solid #8E9A94; padding: 0 1.5mm 0.6mm;
+    font-size: 10.6pt; font-weight: 600; color: #112A2D; min-height: 5mm;
+  }
+  .pitra-half .pitra-field .val { font-size: 9pt; }
+  .pitra-sec-h {
+    font-size: 8pt; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase;
+    color: #112A2D; padding-bottom: 1.3mm; margin: 5mm 0 2.8mm;
+    border-bottom: 0.65pt solid #C8B089;
+  }
+  .pitra-ck-grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2.3mm 5mm; font-size: 8.8pt; color: #112A2D; }
+  .pitra-ck-grid2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 2.3mm 8mm; font-size: 8.8pt; color: #112A2D; }
+  .pitra-ck { display: flex; align-items: center; gap: 2mm; line-height: 1.25; }
+  .pitra-box {
+    width: 3.4mm; height: 3.4mm; flex: none;
+    border: 0.7pt solid #112A2D; border-radius: 0.6mm;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 2.8mm; font-weight: 700; color: #112A2D; background: transparent;
+  }
+  .pitra-box.on { background: #112A2D; color: #F6F3ED; }
+  .pitra-lines { display: flex; flex-direction: column; gap: 0; margin-top: 1mm; }
+  .pitra-line {
+    border-bottom: 0.55pt solid #B8BEB9; min-height: 7.4mm;
+    display: flex; align-items: flex-end; padding: 0 1mm 1mm;
+    font-size: 9.2pt; color: #112A2D;
+  }
+  .pitra-rx-body { flex: 1; padding: 3mm 2mm 4mm; font-size: 10.2pt; color: #112A2D; line-height: 1.5; }
+  .pitra-half .pitra-rx-body { padding: 2mm 1mm; font-size: 8.6pt; }
+  .pitra-rx-body .rx-name { color: #112A2D !important; }
+  .pitra-foot {
+    margin-top: auto; padding-top: 3.2mm; border-top: 0.65pt solid #C8B089;
+    text-align: center; font-size: 7.8pt; letter-spacing: 0.16em;
+    text-transform: uppercase; color: #51625B;
+  }
+  .pitra-sign-row {
+    display: flex; justify-content: space-between; align-items: flex-end; gap: 6mm;
+    padding-top: 3.5mm; margin-top: auto;
+  }
+  .pitra-sign-date { font-size: 8.4pt; color: #51625B; letter-spacing: 0.04em; }
+  .pitra-sign-med {
+    min-width: 60mm; text-align: center; border-top: 0.65pt solid #112A2D;
+    padding-top: 1.2mm; font-size: 8pt; letter-spacing: 0.1em; color: #112A2D;
+  }
+  .pitra-half .pitra-sign-med { min-width: 44mm; font-size: 7pt; }
+  .pitra-sign-med b { display: block; font-size: 8.6pt; letter-spacing: 0.08em; text-transform: uppercase; }
+  @media print {
+    .pitra-page, .pitra-half { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+  }
+</style>
+<script>
+/* ================= PITRA MEDICINA (Exclusivo Dr. Lucas Pinccitare) ================= */
+(function () {
+  const PITRA_ID = 'loc-pitra-medicina';
+  const PITRA_LOC = {
+    id: PITRA_ID,
+    nome: 'Pitra Medicina',
+    subtitulo: 'Confiança · Precisão · Discrição',
+    cidade: 'Porto Velho',
+    rodape: 'DR. LUCAS PINCCITARE',
+    logo: '',
+    modoCab: 'timbrado',
+    exclusivoLucas: true
+  };
+
+  // Marca-d'água geométrica hexagonal fiel ao manual da marca
+  const SVG_WM = `<svg class="pitra-wm" viewBox="0 0 200 260" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <path d="M100 12 L152 42 L152 198 L100 228 L48 198 L48 42 Z" stroke="#C8B089" stroke-width="5"/>
+    <path d="M100 26 L140 49 L140 190 L100 213 L60 190 L60 49 Z" stroke="#C8B089" stroke-width="4"/>
+    <path d="M22 68 L22 184 L100 232 L178 184 L178 68" stroke="#C8B089" stroke-width="5"/>
+    <path d="M35 76 L35 176 L100 216 L165 176 L165 76" stroke="#C8B089" stroke-width="4"/>
+    <line x1="88" y1="34" x2="88" y2="205" stroke="#C8B089" stroke-width="4"/>
+    <line x1="112" y1="34" x2="112" y2="205" stroke="#C8B089" stroke-width="4"/>
+  </svg>`;
+
+  // Logo Vertical · P Fluido (Receituário - Página 4)
+  const SVG_LOGO_VERT = (sz = 'md') => {
+    const h = sz === 'sm' ? 28 : 44;
+    const fs = sz === 'sm' ? '15pt' : '22pt';
+    const subFs = sz === 'sm' ? '5.8pt' : '7.4pt';
+    return `<div class="pitra-hdr-vert">
+      <svg width="${h}" height="${h}" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="margin-bottom:${sz === 'sm' ? '1.2mm' : '2.2mm'}">
+        <path d="M20 56 C20 34, 22 14, 34 10 C45 7, 52 14, 50 25 C48 35, 36 38, 28 36" stroke="#C8B089" stroke-width="2.6" stroke-linecap="round"/>
+        <path d="M25 56 C25 36, 27 18, 35 15 C42 13, 46 18, 45 25 C44 31, 35 34, 29 33" stroke="#C8B089" stroke-width="1.6" stroke-linecap="round" opacity=".82"/>
+        <line x1="20" y1="10" x2="20" y2="56" stroke="#C8B089" stroke-width="2.6" stroke-linecap="round"/>
+      </svg>
+      <div class="pitra-brand-main" style="font-size:${fs}">PITRA</div>
+      <div class="pitra-brand-sub" style="font-size:${subFs};margin-top:${sz === 'sm' ? '0.8mm' : '1.4mm'}">MEDICINA</div>
+    </div>`;
+  };
+
+  // Logo Horizontal · Hexagonal L/P (Solicitação de Exames - Página 6)
+  const SVG_LOGO_HORIZ = `<div class="pitra-hdr-horiz">
+    <svg width="46" height="46" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <polygon points="32,4 56,18 56,46 32,60 8,46 8,18" stroke="#C8B089" stroke-width="2.2"/>
+      <line x1="32" y1="4" x2="32" y2="60" stroke="#C8B089" stroke-width="1.8"/>
+      <path d="M32 16 C44 16, 48 22, 46 30 C44 36, 38 38, 32 37" stroke="#C8B089" stroke-width="2.1" stroke-linecap="round"/>
+      <path d="M16 42 C16 26, 22 22, 32 22" stroke="#C8B089" stroke-width="1.6" stroke-linecap="round" opacity=".85"/>
+    </svg>
+    <div style="border-left:0.65pt solid #C8B089;padding-left:4.5mm;text-align:left">
+      <div class="pitra-brand-main" style="font-size:21pt;text-indent:0">PITRA</div>
+      <div class="pitra-brand-sub" style="font-size:7.2pt;margin-top:1.3mm;text-indent:0">MEDICINA</div>
+    </div>
+  </div>`;
+
+  const EX_LAB_PITRA = [
+    'Hemograma completo', 'Glicemia em jejum', 'HbA1c',
+    'Perfil lipídico', 'Ureia e Creatinina', 'TGO e TGP',
+    'TSH e T4 Livre', 'Ferritina', 'Vitamina B12',
+    '25-OH Vitamina D', 'PCR ultrassensível', 'EAS (Urina tipo I)'
+  ];
+  const EX_IMG_PITRA = [
+    'Eletrocardiograma (ECG)', 'Ecocardiograma',
+    'Raio-X de tórax', 'USG abdome total',
+    'USG tireoide', 'Densitometria óssea'
+  ];
+
+  const localEhPitra = () => {
+    const l = localAtivo();
+    return !!l && (l.id === PITRA_ID || /\bpitra\b/i.test((l.nome || '') + ' ' + (l.subtitulo || '')));
+  };
+
+  function sincronizarLocalPitra() {
+    if (!db || !Array.isArray(db.locais)) return;
+    const ehLucas = typeof usuarioEhLucasPinccitare === 'function' && usuarioEhLucasPinccitare();
+    const idx = db.locais.findIndex(l => l.id === PITRA_ID);
+    if (ehLucas && idx < 0) {
+      db.locais.push({ ...PITRA_LOC });
+      if (typeof save === 'function') save(false);
+    } else if (!ehLucas && idx >= 0) {
+      if (db.localAtivoId === PITRA_ID) db.localAtivoId = db.locais.find(l => l.id !== PITRA_ID)?.id || '';
+    }
+    if (typeof renderLocalSel === 'function') renderLocalSel();
+  }
+
+  function buildPitraReceituarioHTML(doc, c, isHalf, via) {
+    const pac = c.pac.nome || '';
+    const pNome = limpoP(c.presc.nome) || 'Dr. Lucas Pinccitare';
+    const pCrm = limpoP(c.presc.crm);
+    const medLine = [pNome, pCrm].filter(Boolean).join(' · ');
+    const wrapCls = isHalf ? 'pitra-half fit-host' : 'pitra-page fit-host';
+    const tt = doc.tipo === 'especial' ? 'RECEITUÁRIO DE CONTROLE ESPECIAL' : 'RECEITUÁRIO';
+    const viaTxt = isHalf && doc.duasVias && via ? ` · ${via === 1 ? '1ª via' : '2ª via'}` : '';
+    return `<div class="${wrapCls}">
+      ${SVG_WM}
+      <div class="pitra-inner">
+        ${SVG_LOGO_VERT(isHalf ? 'sm' : 'md')}
+        <hr class="pitra-hr">
+        <div class="pitra-pill" style="${isHalf ? 'margin:2.2mm 0 2mm;padding:0.8mm 4.5mm;font-size:6.8pt' : ''}">${tt}${viaTxt}</div>
+        <div class="pitra-row-pac" style="${isHalf ? 'margin:1.5mm 0 2mm' : ''}">
+          <div class="pitra-field"><span class="lbl">Paciente:</span><span class="val">${esc(pac)}</span></div>
+          <div class="pitra-field dt" style="${isHalf ? 'flex:0 0 28mm' : ''}"><span class="lbl">Data:</span><span class="val" style="text-align:center">${esc(c.data || '')}</span></div>
+        </div>
+        <div class="pitra-rx-body fit-box">${corpoRx(doc)}</div>
+        <div class="pitra-sign-row">
+          <div class="pitra-sign-date">${esc(c.cidade || 'Porto Velho')}, ${esc(isHalf ? c.data : c.dataExt)}</div>
+          <div class="pitra-sign-med"><b>${esc(pNome)}</b>${pCrm ? `<span>${esc(pCrm)}</span>` : ''}</div>
+        </div>
+      </div>
+    </div>`;
+  }
+
+  function buildPitraExamesHTML(doc, c, isHalf) {
+    const pac = c.pac.nome || '';
+    const pNome = limpoP(c.presc.nome) || 'Dr. Lucas Pinccitare';
+    const pCrm = limpoP(c.presc.crm);
+    const footTxt = [pNome, pCrm].filter(Boolean).join(' · ');
+    const examesDoc = Array.isArray(doc.exames) ? doc.exames.filter(x => (x || '').trim()) : [];
+    const normEx = s => norm(s).replace(/[^a-z0-9]+/g, ' ').trim();
+    const docNormSet = examesDoc.map(x => ({ raw: x, n: normEx(x) }));
+    const casados = new Set();
+
+    const estaMarcado = label => {
+      const nl = normEx(label);
+      const hit = docNormSet.findIndex((x, i) => !casados.has(i) && (x.n === nl || x.n.includes(nl) || nl.includes(x.n) || (nl.includes('ureia') && x.n.includes('creatinina')) || (nl.includes('tgo') && /\btgo\b|\bast\b/.test(x.n)) || (nl.includes('tsh') && /\btsh\b/.test(x.n)) || (nl.includes('vitamina d') && /vitamina\s*d/.test(x.n)) || (nl.includes('eas') && /\beas\b|urina/.test(x.n)) || (nl.includes('eletrocardiograma') && /\becg\b|eletro/.test(x.n)) || (nl.includes('rx') && /raio|rx/.test(x.n))));
+      if (hit >= 0) { casados.add(hit); return true; }
+      return false;
+    };
+
+    const ckHtml = arr => arr.map(lbl => {
+      const on = estaMarcado(lbl);
+      return `<div class="pitra-ck"><span class="pitra-box${on ? ' on' : ''}">${on ? '✓' : ''}</span><span>${esc(lbl)}</span></div>`;
+    }).join('');
+
+    const extras = docNormSet.filter((_, i) => !casados.has(i)).map(x => x.raw);
+    const numLinhas = isHalf ? 4 : 8;
+    const linhas = [];
+    for (let i = 0; i < Math.max(numLinhas, extras.length); i++) {
+      linhas.push(`<div class="pitra-line">${extras[i] ? esc(extras[i]) : ''}</div>`);
+    }
+
+    return `<div class="${isHalf ? 'pitra-half fit-host' : 'pitra-page fit-host'}">
+      ${SVG_WM}
+      <div class="pitra-inner">
+        ${SVG_LOGO_HORIZ}
+        <div class="pitra-pill">SOLICITAÇÃO DE EXAMES</div>
+        <hr class="pitra-hr">
+        <div class="pitra-row-pac">
+          <div class="pitra-field"><span class="lbl">Paciente:</span><span class="val">${esc(pac)}</span></div>
+          <div class="pitra-field dt"><span class="lbl">Data:</span><span class="val" style="text-align:center">${esc(c.data || '')}</span></div>
+        </div>
+        <div class="pitra-row-pac" style="margin-top:0">
+          <div class="pitra-field"><span class="lbl">Indicação clínica (opcional):</span><span class="val">${esc([doc.indicacao, doc.cid ? `CID ${doc.cid}` : ''].filter(Boolean).join(' · '))}</span></div>
+        </div>
+
+        <div class="pitra-sec-h">LABORATORIAIS</div>
+        <div class="pitra-ck-grid3">${ckHtml(EX_LAB_PITRA)}</div>
+
+        <div class="pitra-sec-h">IMAGEM &amp; MÉTODOS GRÁFICOS</div>
+        <div class="pitra-ck-grid2">${ckHtml(EX_IMG_PITRA)}</div>
+
+        <div class="pitra-sec-h">OUTROS EXAMES / OBSERVAÇÕES</div>
+        <div class="pitra-lines">${linhas.join('')}</div>
+
+        <div class="pitra-foot">${esc(footTxt)}</div>
+      </div>
+    </div>`;
+  }
+
+  // Sobrescreve renderização e controles do editor
+  const _folhaPitra = folhaInteira;
+  folhaInteira = function (doc, c) {
+    if (doc.layoutPitra || (localEhPitra() && doc.layoutPitra !== false && ['receita', 'especial', 'exame'].includes(doc.tipo) && !doc.layoutPoc && !doc.layoutSemusa && !doc.layoutPreOpLab)) {
+      if (doc.tipo === 'receita' || doc.tipo === 'especial') return buildPitraReceituarioHTML(doc, c, false, 0);
+      if (doc.tipo === 'exame') return buildPitraExamesHTML(doc, c, false);
+    }
+    return _folhaPitra(doc, c);
+  };
+
+  const _meiaPitra = meiaFolha;
+  meiaFolha = function (doc, c, via = 1) {
+    if (doc.layoutPitra || (localEhPitra() && doc.layoutPitra !== false && ['receita', 'especial', 'exame'].includes(doc.tipo) && !doc.layoutPoc && !doc.layoutSemusa && !doc.layoutPreOpLab)) {
+      if (doc.tipo === 'receita' || doc.tipo === 'especial') return buildPitraReceituarioHTML(doc, c, true, via);
+      if (doc.tipo === 'exame') return buildPitraExamesHTML(doc, c, true);
+    }
+    return _meiaPitra(doc, c, via);
+  };
+
+  const _resumoPitra = resumo;
+  resumo = function (d) {
+    if (d.layoutPitra || (localEhPitra() && d.layoutPitra !== false && ['receita', 'especial', 'exame'].includes(d.tipo))) {
+      return `Pitra${isSplit(d) ? ' · 2 vias A4 deitado' : d.meiaFolha ? ' · Meia folha' : ' · A4'}`;
+    }
+    return _resumoPitra(d);
+  };
+
+  const _corpoEditorPitra = corpoEditor;
+  corpoEditor = function (doc) {
+    let box = '';
+    if (localEhPitra() && ['receita', 'especial', 'exame'].includes(doc.tipo)) {
+      const ligado = doc.layoutPitra !== false;
+      box = `<div class="grp poc-toggles"><div class="grp-h">Formatação Pitra Medicina</div><label class="switch"><input type="checkbox" data-b="layoutPitra"${ligado ? ' checked' : ''}><span><b>Usar papelaria Pitra Medicina</b></span></label></div>`;
+    }
+    return _corpoEditorPitra(doc) + box;
+  };
+
+  // Sincroniza visibilidade exclusiva ao boot, login e edição de prescritor
+  window.sincronizarLocalPitra = sincronizarLocalPitra;
+  const _bootPitra = window._pinmedBoot;
+  if (typeof _bootPitra === 'function') {
+    window._pinmedBoot = function (...args) {
+      const r = _bootPitra.apply(this, args);
+      setTimeout(sincronizarLocalPitra, 60);
+      return r;
+    };
+  }
+  setTimeout(sincronizarLocalPitra, 250);
+  setTimeout(sincronizarLocalPitra, 1200);
 })();
 </script>
 </body>
