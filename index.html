@@ -1967,7 +1967,7 @@ aside.ed.ed-pulse{animation:pm-ed-pulse .9s ease-out}
         <circle cx="24" cy="20.2" r="5.6" fill="var(--surface)" stroke="url(#pm-pin-t)" stroke-width="2.2"/>
         <path d="M24 17.4v5.6M21.2 20.2h5.6" stroke="#0b6fc7" stroke-width="2.2" stroke-linecap="round"/>
       </svg>
-      <span class="brand-wrap"><span class="brand-name">Pin<b>Med</b></span><small class="brand-ver" id="brand-ver">v0.69 beta</small></span>
+      <span class="brand-wrap"><span class="brand-name">Pin<b>Med</b></span><small class="brand-ver" id="brand-ver">v0.70 beta</small></span>
     </div>
 
     <button type="button" class="mob-pac-toggle mob-only" id="btn-mob-pac-toggle" aria-expanded="false" title="Mostrar ou ocultar dados do paciente"><span id="mob-pac-toggle-lbl">Paciente ▾</span></button>
@@ -11533,7 +11533,7 @@ window._pinmedBoot = function boot() {
   // Listener consolidado para switches de layout (exclusão mútua entre POC <-> Pré-Op Lab e Ficha <-> JP II)
   document.getElementById('ed')?.addEventListener('change', e => {
     const b = e.target.dataset.b;
-    if (['layoutPoc', 'layoutSemusa', 'layoutPitra', 'layoutFicha', 'layoutRegulacaoJp2', 'layoutPreOpLab', 'usarCabOriginal', 'duasVias', 'meiaFolha'].includes(b)) {
+    if (['layoutPoc', 'layoutSemusa', 'layoutPitra', 'layoutEsus', 'layoutFicha', 'layoutRegulacaoJp2', 'layoutPreOpLab', 'usarCabOriginal', 'duasVias', 'meiaFolha'].includes(b)) {
       const d = draft();
       if (d) {
         if (b === 'usarCabOriginal') d.doc.usarCabOriginal = e.target.checked;
@@ -14145,13 +14145,18 @@ window._pinmedBoot = function boot() {
   const ESTILOS_DEF = [
     { id: 'padrao', nome: 'Clássico', desc: 'Visual tradicional equilibrado com suporte aos blocos' },
     { id: 'institucional', nome: 'Clínico Institucional', desc: 'Minimalista limpo com foco no tipo e no paciente' },
-    { id: 'nativo', nome: 'Nativo', desc: 'Fiel aos modelos oficiais enviados em foto (POC / SEMUSA)' },
+    { id: 'nativo', nome: 'Nativo', desc: 'Fiel aos modelos oficiais enviados em foto (POC / SEMUSA / Ji-Paraná)' },
     { id: 'hospitalar', nome: 'Hospitalar Clássico', desc: 'Moldura fina sóbria com hierarquia hospitalar' }
   ];
 
   function localTemModeloNativo(loc) {
     if (!loc) return false;
-    return loc.id === 'loc-poc-sesau-ro' || loc.id === 'loc-semusa-pvh' || loc.id === 'loc-pitra-medicina' || /oswaldo cruz|\bpoc\b|\bsemusa\b|\bpitra\b/i.test((loc.nome || '') + ' ' + (loc.subtitulo || ''));
+    return loc.id === 'loc-poc-sesau-ro' || loc.id === 'loc-semusa-pvh' || loc.id === 'loc-pitra-medicina' || loc.id === 'loc-mvq0g5yz0xrc' || /oswaldo cruz|\bpoc\b|\bsemusa\b|\bpitra\b|ji.?paran/i.test((loc.nome || '') + ' ' + (loc.subtitulo || ''));
+  }
+
+  function localEhEsusObj(loc) {
+    if (!loc) return false;
+    return loc.id === 'loc-mvq0g5yz0xrc' || /ji.?paran/i.test((loc.nome || '') + ' ' + (loc.subtitulo || ''));
   }
 
   function localEhPitraObj(loc) {
@@ -14206,7 +14211,7 @@ window._pinmedBoot = function boot() {
 
   function docUsaMotorModular(doc, locId) {
     if (!doc) return false;
-    if (doc.layoutPoc || doc.layoutSemusa || doc.layoutPitra || doc.layoutPreOpLab || doc.layoutRegulacaoJp2) return false;
+    if (doc.layoutPoc || doc.layoutSemusa || doc.layoutPitra || doc.layoutEsus || doc.layoutPreOpLab || doc.layoutRegulacaoJp2) return false;
     if (doc.tipo === 'encaminhamento' && doc.layoutFicha) return false;
     if (!['receita', 'exame', 'atestado', 'livre', 'encaminhamento'].includes(doc.tipo)) return false;
     const { estilo, blocos } = getPerfilEfetivo(locId);
@@ -14450,6 +14455,7 @@ window._pinmedBoot = function boot() {
     const ehInstPv = _escopoCfg !== '__global__' && localTemModeloNativo(locPv);
     const ehSemusaPv = ehInstPv && localEhSemusaObj(locPv);
     const ehPitraPv = ehInstPv && localEhPitraObj(locPv);
+    const ehEsusPv = ehInstPv && localEhEsusObj(locPv);
     const estiloExib = (ehInstPv && !estado.temProprio && estiloAtual === 'padrao') ? 'nativo' : (estiloAtual === 'nativo' && !ehInstPv ? 'padrao' : estiloAtual);
 
     const cSim = {
@@ -14466,15 +14472,17 @@ window._pinmedBoot = function boot() {
     };
     const docSim = docExemploCfg(_pvTipoCfg);
     if (estiloExib === 'nativo' && ehInstPv) {
-      if (ehPitraPv && (_pvTipoCfg === 'receita' || _pvTipoCfg === 'especial' || _pvTipoCfg === 'exame')) {
-        docSim.layoutPitra = true; docSim.layoutPoc = false; docSim.layoutSemusa = false;
+      if (ehEsusPv && (_pvTipoCfg === 'receita' || _pvTipoCfg === 'especial')) {
+        docSim.layoutEsus = true; docSim.layoutPoc = false; docSim.layoutSemusa = false; docSim.layoutPitra = false;
+      } else if (ehPitraPv && (_pvTipoCfg === 'receita' || _pvTipoCfg === 'especial' || _pvTipoCfg === 'exame')) {
+        docSim.layoutPitra = true; docSim.layoutPoc = false; docSim.layoutSemusa = false; docSim.layoutEsus = false;
       } else if (ehSemusaPv && (_pvTipoCfg === 'receita' || _pvTipoCfg === 'especial')) {
-        docSim.layoutSemusa = true; docSim.layoutPoc = false; docSim.layoutPitra = false; docSim.usarCabOriginal = true;
-      } else if (!ehSemusaPv && !ehPitraPv && (_pvTipoCfg === 'receita' || _pvTipoCfg === 'especial' || _pvTipoCfg === 'exame')) {
-        docSim.layoutPoc = true; docSim.layoutSemusa = false; docSim.layoutPitra = false; docSim.usarCabOriginal = true;
+        docSim.layoutSemusa = true; docSim.layoutPoc = false; docSim.layoutPitra = false; docSim.layoutEsus = false; docSim.usarCabOriginal = true;
+      } else if (!ehSemusaPv && !ehPitraPv && !ehEsusPv && (_pvTipoCfg === 'receita' || _pvTipoCfg === 'especial' || _pvTipoCfg === 'exame')) {
+        docSim.layoutPoc = true; docSim.layoutSemusa = false; docSim.layoutPitra = false; docSim.layoutEsus = false; docSim.usarCabOriginal = true;
       }
     }
-    const pvHtml = (estiloExib === 'nativo' && (docSim.layoutPoc || docSim.layoutSemusa || docSim.layoutPitra))
+    const pvHtml = (estiloExib === 'nativo' && (docSim.layoutPoc || docSim.layoutSemusa || docSim.layoutPitra || docSim.layoutEsus))
       ? _folhaBaseMod(docSim, cSim)
       : (estiloExib === 'padrao' || estiloExib === 'nativo') && ordemPadraoBlocos(blocos)
         ? _folhaBaseMod(docSim, cSim)
@@ -15630,6 +15638,257 @@ window._pinmedBoot = function boot() {
   }
   setTimeout(sincronizarLocalPitra, 250);
   setTimeout(sincronizarLocalPitra, 1200);
+})();
+</script>
+<style>
+  /* ================= e-SUS / JI-PARANÁ (Modelo Nativo Oficial) ================= */
+  .esus-page, .esus-half {
+    background: #fff !important;
+    color: #111827 !important;
+    font-family: "Inter", "Segoe UI", Arial, sans-serif;
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+    overflow: hidden;
+  }
+  .esus-page { width: 100%; min-height: 297mm; padding: 11mm 13mm 9mm; font-size: 9.2pt; }
+  .esus-half { width: 50%; flex: none; height: 100%; min-width: 0; padding: 6.5mm 7.5mm 5mm; font-size: 7.4pt; }
+  .esus-hdr {
+    display: flex; align-items: center; gap: 3.5mm;
+    padding-bottom: 2.2mm; border-bottom: 1.2pt solid #111827;
+  }
+  .esus-logo { flex: 0 0 auto; display: flex; flex-direction: column; line-height: 1; }
+  .esus-logo-top { display: flex; align-items: center; gap: 1mm; }
+  .esus-logo-saude { font-weight: 900; font-size: 13pt; letter-spacing: -0.04em; color: #374151; }
+  .esus-half .esus-logo-saude { font-size: 9.6pt; }
+  .esus-logo-sus {
+    display: inline-flex; align-items: center; gap: 0.4mm;
+    background: #6b7280; color: #fff; font-weight: 900; font-size: 7pt;
+    padding: 0.6mm 1.2mm; border-radius: 1.2mm; letter-spacing: 0.02em;
+  }
+  .esus-half .esus-logo-sus { font-size: 5.4pt; padding: 0.45mm 0.9mm; }
+  .esus-logo-sub { font-size: 5.8pt; font-weight: 700; letter-spacing: 0.04em; color: #4b5563; margin-top: 0.6mm; }
+  .esus-half .esus-logo-sub { font-size: 4.5pt; }
+  .esus-hdr-txt {
+    border-left: 0.8pt solid #111827; padding-left: 3.2mm;
+    font-size: 6.9pt; line-height: 1.32; color: #1f2937; text-transform: uppercase;
+  }
+  .esus-half .esus-hdr-txt { font-size: 5.5pt; padding-left: 2.2mm; }
+  .esus-hdr-txt b { font-weight: 700; color: #111827; }
+  .esus-title-row {
+    display: flex; justify-content: space-between; align-items: baseline; gap: 3mm;
+    margin: 2.8mm 0 3.2mm; padding-bottom: 1.2mm;
+  }
+  .esus-title { font-size: 10.6pt; font-weight: 800; letter-spacing: 0.03em; color: #111827; text-transform: uppercase; }
+  .esus-half .esus-title { font-size: 8.4pt; }
+  .esus-via { font-size: 6.8pt; font-weight: 600; color: #374151; text-transform: uppercase; text-align: right; }
+  .esus-half .esus-via { font-size: 5.3pt; }
+  .esus-sec { margin-bottom: 3mm; }
+  .esus-half .esus-sec { margin-bottom: 2.2mm; }
+  .esus-sec-h {
+    font-size: 7.4pt; font-weight: 800; letter-spacing: 0.05em;
+    color: #1f2937; text-transform: uppercase;
+    border-bottom: 0.5pt solid #d1d5db; padding-bottom: 0.6mm; margin-bottom: 1.2mm;
+  }
+  .esus-half .esus-sec-h { font-size: 6pt; margin-bottom: 0.8mm; }
+  .esus-sec-b { padding-left: 2.5mm; font-size: 8.4pt; line-height: 1.38; color: #111827; }
+  .esus-half .esus-sec-b { padding-left: 1.8mm; font-size: 6.6pt; }
+  .esus-sec-b small { color: #374151; display: block; font-size: 7.8pt; }
+  .esus-half .esus-sec-b small { font-size: 6pt; }
+  .esus-med-card {
+    border: 0.6pt solid #9ca3af; border-radius: 2.5px; overflow: hidden;
+    margin-bottom: 2.2mm; break-inside: avoid;
+  }
+  .esus-med-top {
+    display: flex; justify-content: space-between; align-items: flex-start; gap: 3mm;
+    background: #eef0f2; border-bottom: 0.5pt solid #d1d5db;
+    padding: 1.4mm 2.2mm; font-size: 8.6pt; color: #111827;
+  }
+  .esus-half .esus-med-top { padding: 1mm 1.6mm; font-size: 6.8pt; }
+  .esus-med-top b { font-weight: 700; }
+  .esus-med-qtd { text-align: right; white-space: nowrap; font-size: 8pt; line-height: 1.2; }
+  .esus-half .esus-med-qtd { font-size: 6.3pt; }
+  .esus-med-qtd small { display: block; font-weight: 500; color: #4b5563; font-size: 7.1pt; }
+  .esus-half .esus-med-qtd small { font-size: 5.5pt; }
+  .esus-med-body { padding: 1.5mm 2.2mm; font-size: 8.2pt; line-height: 1.38; color: #111827; }
+  .esus-half .esus-med-body { padding: 1mm 1.6mm; font-size: 6.4pt; }
+  .esus-sign-wrap { margin-top: auto; padding-top: 8mm; text-align: center; }
+  .esus-half .esus-sign-wrap { padding-top: 5mm; }
+  .esus-sign-line {
+    width: 62%; margin: 0 auto 1.2mm; border-top: 0.7pt solid #111827;
+    padding-top: 1.1mm; font-size: 8pt; line-height: 1.35; color: #111827;
+  }
+  .esus-half .esus-sign-line { width: 70%; font-size: 6.2pt; }
+  .esus-sign-line b { display: block; font-weight: 700; }
+  .esus-foot {
+    margin-top: 4mm; padding-top: 1.2mm; border-top: 0.5pt solid #9ca3af;
+    display: flex; justify-content: space-between; font-size: 6.6pt; color: #4b5563;
+  }
+  .esus-half .esus-foot { margin-top: 2.5mm; font-size: 5.1pt; }
+</style>
+<script>
+/* ================= e-SUS / JI-PARANÁ (Modelo Nativo Oficial) ================= */
+(function () {
+  const ESUS_ID = 'loc-mvq0g5yz0xrc';
+  const localEhEsus = () => {
+    const l = localAtivo();
+    return !!l && (l.id === ESUS_ID || /ji.?paran/i.test((l.nome || '') + ' ' + (l.subtitulo || '')));
+  };
+
+  function inferirFormaCurta(apres) {
+    const s = norm(apres || '');
+    if (/comprimido/.test(s)) return 'Comprimido';
+    if (/capsula/.test(s)) return 'Cápsula';
+    if (/xarope/.test(s)) return 'Xarope';
+    if (/gotas/.test(s)) return 'Gotas';
+    if (/suspens/.test(s)) return 'Suspensão oral';
+    if (/solucao oral/.test(s)) return 'Solução oral';
+    if (/pomada/.test(s)) return 'Pomada';
+    if (/creme/.test(s)) return 'Creme';
+    if (/colirio|oftalm/.test(s)) return 'Colírio';
+    if (/injetavel|ampola/.test(s)) return 'Injetável';
+    if (/spray/.test(s)) return 'Spray';
+    return '';
+  }
+
+  function buildEsusReceituarioHTML(doc, c, isHalf, via) {
+    const L = c.local || {};
+    const P = c.presc || {};
+    const pNome = limpoP(P.nome);
+    const pCrm = limpoP(P.crm);
+    const pEsp = limpoP(P.esp) || 'Médico clínico';
+    const medHeader = pNome ? `${esc(pNome)}${pCrm ? ` (${esc(pCrm)})` : ''}` : 'Assinatura e Carimbo do Médico';
+    const medSign = pNome ? `${esc(pNome)}${pCrm ? ` - ${esc(pCrm)}` : ''}` : 'ASSINATURA E CARIMBO DO MÉDICO';
+    const cidade = c.cidade || L.cidade || 'Ji-Paraná';
+    const unidadeNome = (L.nome || 'Unidade de Saúde').trim();
+    const endUnidade = (L.rodape || '').trim() || `${cidade}/RO`;
+    const viaTxt = via === 2
+      ? '2ª VIA – ORIENTAÇÃO AO PACIENTE'
+      : '1ª VIA – RETENÇÃO NA FARMÁCIA OU DROGARIA';
+    const titulo = doc.tipo === 'especial' ? 'RECEITUÁRIO DE CONTROLE ESPECIAL' : 'RECEITUÁRIO';
+    const its = itensValidos(doc);
+    const agora = new Date();
+    const hora = agora.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+
+    const medsHtml = its.length
+      ? its.map((it, idx) => {
+          const ap = apresVisivel(it.nome, it.apresentacao);
+          const viaLbl = VIAS[it.via] || 'Oral';
+          const forma = inferirFormaCurta(it.apresentacao || it.qtd);
+          const linhaPos = [it.posologia || '', viaLbl].filter(Boolean).join(' | ');
+          return `<div class="esus-med-card">
+            <div class="esus-med-top">
+              <div><b>${idx + 1}. ${esc(it.nome || '')}${ap ? ` ${esc(ap)}` : ''}</b></div>
+              <div class="esus-med-qtd">${it.qtd ? `<b>${esc(it.qtd)}</b>` : ''}${forma ? `<small>${esc(forma)}</small>` : ''}</div>
+            </div>
+            <div class="esus-med-body">
+              ${linhaPos ? `<div>${esc(linhaPos)}</div>` : ''}
+              ${it.obs ? `<div><b>Recomendações:</b> ${esc(it.obs)}</div>` : ''}
+            </div>
+          </div>`;
+        }).join('')
+      : '<p class="empty" style="font-size:8pt">Nenhum medicamento adicionado.</p>';
+
+    const pacLinha = [c.pac.nome ? esc(c.pac.nome.toUpperCase()) : blank(55), doc.cpfPac ? esc(doc.cpfPac) : ''].filter(Boolean).join(' - ');
+
+    return `<div class="${isHalf ? 'half esus-half fit-host' : 'esus-page fit-host'}">
+      <div class="esus-hdr">
+        <div class="esus-logo">
+          <div class="esus-logo-top">
+            <span class="esus-logo-saude">SAÚDE</span>
+            <span class="esus-logo-sus">e-SUS</span>
+          </div>
+          <span class="esus-logo-sub">ATENÇÃO PRIMÁRIA</span>
+        </div>
+        <div class="esus-hdr-txt">
+          <div>MINISTÉRIO DA SAÚDE</div>
+          <div>ESTADO DE RONDÔNIA</div>
+          <div>MUNICÍPIO DE ${esc(cidade.toUpperCase())}</div>
+          <div><b>UNIDADE DE SAÚDE</b> ${esc(unidadeNome)}</div>
+        </div>
+      </div>
+
+      <div class="esus-title-row">
+        <div class="esus-title">${titulo}</div>
+        <div class="esus-via">${viaTxt}</div>
+      </div>
+
+      <div class="esus-sec">
+        <div class="esus-sec-h">EMITENTE</div>
+        <div class="esus-sec-b">
+          <div>${medHeader}</div>
+          <small>${esc(endUnidade)}</small>
+        </div>
+      </div>
+
+      <div class="esus-sec">
+        <div class="esus-sec-h">CIDADÃO</div>
+        <div class="esus-sec-b">
+          <div><b>${pacLinha}</b></div>
+          ${doc.endPac ? `<small>${esc(doc.endPac)}</small>` : ''}
+        </div>
+      </div>
+
+      <div class="esus-sec" style="flex:1;min-height:0">
+        <div class="esus-sec-h">MEDICAMENTOS</div>
+        <div class="fit-box">${medsHtml}</div>
+      </div>
+
+      <div class="esus-sign-wrap">
+        <div class="esus-sign-line">
+          <b>${medSign}</b>
+          <div>${esc(pEsp)}</div>
+          <div>${esc(cidade)} - RO, ${esc(c.dataExt || c.data)}</div>
+        </div>
+      </div>
+
+      <div class="esus-foot">
+        <span>Impresso em ${esc(c.data)} às ${esc(hora)}${pNome ? ` por ${esc(pNome)}` : ''}.</span>
+        <span>1/1</span>
+      </div>
+    </div>`;
+  }
+
+  const _folhaEsus = folhaInteira;
+  folhaInteira = function (doc, c) {
+    if (doc.layoutEsus || (localEhEsus() && doc.layoutEsus !== false && (doc.tipo === 'receita' || doc.tipo === 'especial') && !doc.layoutPoc && !doc.layoutSemusa && !doc.layoutPitra)) {
+      return buildEsusReceituarioHTML(doc, c, false, 1);
+    }
+    return _folhaEsus(doc, c);
+  };
+
+  const _meiaEsus = meiaFolha;
+  meiaFolha = function (doc, c, via = 1) {
+    if (doc.layoutEsus || (localEhEsus() && doc.layoutEsus !== false && (doc.tipo === 'receita' || doc.tipo === 'especial') && !doc.layoutPoc && !doc.layoutSemusa && !doc.layoutPitra)) {
+      return buildEsusReceituarioHTML(doc, c, true, via);
+    }
+    return _meiaEsus(doc, c, via);
+  };
+
+  const _resumoEsus = resumo;
+  resumo = function (d) {
+    if (d.layoutEsus || (localEhEsus() && d.layoutEsus !== false && (d.tipo === 'receita' || d.tipo === 'especial'))) {
+      return `Ji-Paraná / e-SUS${isSplit(d) ? ' · 2 vias A4 deitado' : d.meiaFolha ? ' · Meia folha' : ' · A4'}`;
+    }
+    return _resumoEsus(d);
+  };
+
+  const _corpoEditorEsus = corpoEditor;
+  corpoEditor = function (doc) {
+    let box = '';
+    if (localEhEsus() && (doc.tipo === 'receita' || doc.tipo === 'especial')) {
+      const ligado = doc.layoutEsus !== false;
+      let inner = `<label class="switch"><input type="checkbox" data-b="layoutEsus"${ligado ? ' checked' : ''}><span><b>Usar formatação Ji-Paraná (e-SUS)</b></span></label>`;
+      if (ligado) {
+        inner += fld('CPF do cidadão (opcional):', 'data-b="cpfPac"', doc.cpfPac, '000.000.000-00');
+        inner += fld('Endereço do cidadão (opcional):', 'data-b="endPac"', doc.endPac, 'Rua, nº - Bairro - Cidade/RO');
+      }
+      box = `<div class="grp poc-toggles"><div class="grp-h">Formatação Ji-Paraná (e-SUS)</div>${inner}</div>`;
+    }
+    return _corpoEditorEsus(doc) + box;
+  };
 })();
 </script>
 </body>
