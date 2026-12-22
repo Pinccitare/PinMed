@@ -1967,7 +1967,7 @@ aside.ed.ed-pulse{animation:pm-ed-pulse .9s ease-out}
         <circle cx="24" cy="20.2" r="5.6" fill="var(--surface)" stroke="url(#pm-pin-t)" stroke-width="2.2"/>
         <path d="M24 17.4v5.6M21.2 20.2h5.6" stroke="#0b6fc7" stroke-width="2.2" stroke-linecap="round"/>
       </svg>
-      <span class="brand-wrap"><span class="brand-name">Pin<b>Med</b></span><small class="brand-ver" id="brand-ver">v0.67 beta</small></span>
+      <span class="brand-wrap"><span class="brand-name">Pin<b>Med</b></span><small class="brand-ver" id="brand-ver">v0.68 beta</small></span>
     </div>
 
     <button type="button" class="mob-pac-toggle mob-only" id="btn-mob-pac-toggle" aria-expanded="false" title="Mostrar ou ocultar dados do paciente"><span id="mob-pac-toggle-lbl">Paciente ▾</span></button>
@@ -15354,8 +15354,8 @@ window._pinmedBoot = function boot() {
     print-color-adjust: exact;
     overflow: hidden;
   }
-  .pitra-page { width: 210mm; min-height: 297mm; padding: 14mm 18mm 12mm; }
-  .pitra-half { height: 100%; padding: 7mm 9mm 6mm; font-size: 8.6pt; }
+  .pitra-page { width: 100%; min-height: 297mm; padding: 14mm 18mm 12mm; }
+  .pitra-half { width: 50%; flex: none; height: 100%; min-width: 0; padding: 8mm 11mm 7mm; font-size: 8.6pt; box-sizing: border-box; }
   .pitra-wm {
     position: absolute; top: 50%; left: 50%;
     transform: translate(-50%, -48%);
@@ -15386,7 +15386,7 @@ window._pinmedBoot = function boot() {
     text-transform: uppercase; color: #51625B; background: rgba(246, 243, 237, .7);
   }
   .pitra-row-pac {
-    display: flex; align-items: flex-end; gap: 6mm;
+    display: flex; align-items: baseline; gap: 6mm;
     margin: 5mm 0 3.5mm; font-size: 8.8pt; letter-spacing: 0.08em; color: #51625B;
   }
   .pitra-field { display: flex; align-items: baseline; gap: 2mm; flex: 1; min-width: 0; }
@@ -15394,9 +15394,9 @@ window._pinmedBoot = function boot() {
   .pitra-field .lbl { font-size: 7.4pt; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: #51625B; white-space: nowrap; }
   .pitra-field .val {
     flex: 1; border-bottom: 0.65pt solid #8E9A94; padding: 0 1.5mm 0.6mm;
-    font-size: 10.6pt; font-weight: 600; color: #112A2D; min-height: 5mm;
+    font-size: 10.6pt; font-weight: 600; color: #112A2D; min-height: 1.2em; line-height: 1.2;
   }
-  .pitra-half .pitra-field .val { font-size: 9pt; }
+  .pitra-half .pitra-field .val { font-size: 8.8pt; }
   .pitra-sec-h {
     font-size: 8pt; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase;
     color: #112A2D; padding-bottom: 1.3mm; margin: 5mm 0 2.8mm;
@@ -15531,7 +15531,7 @@ window._pinmedBoot = function boot() {
     const pNome = limpoP(c.presc.nome) || 'Dr. Lucas Pinccitare';
     const pCrm = limpoP(c.presc.crm);
     const medLine = [pNome, pCrm].filter(Boolean).join(' · ');
-    const wrapCls = isHalf ? 'pitra-half fit-host' : 'pitra-page fit-host';
+    const wrapCls = isHalf ? 'half pitra-half fit-host' : 'pitra-page fit-host';
     const tt = doc.tipo === 'especial' ? 'RECEITUÁRIO DE CONTROLE ESPECIAL' : 'RECEITUÁRIO';
     const viaTxt = isHalf && doc.duasVias && via ? ` · ${via === 1 ? '1ª via' : '2ª via'}` : '';
     return `<div class="${wrapCls}">
@@ -15582,7 +15582,7 @@ window._pinmedBoot = function boot() {
       linhas.push(`<div class="pitra-line">${extras[i] ? esc(extras[i]) : ''}</div>`);
     }
 
-    return `<div class="${isHalf ? 'pitra-half fit-host' : 'pitra-page fit-host'}">
+    return `<div class="${isHalf ? 'half pitra-half fit-host' : 'pitra-page fit-host'}">
       ${SVG_WM}
       <div class="pitra-inner">
         ${SVG_LOGO_HORIZ}
