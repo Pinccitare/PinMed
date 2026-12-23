@@ -1975,7 +1975,7 @@ aside.ed.ed-pulse{animation:pm-ed-pulse .9s ease-out}
         <circle cx="24" cy="20.2" r="5.6" fill="var(--surface)" stroke="url(#pm-pin-t)" stroke-width="2.2"/>
         <path d="M24 17.4v5.6M21.2 20.2h5.6" stroke="#0b6fc7" stroke-width="2.2" stroke-linecap="round"/>
       </svg>
-      <span class="brand-wrap"><span class="brand-name">Pin<b>Med</b></span><small class="brand-ver" id="brand-ver">v0.76 beta</small></span>
+      <span class="brand-wrap"><span class="brand-name">Pin<b>Med</b></span><small class="brand-ver" id="brand-ver">v0.77 beta</small></span>
     </div>
 
     <button type="button" class="mob-pac-toggle mob-only" id="btn-mob-pac-toggle" aria-expanded="false" title="Mostrar ou ocultar dados do paciente"><span id="mob-pac-toggle-lbl">Paciente ▾</span></button>
@@ -15376,6 +15376,128 @@ window._pinmedBoot = function boot() {
       erro('login', `Faz mais de ${OFFLINE_DIAS} dias sem conexão. Conecte-se à internet e entre de novo para continuar.`);
       return;
     }
+  /* ---------- Sincronização opcional na nuvem (user_data — SEM dados de paciente) ---------- */
+  const SYNC_TS_PREFIX = 'pinmed_sync_ts_';
+  let _syncTimer = 0, _syncAtivo = true, _syncPuxando = false;
+
+  function montarPayloadSync() {
+    if (typeof db === 'undefined' || !db) return null;
+    // Allowlist estrita: NUNCA envia paciente, alergias, peso, idade, fila, rascunhos ou texto rápido.
+    return {
+      v: 1,
+      modelos: Array.isArray(db.modelos) ? db.modelos : [],
+      favMeds: Array.isArray(db.favMeds) ? db.favMeds : [],
+      recMeds: Array.isArray(db.recMeds) ? db.recMeds : [],
+      recentes: Array.isArray(db.recentes) ? db.recentes : [],
+      locais: Array.isArray(db.locais) ? db.locais : [],
+      localAtivoId: db.localAtivoId || '',
+      prescritor: db.prescritor && typeof db.prescritor === 'object' ? db.prescritor : {},
+      prefs: db.prefs && typeof db.prefs === 'object' ? db.prefs : {}
+    };
+  }
+
+  function aplicarPayloadSync(p) {
+    if (!p || typeof p !== 'object' || typeof db === 'undefined' || !db) return false;
+    if (Array.isArray(p.modelos) && p.modelos.length) db.modelos = p.modelos;
+    if (Array.isArray(p.favMeds)) db.favMeds = p.favMeds;
+    if (Array.isArray(p.recMeds)) db.recMeds = p.recMeds;
+    if (Array.isArray(p.recentes)) db.recentes = p.recentes;
+    if (Array.isArray(p.locais) && p.locais.length) db.locais = p.locais;
+    if (p.localAtivoId && db.locais.some(l => l.id === p.localAtivoId)) db.localAtivoId = p.localAtivoId;
+    if (p.prescritor && typeof p.prescritor === 'object') db.prescritor = { ...db.prescritor, ...p.prescritor };
+    if (p.prefs && typeof p.prefs === 'object') db.prefs = { ...db.prefs, ...p.prefs };
+    try { if (typeof window.sincronizarLocalPitra === 'function') window.sincronizarLocalPitra(); } catch (_) {}
+    try { if (typeof renderLocalSel === 'function') renderLocalSel(); } catch (_) {}
+    try { if (typeof renderSide === 'function') renderSide(); } catch (_) {}
+    try { if (typeof window.renderDoc === 'function') window.renderDoc(); } catch (_) {}
+    try { if (typeof renderPreview === 'function') renderPreview(); } catch (_) {}
+    return true;
+  }
+
+  async function pushUserData() {
+    if (!_syncAtivo || _syncPuxando || !navigator.onLine) return false;
+    const s = getSess();
+    if (!s?.user?.id || !s?.access_token) return false;
+    const payload = montarPayloadSync();
+    if (!payload) return false;
+    const agoraIso = new Date().toISOString();
+    try {
+      const r = await fetch(`${SB_URL}/rest/v1/user_data`, {
+        method: 'POST',
+        headers: {
+          apikey: SB_KEY,
+          Authorization: 'Bearer ' + s.access_token,
+          'Content-Type': 'application/json',
+          Prefer: 'resolution=merge-duplicates,return=minimal'
+        },
+        body: JSON.stringify({ user_id: s.user.id, payload, atualizado_em: agoraIso })
+      });
+      if (r.status === 404) { _syncAtivo = false; return false; }
+      if (!r.ok) return false;
+      try { localStorage.setItem(SYNC_TS_PREFIX + s.user.id, agoraIso); } catch (_) {}
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  async function pullUserData() {
+    if (!_syncAtivo || !navigator.onLine) return false;
+    const s = getSess();
+    if (!s?.user?.id || !s?.access_token) return false;
+    _syncPuxando = true;
+    try {
+      const r = await fetch(`${SB_URL}/rest/v1/user_data?user_id=eq.${s.user.id}&select=payload,atualizado_em`, {
+        method: 'GET',
+        headers: { apikey: SB_KEY, Authorization: 'Bearer ' + s.access_token }
+      });
+      if (r.status === 404) { _syncAtivo = false; return false; }
+      if (!r.ok) return false;
+      const rows = await r.json();
+      const row = Array.isArray(rows) ? rows[0] : null;
+      const localTs = Date.parse(localStorage.getItem(SYNC_TS_PREFIX + s.user.id) || '') || 0;
+      const cloudTs = row?.atualizado_em ? Date.parse(row.atualizado_em) : 0;
+      if (row?.payload && cloudTs > localTs) {
+        aplicarPayloadSync(row.payload);
+        try { localStorage.setItem(SYNC_TS_PREFIX + s.user.id, row.atualizado_em); } catch (_) {}
+        if (typeof _saveOrigSync === 'function') _saveOrigSync(false);
+        return true;
+      }
+      if (!row || localTs > cloudTs) {
+        _syncPuxando = false;
+        await pushUserData();
+      }
+      return true;
+    } catch (_) {
+      return false;
+    } finally {
+      _syncPuxando = false;
+    }
+  }
+
+  const _saveOrigSync = typeof save === 'function' ? save : null;
+  if (_saveOrigSync) {
+    save = function (...args) {
+      const res = _saveOrigSync.apply(this, args);
+      if (_syncAtivo && !_syncPuxando && navigator.onLine) {
+        const s = getSess();
+        if (s?.user?.id && s?.access_token) {
+          try { localStorage.setItem(SYNC_TS_PREFIX + s.user.id, new Date().toISOString()); } catch (_) {}
+          clearTimeout(_syncTimer);
+          _syncTimer = setTimeout(pushUserData, 2000);
+        }
+      }
+      return res;
+    };
+  }
+  window.pinmedCloudSync = { pull: pullUserData, push: pushUserData, montarPayloadSync };
+  const _liberarOrigSync = liberar;
+  liberar = function (s) {
+    _liberarOrigSync(s);
+    setTimeout(() => { pullUserData(); }, 400);
+  };
+  window.addEventListener('online', () => { pullUserData(); });
+
     if (ssGet(UNLOCK_KEY) === s.user.id && (window.PINMED_UID || '') === s.user.id) { liberar(s); }
     else travar();
     validarSessao();
