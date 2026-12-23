@@ -1975,7 +1975,7 @@ aside.ed.ed-pulse{animation:pm-ed-pulse .9s ease-out}
         <circle cx="24" cy="20.2" r="5.6" fill="var(--surface)" stroke="url(#pm-pin-t)" stroke-width="2.2"/>
         <path d="M24 17.4v5.6M21.2 20.2h5.6" stroke="#0b6fc7" stroke-width="2.2" stroke-linecap="round"/>
       </svg>
-      <span class="brand-wrap"><span class="brand-name">Pin<b>Med</b></span><small class="brand-ver" id="brand-ver">v0.73 beta</small></span>
+      <span class="brand-wrap"><span class="brand-name">Pin<b>Med</b></span><small class="brand-ver" id="brand-ver">v0.74 beta</small></span>
     </div>
 
     <button type="button" class="mob-pac-toggle mob-only" id="btn-mob-pac-toggle" aria-expanded="false" title="Mostrar ou ocultar dados do paciente"><span id="mob-pac-toggle-lbl">Paciente ▾</span></button>
@@ -8532,47 +8532,56 @@ function setMobTab(tab) {
   if (tab === 'center') requestAnimationFrame(() => seguro(applyZoom));
 }
 function aplicarAutoPocLocal() {
+  const loc = localAtivo();
+  const locId = loc?.id || '';
+  const locTxt = ((loc?.nome || '') + ' ' + (loc?.subtitulo || ''));
   const ehPoc = localEhPoc();
   const ehSemusa = localEhSemusa();
+  const ehPitra = !!loc && (locId === 'loc-pitra-medicina' || /\bpitra\b/i.test(locTxt));
+  const ehEsus = !!loc && (locId === 'loc-mvq0g5yz0xrc' || /ji.?paran/i.test(locTxt));
+
+  // Ao trocar de local, limpa flags residuais de outros modelos institucionais em TODOS os rascunhos
+  // para evitar que um layout antigo "sequestre" o novo local na prévia ou impressão.
+  Object.values(S.drafts).forEach(dr => {
+    if (!dr || !dr.doc) return;
+    if (!ehPoc) {
+      if (dr.autoPoc || dr.doc.layoutPoc) { dr.doc.layoutPoc = false; dr.autoPoc = false; }
+      dr.manualPocOff = false; dr.manualPocOn = false;
+    }
+    if (!ehSemusa) {
+      if (dr.autoSemusa || dr.doc.layoutSemusa) { dr.doc.layoutSemusa = false; dr.autoSemusa = false; }
+      dr.manualSemusaOff = false; dr.manualSemusaOn = false;
+    }
+    if (!ehPitra) {
+      if (dr.autoPitra || dr.doc.layoutPitra) { dr.doc.layoutPitra = false; dr.autoPitra = false; }
+      dr.manualPitraOff = false; dr.manualPitraOn = false;
+    }
+    if (!ehEsus) {
+      if (dr.autoEsus || dr.doc.layoutEsus) { dr.doc.layoutEsus = false; dr.autoEsus = false; }
+      dr.manualEsusOff = false; dr.manualEsusOn = false;
+    }
+  });
+
   const d = draft();
+  if (!d || !d.doc) return;
+  const perfilLoc = db?.prefs?.perfisPorLocal?.[locId];
+  const forcandoEstiloModular = perfilLoc && perfilLoc.estiloFolha && perfilLoc.estiloFolha !== 'nativo' && perfilLoc.estiloFolha !== 'padrao';
+
   if (ehPoc) {
-    if (d && suportaLayoutPoc(d.doc) && !d.doc.layoutPreOpLab && !d.doc.layoutPoc && !d.manualPocOff) {
-      d.doc.layoutPoc = true;
-      d.doc.layoutSemusa = false;
-      d.autoPoc = true;
+    if (suportaLayoutPoc(d.doc) && !d.doc.layoutPreOpLab && !d.manualPocOff && !forcandoEstiloModular) {
+      d.doc.layoutPoc = true; d.doc.layoutSemusa = false; d.doc.layoutPitra = false; d.doc.layoutEsus = false; d.autoPoc = true;
     }
-  } else {
-    Object.values(S.drafts).forEach(dr => {
-      if (!dr || !dr.doc || !suportaLayoutPoc(dr.doc)) return;
-      if (dr.autoPoc) {
-        dr.doc.layoutPoc = false;
-        dr.autoPoc = false;
-      }
-      dr.manualPocOff = false;
-    });
-    if (d && suportaLayoutPoc(d.doc) && d.doc.layoutPoc && !d.manualPocOn) {
-      d.doc.layoutPoc = false;
-      d.autoPoc = false;
+  } else if (ehSemusa) {
+    if (suportaLayoutSemusa(d.doc) && !d.manualSemusaOff && !forcandoEstiloModular) {
+      d.doc.layoutSemusa = true; d.doc.layoutPoc = false; d.doc.layoutPitra = false; d.doc.layoutEsus = false; d.autoSemusa = true;
     }
-  }
-  if (ehSemusa) {
-    if (d && suportaLayoutSemusa(d.doc) && !d.doc.layoutSemusa && !d.manualSemusaOff) {
-      d.doc.layoutSemusa = true;
-      d.doc.layoutPoc = false;
-      d.autoSemusa = true;
+  } else if (ehPitra) {
+    if (['receita', 'especial', 'exame'].includes(d.doc.tipo) && !d.doc.layoutPreOpLab && !d.manualPitraOff && !forcandoEstiloModular) {
+      d.doc.layoutPitra = true; d.doc.layoutPoc = false; d.doc.layoutSemusa = false; d.doc.layoutEsus = false; d.autoPitra = true;
     }
-  } else {
-    Object.values(S.drafts).forEach(dr => {
-      if (!dr || !dr.doc || !suportaLayoutSemusa(dr.doc)) return;
-      if (dr.autoSemusa) {
-        dr.doc.layoutSemusa = false;
-        dr.autoSemusa = false;
-      }
-      dr.manualSemusaOff = false;
-    });
-    if (d && suportaLayoutSemusa(d.doc) && d.doc.layoutSemusa && !d.manualSemusaOn) {
-      d.doc.layoutSemusa = false;
-      d.autoSemusa = false;
+  } else if (ehEsus) {
+    if (['receita', 'especial'].includes(d.doc.tipo) && !d.manualEsusOff && !forcandoEstiloModular) {
+      d.doc.layoutEsus = true; d.doc.layoutPoc = false; d.doc.layoutSemusa = false; d.doc.layoutPitra = false; d.autoEsus = true;
     }
   }
 }
@@ -11555,13 +11564,25 @@ window._pinmedBoot = function boot() {
           d.autoPoc = false;
           d.manualPocOff = !e.target.checked;
           d.manualPocOn = !!e.target.checked;
-          if (e.target.checked) { d.doc.layoutPreOpLab = false; d.doc.layoutSemusa = false; }
+          if (e.target.checked) { d.doc.layoutPreOpLab = false; d.doc.layoutSemusa = false; d.doc.layoutPitra = false; d.doc.layoutEsus = false; }
         }
         if (b === 'layoutSemusa') {
           d.autoSemusa = false;
           d.manualSemusaOff = !e.target.checked;
           d.manualSemusaOn = !!e.target.checked;
-          if (e.target.checked) d.doc.layoutPoc = false;
+          if (e.target.checked) { d.doc.layoutPoc = false; d.doc.layoutPitra = false; d.doc.layoutEsus = false; }
+        }
+        if (b === 'layoutPitra') {
+          d.autoPitra = false;
+          d.manualPitraOff = !e.target.checked;
+          d.manualPitraOn = !!e.target.checked;
+          if (e.target.checked) { d.doc.layoutPoc = false; d.doc.layoutSemusa = false; d.doc.layoutEsus = false; d.doc.layoutPreOpLab = false; }
+        }
+        if (b === 'layoutEsus') {
+          d.autoEsus = false;
+          d.manualEsusOff = !e.target.checked;
+          d.manualEsusOn = !!e.target.checked;
+          if (e.target.checked) { d.doc.layoutPoc = false; d.doc.layoutSemusa = false; d.doc.layoutPitra = false; }
         }
       }
       renderEditor();
@@ -14154,13 +14175,13 @@ window._pinmedBoot = function boot() {
   const ESTILOS_DEF = [
     { id: 'padrao', nome: 'Clássico', desc: 'Visual tradicional equilibrado com suporte aos blocos' },
     { id: 'institucional', nome: 'Clínico Institucional', desc: 'Minimalista limpo com foco no tipo e no paciente' },
-    { id: 'nativo', nome: 'Nativo', desc: 'Fiel aos modelos oficiais enviados em foto (POC / SEMUSA / Ji-Paraná)' },
+    { id: 'nativo', nome: 'Nativo', desc: 'Fiel aos modelos oficiais (POC / SEMUSA / Pitra / Ji-Paraná)' },
     { id: 'hospitalar', nome: 'Hospitalar Clássico', desc: 'Moldura fina sóbria com hierarquia hospitalar' }
   ];
 
   function localTemModeloNativo(loc) {
     if (!loc) return false;
-    return loc.id === 'loc-poc-sesau-ro' || loc.id === 'loc-semusa-pvh' || loc.id === 'loc-pitra-medicina' || loc.id === 'loc-mvq0g5yz0xrc' || /oswaldo cruz|\bpoc\b|\bsemusa\b|\bpitra\b|ji.?paran/i.test((loc.nome || '') + ' ' + (loc.subtitulo || ''));
+    return loc.id === 'loc-poc-sesau-ro' || loc.id === 'loc-semusa-pvh' || loc.id === 'loc-pitra-medicina' || loc.id === 'loc-mvq0g5yz0xrc' || /oswaldo cruz|\bpoc\b|\bsemusa\b|prefeitura.*porto\s*velho|\bpitra\b|ji.?paran/i.test((loc.nome || '') + ' ' + (loc.subtitulo || ''));
   }
 
   function localEhEsusObj(loc) {
@@ -14175,7 +14196,7 @@ window._pinmedBoot = function boot() {
 
   function localEhSemusaObj(loc) {
     if (!loc) return false;
-    return loc.id === 'loc-semusa-pvh' || /\bsemusa\b/i.test((loc.nome || '') + ' ' + (loc.subtitulo || ''));
+    return loc.id === 'loc-semusa-pvh' || /\bsemusa\b|prefeitura.*porto\s*velho/i.test((loc.nome || '') + ' ' + (loc.subtitulo || ''));
   }
 
   function normalizarBlocosLista(raw) {
@@ -14222,7 +14243,7 @@ window._pinmedBoot = function boot() {
     if (!doc) return false;
     if (doc.layoutPoc || doc.layoutSemusa || doc.layoutPitra || doc.layoutEsus || doc.layoutPreOpLab || doc.layoutRegulacaoJp2) return false;
     if (doc.tipo === 'encaminhamento' && doc.layoutFicha) return false;
-    if (!['receita', 'exame', 'atestado', 'livre', 'encaminhamento'].includes(doc.tipo)) return false;
+    if (!['receita', 'especial', 'exame', 'atestado', 'livre', 'encaminhamento'].includes(doc.tipo)) return false;
     const { estilo, blocos } = getPerfilEfetivo(locId);
     if (estilo === 'nativo') return false;
     return estilo !== 'padrao' || !ordemPadraoBlocos(blocos);
@@ -14491,8 +14512,12 @@ window._pinmedBoot = function boot() {
         docSim.layoutPoc = true; docSim.layoutSemusa = false; docSim.layoutPitra = false; docSim.layoutEsus = false; docSim.usarCabOriginal = true;
       }
     }
-    const pvHtml = (estiloExib === 'nativo' && (docSim.layoutPoc || docSim.layoutSemusa || docSim.layoutPitra || docSim.layoutEsus))
-      ? _folhaBaseMod(docSim, cSim)
+    const pvHtml = (estiloExib === 'nativo' && docSim.layoutEsus && typeof window._buildEsusReceituarioHTML === 'function')
+      ? window._buildEsusReceituarioHTML(docSim, cSim, false, 1)
+      : (estiloExib === 'nativo' && docSim.layoutPitra && typeof window._buildPitraReceituarioHTML === 'function')
+        ? (docSim.tipo === 'exame' ? window._buildPitraExamesHTML(docSim, cSim, false) : window._buildPitraReceituarioHTML(docSim, cSim, false, 0))
+        : (estiloExib === 'nativo' && (docSim.layoutPoc || docSim.layoutSemusa))
+          ? _folhaBaseMod(docSim, cSim)
       : (estiloExib === 'padrao' || estiloExib === 'nativo') && ordemPadraoBlocos(blocos)
         ? _folhaBaseMod(docSim, cSim)
         : renderizarFolhaModular(docSim, cSim, false, 0, { estilo: estiloExib === 'nativo' ? 'padrao' : estiloExib, blocos });
@@ -14526,7 +14551,7 @@ window._pinmedBoot = function boot() {
                 const natBloq = stItem.id === 'nativo' && !ehInstPv;
                 const ativo = estiloExib === stItem.id;
                 const subTxt = natBloq
-                  ? 'Disponível apenas em locais com modelo oficial em foto (POC / SEMUSA)'
+                  ? 'Disponível em locais com modelo oficial (POC / SEMUSA / Pitra / Ji-Paraná)'
                   : stItem.desc;
                 return `<button type="button" class="mcfg-card${ativo ? ' on' : ''}" data-mcfg-st="${stItem.id}"${natBloq ? ' disabled style="opacity:.52;cursor:not-allowed"' : ''}>
                   <b><span>${esc(stItem.nome)}</span>${ativo ? ic('check') : ''}</b>
@@ -15598,10 +15623,30 @@ window._pinmedBoot = function boot() {
     </div>`;
   }
 
+  // Expõe builders para prévia fiel em Configurações > Modelos de receituário
+  window._buildPitraReceituarioHTML = buildPitraReceituarioHTML;
+  window._buildPitraExamesHTML = buildPitraExamesHTML;
+
+  const ehLocalPitraCtx = c => {
+    const l = (c && c.local) || localAtivo();
+    return !!l && (l.id === PITRA_ID || /\bpitra\b/i.test((l.nome || '') + ' ' + (l.subtitulo || '')));
+  };
+  const deveUsarPitra = (doc, c) => {
+    if (!doc || !['receita', 'especial', 'exame'].includes(doc.tipo)) return false;
+    if (doc.layoutPoc || doc.layoutSemusa || doc.layoutEsus || doc.layoutPreOpLab) return false;
+    if (doc.layoutPitra === true) return true;
+    if (doc.layoutPitra === false) return false;
+    if (!ehLocalPitraCtx(c)) return false;
+    const l = (c && c.local) || localAtivo();
+    const pf = db?.prefs?.perfisPorLocal?.[l?.id];
+    if (pf && pf.estiloFolha && pf.estiloFolha !== 'nativo' && pf.estiloFolha !== 'padrao') return false;
+    return true;
+  };
+
   // Sobrescreve renderização e controles do editor
   const _folhaPitra = folhaInteira;
   folhaInteira = function (doc, c) {
-    if (doc.layoutPitra || (localEhPitra() && doc.layoutPitra !== false && ['receita', 'especial', 'exame'].includes(doc.tipo) && !doc.layoutPoc && !doc.layoutSemusa && !doc.layoutPreOpLab)) {
+    if (deveUsarPitra(doc, c)) {
       if (doc.tipo === 'receita' || doc.tipo === 'especial') return buildPitraReceituarioHTML(doc, c, false, 0);
       if (doc.tipo === 'exame') return buildPitraExamesHTML(doc, c, false);
     }
@@ -15610,7 +15655,7 @@ window._pinmedBoot = function boot() {
 
   const _meiaPitra = meiaFolha;
   meiaFolha = function (doc, c, via = 1) {
-    if (doc.layoutPitra || (localEhPitra() && doc.layoutPitra !== false && ['receita', 'especial', 'exame'].includes(doc.tipo) && !doc.layoutPoc && !doc.layoutSemusa && !doc.layoutPreOpLab)) {
+    if (deveUsarPitra(doc, c)) {
       if (doc.tipo === 'receita' || doc.tipo === 'especial') return buildPitraReceituarioHTML(doc, c, true, via);
       if (doc.tipo === 'exame') return buildPitraExamesHTML(doc, c, true);
     }
@@ -15619,7 +15664,7 @@ window._pinmedBoot = function boot() {
 
   const _resumoPitra = resumo;
   resumo = function (d) {
-    if (d.layoutPitra || (localEhPitra() && d.layoutPitra !== false && ['receita', 'especial', 'exame'].includes(d.tipo))) {
+    if (deveUsarPitra(d, null)) {
       return `Pitra${isSplit(d) ? ' · 2 vias A4 deitado' : d.meiaFolha ? ' · Meia folha' : ' · A4'}`;
     }
     return _resumoPitra(d);
@@ -15629,7 +15674,7 @@ window._pinmedBoot = function boot() {
   corpoEditor = function (doc) {
     let box = '';
     if (localEhPitra() && ['receita', 'especial', 'exame'].includes(doc.tipo)) {
-      const ligado = doc.layoutPitra !== false;
+      const ligado = deveUsarPitra(doc, null);
       box = `<div class="grp poc-toggles"><div class="grp-h">Formatação Pitra Medicina</div><label class="switch"><input type="checkbox" data-b="layoutPitra"${ligado ? ' checked' : ''}><span><b>Usar papelaria Pitra Medicina</b></span></label></div>`;
     }
     return _corpoEditorPitra(doc) + box;
@@ -15860,9 +15905,28 @@ window._pinmedBoot = function boot() {
     </div>`;
   }
 
+  // Expõe builder para prévia fiel em Configurações > Modelos de receituário
+  window._buildEsusReceituarioHTML = buildEsusReceituarioHTML;
+
+  const ehLocalEsusCtx = c => {
+    const l = (c && c.local) || localAtivo();
+    return !!l && (l.id === ESUS_ID || /ji.?paran/i.test((l.nome || '') + ' ' + (l.subtitulo || '')));
+  };
+  const deveUsarEsus = (doc, c) => {
+    if (!doc || !['receita', 'especial'].includes(doc.tipo)) return false;
+    if (doc.layoutPoc || doc.layoutSemusa || doc.layoutPitra) return false;
+    if (doc.layoutEsus === true) return true;
+    if (doc.layoutEsus === false) return false;
+    if (!ehLocalEsusCtx(c)) return false;
+    const l = (c && c.local) || localAtivo();
+    const pf = db?.prefs?.perfisPorLocal?.[l?.id];
+    if (pf && pf.estiloFolha && pf.estiloFolha !== 'nativo' && pf.estiloFolha !== 'padrao') return false;
+    return true;
+  };
+
   const _folhaEsus = folhaInteira;
   folhaInteira = function (doc, c) {
-    if (doc.layoutEsus || (localEhEsus() && doc.layoutEsus !== false && (doc.tipo === 'receita' || doc.tipo === 'especial') && !doc.layoutPoc && !doc.layoutSemusa && !doc.layoutPitra)) {
+    if (deveUsarEsus(doc, c)) {
       return buildEsusReceituarioHTML(doc, c, false, 1);
     }
     return _folhaEsus(doc, c);
@@ -15870,7 +15934,7 @@ window._pinmedBoot = function boot() {
 
   const _meiaEsus = meiaFolha;
   meiaFolha = function (doc, c, via = 1) {
-    if (doc.layoutEsus || (localEhEsus() && doc.layoutEsus !== false && (doc.tipo === 'receita' || doc.tipo === 'especial') && !doc.layoutPoc && !doc.layoutSemusa && !doc.layoutPitra)) {
+    if (deveUsarEsus(doc, c)) {
       return buildEsusReceituarioHTML(doc, c, true, via);
     }
     return _meiaEsus(doc, c, via);
@@ -15878,7 +15942,7 @@ window._pinmedBoot = function boot() {
 
   const _resumoEsus = resumo;
   resumo = function (d) {
-    if (d.layoutEsus || (localEhEsus() && d.layoutEsus !== false && (d.tipo === 'receita' || d.tipo === 'especial'))) {
+    if (deveUsarEsus(d, null)) {
       return `Ji-Paraná / e-SUS${isSplit(d) ? ' · 2 vias A4 deitado' : d.meiaFolha ? ' · Meia folha' : ' · A4'}`;
     }
     return _resumoEsus(d);
@@ -15888,7 +15952,7 @@ window._pinmedBoot = function boot() {
   corpoEditor = function (doc) {
     let box = '';
     if (localEhEsus() && (doc.tipo === 'receita' || doc.tipo === 'especial')) {
-      const ligado = doc.layoutEsus !== false;
+      const ligado = deveUsarEsus(doc, null);
       let inner = `<label class="switch"><input type="checkbox" data-b="layoutEsus"${ligado ? ' checked' : ''}><span><b>Usar formatação Ji-Paraná (e-SUS)</b></span></label>`;
       if (ligado) {
         inner += fld('CPF do cidadão (opcional):', 'data-b="cpfPac"', doc.cpfPac, '000.000.000-00');
