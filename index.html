@@ -1975,7 +1975,7 @@ aside.ed.ed-pulse{animation:pm-ed-pulse .9s ease-out}
         <circle cx="24" cy="20.2" r="5.6" fill="var(--surface)" stroke="url(#pm-pin-t)" stroke-width="2.2"/>
         <path d="M24 17.4v5.6M21.2 20.2h5.6" stroke="#0b6fc7" stroke-width="2.2" stroke-linecap="round"/>
       </svg>
-      <span class="brand-wrap"><span class="brand-name">Pin<b>Med</b></span><small class="brand-ver" id="brand-ver">v0.74 beta</small></span>
+      <span class="brand-wrap"><span class="brand-name">Pin<b>Med</b></span><small class="brand-ver" id="brand-ver">v0.75 beta</small></span>
     </div>
 
     <button type="button" class="mob-pac-toggle mob-only" id="btn-mob-pac-toggle" aria-expanded="false" title="Mostrar ou ocultar dados do paciente"><span id="mob-pac-toggle-lbl">Paciente ▾</span></button>
@@ -8210,7 +8210,7 @@ function iniciarTutorial() {
         '<b>Locais e cabeçalhos:</b> cadastre hospitais/clínicas, suba logo ou papel timbrado e defina rodapés.',
         '<b>Modelos de receituário e blocos:</b> escolha o design da folha e mova os blocos como preferir.',
         '<b>Backup e restauração:</b> exporte/importe um arquivo com seus modelos e ajustes para nunca perder nada.',
-        '<b>Cadeado e segurança:</b> bloqueie a tela imediatamente (<b>Alt+L</b>) ou ative o <b>Bloqueio automático por inatividade</b>.',
+        '<b>Conta, cadeado e segurança:</b> gerencie sua conta PinMed (com login seguro e desbloqueio offline), bloqueie a tela (<b>Alt+L</b>) ou ative o <b>Bloqueio automático por inatividade</b>.',
         '<b>Atalhos (?) e Instalar app:</b> consulte os atalhos de teclado e instale o PinMed como aplicativo no computador ou celular.'
       ]
     },
@@ -8219,12 +8219,12 @@ function iniciarTutorial() {
       titulo: 'Modelos de receituário, Blocos móveis e Perfis por local',
       texto: 'Dentro de <b>⚙ → Modelos de receituário e blocos</b> você tem controle total sobre o visual da impressão:',
       itens: [
-        '<b>4 estilos profissionais:</b> Padrão clássico, Clínico Institucional, Suíço Tabular e Hospitalar.',
+        '<b>4 estilos profissionais:</b> Clássico, Clínico Institucional, <b>Nativo</b> (fiel às folhas oficiais) e Hospitalar Clássico.',
         '<b>Blocos móveis:</b> arraste (ou use ↑ ↓) os blocos de Cabeçalho, Tipo, Identificação do Paciente, Prescrição, Orientações e Assinatura para montar seu próprio layout — podendo ocultar blocos opcionais.',
         '<b>Padrão global ou Perfil por local:</b> use um modelo geral ou crie um visual exclusivo para cada unidade onde atende.',
         '<b>Prévia A4 ao vivo:</b> alterne entre Receita, Exames e Atestado e use o botão <b>Ampliar</b> para conferir cada detalhe.'
       ],
-      dica: 'Unidades institucionais como POC e SEMUSA mantêm seu formulário oficial próprio por padrão, mas você pode alternar no editor quando quiser.'
+      dica: 'Unidades com formulário oficial (POC, SEMUSA e Hospital Municipal de Ji-Paraná / e-SUS) ativam o estilo Nativo automaticamente e trocam de visual sem conflito ao mudar de local.'
     },
     {
       fase: 'Configurações', home: false, sel: '#btn-local', selMob: '#btn-cfg', mob: 'side',
@@ -8233,7 +8233,7 @@ function iniciarTutorial() {
         ? 'Em ⚙ Configurações → Locais e cabeçalhos você troca a unidade de atendimento. O cabeçalho e o perfil de folha mudam automaticamente.'
         : 'Clique neste seletor para abrir o <b>pop-up flutuante com busca</b> e alternar entre seus locais de atendimento em segundos.',
       itens: [
-        '<b>Formulários institucionais automáticos:</b> ao selecionar <b>POC (SESAU-RO)</b> ou <b>SEMUSA (Porto Velho)</b>, o modelo oficial da unidade (Receita Simples e Controle Especial) é ativado automaticamente.',
+        '<b>Formulários institucionais automáticos:</b> ao selecionar <b>POC (SESAU-RO)</b>, <b>SEMUSA (Porto Velho)</b> ou <b>Hospital Municipal de Ji-Paraná (e-SUS)</b>, o modelo oficial é ativado e substituído automaticamente ao trocar de local.',
         '<b>Seus próprios locais:</b> adicione consultórios particulares ou outros hospitais em ⚙ → Locais e cabeçalhos.'
       ]
     },
@@ -8272,7 +8272,7 @@ function iniciarTutorial() {
       texto: 'Use a busca unificada (por texto ou voz) para encontrar qualquer <b>doença, CID ou medicamento</b> e alterne entre as abas:',
       itens: [
         '<b>Aba Modelos:</b> prescrições e documentos prontos. Clique na <b>estrela ★</b> para favoritar; Favoritos, Recentes e Nesta consulta continuam sempre acessíveis.',
-        '<b>Aba Medicamentos:</b> adicione remédios avulsos à receita aberta (no celular, toque em vários seguidos sem sair da lista).',
+        '<b>Aba Medicamentos + Base ANVISA/CMED:</b> além do catálogo curado, a busca consulta <b>5.708 apresentações oficiais</b> da ANVISA/CMED (offline após o primeiro acesso) com posologia, quantidade e uso contínuo/dias preenchidos automaticamente — confira sempre antes de imprimir.',
         isMobInit
           ? '<b>Prévia rápida:</b> toque e segure sobre qualquer medicação ou modelo para abrir o balão flutuante com os detalhes sem sair da busca.'
           : '<b>Prévia rápida:</b> clique no <b>ícone de olho</b> ao lado de um medicamento ou modelo para ver a posologia/conteúdo antes de adicionar.'
@@ -8336,7 +8336,7 @@ function iniciarTutorial() {
           ? '<b>Itens em sanfona:</b> medicamentos e orientações abrem recolhidos — toque para expandir e editar.'
           : '<b>Itens em sanfona:</b> medicamentos e orientações abrem recolhidos — clique para expandir, ou passe o mouse sobre o número para exibir o × e excluir sem abrir.',
         '<b>Exames laboratoriais em 2 colunas:</b> pedidos com <b>mais de 6 exames</b> dividem automaticamente em 2 colunas na folha A4.',
-        '<b>Prévia A4 limpa:</b> a folha central mostra exatamente como sairá no papel, com zoom e tela cheia no canto inferior direito.'
+        '<b>Prévia A4 limpa + botão Copiar:</b> a folha central mostra exatamente como sairá no papel. No canto inferior direito ficam o zoom, o conforto noturno e o botão <b>Copiar</b> — que copia <b>somente o texto editável</b> (sem paciente, data ou médico) para colar direto em outros sistemas.'
       ]
     },
     {
