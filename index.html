@@ -1109,6 +1109,14 @@ dialog.dlg::backdrop{background:rgba(8,20,40,.45);backdrop-filter:blur(4px)}
 .pop-local-side .in{background:var(--surface-2);border-color:var(--line-strong);color:var(--text)}
 .pv-zoom-float .zoom-fit{width:30px;height:30px;padding:0;display:inline-grid;place-items:center}
 .pv-zoom-float .zoom-fit svg.i{width:15px;height:15px}
+.pv-copy-btn{display:inline-flex;align-items:center;gap:5px;height:30px;padding:0 11px;border-radius:999px;border:1px solid var(--brand-line);background:var(--brand-soft);color:var(--brand-hover);font-size:12px;font-weight:650;cursor:pointer;white-space:nowrap;transition:background .15s,border-color .15s,color .15s,transform .12s}
+.pv-copy-btn:hover{filter:brightness(.96)}
+.pv-copy-btn:active{transform:scale(.97)}
+.pv-copy-btn svg.i{width:14px;height:14px;flex:none}
+.pv-copy-btn.ok{background:var(--ok-soft,#e6f6ec);border-color:var(--ok-line,#a7e0be);color:var(--ok,#15803d)}
+[data-theme=dark] .pv-copy-btn{color:#9ac6ff}
+[data-theme=dark] .pv-copy-btn.ok{background:rgba(34,197,94,.16);border-color:rgba(34,197,94,.38);color:#86efac}
+@media (max-width:520px){.pv-copy-btn span{display:none}.pv-copy-btn{width:30px;padding:0;justify-content:center}}
 .side .hsel{position:relative;max-width:none;width:100%;height:38px;border-radius:10px;padding:0 10px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);color:#f1f6fc;transition:background .15s,border-color .15s,box-shadow .15s}
 .side .hsel:hover{background:rgba(255,255,255,.11);border-color:rgba(255,255,255,.18)}
 .side .hsel:focus-within{background:rgba(255,255,255,.12);border-color:var(--brand-line);box-shadow:var(--focus)}
@@ -1967,7 +1975,7 @@ aside.ed.ed-pulse{animation:pm-ed-pulse .9s ease-out}
         <circle cx="24" cy="20.2" r="5.6" fill="var(--surface)" stroke="url(#pm-pin-t)" stroke-width="2.2"/>
         <path d="M24 17.4v5.6M21.2 20.2h5.6" stroke="#0b6fc7" stroke-width="2.2" stroke-linecap="round"/>
       </svg>
-      <span class="brand-wrap"><span class="brand-name">Pin<b>Med</b></span><small class="brand-ver" id="brand-ver">v0.70 beta</small></span>
+      <span class="brand-wrap"><span class="brand-name">Pin<b>Med</b></span><small class="brand-ver" id="brand-ver">v0.71 beta</small></span>
     </div>
 
     <button type="button" class="mob-pac-toggle mob-only" id="btn-mob-pac-toggle" aria-expanded="false" title="Mostrar ou ocultar dados do paciente"><span id="mob-pac-toggle-lbl">Paciente ▾</span></button>
@@ -2077,7 +2085,8 @@ aside.ed.ed-pulse{animation:pm-ed-pulse .9s ease-out}
     <section class="center" role="main" aria-label="Prévia do documento">
       <div class="strip hidden" id="strip" role="alert" aria-live="polite"></div>
       <div class="pv-scroll" id="pv-scroll" tabindex="0" role="region" aria-label="Prévia da folha"><div class="pv-stage" id="pv-stage"></div></div>
-      <div class="pv-zoom-float" role="group" aria-label="Zoom da prévia">
+      <div class="pv-zoom-float" role="group" aria-label="Zoom e ações da prévia">
+        <button type="button" class="pv-copy-btn" id="btn-pv-copy" title="Copiar todo o texto do documento para colar em outros sistemas" aria-label="Copiar texto do documento"><svg class="i" aria-hidden="true"><use href="#i-copy"/></svg><span>Copiar</span></button>
         <button type="button" class="ib ib-dim" id="btn-dim" title="Conforto noturno no papel — suaviza o brilho da folha na tela (não afeta a impressão)" aria-label="Conforto noturno no papel" aria-pressed="false"><svg class="i" aria-hidden="true"><use href="#i-contrast"/></svg></button>
         <div class="zoom">
           <button type="button" class="ib" id="z-out" title="Diminuir zoom (Alt+-)" aria-label="Diminuir zoom"><svg class="i" aria-hidden="true"><use href="#i-minus"/></svg></button>
@@ -15889,6 +15898,113 @@ window._pinmedBoot = function boot() {
     }
     return _corpoEditorEsus(doc) + box;
   };
+})();
+</script>
+<script>
+/* ================= COPIAR TEXTO DA PRÉVIA ================= */
+(function () {
+  function docParaTexto(doc, c) {
+    if (!doc) return '';
+    const linhas = [];
+    const P = c?.presc || {};
+    const pac = c?.pac?.nome || '';
+    const titulos = {
+      receita: 'RECEITUÁRIO',
+      especial: 'RECEITUÁRIO DE CONTROLE ESPECIAL',
+      exame: doc.imagem ? 'SOLICITAÇÃO DE EXAMES DE IMAGEM' : 'SOLICITAÇÃO DE EXAMES',
+      atestado: 'ATESTADO MÉDICO',
+      encaminhamento: 'ENCAMINHAMENTO MÉDICO',
+      livre: (doc.titulo || 'DOCUMENTO').toUpperCase()
+    };
+
+    if (doc.tipo === 'receita' || doc.tipo === 'especial') {
+      const its = itensValidos(doc);
+      if (!its.length && !(doc.orientacoes || '').trim()) return '';
+      linhas.push(titulos[doc.tipo]);
+      if (pac) linhas.push('Paciente: ' + pac);
+      linhas.push('');
+      its.forEach((it, idx) => {
+        const ap = typeof apresVisivel === 'function' ? apresVisivel(it.nome, it.apresentacao) : (it.apresentacao || '');
+        const cab = [`${idx + 1}. ${it.nome || ''}${ap ? ' ' + ap : ''}`, it.qtd ? '— ' + it.qtd : ''].filter(Boolean).join(' ');
+        linhas.push(cab);
+        if (it.posologia) linhas.push('   ' + it.posologia);
+        if (it.obs) linhas.push('   Obs.: ' + it.obs);
+        linhas.push('');
+      });
+      if ((doc.orientacoes || '').trim()) {
+        linhas.push('Orientações:');
+        linhas.push(doc.orientacoes.trim());
+        linhas.push('');
+      }
+      const rod = [c?.cidade && c?.data ? `${c.cidade}, ${c.data}` : (c?.data || ''), [limpoP(P.nome), limpoP(P.crm)].filter(Boolean).join(' - ')].filter(Boolean).join(' · ');
+      if (rod) linhas.push(rod);
+      return linhas.join('\n').replace(/\n{3,}/g, '\n\n').trim();
+    }
+
+    if (doc.tipo === 'exame') {
+      const ex = Array.isArray(doc.exames) ? doc.exames.filter(x => (x || '').trim()) : [];
+      if (!ex.length && !(doc.indicacao || '').trim()) return '';
+      linhas.push(titulos.exame);
+      if (pac) linhas.push('Paciente: ' + pac);
+      linhas.push('');
+      ex.forEach((x, idx) => linhas.push(`${idx + 1}. ${x.trim()}`));
+      if ((doc.indicacao || '').trim()) { linhas.push(''); linhas.push('Indicação clínica: ' + doc.indicacao.trim()); }
+      if ((doc.cid || '').trim()) linhas.push('CID-10: ' + doc.cid.trim());
+      return linhas.join('\n').trim();
+    }
+
+    // Fallback limpo para qualquer outro tipo (atestado, encaminhamento, livre, APAC, etc.)
+    const stage = document.getElementById('pv-stage');
+    const alvo = stage?.querySelector('.split > .half') || stage?.querySelector('.sheet, .page, .pitra-page, .esus-page, .sem-page') || stage;
+    if (!alvo) return '';
+    return (alvo.innerText || alvo.textContent || '')
+      .replace(/✂\s*Recortar aqui/gi, '')
+      .replace(/\n{3,}/g, '\n\n')
+      .trim();
+  }
+
+  async function copiarTexto(txt) {
+    if (navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(txt);
+      return;
+    }
+    const ta = document.createElement('textarea');
+    ta.value = txt;
+    ta.setAttribute('readonly', '');
+    ta.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0';
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    ta.remove();
+  }
+
+  let _tReset = 0;
+  document.getElementById('btn-pv-copy')?.addEventListener('click', async e => {
+    const btn = e.currentTarget;
+    const d = typeof draft === 'function' ? draft() : null;
+    const txt = docParaTexto(d?.doc, typeof ctx === 'function' ? ctx() : {});
+    if (!txt) {
+      if (typeof toast === 'function') toast('Nada para copiar neste documento', 'info');
+      return;
+    }
+    try {
+      await copiarTexto(txt);
+      btn.classList.add('ok');
+      const sp = btn.querySelector('span');
+      const use = btn.querySelector('use');
+      if (sp) sp.textContent = 'Copiado!';
+      if (use) use.setAttribute('href', '#i-check');
+      clearTimeout(_tReset);
+      _tReset = setTimeout(() => {
+        btn.classList.remove('ok');
+        if (sp) sp.textContent = 'Copiar';
+        if (use) use.setAttribute('href', '#i-copy');
+      }, 1800);
+      if (typeof toast === 'function') toast('Texto copiado para a área de transferência!');
+    } catch (_) {
+      if (typeof toast === 'function') toast('Não foi possível copiar o texto', 'warn');
+    }
+  });
 })();
 </script>
 </body>
