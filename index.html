@@ -1107,6 +1107,12 @@ dialog.dlg::backdrop{background:rgba(8,20,40,.45);backdrop-filter:blur(4px)}
 .pop-local-side{position:fixed;top:64px;left:14px;width:min(360px,calc(100vw - 24px));max-height:min(72dvh,520px);z-index:260;color:var(--text);color-scheme:light dark;--surface:#ffffff;--surface-2:#f6f8fb;--line:#e2e8f0;--line-strong:#cbd5e1;--text:#0f1c2e;--text-2:#46556a;--text-3:#5b6b80;--brand-soft:#e8f2fc;--info:#0b6fc7;--info-soft:#e8f2fc;--info-line:#b6d4f4;box-shadow:0 20px 50px rgba(8,20,38,.28),0 0 0 1px var(--line-strong)}
 [data-theme=dark] .pop-local-side{--surface:#0f1d2e;--surface-2:#132438;--line:#1f3249;--line-strong:#2b4360;--text:#e8eef6;--text-2:#a9b8cb;--text-3:#8ca1ba;--brand-soft:#11294a;--info:#4ea3f5;--info-soft:#11294a;--info-line:#1f4c7d}
 .pop-local-side .in{background:var(--surface-2);border-color:var(--line-strong);color:var(--text)}
+.pop-local-foot{display:flex;gap:6px;padding-top:8px;border-top:1px solid var(--line)}
+.pop-local-foot .btn{flex:1;justify-content:center;font-size:11.8px;padding:6px 8px}
+.loc.is-oculto{opacity:.58;background:var(--surface-2)}
+.loc-vis-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px;padding:8px 10px;border-radius:10px;background:var(--surface-2);border:1px solid var(--line)}
+.loc-vis-bar small{font-size:11.6px;color:var(--text-3)}
+.loc-vis-acts{display:flex;gap:6px;flex-wrap:wrap}
 .pv-zoom-float .zoom-fit{width:30px;height:30px;padding:0;display:inline-grid;place-items:center}
 .pv-zoom-float .zoom-fit svg.i{width:15px;height:15px}
 .pv-copy-btn{display:inline-flex;align-items:center;gap:5px;height:30px;padding:0 11px;border-radius:999px;border:1px solid var(--brand-line);background:var(--brand-soft);color:var(--brand-hover);font-size:12px;font-weight:650;cursor:pointer;white-space:nowrap;transition:background .15s,border-color .15s,color .15s,transform .12s}
@@ -1975,7 +1981,7 @@ aside.ed.ed-pulse{animation:pm-ed-pulse .9s ease-out}
         <circle cx="24" cy="20.2" r="5.6" fill="var(--surface)" stroke="url(#pm-pin-t)" stroke-width="2.2"/>
         <path d="M24 17.4v5.6M21.2 20.2h5.6" stroke="#0b6fc7" stroke-width="2.2" stroke-linecap="round"/>
       </svg>
-      <span class="brand-wrap"><span class="brand-name">Pin<b>Med</b></span><small class="brand-ver" id="brand-ver">v0.77 beta</small></span>
+      <span class="brand-wrap"><span class="brand-name">Pin<b>Med</b></span><small class="brand-ver" id="brand-ver">v0.78 beta</small></span>
     </div>
 
     <button type="button" class="mob-pac-toggle mob-only" id="btn-mob-pac-toggle" aria-expanded="false" title="Mostrar ou ocultar dados do paciente"><span id="mob-pac-toggle-lbl">Paciente ▾</span></button>
@@ -2057,6 +2063,10 @@ aside.ed.ed-pulse{animation:pm-ed-pulse .9s ease-out}
           <div class="top-pop-h"><b>Local de atendimento</b></div>
           <input class="in" id="local-search" placeholder="Buscar unidade ou hospital..." autocomplete="off" spellcheck="false" aria-label="Buscar local de atendimento">
           <div class="alg-res" id="local-results" role="listbox" aria-label="Locais de atendimento"></div>
+          <div class="pop-local-foot">
+            <button type="button" class="btn btn-primary btn-sm" id="btn-local-add">+ Adicionar local</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-local-mgr">Gerenciar lista</button>
+          </div>
         </div>
         <button type="button" class="ib" id="btn-side" title="Recolher biblioteca (Ctrl+B)" aria-label="Recolher biblioteca" aria-expanded="true"><svg class="i" aria-hidden="true"><use href="#i-panel"/></svg></button>
         <button type="button" class="ib btn-s7-tog" id="btn-modo-s7" title="Alternar Modo Unificado (2 colunas com abas)" aria-label="Alternar Modo Unificado" aria-pressed="false"><svg class="i" aria-hidden="true"><use href="#i-chev"/></svg></button>
@@ -7147,9 +7157,16 @@ function usuarioEhLucasPinccitare() {
     return /pinccitare|lucas\s+pin/i.test(txt);
   } catch (_) { return false; }
 }
-function locaisVisiveis() {
+function getLocaisOcultosSet() {
+  return new Set(Array.isArray(db?.prefs?.locaisOcultos) ? db.prefs.locaisOcultos : []);
+}
+function locaisGerenciaveis() {
   const ehLucas = usuarioEhLucasPinccitare();
   return (db?.locais || []).filter(l => l.id !== 'loc-pitra-medicina' || ehLucas);
+}
+function locaisVisiveis() {
+  const ocultos = getLocaisOcultosSet();
+  return locaisGerenciaveis().filter(l => !ocultos.has(l.id));
 }
 function renderLocalResultados(q = '') {
   const box = $('#local-results'); if (!box) return;
@@ -7160,7 +7177,8 @@ function renderLocalResultados(q = '') {
     return termos.every(t => h.includes(t));
   });
   if (!res.length) {
-    box.innerHTML = `<div class="fila-pop-empty" style="padding:12px">Nenhum local encontrado.</div>`;
+    const semVisiveis = !locaisVisiveis().length;
+    box.innerHTML = `<div class="fila-pop-empty" style="padding:12px">${semVisiveis ? 'Nenhum local selecionado na sua lista.<br><small>Clique em <b>+ Adicionar local</b> ou <b>Gerenciar lista</b> abaixo para escolher.</small>' : 'Nenhum local encontrado.'}</div>`;
     return;
   }
   box.innerHTML = res.map(l => `<button type="button" class="alg-opt" role="option" data-loc-pick="${esc(l.id)}"${l.id === db.localAtivoId ? ' style="background:var(--brand-soft)"' : ''}>
@@ -7841,19 +7859,33 @@ function editarLocal(id) {
 function abrirLocais() { editarLocal(db.localAtivoId); $('#dlg-locais').showModal(); }
 function renderLocais() {
   const d = $('#dlg-locais'), L = LOC, temImg = !!L.logo;
-  d.innerHTML = `${dlgHead('Locais e cabeçalhos', 'Cada local tem seu cabeçalho e rodapé. Troque o local ativo na barra lateral, em "Local de atendimento".', 'dlg-locais-t')}
+  const todos = locaisGerenciaveis();
+  const ocultos = getLocaisOcultosSet();
+  const qtdVis = todos.filter(x => !ocultos.has(x.id)).length;
+  d.innerHTML = `${dlgHead('Locais e cabeçalhos', 'Escolha quais locais aparecem na sua lista rápida e personalize cabeçalhos e rodapés.', 'dlg-locais-t')}
   <div class="dlg-b">
+    <div class="loc-vis-bar">
+      <small><b>${qtdVis}</b> de ${todos.length} locais visíveis na sua lista rápida</small>
+      <div class="loc-vis-acts">
+        <button type="button" class="btn btn-ghost btn-sm" data-act="loc-show-all">Mostrar todos</button>
+        <button type="button" class="btn btn-ghost btn-sm" data-act="loc-only-ativo">Manter só em uso</button>
+      </div>
+    </div>
     <div class="loc-list">
-      ${locaisVisiveis().map(x => `<div class="loc${x.id === L.id ? ' on' : ''}" data-id="${esc(x.id)}">
+      ${todos.map(x => {
+        const ehOculto = ocultos.has(x.id);
+        return `<div class="loc${x.id === L.id ? ' on' : ''}${ehOculto ? ' is-oculto' : ''}" data-id="${esc(x.id)}">
         <button type="button" class="loc-main" data-act="loc-edit"${x.id === L.id ? ' aria-current="true"' : ''}>
           <span class="loc-logo">${x.logo ? `<img src="${esc(x.logo)}" alt="">` : ic('building')}</span>
-          <span class="loc-b"><b>${esc(x.nome)}</b><small>${esc(x.subtitulo || x.rodape || '—')}</small></span>
+          <span class="loc-b"><b>${esc(x.nome)}${ehOculto ? ' <span class="tg" style="font-size:10px">Oculto</span>' : ''}</b><small>${esc(x.subtitulo || x.rodape || '—')}</small></span>
         </button>
         <div class="loc-a">
+          <button type="button" class="btn btn-ghost btn-sm" data-act="loc-tog-vis" title="${ehOculto ? 'Mostrar na lista rápida' : 'Ocultar da lista rápida'}">${ehOculto ? 'Listar' : 'Ocultar'}</button>
           ${x.id === db.localAtivoId ? '<span class="pill">Em uso</span>' : `<button type="button" class="btn btn-ghost btn-sm" data-act="loc-usar">Usar</button>`}
           ${db.locais.length > 1 ? `<button type="button" class="ib ib-sm danger" data-act="loc-del" title="Excluir local" aria-label="Excluir local ${esc(x.nome)}">${ic('trash')}</button>` : ''}
         </div>
-      </div>`).join('')}
+      </div>`;
+      }).join('')}
       <button type="button" class="loc add" data-act="loc-new">${ic('plus')} Adicionar local</button>
     </div>
     <form id="f-loc" class="form-sep" style="display:flex;flex-direction:column;gap:13px">
@@ -7934,9 +7966,38 @@ function initLocais() {
     const act = e.target.closest('[data-act]')?.dataset.act, row = e.target.closest('.loc[data-id]');
     if (act === 'loc-new') { editarLocal(null); $('[data-l="nome"]', d).focus(); }
     else if (act === 'logo-rm') { LOC.logo = ''; LOC.modoCab = 'logo'; renderLocais(); }
+    else if (act === 'loc-show-all') {
+      db.prefs.locaisOcultos = [];
+      save(false); renderLocalSel(); renderLocais();
+      toast('Todos os locais exibidos na sua lista', 'info');
+    } else if (act === 'loc-only-ativo') {
+      const todosIds = locaisGerenciaveis().map(x => x.id);
+      db.prefs.locaisOcultos = todosIds.filter(id => id !== db.localAtivoId);
+      save(false); renderLocalSel(); renderLocais();
+      toast('Mantido apenas o local em uso na lista rápida', 'info');
+    } else if (act === 'loc-tog-vis' && row) {
+      const id = row.dataset.id;
+      const set = getLocaisOcultosSet();
+      if (set.has(id)) {
+        set.delete(id);
+        toast('Local adicionado à sua lista rápida', 'info');
+      } else {
+        set.add(id);
+        if (db.localAtivoId === id) {
+          const prox = locaisGerenciaveis().find(x => !set.has(x.id));
+          if (prox) { db.localAtivoId = prox.id; aplicarAutoPocLocal(); renderPreview(); seguro(renderEditor); }
+        }
+        toast('Local ocultado da sua lista rápida', 'info');
+      }
+      db.prefs.locaisOcultos = [...set];
+      save(false); renderLocalSel(); renderLocais();
+    }
     else if (act === 'loc-usar' && row) {
       const prev = db.localAtivoId;
       db.localAtivoId = row.dataset.id;
+      if (Array.isArray(db.prefs?.locaisOcultos)) {
+        db.prefs.locaisOcultos = db.prefs.locaisOcultos.filter(id => id !== row.dataset.id);
+      }
       if (!save()) { db.localAtivoId = prev; return; }
       aplicarAutoPocLocal();
       renderLocalSel(); renderPreview(); seguro(renderEditor); editarLocal(row.dataset.id); toast('Local de atendimento alterado');
@@ -16190,6 +16251,23 @@ window._pinmedBoot = function boot() {
     } catch (_) {
       if (typeof toast === 'function') toast('Não foi possível copiar o texto', 'warn');
     }
+  });
+})();
+</script>
+<script>
+(function () {
+  document.getElementById('btn-local-add')?.addEventListener('click', () => {
+    document.getElementById('pop-local-side')?.classList.add('hidden');
+    document.getElementById('btn-local')?.setAttribute('aria-expanded', 'false');
+    if (typeof editarLocal === 'function') editarLocal(null);
+    const dlg = document.getElementById('dlg-locais');
+    if (dlg && !dlg.open) dlg.showModal();
+    setTimeout(() => dlg?.querySelector('[data-l="nome"]')?.focus(), 60);
+  });
+  document.getElementById('btn-local-mgr')?.addEventListener('click', () => {
+    document.getElementById('pop-local-side')?.classList.add('hidden');
+    document.getElementById('btn-local')?.setAttribute('aria-expanded', 'false');
+    if (typeof abrirLocais === 'function') abrirLocais();
   });
 })();
 </script>
