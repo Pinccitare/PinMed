@@ -1975,7 +1975,7 @@ aside.ed.ed-pulse{animation:pm-ed-pulse .9s ease-out}
         <circle cx="24" cy="20.2" r="5.6" fill="var(--surface)" stroke="url(#pm-pin-t)" stroke-width="2.2"/>
         <path d="M24 17.4v5.6M21.2 20.2h5.6" stroke="#0b6fc7" stroke-width="2.2" stroke-linecap="round"/>
       </svg>
-      <span class="brand-wrap"><span class="brand-name">Pin<b>Med</b></span><small class="brand-ver" id="brand-ver">v0.71 beta</small></span>
+      <span class="brand-wrap"><span class="brand-name">Pin<b>Med</b></span><small class="brand-ver" id="brand-ver">v0.72 beta</small></span>
     </div>
 
     <button type="button" class="mob-pac-toggle mob-only" id="btn-mob-pac-toggle" aria-expanded="false" title="Mostrar ou ocultar dados do paciente"><span id="mob-pac-toggle-lbl">Paciente ▾</span></button>
@@ -15903,64 +15903,64 @@ window._pinmedBoot = function boot() {
 <script>
 /* ================= COPIAR TEXTO DA PRÉVIA ================= */
 (function () {
-  function docParaTexto(doc, c) {
+  function docParaTexto(doc) {
     if (!doc) return '';
     const linhas = [];
-    const P = c?.presc || {};
-    const pac = c?.pac?.nome || '';
-    const titulos = {
-      receita: 'RECEITUÁRIO',
-      especial: 'RECEITUÁRIO DE CONTROLE ESPECIAL',
-      exame: doc.imagem ? 'SOLICITAÇÃO DE EXAMES DE IMAGEM' : 'SOLICITAÇÃO DE EXAMES',
-      atestado: 'ATESTADO MÉDICO',
-      encaminhamento: 'ENCAMINHAMENTO MÉDICO',
-      livre: (doc.titulo || 'DOCUMENTO').toUpperCase()
-    };
 
     if (doc.tipo === 'receita' || doc.tipo === 'especial') {
       const its = itensValidos(doc);
-      if (!its.length && !(doc.orientacoes || '').trim()) return '';
-      linhas.push(titulos[doc.tipo]);
-      if (pac) linhas.push('Paciente: ' + pac);
-      linhas.push('');
       its.forEach((it, idx) => {
         const ap = typeof apresVisivel === 'function' ? apresVisivel(it.nome, it.apresentacao) : (it.apresentacao || '');
         const cab = [`${idx + 1}. ${it.nome || ''}${ap ? ' ' + ap : ''}`, it.qtd ? '— ' + it.qtd : ''].filter(Boolean).join(' ');
         linhas.push(cab);
-        if (it.posologia) linhas.push('   ' + it.posologia);
-        if (it.obs) linhas.push('   Obs.: ' + it.obs);
+        if (it.posologia) linhas.push(it.posologia);
+        if (it.obs) linhas.push('Obs.: ' + it.obs);
         linhas.push('');
       });
       if ((doc.orientacoes || '').trim()) {
         linhas.push('Orientações:');
         linhas.push(doc.orientacoes.trim());
-        linhas.push('');
       }
-      const rod = [c?.cidade && c?.data ? `${c.cidade}, ${c.data}` : (c?.data || ''), [limpoP(P.nome), limpoP(P.crm)].filter(Boolean).join(' - ')].filter(Boolean).join(' · ');
-      if (rod) linhas.push(rod);
       return linhas.join('\n').replace(/\n{3,}/g, '\n\n').trim();
     }
 
     if (doc.tipo === 'exame') {
       const ex = Array.isArray(doc.exames) ? doc.exames.filter(x => (x || '').trim()) : [];
-      if (!ex.length && !(doc.indicacao || '').trim()) return '';
-      linhas.push(titulos.exame);
-      if (pac) linhas.push('Paciente: ' + pac);
-      linhas.push('');
       ex.forEach((x, idx) => linhas.push(`${idx + 1}. ${x.trim()}`));
-      if ((doc.indicacao || '').trim()) { linhas.push(''); linhas.push('Indicação clínica: ' + doc.indicacao.trim()); }
+      if ((doc.indicacao || '').trim()) {
+        if (linhas.length) linhas.push('');
+        linhas.push('Indicação clínica: ' + doc.indicacao.trim());
+      }
       if ((doc.cid || '').trim()) linhas.push('CID-10: ' + doc.cid.trim());
       return linhas.join('\n').trim();
     }
 
-    // Fallback limpo para qualquer outro tipo (atestado, encaminhamento, livre, APAC, etc.)
-    const stage = document.getElementById('pv-stage');
-    const alvo = stage?.querySelector('.split > .half') || stage?.querySelector('.sheet, .page, .pitra-page, .esus-page, .sem-page') || stage;
-    if (!alvo) return '';
-    return (alvo.innerText || alvo.textContent || '')
-      .replace(/✂\s*Recortar aqui/gi, '')
-      .replace(/\n{3,}/g, '\n\n')
-      .trim();
+    // Demais tipos: copia apenas o conteúdo editável (campos de texto da aba lateral), sem cabeçalho/paciente/data/médico
+    const campos = [
+      ['destino', 'Para: '],
+      ['paraEspecialidade', 'Especialidade: '],
+      ['historico', ''],
+      ['resumoRegulacao', ''],
+      ['anamnese', ''],
+      ['exameFisico', 'Exame físico: '],
+      ['hipotese', 'Hipótese diagnóstica: '],
+      ['conduta', 'Conduta: '],
+      ['texto', ''],
+      ['corpo', ''],
+      ['motivo', 'Motivo: '],
+      ['fechamento', ''],
+      ['indicacao', 'Indicação clínica: '],
+      ['justificativa', 'Justificativa: '],
+      ['orientacoes', 'Orientações: '],
+      ['observacoes', 'Observações: '],
+      ['obs', 'Obs.: '],
+      ['cid', 'CID-10: ']
+    ];
+    for (const [k, pref] of campos) {
+      const v = typeof doc[k] === 'string' ? doc[k].trim() : '';
+      if (v) linhas.push(pref + v);
+    }
+    return linhas.join('\n\n').trim();
   }
 
   async function copiarTexto(txt) {
