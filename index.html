@@ -1975,7 +1975,7 @@ aside.ed.ed-pulse{animation:pm-ed-pulse .9s ease-out}
         <circle cx="24" cy="20.2" r="5.6" fill="var(--surface)" stroke="url(#pm-pin-t)" stroke-width="2.2"/>
         <path d="M24 17.4v5.6M21.2 20.2h5.6" stroke="#0b6fc7" stroke-width="2.2" stroke-linecap="round"/>
       </svg>
-      <span class="brand-wrap"><span class="brand-name">Pin<b>Med</b></span><small class="brand-ver" id="brand-ver">v0.72 beta</small></span>
+      <span class="brand-wrap"><span class="brand-name">Pin<b>Med</b></span><small class="brand-ver" id="brand-ver">v0.73 beta</small></span>
     </div>
 
     <button type="button" class="mob-pac-toggle mob-only" id="btn-mob-pac-toggle" aria-expanded="false" title="Mostrar ou ocultar dados do paciente"><span id="mob-pac-toggle-lbl">Paciente ▾</span></button>
@@ -15773,9 +15773,9 @@ window._pinmedBoot = function boot() {
     const cidade = c.cidade || L.cidade || 'Ji-Paraná';
     const unidadeNome = (L.nome || 'Unidade de Saúde').trim();
     const endUnidade = (L.rodape || '').trim() || `${cidade}/RO`;
-    const viaTxt = via === 2
-      ? '2ª VIA – ORIENTAÇÃO AO PACIENTE'
-      : '1ª VIA – RETENÇÃO NA FARMÁCIA OU DROGARIA';
+    const viaTxt = doc.tipo === 'especial'
+      ? (via === 2 ? '2ª VIA – ORIENTAÇÃO AO PACIENTE' : '1ª VIA – RETENÇÃO NA FARMÁCIA OU DROGARIA')
+      : '';
     const titulo = doc.tipo === 'especial' ? 'RECEITUÁRIO DE CONTROLE ESPECIAL' : 'RECEITUÁRIO';
     const its = itensValidos(doc);
     const agora = new Date();
@@ -15821,7 +15821,7 @@ window._pinmedBoot = function boot() {
 
       <div class="esus-title-row">
         <div class="esus-title">${titulo}</div>
-        <div class="esus-via">${viaTxt}</div>
+        ${viaTxt ? `<div class="esus-via">${viaTxt}</div>` : ''}
       </div>
 
       <div class="esus-sec">
