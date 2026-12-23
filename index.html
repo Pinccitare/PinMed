@@ -1975,7 +1975,7 @@ aside.ed.ed-pulse{animation:pm-ed-pulse .9s ease-out}
         <circle cx="24" cy="20.2" r="5.6" fill="var(--surface)" stroke="url(#pm-pin-t)" stroke-width="2.2"/>
         <path d="M24 17.4v5.6M21.2 20.2h5.6" stroke="#0b6fc7" stroke-width="2.2" stroke-linecap="round"/>
       </svg>
-      <span class="brand-wrap"><span class="brand-name">Pin<b>Med</b></span><small class="brand-ver" id="brand-ver">v0.75 beta</small></span>
+      <span class="brand-wrap"><span class="brand-name">Pin<b>Med</b></span><small class="brand-ver" id="brand-ver">v0.76 beta</small></span>
     </div>
 
     <button type="button" class="mob-pac-toggle mob-only" id="btn-mob-pac-toggle" aria-expanded="false" title="Mostrar ou ocultar dados do paciente"><span id="mob-pac-toggle-lbl">Paciente ▾</span></button>
@@ -10657,7 +10657,7 @@ window._pinmedBoot = function boot() {
       titulo: 'Solicitação de Eletrocardiograma — Pré-Op',
       tipo: 'preop_exame',
       grupo: 'Policlínica Oswaldo Cruz (POC)',
-      fav: true,
+      fav: false,
       usos: 59,
       ...CAMPOS_PREOP_EX,
       wordSolicito: 'SOLICITO',
@@ -10670,7 +10670,7 @@ window._pinmedBoot = function boot() {
       titulo: 'Solicitação de RX de Tórax AP/P — Pré-Op',
       tipo: 'preop_exame',
       grupo: 'Policlínica Oswaldo Cruz (POC)',
-      fav: true,
+      fav: false,
       usos: 58,
       ...CAMPOS_PREOP_EX,
       wordSolicito: 'SOLICITO',
@@ -12807,8 +12807,8 @@ window._pinmedBoot = function boot() {
   // 3. Modelos prontos de imagem, Assistência Especializada e APAC
   // ---------------------------------------------------------------------------
   const NOVOS = [
-    normDoc({ id: 'mod-sol-esp-tomografia', titulo: 'Tomografia — Solicitação de Assistência Especializada', tipo: 'sol_especializada', grupo: 'Regulação e APAC', fav: true, usos: 40, ...clone(CAMPOS_SOL_ESP) }),
-    normDoc({ id: 'mod-apac-laudo', titulo: 'APAC — Laudo para Solicitação/Autorização de Procedimento Ambulatorial', tipo: 'apac', grupo: 'Regulação e APAC', fav: true, usos: 40, ...clone(CAMPOS_APAC) }),
+    normDoc({ id: 'mod-sol-esp-tomografia', titulo: 'Tomografia — Solicitação de Assistência Especializada', tipo: 'sol_especializada', grupo: 'Regulação e APAC', fav: false, usos: 40, ...clone(CAMPOS_SOL_ESP) }),
+    normDoc({ id: 'mod-apac-laudo', titulo: 'APAC — Laudo para Solicitação/Autorização de Procedimento Ambulatorial', tipo: 'apac', grupo: 'Regulação e APAC', fav: false, usos: 40, ...clone(CAMPOS_APAC) }),
     normDoc({ id: 'mod-img-rx-torax', titulo: 'Raio-X de tórax (PA e perfil)', tipo: 'exame', imagem: true, grupo: 'Exames de imagem', exames: ['Raio-X de tórax (PA e perfil)'] }),
     normDoc({ id: 'mod-img-rx-coluna-lombar', titulo: 'Raio-X de coluna lombar', tipo: 'exame', imagem: true, grupo: 'Exames de imagem', exames: ['Raio-X de coluna lombar (AP e perfil)'] }),
     normDoc({ id: 'mod-img-usg-abdome', titulo: 'USG de abdome total', tipo: 'exame', imagem: true, grupo: 'Exames de imagem', exames: ['Ultrassonografia de abdome total'] }),
