@@ -1134,6 +1134,9 @@ dialog.dlg::backdrop{background:rgba(8,20,40,.45);backdrop-filter:blur(4px)}
 .pm-cal-day.today{box-shadow:inset 0 0 0 1.2px var(--brand,#0b6fc7);font-weight:700}
 .pm-cal-day.sel{background:var(--brand,#0b6fc7)!important;color:#fff!important;font-weight:700;box-shadow:none}
 .pm-cal-f{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:8px;border-top:1px solid var(--line,#e2e8f0)}
+.pm-cal-chk{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;font-weight:600;color:var(--text-2);cursor:pointer;user-select:none}
+.pm-cal-chk input{width:16px;height:16px;accent-color:var(--brand,#0b6fc7);cursor:pointer;margin:0}
+.pm-cal-grid.is-off{opacity:.42}
 .pv-zoom-float .zoom-fit{width:30px;height:30px;padding:0;display:inline-grid;place-items:center}
 .pv-zoom-float .zoom-fit svg.i{width:15px;height:15px}
 .pv-copy-btn{display:inline-flex;align-items:center;gap:5px;height:30px;padding:0 11px;border-radius:999px;border:1px solid var(--brand-line);background:var(--brand-soft);color:var(--brand-hover);font-size:12px;font-weight:650;cursor:pointer;white-space:nowrap;transition:background .15s,border-color .15s,color .15s,transform .12s}
@@ -2002,7 +2005,7 @@ aside.ed.ed-pulse{animation:pm-ed-pulse .9s ease-out}
         <circle cx="24" cy="20.2" r="5.6" fill="var(--surface)" stroke="url(#pm-pin-t)" stroke-width="2.2"/>
         <path d="M24 17.4v5.6M21.2 20.2h5.6" stroke="#0b6fc7" stroke-width="2.2" stroke-linecap="round"/>
       </svg>
-      <span class="brand-wrap"><span class="brand-name">Pin<b>Med</b></span><small class="brand-ver" id="brand-ver">v0.80 beta</small></span>
+      <span class="brand-wrap"><span class="brand-name">Pin<b>Med</b></span><small class="brand-ver" id="brand-ver">v0.81 beta</small></span>
     </div>
 
     <button type="button" class="mob-pac-toggle mob-only" id="btn-mob-pac-toggle" aria-expanded="false" title="Mostrar ou ocultar dados do paciente"><span id="mob-pac-toggle-lbl">Paciente ▾</span></button>
@@ -16307,6 +16310,14 @@ window._pinmedBoot = function boot() {
     pop.setAttribute('aria-label', 'Selecionar data da consulta');
     document.body.appendChild(pop);
 
+    pop.addEventListener('change', e => {
+      if (e.target.id === 'cal-chk-sem-data') {
+        pendSemData = e.target.checked;
+        if (!pendSemData && !pendISO) pendISO = typeof hojeISO === 'function' ? hojeISO() : new Date().toISOString().slice(0, 10);
+        renderCal();
+      }
+    });
+
     pop.addEventListener('click', e => {
       const btn = e.target.closest('button');
       if (!btn) return;
@@ -16331,11 +16342,7 @@ window._pinmedBoot = function boot() {
         renderCal();
         return;
       }
-      if (btn.id === 'cal-btn-sem-data') {
-        aplicarData('', true);
-        fecharCal();
-        return;
-      }
+      /* Sem data tratado no evento change de #cal-chk-sem-data */
       if (btn.id === 'cal-btn-confirm') {
         aplicarData(pendSemData ? '' : (pendISO || hojeISO()), pendSemData);
         fecharCal();
@@ -16389,7 +16396,7 @@ window._pinmedBoot = function boot() {
         </div>
       </div>
       <div class="pm-cal-wk"><span>D</span><span>S</span><span>T</span><span>Q</span><span>Q</span><span>S</span><span>S</span></div>
-      <div class="pm-cal-grid">
+      <div class="pm-cal-grid${pendSemData ? ' is-off' : ''}">
         ${cells.map(c => {
           const isToday = c.iso === hjISO;
           const isSel = !pendSemData && c.iso === pendISO;
@@ -16397,7 +16404,7 @@ window._pinmedBoot = function boot() {
         }).join('')}
       </div>
       <div class="pm-cal-f">
-        <button type="button" class="btn btn-ghost btn-sm" id="cal-btn-sem-data">Sem data</button>
+        <label class="pm-cal-chk"><input type="checkbox" id="cal-chk-sem-data"${pendSemData ? ' checked' : ''}><span>Sem data</span></label>
         <button type="button" class="btn btn-primary btn-sm" id="cal-btn-confirm">Confirmar</button>
       </div>`;
   }
