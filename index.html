@@ -2005,7 +2005,7 @@ aside.ed.ed-pulse{animation:pm-ed-pulse .9s ease-out}
         <circle cx="24" cy="20.2" r="5.6" fill="var(--surface)" stroke="url(#pm-pin-t)" stroke-width="2.2"/>
         <path d="M24 17.4v5.6M21.2 20.2h5.6" stroke="#0b6fc7" stroke-width="2.2" stroke-linecap="round"/>
       </svg>
-      <span class="brand-wrap"><span class="brand-name">Pin<b>Med</b></span><small class="brand-ver" id="brand-ver">v0.82 beta</small></span>
+      <span class="brand-wrap"><span class="brand-name">Pin<b>Med</b></span><small class="brand-ver" id="brand-ver">v0.83 beta</small></span>
     </div>
 
     <button type="button" class="mob-pac-toggle mob-only" id="btn-mob-pac-toggle" aria-expanded="false" title="Mostrar ou ocultar dados do paciente"><span id="mob-pac-toggle-lbl">Paciente ▾</span></button>
@@ -5286,7 +5286,7 @@ function ctx() {
 }
 function tokens(txt, doc, c) {
   const dias = Math.max(0, parseInt(doc.dias, 10) || 0);
-  const map = { paciente: c.pac.nome ? `<b>${esc(c.pac.nome)}</b>` : blank(70), data: esc(c.data), data_extenso: esc(c.dataExt), dias: String(dias).padStart(2, '0'), dias_extenso: extenso(dias), local: esc(c.local.nome) };
+  const map = { paciente: c.pac.nome ? `<b>${esc(c.pac.nome)}</b>` : blank(70), data: esc(c.data || '____/____/____'), data_extenso: esc(c.dataExt || '____/____/____'), dias: String(dias).padStart(2, '0'), dias_extenso: extenso(dias), local: esc(c.local.nome) };
   return esc(txt || '').replace(/\{(\w+)\}/g, (m, k) => Object.prototype.hasOwnProperty.call(map, k) ? map[k] : m);
 }
 const limpoP = v => (v && String(v).trim() !== '.') ? String(v).trim() : '';
@@ -5339,9 +5339,9 @@ function folhaInteira(doc, c) {
   return `<div class="sheet fit-host">
     ${cabecalho(L)}
     ${titulo ? `<div class="sh-title">${esc(titulo)}</div>` : '<div class="sh-title-sp"></div>'}
-    <div class="sh-pac"><div><span class="k">Paciente</span>${nomePac(c, 100)}</div><div><span class="k">Data</span>${esc(c.data)}</div></div>
+    <div class="sh-pac"><div><span class="k">Paciente</span>${nomePac(c, 100)}</div><div><span class="k">Data</span>${esc(c.data || '____/____/____')}</div></div>
     <div class="sh-body fit-box">${corpo(doc, c)}</div>
-    <div class="sh-sign"><div class="sh-cd">${c.dataExt ? `${c.cidade ? esc(c.cidade) + ', ' : ''}${esc(c.dataExt)}` : ''}</div>${assinatura(c.presc)}</div>
+    <div class="sh-sign"><div class="sh-cd">${c.cidade ? esc(c.cidade) + ', ' : ''}${esc(c.dataExt || '____/____/____')}</div>${assinatura(c.presc)}</div>
     ${L.rodape ? `<footer class="sh-foot">${esc(L.rodape)}</footer>` : ''}
   </div>`;
 }
@@ -5362,9 +5362,9 @@ function meiaFolha(doc, c, via) {
     ${cabecalho(L)}
     <div class="hf-tt"><div><div class="t1">${esp ? 'Receituário de' : 'Receita de'}</div><div class="t2">${esp ? 'Controle Especial' : 'Antimicrobiano'}</div></div>${via ? `<span class="via">${via === 1 ? '1ª via · Farmácia' : '2ª via · Paciente'}</span>` : ''}</div>
     ${emit}
-    <div class="hf-pac"><div class="r"><div><span class="k">Paciente</span>${nomePac(c, 72)}</div><div><span class="k">Data</span>${esc(c.data)}</div></div>${rdcPac}</div>
+    <div class="hf-pac"><div class="r"><div><span class="k">Paciente</span>${nomePac(c, 72)}</div><div><span class="k">Data</span>${esc(c.data || '____/____/____')}</div></div>${rdcPac}</div>
     <div class="hf-body fit-box">${corpoRx(doc)}</div>
-    <div class="hf-sign"><div>${c.cidade ? esc(c.cidade) + ', ' : ''}${esc(c.data)}</div>${assinatura(P)}</div>
+    <div class="hf-sign"><div>${c.cidade ? esc(c.cidade) + ', ' : ''}${esc(c.data || '____/____/____')}</div>${assinatura(P)}</div>
     ${boxes}
     ${!esp ? `<div class="hf-foot">Validade: 10 dias a partir da data de emissão (RDC 471/2021)${L.rodape && !(L.logo && L.modoCab === 'timbrado') ? ` · ${esc(L.rodape)}` : ''}</div>` : ''}
   </div>`;
@@ -7377,7 +7377,7 @@ function renderMobPacUI() {
     togL.textContent = `${txt} ${aberto ? '▴' : '▾'}`;
   }
   const nm = $('#p-nome-mob'); if (nm && nm.value !== (S.paciente.nome || '')) nm.value = S.paciente.nome || '';
-  const dm = $('#p-data-mob'); if (dm && dm.value !== (S.paciente.data || '')) dm.value = S.paciente.data || '';
+  const dm = $('#p-data-mob'); const dmVal = S.paciente.semData ? '' : (S.paciente.data || ''); if (dm && dm.value !== dmVal) dm.value = dmVal;
 }
 function fecharTopPopovers(retornarFoco = false) {
   const pares = [
@@ -9841,7 +9841,7 @@ window._pinmedBoot = function boot() {
           <td colspan="5" rowspan="3" style="position:relative">
             <div>Médico Solicitante: <b>${doc.modalidade !== 'emergencia' ? esc(med) : ''}</b></div>
             <div>Telefone (obrigatório): <b>${doc.modalidade !== 'emergencia' ? esc(tel) : ''}</b></div>
-            <div>Data Solicitação: <b>${doc.modalidade !== 'emergencia' ? esc(c.data) : ''}</b></div>
+            <div>Data Solicitação: <b>${doc.modalidade !== 'emergencia' ? esc(c.data || '____/____/____') : ''}</b></div>
             <div style="text-align:center;margin-top:5mm;font-size:6.5pt">CARIMBO E ASSINATURA</div>
           </td>
         </tr>
@@ -9859,7 +9859,7 @@ window._pinmedBoot = function boot() {
           <td colspan="5">
             <div>Médico Solicitante: <b>${doc.modalidade === 'emergencia' ? esc(med) : ''}</b></div>
             <div>Telefone (obrigatório): <b>${doc.modalidade === 'emergencia' ? esc(tel) : ''}</b></div>
-            <div>Data da Solicitação: <b>${doc.modalidade === 'emergencia' ? esc(c.data) : ''}</b> &nbsp;&nbsp; Hora <b>${doc.modalidade === 'emergencia' ? esc(doc.horaSol) : ''}</b></div>
+            <div>Data da Solicitação: <b>${doc.modalidade === 'emergencia' ? esc(c.data || '____/____/____') : ''}</b> &nbsp;&nbsp; Hora <b>${doc.modalidade === 'emergencia' ? esc(doc.horaSol) : ''}</b></div>
             <div style="text-align:center;margin-top:4.5mm;font-size:6.5pt">CARIMBO E ASSINATURA</div>
           </td>
         </tr>
@@ -10147,7 +10147,7 @@ window._pinmedBoot = function boot() {
           <td colspan="3" class="xlsx-vtop">13 - MÉDICO/CRM:</td>
           <td colspan="7" style="vertical-align:bottom;text-align:center"><b>${esc(med)}</b></td>
           <td colspan="1" class="xlsx-vtop">14 - DATA:</td>
-          <td colspan="2" style="vertical-align:middle;text-align:center"><b>${esc(c.data)}</b></td>
+          <td colspan="2" style="vertical-align:middle;text-align:center"><b>${esc(c.data || '____/____/____')}</b></td>
         </tr>
       </table>
     </div></div>`;
@@ -10893,7 +10893,7 @@ window._pinmedBoot = function boot() {
           <span>MÉDICO SOLICITANTE:</span>
           <span class="preop-u" style="flex:1;min-width:65mm">${esc(medStr)}</span>
           <span>${doc.usarCabOriginal !== false ? 'PORTO VELHO/RO:' : esc((c.cidade || 'PORTO VELHO/RO') + ':')}</span>
-          <span class="preop-u" style="min-width:24mm;text-align:center">${esc(c.data || '__/__/__')}</span>
+          <span class="preop-u" style="min-width:24mm;text-align:center">${esc(c.data || '____/____/____')}</span>
         </div>
       </div>
     </div>`;
@@ -11130,7 +11130,7 @@ window._pinmedBoot = function boot() {
         </div>
 
         <div style="margin-top:auto;padding-top:5mm;color:#000">
-          <div style="margin-bottom:${isHalf ? '5mm' : '10mm'}">${orig ? 'PORTO VELHO – RO' : esc((c.cidade || 'PORTO VELHO – RO').toUpperCase())}${c.data ? ` &nbsp;·&nbsp; <span style="text-decoration:underline">${esc(c.data)}</span>` : ''}</div>
+          <div style="margin-bottom:${isHalf ? '5mm' : '10mm'}">${orig ? 'PORTO VELHO – RO' : esc((c.cidade || 'PORTO VELHO – RO').toUpperCase())} &nbsp;·&nbsp; ${c.data ? `<span style="text-decoration:underline">${esc(c.data)}</span>` : '____/____/____'}</div>
           <div style="display:flex;align-items:flex-end;justify-content:space-between">
             <div>
               ${medStr ? `<div style="font-size:9.5pt;font-weight:700;margin-bottom:1mm">${esc(medStr)}</div>` : ''}
@@ -11361,9 +11361,9 @@ window._pinmedBoot = function boot() {
     return `<div class="half fit-host">
       ${cabecalho(L)}
       <div class="hf-tt"><div><div class="t1">Solicitação de</div><div class="t2">Exames</div></div></div>
-      <div class="hf-pac"><div class="r"><div><span class="k">Paciente</span>${nomePac(c, 72)}</div><div><span class="k">Data</span>${esc(c.data)}</div></div></div>
+      <div class="hf-pac"><div class="r"><div><span class="k">Paciente</span>${nomePac(c, 72)}</div><div><span class="k">Data</span>${esc(c.data || '____/____/____')}</div></div></div>
       <div class="hf-body fit-box">${corpo(doc, c)}</div>
-      <div class="hf-sign"><div>${c.cidade ? esc(c.cidade) + ', ' : ''}${esc(c.data)}</div>${assinatura(P)}</div>
+      <div class="hf-sign"><div>${c.cidade ? esc(c.cidade) + ', ' : ''}${esc(c.data || '____/____/____')}</div>${assinatura(P)}</div>
       ${L.rodape && !(L.logo && L.modoCab === 'timbrado') ? `<div class="hf-foot">${esc(L.rodape)}</div>` : ''}
     </div>`;
   }
@@ -11384,9 +11384,9 @@ window._pinmedBoot = function boot() {
       return `<div class="half fit-host">
         ${cabecalho(L)}
         <div class="hf-tt"><div><div class="t1">Prescrição /</div><div class="t2">Receituário</div></div>${doc.duasVias ? `<span class="via">${via === 1 ? '1ª via' : '2ª via'}</span>` : ''}</div>
-        <div class="hf-pac"><div class="r"><div><span class="k">Paciente</span>${nomePac(c, 72)}</div><div><span class="k">Data</span>${esc(c.data)}</div></div></div>
+        <div class="hf-pac"><div class="r"><div><span class="k">Paciente</span>${nomePac(c, 72)}</div><div><span class="k">Data</span>${esc(c.data || '____/____/____')}</div></div></div>
         <div class="hf-body fit-box">${corpoRx(doc)}</div>
-        <div class="hf-sign"><div>${c.cidade ? esc(c.cidade) + ', ' : ''}${esc(c.data)}</div>${assinatura(P)}</div>
+        <div class="hf-sign"><div>${c.cidade ? esc(c.cidade) + ', ' : ''}${esc(c.data || '____/____/____')}</div>${assinatura(P)}</div>
         ${L.rodape && !(L.logo && L.modoCab === 'timbrado') ? `<div class="hf-foot">${esc(L.rodape)}</div>` : ''}
       </div>`;
     }
@@ -11888,7 +11888,7 @@ window._pinmedBoot = function boot() {
       const yy = m[3].startsWith('20') ? m[3].slice(2) : m[3];
       return `<span style="text-decoration:underline">&nbsp;${m[1]}&nbsp;</span>/<span style="text-decoration:underline">&nbsp;${m[2]}&nbsp;</span>/20<span style="text-decoration:underline">&nbsp;${yy}&nbsp;</span>`;
     }
-    return '____/____/20____';
+    return '____/____/____';
   }
 
   function parseCrmSemusa(crmStr) {
@@ -12017,7 +12017,7 @@ window._pinmedBoot = function boot() {
         <div class="sem-via-box">
           <div class="${via1Cls}">1ª &nbsp;VIA FARMÁCIA</div>
           <div class="${via2Cls}">2ª &nbsp;VIA PACIENTE</div>
-          ${c.data ? `<div style="margin-top:${isHalf ? '2.5mm' : '4mm'};font-size:${isHalf ? '7pt' : '9.2pt'};font-weight:700">Data: ${esc(c.data)}</div>` : ''}
+          <div style="margin-top:${isHalf ? '2.5mm' : '4mm'};font-size:${isHalf ? '7pt' : '9.2pt'};font-weight:700">Data: ${esc(c.data || '____/____/____')}</div>
         </div>
       </div>
 
@@ -12942,7 +12942,7 @@ window._pinmedBoot = function boot() {
       <table class="se">
         <colgroup>${'<col>'.repeat(12)}</colgroup>
         <tr><td colspan="12" class="se-top">SOLICITAÇÃO DE ASSISTÊNCIA ESPECIALIZADA</td></tr>
-        <tr><td colspan="4">${L('DATA:', c.data)}</td><td colspan="4">${L('HORÁRIO:', doc.hora)}</td><td colspan="4">${L('Nº SOLICITAÇÃO:', doc.numSol)}</td></tr>
+        <tr><td colspan="4">${L('DATA:', c.data || '____/____/____')}</td><td colspan="4">${L('HORÁRIO:', doc.hora)}</td><td colspan="4">${L('Nº SOLICITAÇÃO:', doc.numSol)}</td></tr>
         ${sec('01 - IDENTIFICAÇÃO DO SOLICITANTE*')}
         <tr><td colspan="12">${L('UNIDADE:', doc.unidade || c.local.nome)}</td></tr>
         <tr><td colspan="12">${L('MUNICÍPIO:', doc.municipio)}</td></tr>
@@ -12966,7 +12966,7 @@ window._pinmedBoot = function boot() {
         <tr><td colspan="12" class="se-area" style="height:20mm"><span class="se-l se-mini">- Principais resultados de exames:</span> <b class="se-pre">${V(doc.resultados)}</b></td></tr>
         ${sec('06 - PROFISSIONAL SOLICITANTE*')}
         <tr><td colspan="8">${L('*NOME:', p.nome)}</td><td colspan="4">${L('*CRM:', p.crm)}</td></tr>
-        <tr><td colspan="5">${L('*DATA:', c.data)}</td><td colspan="7">${L('*HORÁRIO:', doc.horaProf)}</td></tr>
+        <tr><td colspan="5">${L('*DATA:', c.data || '____/____/____')}</td><td colspan="7">${L('*HORÁRIO:', doc.horaProf)}</td></tr>
         ${sec('07 – AGENDAMENTO/SENHA Nº')}
         <tr><td colspan="8"><span class="se-l">UNIDADE:</span></td><td colspan="4"><span class="se-l">MUNICÍPIO:</span></td></tr>
         <tr><td colspan="8"><span class="se-l">ENDEREÇO:</span></td><td colspan="4"><span class="se-l">TELEFONE:</span></td></tr>
@@ -13011,7 +13011,7 @@ window._pinmedBoot = function boot() {
       ${sec('SOLICITAÇÃO')}
       <div class="ap-r ap-stack">
         <div class="ap-col">
-          <div class="ap-r">${F(38, 'NOME DO PROFISSIONAL SOLICITANTE', `<b>${V(p.nome)}</b>`, 'style="flex:1"')}${F(39, 'DATA DA SOLICITAÇÃO', `<b>${V(c.data)}</b>`, 'style="flex:0 0 30mm"')}</div>
+          <div class="ap-r">${F(38, 'NOME DO PROFISSIONAL SOLICITANTE', `<b>${V(p.nome)}</b>`, 'style="flex:1"')}${F(39, 'DATA DA SOLICITAÇÃO', `<b>${V(c.data || '____/____/____')}</b>`, 'style="flex:0 0 30mm"')}</div>
           <div class="ap-r">${F(40, 'DOCUMENTO', `<span class="ap-sx">(${X(doc.docTipo === 'CNS')}) CNS &nbsp; (${X(doc.docTipo === 'CPF')}) CPF</span>`, 'style="flex:0 0 30mm"')}${F(41, 'Nº DOCUMENTO (CNS/CPF) DO PROFISSIONAL SOLICITANTE', caixas(doc.docNum, 15), 'style="flex:1"')}</div>
         </div>
         ${F(42, 'ASSINATURA E CARIMBO (Nº REGISTRO DO CONSELHO)', `<div class="ap-crm">${p.crm ? V(p.crm) : ''}</div>`, 'style="flex:0 0 52mm"')}
@@ -14445,20 +14445,20 @@ window._pinmedBoot = function boot() {
           return `<div class="pm-b-tipo"><div class="pm-tt-main">${esc(tituloBase)}${viaBadge}</div></div>`;
         }
         if (estilo === 'suico') {
-          return `<div class="pm-b-tipo"><div class="pm-tt-main">${esc(tituloBase)}${viaBadge}</div><div class="pm-dt-top">${esc(c.data)}</div></div>`;
+          return `<div class="pm-b-tipo"><div class="pm-tt-main">${esc(tituloBase)}${viaBadge}</div><div class="pm-dt-top">${esc(c.data || '____/____/____')}</div></div>`;
         }
-        return `<div class="pm-b-tipo"><div><div class="pm-kicker">${esc(kickerMap[doc.tipo] || 'Documento Médico')}</div><div class="pm-tt-main">${esc(tituloBase)}${viaBadge}</div></div><div class="pm-dt-top">${esc(c.data)}</div></div>`;
+        return `<div class="pm-b-tipo"><div><div class="pm-kicker">${esc(kickerMap[doc.tipo] || 'Documento Médico')}</div><div class="pm-tt-main">${esc(tituloBase)}${viaBadge}</div></div><div class="pm-dt-top">${esc(c.data || '____/____/____')}</div></div>`;
       },
       identificacao: () => {
         if (estilo === 'hospitalar') {
-          return `<div class="pm-b-pac"><div><span class="pm-pac-lbl">Paciente:</span><span class="pm-pac-nm">${c.pac.nome ? esc(c.pac.nome) : blank(75)}</span></div><div><span class="pm-pac-lbl">Data:</span><b>${esc(c.data)}</b></div></div>`;
+          return `<div class="pm-b-pac"><div><span class="pm-pac-lbl">Paciente:</span><span class="pm-pac-nm">${c.pac.nome ? esc(c.pac.nome) : blank(75)}</span></div><div><span class="pm-pac-lbl">Data:</span><b>${esc(c.data || '____/____/____')}</b></div></div>`;
         }
         return `<div class="pm-b-pac"><span class="pm-pac-lbl">Paciente</span><div class="pm-pac-nm">${c.pac.nome ? esc(c.pac.nome) : blank(90)}</div></div>`;
       },
       corpo: () => `<div class="pm-b-corpo fit-box">${corpoPrincipalSemOrientacoes(doc, c, estilo)}</div>`,
       orientacoes: () => blocoOrientacoesHTML(doc),
       assinatura: () => `<div class="pm-b-sign">
-        <div class="pm-sign-loc">${(isHalf ? c.data : c.dataExt) ? `${c.cidade ? esc(c.cidade) + ', ' : ''}${esc(isHalf ? c.data : c.dataExt)}` : ''}</div>
+        <div class="pm-sign-loc">${c.cidade ? esc(c.cidade) + ', ' : ''}${esc((isHalf ? c.data : c.dataExt) || '____/____/____')}</div>
         <div class="pm-sign-med">${pNome ? `<b>${esc(pNome)}</b>` : '<div style="height:3mm"></div>'}${pCrmEsp ? `<span>${esc(pCrmEsp)}</span>` : '<span>Assinatura e Carimbo Médico</span>'}</div>
       </div>`,
       rodape: () => (L.rodape && !(L.logo && L.modoCab === 'timbrado')) ? `<footer class="pm-b-foot">${esc(L.rodape)}</footer>` : ''
@@ -15763,11 +15763,11 @@ window._pinmedBoot = function boot() {
         <div class="pitra-pill" style="${isHalf ? 'margin:2.2mm 0 2mm;padding:0.8mm 4.5mm;font-size:6.8pt' : ''}">${tt}${viaTxt}</div>
         <div class="pitra-row-pac" style="${isHalf ? 'margin:1.5mm 0 2mm' : ''}">
           <div class="pitra-field"><span class="lbl">Paciente:</span><span class="val">${esc(pac)}</span></div>
-          <div class="pitra-field dt" style="${isHalf ? 'flex:0 0 28mm' : ''}"><span class="lbl">Data:</span><span class="val" style="text-align:center">${esc(c.data || '')}</span></div>
+          <div class="pitra-field dt" style="${isHalf ? 'flex:0 0 28mm' : ''}"><span class="lbl">Data:</span><span class="val" style="text-align:center">${esc(c.data || '____/____/____')}</span></div>
         </div>
         <div class="pitra-rx-body fit-box">${corpoRx(doc)}</div>
         <div class="pitra-sign-row">
-          <div class="pitra-sign-date">${(isHalf ? c.data : c.dataExt) ? `${esc(c.cidade || 'Porto Velho')}, ${esc(isHalf ? c.data : c.dataExt)}` : ''}</div>
+          <div class="pitra-sign-date">${esc(c.cidade || 'Porto Velho')}, ${esc((isHalf ? c.data : c.dataExt) || '____/____/____')}</div>
           <div class="pitra-sign-med"><b>${esc(pNome)}</b>${pCrm ? `<span>${esc(pCrm)}</span>` : ''}</div>
         </div>
       </div>
@@ -15811,7 +15811,7 @@ window._pinmedBoot = function boot() {
         <hr class="pitra-hr">
         <div class="pitra-row-pac">
           <div class="pitra-field"><span class="lbl">Paciente:</span><span class="val">${esc(pac)}</span></div>
-          <div class="pitra-field dt"><span class="lbl">Data:</span><span class="val" style="text-align:center">${esc(c.data || '')}</span></div>
+          <div class="pitra-field dt"><span class="lbl">Data:</span><span class="val" style="text-align:center">${esc(c.data || '____/____/____')}</span></div>
         </div>
         <div class="pitra-row-pac" style="margin-top:0">
           <div class="pitra-field"><span class="lbl">Indicação clínica (opcional):</span><span class="val">${esc([doc.indicacao, doc.cid ? `CID ${doc.cid}` : ''].filter(Boolean).join(' · '))}</span></div>
@@ -16102,12 +16102,12 @@ window._pinmedBoot = function boot() {
         <div class="esus-sign-line">
           <b>${medSign}</b>
           <div>${esc(pEsp)}</div>
-          ${(c.dataExt || c.data) ? `<div>${esc(cidade)} - RO, ${esc(c.dataExt || c.data)}</div>` : ''}
+          <div>${esc(cidade)} - RO, ${esc((c.dataExt || c.data) || '____/____/____')}</div>
         </div>
       </div>
 
       <div class="esus-foot">
-        <span>Impresso em ${esc(c.data)} às ${esc(hora)}${pNome ? ` por ${esc(pNome)}` : ''}.</span>
+        <span>Impresso em ${esc(c.data || '____/____/____')} às ${esc(hora)}${pNome ? ` por ${esc(pNome)}` : ''}.</span>
         <span>1/1</span>
       </div>
     </div>`;
