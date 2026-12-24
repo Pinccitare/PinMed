@@ -1113,13 +1113,27 @@ dialog.dlg::backdrop{background:rgba(8,20,40,.45);backdrop-filter:blur(4px)}
 .loc-vis-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px;padding:8px 10px;border-radius:10px;background:var(--surface-2);border:1px solid var(--line)}
 .loc-vis-bar small{font-size:11.6px;color:var(--text-3)}
 .loc-vis-acts{display:flex;gap:6px;flex-wrap:wrap}
-.pf-data-wrap{display:inline-flex;align-items:center;gap:4px;flex:none}
-.pf-data-wrap.sem-data .pf-data input{opacity:.38;text-decoration:line-through}
-.btn-sem-data{height:28px;padding:0 8px;border-radius:8px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);color:#c9ddf2;font-size:11px;font-weight:650;cursor:pointer;white-space:nowrap;transition:background .15s,border-color .15s,color .15s}
-.btn-sem-data:hover{background:rgba(255,255,255,.12);color:#fff}
-.btn-sem-data.on{background:#1d4ed8;border-color:#60a5fa;color:#fff}
-.mob-sem-data{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--text-2);cursor:pointer;user-select:none;margin-top:4px}
-.mob-sem-data input{width:16px;height:16px;accent-color:var(--brand)}
+.pf-data-btn{cursor:pointer;user-select:none;font-variant-numeric:tabular-nums;min-width:112px;justify-content:center;gap:6px;padding:0 10px}
+.pf-data-btn svg.i{width:14px;height:14px;opacity:.75;flex:none}
+.pf-data-btn.is-sem-data{opacity:.78;font-style:italic}
+.pm-cal-pop{position:fixed;z-index:320;width:284px;max-width:calc(100vw - 20px);background:var(--surface,#fff);color:var(--text,#0f1c2e);border:1px solid var(--line-strong,#cbd5e1);border-radius:14px;box-shadow:0 18px 46px rgba(8,20,38,.28);padding:12px;display:flex;flex-direction:column;gap:10px}
+[data-theme=dark] .pm-cal-pop{background:#0f1d2e;color:#e8eef6;border-color:#2b4360;box-shadow:0 20px 50px rgba(0,0,0,.55)}
+.pm-cal-pop.hidden{display:none!important}
+.pm-cal-h{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.pm-cal-h b{font-size:13.5px;font-weight:700;text-transform:capitalize;color:var(--text)}
+.pm-cal-nav{display:inline-flex;align-items:center;gap:2px}
+.pm-cal-nav button{width:28px;height:28px;border-radius:8px;border:1px solid transparent;background:transparent;color:var(--text-2);cursor:pointer;display:grid;place-items:center;font-size:16px;line-height:1}
+.pm-cal-nav button:hover{background:var(--surface-2);color:var(--text)}
+.pm-cal-hj{background:none;border:0;color:var(--brand,#0b6fc7);font-size:11.5px;font-weight:650;cursor:pointer;padding:3px 7px;border-radius:6px}
+.pm-cal-hj:hover{background:var(--brand-soft,#e8f2fc)}
+.pm-cal-wk{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;font-size:10.5px;font-weight:700;color:var(--text-3);margin-bottom:2px}
+.pm-cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
+.pm-cal-day{height:32px;border-radius:8px;border:0;background:transparent;color:var(--text);font-size:12.5px;font-weight:500;cursor:pointer;display:grid;place-items:center;transition:background .12s,color .12s}
+.pm-cal-day:hover{background:var(--surface-2)}
+.pm-cal-day.out{opacity:.32}
+.pm-cal-day.today{box-shadow:inset 0 0 0 1.2px var(--brand,#0b6fc7);font-weight:700}
+.pm-cal-day.sel{background:var(--brand,#0b6fc7)!important;color:#fff!important;font-weight:700;box-shadow:none}
+.pm-cal-f{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:8px;border-top:1px solid var(--line,#e2e8f0)}
 .pv-zoom-float .zoom-fit{width:30px;height:30px;padding:0;display:inline-grid;place-items:center}
 .pv-zoom-float .zoom-fit svg.i{width:15px;height:15px}
 .pv-copy-btn{display:inline-flex;align-items:center;gap:5px;height:30px;padding:0 11px;border-radius:999px;border:1px solid var(--brand-line);background:var(--brand-soft);color:var(--brand-hover);font-size:12px;font-weight:650;cursor:pointer;white-space:nowrap;transition:background .15s,border-color .15s,color .15s,transform .12s}
@@ -1988,7 +2002,7 @@ aside.ed.ed-pulse{animation:pm-ed-pulse .9s ease-out}
         <circle cx="24" cy="20.2" r="5.6" fill="var(--surface)" stroke="url(#pm-pin-t)" stroke-width="2.2"/>
         <path d="M24 17.4v5.6M21.2 20.2h5.6" stroke="#0b6fc7" stroke-width="2.2" stroke-linecap="round"/>
       </svg>
-      <span class="brand-wrap"><span class="brand-name">Pin<b>Med</b></span><small class="brand-ver" id="brand-ver">v0.79 beta</small></span>
+      <span class="brand-wrap"><span class="brand-name">Pin<b>Med</b></span><small class="brand-ver" id="brand-ver">v0.80 beta</small></span>
     </div>
 
     <button type="button" class="mob-pac-toggle mob-only" id="btn-mob-pac-toggle" aria-expanded="false" title="Mostrar ou ocultar dados do paciente"><span id="mob-pac-toggle-lbl">Paciente ▾</span></button>
@@ -1999,7 +2013,7 @@ aside.ed.ed-pulse{animation:pm-ed-pulse .9s ease-out}
         <div class="top-pop hidden" id="pop-pac" role="dialog" aria-label="Dados do paciente">
           <div class="top-pop-h"><b>Paciente e consulta</b><button type="button" class="top-pop-clr" id="btn-mob-nova">Nova consulta</button></div>
           <div class="cond-peso"><label for="p-nome-mob">Nome completo</label><input class="in" id="p-nome-mob" placeholder="Nome do paciente" autocomplete="off" spellcheck="false"></div>
-          <div class="cond-peso"><label for="p-data-mob">Data da consulta</label><input class="in" id="p-data-mob" type="date"><label class="mob-sem-data"><input type="checkbox" id="chk-sem-data-mob"><span>Imprimir sem data</span></label></div>
+          <div class="cond-peso"><label for="p-data-mob">Data da consulta</label><input class="in" id="p-data-mob" type="date" readonly style="cursor:pointer"></div>
           <div class="top-pop-f"><button type="button" class="btn btn-primary btn-sm" data-pop-ok>OK</button></div>
         </div>
       </div>
@@ -2044,7 +2058,7 @@ aside.ed.ed-pulse{animation:pm-ed-pulse .9s ease-out}
           <div class="top-pop-f"><button type="button" class="btn btn-primary btn-sm" data-pop-ok>OK</button></div>
         </div>
       </div>
-      <div class="pf-data-wrap" id="pf-data-wrap"><label class="pf pf-data"><input id="p-data" data-p="data" type="date" aria-label="Data da consulta"></label><button type="button" class="btn-sem-data" id="btn-sem-data" aria-pressed="false" title="Imprimir documentos sem data">Sem data</button></div>
+      <button type="button" class="pf pf-btn pf-data-btn" id="btn-p-data" aria-haspopup="dialog" aria-expanded="false" aria-controls="pop-data-cal" title="Data da consulta"><span id="p-data-lbl"></span><svg class="i" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></button><input id="p-data" data-p="data" type="date" class="sr-only" tabindex="-1" aria-hidden="true">
       <button type="button" class="ib" id="btn-nova" title="Nova consulta — limpa o paciente, a fila e as edições desta consulta" aria-label="Iniciar nova consulta"><svg class="i" aria-hidden="true"><use href="#i-refresh"/></svg></button>
     </div>
 
@@ -16281,56 +16295,184 @@ window._pinmedBoot = function boot() {
 </script>
 <script>
 (function () {
-  function syncSemDataUI() {
-    const on = !!(typeof S !== 'undefined' && S?.paciente?.semData);
-    const wrap = document.getElementById('pf-data-wrap');
-    const btn = document.getElementById('btn-sem-data');
-    const chk = document.getElementById('chk-sem-data-mob');
-    const inpDesk = document.getElementById('p-data');
-    const inpMob = document.getElementById('p-data-mob');
-    if (wrap) wrap.classList.toggle('sem-data', on);
-    if (btn) {
-      btn.classList.toggle('on', on);
-      btn.setAttribute('aria-pressed', on ? 'true' : 'false');
-      btn.title = on ? 'Clique para voltar a exibir a data nos documentos' : 'Imprimir documentos sem data';
-    }
-    if (chk) chk.checked = on;
-    if (inpMob) inpMob.disabled = on;
-    if (inpDesk) inpDesk.title = on ? 'Documentos saindo sem data' : 'Data da consulta';
+  const MESES_CAL = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+  let pop = null, viewY = 2026, viewM = 0, pendISO = '', pendSemData = false, curAnchor = null;
+
+  function ensurePop() {
+    if (pop) return pop;
+    pop = document.createElement('div');
+    pop.id = 'pop-data-cal';
+    pop.className = 'pm-cal-pop hidden';
+    pop.setAttribute('role', 'dialog');
+    pop.setAttribute('aria-label', 'Selecionar data da consulta');
+    document.body.appendChild(pop);
+
+    pop.addEventListener('click', e => {
+      const btn = e.target.closest('button');
+      if (!btn) return;
+      if (btn.dataset.calNav) {
+        viewM += +btn.dataset.calNav;
+        if (viewM < 0) { viewM = 11; viewY--; }
+        if (viewM > 11) { viewM = 0; viewY++; }
+        renderCal();
+        return;
+      }
+      if (btn.dataset.calToday !== undefined) {
+        const hj = typeof hojeISO === 'function' ? hojeISO() : new Date().toISOString().slice(0, 10);
+        pendISO = hj; pendSemData = false;
+        const [y, m] = hj.split('-').map(Number);
+        viewY = y; viewM = m - 1;
+        renderCal();
+        return;
+      }
+      if (btn.dataset.calDay) {
+        pendISO = btn.dataset.calDay;
+        pendSemData = false;
+        renderCal();
+        return;
+      }
+      if (btn.id === 'cal-btn-sem-data') {
+        aplicarData('', true);
+        fecharCal();
+        return;
+      }
+      if (btn.id === 'cal-btn-confirm') {
+        aplicarData(pendSemData ? '' : (pendISO || hojeISO()), pendSemData);
+        fecharCal();
+      }
+    });
+
+    document.addEventListener('click', e => {
+      if (!pop || pop.classList.contains('hidden')) return;
+      if (pop.contains(e.target)) return;
+      if (e.target.closest('#btn-p-data, #p-data-mob')) return;
+      fecharCal();
+    });
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && pop && !pop.classList.contains('hidden')) fecharCal();
+    });
+    window.addEventListener('resize', () => { if (pop && !pop.classList.contains('hidden')) posicionarCal(); });
+    return pop;
   }
 
-  function setSemData(on) {
+  function renderCal() {
+    if (!pop) return;
+    const hjISO = typeof hojeISO === 'function' ? hojeISO() : new Date().toISOString().slice(0, 10);
+    const first = new Date(viewY, viewM, 1);
+    const startDow = first.getDay();
+    const daysInMonth = new Date(viewY, viewM + 1, 0).getDate();
+    const prevDays = new Date(viewY, viewM, 0).getDate();
+    const cells = [];
+    const fmt = (y, m, d) => `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+
+    for (let i = startDow - 1; i >= 0; i--) {
+      const dd = prevDays - i;
+      const pm = viewM === 0 ? 11 : viewM - 1, py = viewM === 0 ? viewY - 1 : viewY;
+      cells.push({ d: dd, iso: fmt(py, pm, dd), out: true });
+    }
+    for (let d = 1; d <= daysInMonth; d++) {
+      cells.push({ d, iso: fmt(viewY, viewM, d), out: false });
+    }
+    while (cells.length % 7 !== 0 || cells.length < 42) {
+      const dd = cells.length - (startDow + daysInMonth) + 1;
+      const nm = viewM === 11 ? 0 : viewM + 1, ny = viewM === 11 ? viewY + 1 : viewY;
+      cells.push({ d: dd, iso: fmt(ny, nm, dd), out: true });
+    }
+
+    pop.innerHTML = `
+      <div class="pm-cal-h">
+        <b>${MESES_CAL[viewM]} de ${viewY}</b>
+        <div class="pm-cal-nav">
+          <button type="button" class="pm-cal-hj" data-cal-today>Hoje</button>
+          <button type="button" data-cal-nav="-1" aria-label="Mês anterior">‹</button>
+          <button type="button" data-cal-nav="1" aria-label="Próximo mês">›</button>
+        </div>
+      </div>
+      <div class="pm-cal-wk"><span>D</span><span>S</span><span>T</span><span>Q</span><span>Q</span><span>S</span><span>S</span></div>
+      <div class="pm-cal-grid">
+        ${cells.map(c => {
+          const isToday = c.iso === hjISO;
+          const isSel = !pendSemData && c.iso === pendISO;
+          return `<button type="button" class="pm-cal-day${c.out ? ' out' : ''}${isToday ? ' today' : ''}${isSel ? ' sel' : ''}" data-cal-day="${c.iso}">${c.d}</button>`;
+        }).join('')}
+      </div>
+      <div class="pm-cal-f">
+        <button type="button" class="btn btn-ghost btn-sm" id="cal-btn-sem-data">Sem data</button>
+        <button type="button" class="btn btn-primary btn-sm" id="cal-btn-confirm">Confirmar</button>
+      </div>`;
+  }
+
+  function posicionarCal() {
+    if (!pop || !curAnchor) return;
+    const r = curAnchor.getBoundingClientRect();
+    const w = pop.offsetWidth || 284, h = pop.offsetHeight || 320;
+    const left = Math.max(10, Math.min(window.innerWidth - w - 10, r.right - w));
+    let top = r.bottom + 8;
+    if (top + h > window.innerHeight - 10) top = Math.max(10, r.top - h - 8);
+    pop.style.left = Math.round(left) + 'px';
+    pop.style.top = Math.round(top) + 'px';
+  }
+
+  function abrirCal(anchor) {
+    ensurePop();
+    curAnchor = anchor;
+    pendSemData = !!S?.paciente?.semData;
+    pendISO = S?.paciente?.data || (typeof hojeISO === 'function' ? hojeISO() : new Date().toISOString().slice(0, 10));
+    const [y, m] = pendISO.split('-').map(Number);
+    viewY = y || new Date().getFullYear();
+    viewM = (m || (new Date().getMonth() + 1)) - 1;
+    renderCal();
+    pop.classList.remove('hidden');
+    anchor.setAttribute?.('aria-expanded', 'true');
+    requestAnimationFrame(posicionarCal);
+  }
+
+  function fecharCal() {
+    if (!pop) return;
+    pop.classList.add('hidden');
+    curAnchor?.setAttribute?.('aria-expanded', 'false');
+  }
+
+  function aplicarData(iso, semData) {
     if (typeof S === 'undefined' || !S?.paciente) return;
-    S.paciente.semData = !!on;
+    S.paciente.semData = !!semData;
+    if (iso) S.paciente.data = iso;
     syncSemDataUI();
     if (typeof renderPreview === 'function') renderPreview();
-    if (typeof toast === 'function') toast(on ? 'Documentos serão impressos sem data' : 'Data restaurada nos documentos', 'info');
+    if (typeof changed === 'function') changed();
+    if (typeof toast === 'function') {
+      toast(semData ? 'Documentos serão impressos sem data' : 'Data atualizada nos documentos', 'info');
+    }
   }
 
-  document.getElementById('btn-sem-data')?.addEventListener('click', () => {
-    setSemData(!S?.paciente?.semData);
+  function syncSemDataUI() {
+    const on = !!(typeof S !== 'undefined' && S?.paciente?.semData);
+    const lbl = document.getElementById('p-data-lbl');
+    const btn = document.getElementById('btn-p-data');
+    const inpDesk = document.getElementById('p-data');
+    const inpMob = document.getElementById('p-data-mob');
+    const dataTxt = typeof fmtData === 'function' ? fmtData(S?.paciente?.data || '') : '';
+    if (lbl) lbl.textContent = on ? 'Sem data' : (dataTxt || 'Selecionar data');
+    if (btn) btn.classList.toggle('is-sem-data', on);
+    if (inpDesk && !on && S?.paciente?.data) inpDesk.value = S.paciente.data;
+    if (inpMob) inpMob.value = on ? '' : (S?.paciente?.data || '');
+  }
+
+  document.getElementById('btn-p-data')?.addEventListener('click', e => {
+    e.preventDefault();
+    if (pop && !pop.classList.contains('hidden')) fecharCal();
+    else abrirCal(e.currentTarget);
   });
-  document.getElementById('chk-sem-data-mob')?.addEventListener('change', e => {
-    setSemData(e.target.checked);
+  document.getElementById('p-data-mob')?.addEventListener('click', e => {
+    e.preventDefault();
+    e.currentTarget.blur();
+    abrirCal(e.currentTarget);
   });
-  // Se o usuário escolher uma nova data no calendário, desliga "Sem data" automaticamente
-  document.getElementById('p-data')?.addEventListener('input', e => {
-    if (e.target.value && S?.paciente?.semData) {
-      S.paciente.semData = false;
-      syncSemDataUI();
-    }
-  });
-  document.getElementById('p-data-mob')?.addEventListener('input', e => {
-    if (e.target.value && S?.paciente?.semData) {
-      S.paciente.semData = false;
-      syncSemDataUI();
-    }
-  });
-  // Ao iniciar nova consulta, restaura com data de hoje
   document.getElementById('btn-nova')?.addEventListener('click', () => setTimeout(syncSemDataUI, 120));
   document.getElementById('btn-mob-nova')?.addEventListener('click', () => setTimeout(syncSemDataUI, 120));
   window.syncSemDataUI = syncSemDataUI;
-  setTimeout(syncSemDataUI, 200);
+  setTimeout(syncSemDataUI, 180);
+  setTimeout(syncSemDataUI, 700);
 })();
 </script>
 </body>
