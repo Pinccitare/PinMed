@@ -1113,6 +1113,13 @@ dialog.dlg::backdrop{background:rgba(8,20,40,.45);backdrop-filter:blur(4px)}
 .loc-vis-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px;padding:8px 10px;border-radius:10px;background:var(--surface-2);border:1px solid var(--line)}
 .loc-vis-bar small{font-size:11.6px;color:var(--text-3)}
 .loc-vis-acts{display:flex;gap:6px;flex-wrap:wrap}
+.pf-data-wrap{display:inline-flex;align-items:center;gap:4px;flex:none}
+.pf-data-wrap.sem-data .pf-data input{opacity:.38;text-decoration:line-through}
+.btn-sem-data{height:28px;padding:0 8px;border-radius:8px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);color:#c9ddf2;font-size:11px;font-weight:650;cursor:pointer;white-space:nowrap;transition:background .15s,border-color .15s,color .15s}
+.btn-sem-data:hover{background:rgba(255,255,255,.12);color:#fff}
+.btn-sem-data.on{background:#1d4ed8;border-color:#60a5fa;color:#fff}
+.mob-sem-data{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--text-2);cursor:pointer;user-select:none;margin-top:4px}
+.mob-sem-data input{width:16px;height:16px;accent-color:var(--brand)}
 .pv-zoom-float .zoom-fit{width:30px;height:30px;padding:0;display:inline-grid;place-items:center}
 .pv-zoom-float .zoom-fit svg.i{width:15px;height:15px}
 .pv-copy-btn{display:inline-flex;align-items:center;gap:5px;height:30px;padding:0 11px;border-radius:999px;border:1px solid var(--brand-line);background:var(--brand-soft);color:var(--brand-hover);font-size:12px;font-weight:650;cursor:pointer;white-space:nowrap;transition:background .15s,border-color .15s,color .15s,transform .12s}
@@ -1981,7 +1988,7 @@ aside.ed.ed-pulse{animation:pm-ed-pulse .9s ease-out}
         <circle cx="24" cy="20.2" r="5.6" fill="var(--surface)" stroke="url(#pm-pin-t)" stroke-width="2.2"/>
         <path d="M24 17.4v5.6M21.2 20.2h5.6" stroke="#0b6fc7" stroke-width="2.2" stroke-linecap="round"/>
       </svg>
-      <span class="brand-wrap"><span class="brand-name">Pin<b>Med</b></span><small class="brand-ver" id="brand-ver">v0.78 beta</small></span>
+      <span class="brand-wrap"><span class="brand-name">Pin<b>Med</b></span><small class="brand-ver" id="brand-ver">v0.79 beta</small></span>
     </div>
 
     <button type="button" class="mob-pac-toggle mob-only" id="btn-mob-pac-toggle" aria-expanded="false" title="Mostrar ou ocultar dados do paciente"><span id="mob-pac-toggle-lbl">Paciente ▾</span></button>
@@ -1992,7 +1999,7 @@ aside.ed.ed-pulse{animation:pm-ed-pulse .9s ease-out}
         <div class="top-pop hidden" id="pop-pac" role="dialog" aria-label="Dados do paciente">
           <div class="top-pop-h"><b>Paciente e consulta</b><button type="button" class="top-pop-clr" id="btn-mob-nova">Nova consulta</button></div>
           <div class="cond-peso"><label for="p-nome-mob">Nome completo</label><input class="in" id="p-nome-mob" placeholder="Nome do paciente" autocomplete="off" spellcheck="false"></div>
-          <div class="cond-peso"><label for="p-data-mob">Data da consulta</label><input class="in" id="p-data-mob" type="date"></div>
+          <div class="cond-peso"><label for="p-data-mob">Data da consulta</label><input class="in" id="p-data-mob" type="date"><label class="mob-sem-data"><input type="checkbox" id="chk-sem-data-mob"><span>Imprimir sem data</span></label></div>
           <div class="top-pop-f"><button type="button" class="btn btn-primary btn-sm" data-pop-ok>OK</button></div>
         </div>
       </div>
@@ -2037,7 +2044,7 @@ aside.ed.ed-pulse{animation:pm-ed-pulse .9s ease-out}
           <div class="top-pop-f"><button type="button" class="btn btn-primary btn-sm" data-pop-ok>OK</button></div>
         </div>
       </div>
-      <label class="pf pf-data"><input id="p-data" data-p="data" type="date" aria-label="Data da consulta"></label>
+      <div class="pf-data-wrap" id="pf-data-wrap"><label class="pf pf-data"><input id="p-data" data-p="data" type="date" aria-label="Data da consulta"></label><button type="button" class="btn-sem-data" id="btn-sem-data" aria-pressed="false" title="Imprimir documentos sem data">Sem data</button></div>
       <button type="button" class="ib" id="btn-nova" title="Nova consulta — limpa o paciente, a fila e as edições desta consulta" aria-label="Iniciar nova consulta"><svg class="i" aria-hidden="true"><use href="#i-refresh"/></svg></button>
     </div>
 
@@ -5257,7 +5264,8 @@ const itensValidos = d => (d.itens || []).filter(i => (i.nome || '').trim());
    ============================================================================= */
 function ctx() {
   const local = localAtivo(), presc = db.prescritor;
-  return { local, presc, pac: S.paciente, data: fmtData(S.paciente.data), dataExt: fmtDataExt(S.paciente.data), cidade: local.cidade || presc.cidade || '' };
+  const _isoData = S.paciente.semData ? '' : S.paciente.data;
+  return { local, presc, pac: S.paciente, data: fmtData(_isoData), dataExt: fmtDataExt(_isoData), cidade: local.cidade || presc.cidade || '' };
 }
 function tokens(txt, doc, c) {
   const dias = Math.max(0, parseInt(doc.dias, 10) || 0);
@@ -5316,7 +5324,7 @@ function folhaInteira(doc, c) {
     ${titulo ? `<div class="sh-title">${esc(titulo)}</div>` : '<div class="sh-title-sp"></div>'}
     <div class="sh-pac"><div><span class="k">Paciente</span>${nomePac(c, 100)}</div><div><span class="k">Data</span>${esc(c.data)}</div></div>
     <div class="sh-body fit-box">${corpo(doc, c)}</div>
-    <div class="sh-sign"><div class="sh-cd">${c.cidade ? esc(c.cidade) + ', ' : ''}${esc(c.dataExt)}</div>${assinatura(c.presc)}</div>
+    <div class="sh-sign"><div class="sh-cd">${c.dataExt ? `${c.cidade ? esc(c.cidade) + ', ' : ''}${esc(c.dataExt)}` : ''}</div>${assinatura(c.presc)}</div>
     ${L.rodape ? `<footer class="sh-foot">${esc(L.rodape)}</footer>` : ''}
   </div>`;
 }
@@ -14433,7 +14441,7 @@ window._pinmedBoot = function boot() {
       corpo: () => `<div class="pm-b-corpo fit-box">${corpoPrincipalSemOrientacoes(doc, c, estilo)}</div>`,
       orientacoes: () => blocoOrientacoesHTML(doc),
       assinatura: () => `<div class="pm-b-sign">
-        <div class="pm-sign-loc">${c.cidade ? esc(c.cidade) + ', ' : ''}${esc(isHalf ? c.data : c.dataExt)}</div>
+        <div class="pm-sign-loc">${(isHalf ? c.data : c.dataExt) ? `${c.cidade ? esc(c.cidade) + ', ' : ''}${esc(isHalf ? c.data : c.dataExt)}` : ''}</div>
         <div class="pm-sign-med">${pNome ? `<b>${esc(pNome)}</b>` : '<div style="height:3mm"></div>'}${pCrmEsp ? `<span>${esc(pCrmEsp)}</span>` : '<span>Assinatura e Carimbo Médico</span>'}</div>
       </div>`,
       rodape: () => (L.rodape && !(L.logo && L.modoCab === 'timbrado')) ? `<footer class="pm-b-foot">${esc(L.rodape)}</footer>` : ''
@@ -15742,7 +15750,7 @@ window._pinmedBoot = function boot() {
         </div>
         <div class="pitra-rx-body fit-box">${corpoRx(doc)}</div>
         <div class="pitra-sign-row">
-          <div class="pitra-sign-date">${esc(c.cidade || 'Porto Velho')}, ${esc(isHalf ? c.data : c.dataExt)}</div>
+          <div class="pitra-sign-date">${(isHalf ? c.data : c.dataExt) ? `${esc(c.cidade || 'Porto Velho')}, ${esc(isHalf ? c.data : c.dataExt)}` : ''}</div>
           <div class="pitra-sign-med"><b>${esc(pNome)}</b>${pCrm ? `<span>${esc(pCrm)}</span>` : ''}</div>
         </div>
       </div>
@@ -16077,7 +16085,7 @@ window._pinmedBoot = function boot() {
         <div class="esus-sign-line">
           <b>${medSign}</b>
           <div>${esc(pEsp)}</div>
-          <div>${esc(cidade)} - RO, ${esc(c.dataExt || c.data)}</div>
+          ${(c.dataExt || c.data) ? `<div>${esc(cidade)} - RO, ${esc(c.dataExt || c.data)}</div>` : ''}
         </div>
       </div>
 
@@ -16269,6 +16277,60 @@ window._pinmedBoot = function boot() {
     document.getElementById('btn-local')?.setAttribute('aria-expanded', 'false');
     if (typeof abrirLocais === 'function') abrirLocais();
   });
+})();
+</script>
+<script>
+(function () {
+  function syncSemDataUI() {
+    const on = !!(typeof S !== 'undefined' && S?.paciente?.semData);
+    const wrap = document.getElementById('pf-data-wrap');
+    const btn = document.getElementById('btn-sem-data');
+    const chk = document.getElementById('chk-sem-data-mob');
+    const inpDesk = document.getElementById('p-data');
+    const inpMob = document.getElementById('p-data-mob');
+    if (wrap) wrap.classList.toggle('sem-data', on);
+    if (btn) {
+      btn.classList.toggle('on', on);
+      btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+      btn.title = on ? 'Clique para voltar a exibir a data nos documentos' : 'Imprimir documentos sem data';
+    }
+    if (chk) chk.checked = on;
+    if (inpMob) inpMob.disabled = on;
+    if (inpDesk) inpDesk.title = on ? 'Documentos saindo sem data' : 'Data da consulta';
+  }
+
+  function setSemData(on) {
+    if (typeof S === 'undefined' || !S?.paciente) return;
+    S.paciente.semData = !!on;
+    syncSemDataUI();
+    if (typeof renderPreview === 'function') renderPreview();
+    if (typeof toast === 'function') toast(on ? 'Documentos serão impressos sem data' : 'Data restaurada nos documentos', 'info');
+  }
+
+  document.getElementById('btn-sem-data')?.addEventListener('click', () => {
+    setSemData(!S?.paciente?.semData);
+  });
+  document.getElementById('chk-sem-data-mob')?.addEventListener('change', e => {
+    setSemData(e.target.checked);
+  });
+  // Se o usuário escolher uma nova data no calendário, desliga "Sem data" automaticamente
+  document.getElementById('p-data')?.addEventListener('input', e => {
+    if (e.target.value && S?.paciente?.semData) {
+      S.paciente.semData = false;
+      syncSemDataUI();
+    }
+  });
+  document.getElementById('p-data-mob')?.addEventListener('input', e => {
+    if (e.target.value && S?.paciente?.semData) {
+      S.paciente.semData = false;
+      syncSemDataUI();
+    }
+  });
+  // Ao iniciar nova consulta, restaura com data de hoje
+  document.getElementById('btn-nova')?.addEventListener('click', () => setTimeout(syncSemDataUI, 120));
+  document.getElementById('btn-mob-nova')?.addEventListener('click', () => setTimeout(syncSemDataUI, 120));
+  window.syncSemDataUI = syncSemDataUI;
+  setTimeout(syncSemDataUI, 200);
 })();
 </script>
 </body>
