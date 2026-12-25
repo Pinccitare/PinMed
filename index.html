@@ -2005,7 +2005,7 @@ aside.ed.ed-pulse{animation:pm-ed-pulse .9s ease-out}
         <circle cx="24" cy="20.2" r="5.6" fill="var(--surface)" stroke="url(#pm-pin-t)" stroke-width="2.2"/>
         <path d="M24 17.4v5.6M21.2 20.2h5.6" stroke="#0b6fc7" stroke-width="2.2" stroke-linecap="round"/>
       </svg>
-      <span class="brand-wrap"><span class="brand-name">Pin<b>Med</b></span><small class="brand-ver" id="brand-ver">v0.83 beta</small></span>
+      <span class="brand-wrap"><span class="brand-name">Pin<b>Med</b></span><small class="brand-ver" id="brand-ver">v0.84 beta</small></span>
     </div>
 
     <button type="button" class="mob-pac-toggle mob-only" id="btn-mob-pac-toggle" aria-expanded="false" title="Mostrar ou ocultar dados do paciente"><span id="mob-pac-toggle-lbl">Paciente ▾</span></button>
@@ -7187,7 +7187,7 @@ function getLocaisOcultosSet() {
 }
 function locaisGerenciaveis() {
   const ehLucas = usuarioEhLucasPinccitare();
-  return (db?.locais || []).filter(l => l.id !== 'loc-pitra-medicina' || ehLucas);
+  return (db?.locais || []).filter(l => (l.id !== 'loc-pitra-medicina' && l.id !== 'loc-alta-floresta-hmvvf') || ehLucas);
 }
 function locaisVisiveis() {
   const ocultos = getLocaisOcultosSet();
@@ -8625,6 +8625,7 @@ function aplicarAutoPocLocal() {
   const ehSemusa = localEhSemusa();
   const ehPitra = !!loc && (locId === 'loc-pitra-medicina' || /\bpitra\b/i.test(locTxt));
   const ehEsus = !!loc && (locId === 'loc-mvq0g5yz0xrc' || /ji.?paran/i.test(locTxt));
+  const ehAltaFloresta = !!loc && (locId === 'loc-alta-floresta-hmvvf' || /alta\s*floresta|vanessa\s*e\s*v[aâ]nia/i.test(locTxt));
 
   // Ao trocar de local, limpa flags residuais de outros modelos institucionais em TODOS os rascunhos
   // para evitar que um layout antigo "sequestre" o novo local na prévia ou impressão.
@@ -8646,6 +8647,10 @@ function aplicarAutoPocLocal() {
       if (dr.autoEsus || dr.doc.layoutEsus) { dr.doc.layoutEsus = false; dr.autoEsus = false; }
       dr.manualEsusOff = false; dr.manualEsusOn = false;
     }
+    if (!ehAltaFloresta) {
+      if (dr.autoAltaFloresta || dr.doc.layoutAltaFloresta) { dr.doc.layoutAltaFloresta = false; dr.autoAltaFloresta = false; }
+      dr.manualAltaFlorestaOff = false; dr.manualAltaFlorestaOn = false;
+    }
   });
 
   const d = draft();
@@ -8655,19 +8660,23 @@ function aplicarAutoPocLocal() {
 
   if (ehPoc) {
     if (suportaLayoutPoc(d.doc) && !d.doc.layoutPreOpLab && !d.manualPocOff && !forcandoEstiloModular) {
-      d.doc.layoutPoc = true; d.doc.layoutSemusa = false; d.doc.layoutPitra = false; d.doc.layoutEsus = false; d.autoPoc = true;
+      d.doc.layoutPoc = true; d.doc.layoutSemusa = false; d.doc.layoutPitra = false; d.doc.layoutEsus = false; d.doc.layoutAltaFloresta = false; d.autoPoc = true;
     }
   } else if (ehSemusa) {
     if (suportaLayoutSemusa(d.doc) && !d.manualSemusaOff && !forcandoEstiloModular) {
-      d.doc.layoutSemusa = true; d.doc.layoutPoc = false; d.doc.layoutPitra = false; d.doc.layoutEsus = false; d.autoSemusa = true;
+      d.doc.layoutSemusa = true; d.doc.layoutPoc = false; d.doc.layoutPitra = false; d.doc.layoutEsus = false; d.doc.layoutAltaFloresta = false; d.autoSemusa = true;
     }
   } else if (ehPitra) {
     if (['receita', 'especial', 'exame'].includes(d.doc.tipo) && !d.doc.layoutPreOpLab && !d.manualPitraOff && !forcandoEstiloModular) {
-      d.doc.layoutPitra = true; d.doc.layoutPoc = false; d.doc.layoutSemusa = false; d.doc.layoutEsus = false; d.autoPitra = true;
+      d.doc.layoutPitra = true; d.doc.layoutPoc = false; d.doc.layoutSemusa = false; d.doc.layoutEsus = false; d.doc.layoutAltaFloresta = false; d.autoPitra = true;
     }
   } else if (ehEsus) {
     if (['receita', 'especial'].includes(d.doc.tipo) && !d.manualEsusOff && !forcandoEstiloModular) {
-      d.doc.layoutEsus = true; d.doc.layoutPoc = false; d.doc.layoutSemusa = false; d.doc.layoutPitra = false; d.autoEsus = true;
+      d.doc.layoutEsus = true; d.doc.layoutPoc = false; d.doc.layoutSemusa = false; d.doc.layoutPitra = false; d.doc.layoutAltaFloresta = false; d.autoEsus = true;
+    }
+  } else if (ehAltaFloresta) {
+    if (['receita', 'especial', 'exame', 'atestado'].includes(d.doc.tipo) && !d.doc.layoutPreOpLab && !d.manualAltaFlorestaOff && !forcandoEstiloModular) {
+      d.doc.layoutAltaFloresta = true; d.doc.layoutPoc = false; d.doc.layoutSemusa = false; d.doc.layoutPitra = false; d.doc.layoutEsus = false; d.autoAltaFloresta = true;
     }
   }
 }
@@ -11637,7 +11646,7 @@ window._pinmedBoot = function boot() {
   // Listener consolidado para switches de layout (exclusão mútua entre POC <-> Pré-Op Lab e Ficha <-> JP II)
   document.getElementById('ed')?.addEventListener('change', e => {
     const b = e.target.dataset.b;
-    if (['layoutPoc', 'layoutSemusa', 'layoutPitra', 'layoutEsus', 'layoutFicha', 'layoutRegulacaoJp2', 'layoutPreOpLab', 'usarCabOriginal', 'duasVias', 'meiaFolha'].includes(b)) {
+    if (['layoutPoc', 'layoutSemusa', 'layoutPitra', 'layoutEsus', 'layoutAltaFloresta', 'layoutFicha', 'layoutRegulacaoJp2', 'layoutPreOpLab', 'usarCabOriginal', 'duasVias', 'meiaFolha'].includes(b)) {
       const d = draft();
       if (d) {
         if (b === 'usarCabOriginal') d.doc.usarCabOriginal = e.target.checked;
@@ -11645,30 +11654,36 @@ window._pinmedBoot = function boot() {
         if (b === 'meiaFolha' && e.target.checked) d.doc.duasVias = false;
         if (b === 'layoutRegulacaoJp2' && e.target.checked) d.doc.layoutFicha = false;
         if (b === 'layoutFicha' && e.target.checked) d.doc.layoutRegulacaoJp2 = false;
-        if (b === 'layoutPreOpLab' && e.target.checked) d.doc.layoutPoc = false;
+        if (b === 'layoutPreOpLab' && e.target.checked) { d.doc.layoutPoc = false; d.doc.layoutAltaFloresta = false; }
         if (b === 'layoutPoc') {
           d.autoPoc = false;
           d.manualPocOff = !e.target.checked;
           d.manualPocOn = !!e.target.checked;
-          if (e.target.checked) { d.doc.layoutPreOpLab = false; d.doc.layoutSemusa = false; d.doc.layoutPitra = false; d.doc.layoutEsus = false; }
+          if (e.target.checked) { d.doc.layoutPreOpLab = false; d.doc.layoutSemusa = false; d.doc.layoutPitra = false; d.doc.layoutEsus = false; d.doc.layoutAltaFloresta = false; }
         }
         if (b === 'layoutSemusa') {
           d.autoSemusa = false;
           d.manualSemusaOff = !e.target.checked;
           d.manualSemusaOn = !!e.target.checked;
-          if (e.target.checked) { d.doc.layoutPoc = false; d.doc.layoutPitra = false; d.doc.layoutEsus = false; }
+          if (e.target.checked) { d.doc.layoutPoc = false; d.doc.layoutPitra = false; d.doc.layoutEsus = false; d.doc.layoutAltaFloresta = false; }
         }
         if (b === 'layoutPitra') {
           d.autoPitra = false;
           d.manualPitraOff = !e.target.checked;
           d.manualPitraOn = !!e.target.checked;
-          if (e.target.checked) { d.doc.layoutPoc = false; d.doc.layoutSemusa = false; d.doc.layoutEsus = false; d.doc.layoutPreOpLab = false; }
+          if (e.target.checked) { d.doc.layoutPoc = false; d.doc.layoutSemusa = false; d.doc.layoutEsus = false; d.doc.layoutAltaFloresta = false; d.doc.layoutPreOpLab = false; }
         }
         if (b === 'layoutEsus') {
           d.autoEsus = false;
           d.manualEsusOff = !e.target.checked;
           d.manualEsusOn = !!e.target.checked;
-          if (e.target.checked) { d.doc.layoutPoc = false; d.doc.layoutSemusa = false; d.doc.layoutPitra = false; }
+          if (e.target.checked) { d.doc.layoutPoc = false; d.doc.layoutSemusa = false; d.doc.layoutPitra = false; d.doc.layoutAltaFloresta = false; }
+        }
+        if (b === 'layoutAltaFloresta') {
+          d.autoAltaFloresta = false;
+          d.manualAltaFlorestaOff = !e.target.checked;
+          d.manualAltaFlorestaOn = !!e.target.checked;
+          if (e.target.checked) { d.doc.layoutPoc = false; d.doc.layoutSemusa = false; d.doc.layoutPitra = false; d.doc.layoutEsus = false; d.doc.layoutPreOpLab = false; }
         }
       }
       renderEditor();
@@ -14261,13 +14276,13 @@ window._pinmedBoot = function boot() {
   const ESTILOS_DEF = [
     { id: 'padrao', nome: 'Clássico', desc: 'Visual tradicional equilibrado com suporte aos blocos' },
     { id: 'institucional', nome: 'Clínico Institucional', desc: 'Minimalista limpo com foco no tipo e no paciente' },
-    { id: 'nativo', nome: 'Nativo', desc: 'Fiel aos modelos oficiais (POC / SEMUSA / Pitra / Ji-Paraná)' },
+    { id: 'nativo', nome: 'Nativo', desc: 'Fiel aos modelos oficiais (POC / SEMUSA / Pitra / Ji-Paraná / Alta Floresta)' },
     { id: 'hospitalar', nome: 'Hospitalar Clássico', desc: 'Moldura fina sóbria com hierarquia hospitalar' }
   ];
 
   function localTemModeloNativo(loc) {
     if (!loc) return false;
-    return loc.id === 'loc-poc-sesau-ro' || loc.id === 'loc-semusa-pvh' || loc.id === 'loc-pitra-medicina' || loc.id === 'loc-mvq0g5yz0xrc' || /oswaldo cruz|\bpoc\b|\bsemusa\b|prefeitura.*porto\s*velho|\bpitra\b|ji.?paran/i.test((loc.nome || '') + ' ' + (loc.subtitulo || ''));
+    return loc.id === 'loc-poc-sesau-ro' || loc.id === 'loc-semusa-pvh' || loc.id === 'loc-pitra-medicina' || loc.id === 'loc-mvq0g5yz0xrc' || loc.id === 'loc-alta-floresta-hmvvf' || /oswaldo cruz|\bpoc\b|\bsemusa\b|prefeitura.*porto\s*velho|\bpitra\b|ji.?paran|alta\s*floresta|vanessa\s*e\s*v[aâ]nia/i.test((loc.nome || '') + ' ' + (loc.subtitulo || ''));
   }
 
   function localEhEsusObj(loc) {
@@ -14278,6 +14293,11 @@ window._pinmedBoot = function boot() {
   function localEhPitraObj(loc) {
     if (!loc) return false;
     return loc.id === 'loc-pitra-medicina' || /\bpitra\b/i.test((loc.nome || '') + ' ' + (loc.subtitulo || ''));
+  }
+
+  function localEhAltaFlorestaObj(loc) {
+    if (!loc) return false;
+    return loc.id === 'loc-alta-floresta-hmvvf' || /alta\s*floresta|vanessa\s*e\s*v[aâ]nia/i.test((loc.nome || '') + ' ' + (loc.subtitulo || ''));
   }
 
   function localEhSemusaObj(loc) {
@@ -14327,7 +14347,7 @@ window._pinmedBoot = function boot() {
 
   function docUsaMotorModular(doc, locId) {
     if (!doc) return false;
-    if (doc.layoutPoc || doc.layoutSemusa || doc.layoutPitra || doc.layoutEsus || doc.layoutPreOpLab || doc.layoutRegulacaoJp2) return false;
+    if (doc.layoutPoc || doc.layoutSemusa || doc.layoutPitra || doc.layoutEsus || doc.layoutAltaFloresta || doc.layoutPreOpLab || doc.layoutRegulacaoJp2) return false;
     if (doc.tipo === 'encaminhamento' && doc.layoutFicha) return false;
     if (!['receita', 'especial', 'exame', 'atestado', 'livre', 'encaminhamento'].includes(doc.tipo)) return false;
     const { estilo, blocos } = getPerfilEfetivo(locId);
@@ -14572,6 +14592,7 @@ window._pinmedBoot = function boot() {
     const ehSemusaPv = ehInstPv && localEhSemusaObj(locPv);
     const ehPitraPv = ehInstPv && localEhPitraObj(locPv);
     const ehEsusPv = ehInstPv && localEhEsusObj(locPv);
+    const ehAfPv = ehInstPv && localEhAltaFlorestaObj(locPv);
     const estiloExib = (ehInstPv && !estado.temProprio && estiloAtual === 'padrao') ? 'nativo' : (estiloAtual === 'nativo' && !ehInstPv ? 'padrao' : estiloAtual);
 
     const cSim = {
@@ -14589,21 +14610,25 @@ window._pinmedBoot = function boot() {
     const docSim = docExemploCfg(_pvTipoCfg);
     if (estiloExib === 'nativo' && ehInstPv) {
       if (ehEsusPv && (_pvTipoCfg === 'receita' || _pvTipoCfg === 'especial')) {
-        docSim.layoutEsus = true; docSim.layoutPoc = false; docSim.layoutSemusa = false; docSim.layoutPitra = false;
+        docSim.layoutEsus = true; docSim.layoutPoc = false; docSim.layoutSemusa = false; docSim.layoutPitra = false; docSim.layoutAltaFloresta = false;
       } else if (ehPitraPv && (_pvTipoCfg === 'receita' || _pvTipoCfg === 'especial' || _pvTipoCfg === 'exame')) {
-        docSim.layoutPitra = true; docSim.layoutPoc = false; docSim.layoutSemusa = false; docSim.layoutEsus = false;
+        docSim.layoutPitra = true; docSim.layoutPoc = false; docSim.layoutSemusa = false; docSim.layoutEsus = false; docSim.layoutAltaFloresta = false;
+      } else if (ehAfPv && (_pvTipoCfg === 'receita' || _pvTipoCfg === 'especial' || _pvTipoCfg === 'exame' || _pvTipoCfg === 'atestado')) {
+        docSim.layoutAltaFloresta = true; docSim.layoutPoc = false; docSim.layoutSemusa = false; docSim.layoutPitra = false; docSim.layoutEsus = false;
       } else if (ehSemusaPv && (_pvTipoCfg === 'receita' || _pvTipoCfg === 'especial')) {
-        docSim.layoutSemusa = true; docSim.layoutPoc = false; docSim.layoutPitra = false; docSim.layoutEsus = false; docSim.usarCabOriginal = true;
-      } else if (!ehSemusaPv && !ehPitraPv && !ehEsusPv && (_pvTipoCfg === 'receita' || _pvTipoCfg === 'especial' || _pvTipoCfg === 'exame')) {
-        docSim.layoutPoc = true; docSim.layoutSemusa = false; docSim.layoutPitra = false; docSim.layoutEsus = false; docSim.usarCabOriginal = true;
+        docSim.layoutSemusa = true; docSim.layoutPoc = false; docSim.layoutPitra = false; docSim.layoutEsus = false; docSim.layoutAltaFloresta = false; docSim.usarCabOriginal = true;
+      } else if (!ehSemusaPv && !ehPitraPv && !ehEsusPv && !ehAfPv && (_pvTipoCfg === 'receita' || _pvTipoCfg === 'especial' || _pvTipoCfg === 'exame')) {
+        docSim.layoutPoc = true; docSim.layoutSemusa = false; docSim.layoutPitra = false; docSim.layoutEsus = false; docSim.layoutAltaFloresta = false; docSim.usarCabOriginal = true;
       }
     }
     const pvHtml = (estiloExib === 'nativo' && docSim.layoutEsus && typeof window._buildEsusReceituarioHTML === 'function')
       ? window._buildEsusReceituarioHTML(docSim, cSim, false, 1)
       : (estiloExib === 'nativo' && docSim.layoutPitra && typeof window._buildPitraReceituarioHTML === 'function')
         ? (docSim.tipo === 'exame' ? window._buildPitraExamesHTML(docSim, cSim, false) : window._buildPitraReceituarioHTML(docSim, cSim, false, 0))
-        : (estiloExib === 'nativo' && (docSim.layoutPoc || docSim.layoutSemusa))
-          ? _folhaBaseMod(docSim, cSim)
+        : (estiloExib === 'nativo' && docSim.layoutAltaFloresta && typeof window._buildAfDocHTML === 'function')
+          ? window._buildAfDocHTML(docSim, cSim, false, 0)
+          : (estiloExib === 'nativo' && (docSim.layoutPoc || docSim.layoutSemusa))
+            ? _folhaBaseMod(docSim, cSim)
       : (estiloExib === 'padrao' || estiloExib === 'nativo') && ordemPadraoBlocos(blocos)
         ? _folhaBaseMod(docSim, cSim)
         : renderizarFolhaModular(docSim, cSim, false, 0, { estilo: estiloExib === 'nativo' ? 'padrao' : estiloExib, blocos });
@@ -14637,7 +14662,7 @@ window._pinmedBoot = function boot() {
                 const natBloq = stItem.id === 'nativo' && !ehInstPv;
                 const ativo = estiloExib === stItem.id;
                 const subTxt = natBloq
-                  ? 'Disponível em locais com modelo oficial (POC / SEMUSA / Pitra / Ji-Paraná)'
+                  ? 'Disponível em locais com modelo oficial (POC / SEMUSA / Pitra / Ji-Paraná / Alta Floresta)'
                   : stItem.desc;
                 return `<button type="button" class="mcfg-card${ativo ? ' on' : ''}" data-mcfg-st="${stItem.id}"${natBloq ? ' disabled style="opacity:.52;cursor:not-allowed"' : ''}>
                   <b><span>${esc(stItem.nome)}</span>${ativo ? ic('check') : ''}</b>
@@ -15493,6 +15518,7 @@ window._pinmedBoot = function boot() {
     if (p.prescritor && typeof p.prescritor === 'object') db.prescritor = { ...db.prescritor, ...p.prescritor };
     if (p.prefs && typeof p.prefs === 'object') db.prefs = { ...db.prefs, ...p.prefs };
     try { if (typeof window.sincronizarLocalPitra === 'function') window.sincronizarLocalPitra(); } catch (_) {}
+    try { if (typeof window.sincronizarLocalAltaFloresta === 'function') window.sincronizarLocalAltaFloresta(); } catch (_) {}
     try { if (typeof renderLocalSel === 'function') renderLocalSel(); } catch (_) {}
     try { if (typeof renderSide === 'function') renderSide(); } catch (_) {}
     try { if (typeof window.renderDoc === 'function') window.renderDoc(); } catch (_) {}
@@ -16294,6 +16320,464 @@ window._pinmedBoot = function boot() {
     document.getElementById('btn-local')?.setAttribute('aria-expanded', 'false');
     if (typeof abrirLocais === 'function') abrirLocais();
   });
+})();
+</script>
+<style>
+  /* ================= ALTA FLORESTA D'OESTE — HMVVF (Exclusivo Dr. Lucas Pinccitare) ================= */
+  .af-page, .af-half {
+    background: #fff !important; color: #111 !important;
+    font-family: Arial, Helvetica, sans-serif;
+    display: flex; flex-direction: column; box-sizing: border-box;
+    -webkit-print-color-adjust: exact; print-color-adjust: exact; overflow: hidden;
+  }
+  .af-page { width: 100%; min-height: 297mm; padding: 11mm 14mm 10mm; font-size: 9.8pt; }
+  .af-half { width: 50%; flex: none; height: 100%; min-width: 0; padding: 6.5mm 7.5mm 5.5mm; font-size: 7.5pt; }
+  .af-rx-hdr {
+    display: flex; align-items: center; justify-content: space-between; gap: 3mm;
+    padding-bottom: 2.2mm; border-bottom: 1.4pt solid #111;
+  }
+  .af-rx-hdr img.af-brasao { height: 15mm; width: auto; object-fit: contain; }
+  .af-half .af-rx-hdr img.af-brasao { height: 11mm; }
+  .af-rx-hdr img.af-sus { height: 9.5mm; width: auto; object-fit: contain; }
+  .af-half .af-rx-hdr img.af-sus { height: 7mm; }
+  .af-rx-hdr-txt { text-align: center; flex: 1; font-size: 8.6pt; font-weight: 700; line-height: 1.28; color: #111; }
+  .af-half .af-rx-hdr-txt { font-size: 6.4pt; line-height: 1.22; }
+  .af-rx-title { text-align: center; font-size: 12pt; font-weight: 700; letter-spacing: 0.04em; margin: 5mm 0 4.5mm; }
+  .af-half .af-rx-title { font-size: 9.5pt; margin: 3mm 0 2.5mm; }
+  .af-pac-ln { display: flex; align-items: baseline; gap: 2mm; font-size: 10pt; margin-bottom: 4mm; }
+  .af-half .af-pac-ln { font-size: 7.8pt; margin-bottom: 2.5mm; }
+  .af-pac-ln b { font-weight: 700; }
+  .af-pac-ln .af-line { flex: 1; border-bottom: 0.8pt solid #111; min-height: 4.5mm; padding: 0 1.5mm; font-weight: 700; }
+  .af-half .af-pac-ln .af-line { min-height: 3.4mm; }
+  .af-rx-body { flex: 1; padding: 1.5mm 1mm; font-family: var(--font); font-size: 10.2pt; }
+  .af-half .af-rx-body { font-size: 7.8pt; }
+  .af-rx-dt-row { display: flex; justify-content: flex-end; align-items: baseline; gap: 2mm; margin: 3mm 0 2.5mm; font-size: 9.6pt; }
+  .af-half .af-rx-dt-row { font-size: 7.4pt; margin: 2mm 0 1.5mm; }
+  .af-rx-dt-val { border-bottom: 0.7pt solid #111; min-width: 28mm; text-align: center; padding: 0 2mm; font-weight: 600; }
+  .af-rx-foot { border-top: 1.4pt solid #111; padding-top: 2mm; text-align: center; font-size: 9.4pt; }
+  .af-half .af-rx-foot { font-size: 7.2pt; padding-top: 1.4mm; }
+  .af-rx-foot b { display: block; font-size: 8.8pt; margin-bottom: 0.6mm; }
+  .af-half .af-rx-foot b { font-size: 6.8pt; }
+
+  /* Controle Especial */
+  .af-ce-frame { border: 1.2pt solid #111; border-radius: 3mm; padding: 3mm 3.8mm; display: flex; flex-direction: column; flex: 1; }
+  .af-half .af-ce-frame { padding: 2mm 2.5mm; border-radius: 2mm; }
+  .af-ce-hdr { display: flex; align-items: center; gap: 3mm; margin-bottom: 1.5mm; }
+  .af-ce-hdr img { height: 14mm; width: auto; object-fit: contain; }
+  .af-half .af-ce-hdr img { height: 9.5mm; }
+  .af-ce-hdr-txt { flex: 1; text-align: center; line-height: 1.25; }
+  .af-ce-hdr-txt .t1 { font-size: 11.2pt; font-weight: 700; }
+  .af-ce-hdr-txt .t2 { font-size: 9.5pt; }
+  .af-ce-hdr-txt .t3 { font-size: 11.5pt; font-weight: 800; font-style: italic; margin-top: 1mm; }
+  .af-half .af-ce-hdr-txt .t1 { font-size: 8pt; }
+  .af-half .af-ce-hdr-txt .t2 { font-size: 6.8pt; }
+  .af-half .af-ce-hdr-txt .t3 { font-size: 8.2pt; margin-top: 0.4mm; }
+  .af-ce-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 3mm; margin-bottom: 2.5mm; }
+  .af-ce-emit { border: 0.9pt solid #111; border-radius: 1.5mm; width: 56%; overflow: hidden; font-size: 8pt; }
+  .af-half .af-ce-emit { width: 62%; font-size: 6pt; }
+  .af-ce-bar { background: #333; color: #fff; font-weight: 700; font-size: 8.2pt; padding: 0.9mm 2mm; text-align: center; letter-spacing: 0.02em; }
+  .af-half .af-ce-bar { font-size: 6pt; padding: 0.6mm 1.4mm; }
+  .af-ce-emit-b { padding: 1.4mm 2mm; display: flex; flex-direction: column; gap: 1.2mm; }
+  .af-half .af-ce-emit-b { padding: 0.9mm 1.4mm; gap: 0.7mm; }
+  .af-ce-ln { display: flex; align-items: baseline; gap: 1.2mm; }
+  .af-ce-ln span.u { flex: 1; border-bottom: 0.6pt solid #111; min-height: 3.3mm; padding: 0 1mm; font-weight: 600; }
+  .af-half .af-ce-ln span.u { min-height: 2.4mm; }
+  .af-ce-vias { text-align: right; font-size: 8pt; line-height: 1.45; padding-top: 2mm; }
+  .af-half .af-ce-vias { font-size: 6pt; padding-top: 1mm; }
+  .af-ce-vias .on { font-weight: 800; text-decoration: underline; }
+  .af-ce-boxes { display: grid; grid-template-columns: 1fr 1fr; gap: 2mm; margin-top: auto; padding-top: 2mm; }
+  .af-ce-box { border: 0.9pt solid #111; border-radius: 1.5mm; overflow: hidden; display: flex; flex-direction: column; font-size: 7.4pt; }
+  .af-half .af-ce-box { font-size: 5.5pt; }
+  .af-ce-box-b { padding: 1.4mm 2mm; display: flex; flex-direction: column; gap: 1.1mm; flex: 1; }
+  .af-half .af-ce-box-b { padding: 0.8mm 1.2mm; gap: 0.6mm; }
+  .af-ce-forn-f { margin-top: auto; display: flex; align-items: flex-end; justify-content: space-between; gap: 2mm; padding-top: 9mm; }
+  .af-half .af-ce-forn-f { padding-top: 5mm; }
+  .af-ce-forn-f > div { border-top: 0.6pt solid #111; text-align: center; padding-top: 0.5mm; font-size: 6.4pt; }
+  .af-half .af-ce-forn-f > div { font-size: 4.8pt; }
+
+  /* Solicitação de Exames */
+  .af-ex-top { text-align: center; margin-bottom: 3mm; }
+  .af-ex-top img { height: 19mm; width: auto; object-fit: contain; display: block; margin: 0 auto 1.2mm; }
+  .af-half .af-ex-top img { height: 12mm; margin-bottom: 0.8mm; }
+  .af-ex-top .h1 { font-size: 10pt; font-weight: 700; }
+  .af-ex-top .h2 { font-size: 9pt; }
+  .af-half .af-ex-top .h1 { font-size: 7.4pt; }
+  .af-half .af-ex-top .h2 { font-size: 6.6pt; }
+  .af-ex-tt { text-align: center; font-size: 11.5pt; font-weight: 700; margin: 3mm 0; letter-spacing: 0.04em; }
+  .af-half .af-ex-tt { font-size: 8.8pt; margin: 1.8mm 0; }
+  .af-ex-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.3mm 3mm; margin: 2.5mm 0; }
+  .af-half .af-ex-grid { grid-template-columns: repeat(2, 1fr); gap: 0.8mm 2mm; margin: 1.5mm 0; }
+  .af-ex-ck { display: flex; align-items: baseline; gap: 1.2mm; font-size: 8.1pt; line-height: 1.25; }
+  .af-half .af-ex-ck { font-size: 6.1pt; line-height: 1.18; }
+  .af-ex-ck .b { font-family: monospace; font-weight: 700; white-space: nowrap; }
+  .af-ex-ck.on { font-weight: 700; }
+  .af-ex-extras { margin-top: 2.5mm; font-size: 8.6pt; }
+  .af-half .af-ex-extras { margin-top: 1.5mm; font-size: 6.5pt; }
+  .af-ex-ext-ln { border-bottom: 0.55pt solid #777; min-height: 4.4mm; padding: 0.4mm 1mm; }
+  .af-half .af-ex-ext-ln { min-height: 3.1mm; }
+  .af-ex-sign { margin-top: auto; padding-top: 3mm; display: flex; flex-direction: column; align-items: center; }
+  .af-ex-sign-dt { align-self: flex-end; font-size: 9.2pt; margin-bottom: 4mm; }
+  .af-half .af-ex-sign-dt { font-size: 6.8pt; margin-bottom: 2.2mm; }
+  .af-ex-sign-med { border-top: 0.7pt solid #111; min-width: 62mm; text-align: center; padding-top: 1mm; font-size: 9pt; }
+  .af-half .af-ex-sign-med { min-width: 42mm; font-size: 6.8pt; }
+  .af-ex-sign-med b { display: block; font-size: 8.5pt; }
+  .af-half .af-ex-sign-med b { font-size: 6.4pt; }
+
+  /* Atestado Médico */
+  .af-at-hdr { display: flex; align-items: center; gap: 4mm; margin-bottom: 6mm; }
+  .af-at-hdr img { height: 17mm; width: auto; object-fit: contain; }
+  .af-at-hdr-txt { flex: 1; text-align: center; font-size: 10.5pt; font-weight: 700; line-height: 1.35; }
+  .af-at-tt { text-align: center; font-size: 13pt; font-weight: 700; text-decoration: underline; margin: 4mm 0 10mm; }
+  .af-at-txt { font-size: 11pt; line-height: 2; text-align: justify; margin-bottom: 12mm; }
+  .af-at-row2 { display: flex; justify-content: space-between; gap: 12mm; margin: 8mm 0 10mm; }
+  .af-at-row2 > div { flex: 1; text-align: center; }
+  .af-at-row2 .ln { border-bottom: 0.8pt solid #111; min-height: 5.5mm; font-weight: 600; margin-bottom: 1mm; }
+  .af-at-med { width: 58%; margin: 4mm auto 10mm; text-align: center; }
+  .af-at-med .ln { border-bottom: 0.8pt solid #111; min-height: 5.5mm; font-weight: 700; margin-bottom: 1mm; }
+  .af-at-legal { border: 0.9pt solid #111; padding: 3mm 4mm; font-size: 9.8pt; line-height: 1.45; margin-bottom: 6mm; }
+  .af-at-obs { font-size: 9.8pt; }
+</style>
+<script>
+/* ================= ALTA FLORESTA D'OESTE — HMVVF (Exclusivo Dr. Lucas Pinccitare) ================= */
+(function () {
+  const AF_ID = 'loc-alta-floresta-hmvvf';
+  const AF_LOC = {
+    id: AF_ID,
+    nome: 'Hospital Municipal Vanessa e Vânia Fuzari',
+    subtitulo: 'Prefeitura Municipal de Alta Floresta D\'Oeste · Secretaria Municipal de Saúde',
+    cidade: 'Alta Floresta D\'Oeste',
+    rodape: 'PREFEITURA MUNICIPAL DE ALTA FLORESTA D\'OESTE · SECRETARIA MUNICIPAL DE SAÚDE · HOSPITAL MUNICIPAL VANESSA E VÂNIA FUZARI',
+    logo: '',
+    modoCab: 'timbrado',
+    exclusivoLucas: true
+  };
+
+  const AF_BRASAO_SRC = 'data:image/webp;base64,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';
+
+  // 15 exames originais do impresso + 27 exames adicionais solicitados
+  const EX_AF_LISTA = [
+    'HEMOGRAMA COMPLETO',
+    'PLAQUETAS',
+    'COLESTEROL TOTAL',
+    'TRIGLICERÍDEOS',
+    'HDL / VLDL / LDL',
+    'TAP / INR',
+    'TSH / T4 LIVRE',
+    'PROLACTINA',
+    'HbA1c',
+    'GLICEMIA DE JEJUM',
+    'NS1 (DENGUE)',
+    'UREIA',
+    'CREATININA',
+    'PSA',
+    'SANGUE OCULTO NAS FEZES',
+    'TGO (AST)',
+    'TGP (ALT)',
+    'BILIRRUBINAS T/F',
+    'GAMA-GT',
+    'FOSFATASE ALCALINA',
+    'AMILASE',
+    'LIPASE',
+    'ÁCIDO ÚRICO',
+    'SÓDIO (Na+)',
+    'POTÁSSIO (K+)',
+    'CÁLCIO',
+    'MAGNÉSIO',
+    'TTPA',
+    'PCR',
+    'VHS',
+    'FERRITINA',
+    'VITAMINA B12',
+    '25-OH VITAMINA D',
+    'EAS (URINA TIPO I)',
+    'UROCULTURA',
+    'EPF (FEZES)',
+    'BETA-HCG',
+    'TROPONINA',
+    'CK-MB',
+    'D-DÍMERO',
+    'VDRL / HIV / HEP. B e C',
+    'RAIO-X DE TÓRAX',
+    'ELETROCARDIOGRAMA (ECG)'
+  ];
+
+  const ehLocalAfObj = l => !!l && (l.id === AF_ID || /alta\s*floresta|vanessa\s*e\s*v[aâ]nia/i.test((l.nome || '') + ' ' + (l.subtitulo || '')));
+  const localEhAf = () => ehLocalAfObj(localAtivo());
+
+  function sincronizarLocalAltaFloresta() {
+    if (!db || !Array.isArray(db.locais)) return;
+    const ehLucas = typeof usuarioEhLucasPinccitare === 'function' && usuarioEhLucasPinccitare();
+    const idx = db.locais.findIndex(l => l.id === AF_ID);
+    if (ehLucas && idx < 0) {
+      db.locais.push({ ...AF_LOC });
+      if (typeof save === 'function') save(false);
+    } else if (!ehLucas && idx >= 0) {
+      if (db.localAtivoId === AF_ID) db.localAtivoId = db.locais.find(l => l.id !== AF_ID)?.id || '';
+    }
+    if (typeof renderLocalSel === 'function') renderLocalSel();
+  }
+
+  function buildAfReceituarioSimplesHTML(doc, c, isHalf, via) {
+    const pac = c.pac.nome || '';
+    const pNome = limpoP(c.presc.nome), pCrm = limpoP(c.presc.crm);
+    const medLine = [pNome, pCrm].filter(Boolean).join(' · ');
+    const susLogo = window.PINMED_LOGOS?.sus || '';
+    const wrapCls = isHalf ? 'half af-half fit-host' : 'af-page fit-host';
+    return `<div class="${wrapCls}">
+      <div class="af-rx-hdr">
+        <img class="af-brasao" src="${AF_BRASAO_SRC}" alt="Brasão de Alta Floresta D'Oeste">
+        <div class="af-rx-hdr-txt">
+          PREFEITURA MUNICIPAL DE ALTA FLORESTA D'OESTE<br>
+          SECRETARIA MUNICIPAL DE SAÚDE<br>
+          HOSPITAL MUNICIPAL VANESSA E VÂNIA FUZARI
+        </div>
+        ${susLogo ? `<img class="af-sus" src="${susLogo}" alt="SUS">` : '<span style="font-weight:900;font-size:11pt">SUS</span>'}
+      </div>
+      <div class="af-rx-title">RECEITUÁRIO${isHalf && doc.duasVias && via ? ` <span style="font-size:7pt;font-weight:600">(${via === 1 ? '1ª via' : '2ª via'})</span>` : ''}</div>
+      <div class="af-pac-ln"><b>NOME:</b><span class="af-line">${esc(pac)}</span></div>
+      <div class="af-rx-body fit-box">${corpoRx(doc)}</div>
+      <div class="af-rx-dt-row"><b>DATA:</b><span class="af-rx-dt-val">${esc(c.data || '____/____/____')}</span></div>
+      <div class="af-rx-foot">
+        ${medLine ? `<b>${esc(medLine)}</b>` : ''}
+        <span>ASSINATURA MÉDICO</span>
+      </div>
+    </div>`;
+  }
+
+  function buildAfControleEspecialHTML(doc, c, isHalf, via) {
+    const pac = c.pac.nome || '';
+    const P = c.presc, L = c.local;
+    const pNome = limpoP(P.nome), pCrm = limpoP(P.crm);
+    const crmMatch = String(pCrm || '').match(/([A-Z]{2})?\s*[-/]?\s*(\d[\d.\s]*)/i);
+    const crmUfMatch = String(pCrm || '').match(/\b(AC|AL|AP|AM|BA|CE|DF|ES|GO|MA|MT|MS|MG|PA|PB|PR|PE|PI|RJ|RN|RS|RO|RR|SC|SP|SE|TO)\b/i);
+    const crmNum = crmMatch ? crmMatch[2].trim() : pCrm.replace(/^CRM\s*/i, '').trim();
+    const crmUf = crmUfMatch ? crmUfMatch[1].toUpperCase() : 'RO';
+    const endEmit = P.endereco || 'Hospital Municipal Vanessa e Vânia Fuzari';
+    const cidEmit = c.cidade || P.cidade || L.cidade || 'Alta Floresta D\'Oeste';
+    const telEmit = P.telefone || '';
+    const wrapCls = isHalf ? 'half af-half fit-host' : 'af-page fit-host';
+
+    return `<div class="${wrapCls}">
+      <div class="af-ce-frame">
+        <div class="af-ce-hdr">
+          <img src="${AF_BRASAO_SRC}" alt="Brasão de Alta Floresta D'Oeste">
+          <div class="af-ce-hdr-txt">
+            <div class="t1">Prefeitura Municipal de Alta Floresta D'Oeste</div>
+            <div class="t2">SECRETARIA MUNICIPAL DE SAÚDE</div>
+            <div class="t3">RECEITUÁRIO CONTROLE ESPECIAL</div>
+          </div>
+        </div>
+
+        <div class="af-ce-top">
+          <div class="af-ce-emit">
+            <div class="af-ce-bar">IDENTIFICAÇÃO DO EMITENTE</div>
+            <div class="af-ce-emit-b">
+              <div class="af-ce-ln"><span>Nome Completo:</span><span class="u">${esc(pNome)}</span></div>
+              <div class="af-ce-ln"><span>CRM</span><span class="u">${esc(crmNum)}</span><span>UF</span><span class="u" style="flex:0 0 8mm;text-align:center">${esc(pCrm ? crmUf : '')}</span><span>Nº</span><span class="u" style="flex:0.6"></span></div>
+              <div class="af-ce-ln"><span>Endereço completo:</span><span class="u">${esc(endEmit)}</span></div>
+              <div class="af-ce-ln"><span>Telefone:</span><span class="u">${esc(telEmit)}</span></div>
+              <div class="af-ce-ln"><span>Cidade:</span><span class="u">${esc(cidEmit)}</span><span>UF</span><span class="u" style="flex:0 0 8mm;text-align:center">RO</span></div>
+            </div>
+          </div>
+          <div class="af-ce-vias">
+            <div class="${via === 1 ? 'on' : ''}">1ª Via Farmácia</div>
+            <div class="${via === 2 ? 'on' : ''}">2ª Via Paciente</div>
+            <div style="margin-top:3mm;font-weight:700">Data: ${esc(c.data || '____/____/____')}</div>
+          </div>
+        </div>
+
+        <div class="af-pac-ln" style="margin-bottom:2mm"><span>Paciente:</span><span class="af-line">${esc(pac)}</span></div>
+        <div class="af-pac-ln" style="margin-bottom:2mm"><span>Endereço:</span><span class="af-line">${esc(doc.endPac || '')}</span></div>
+        <div style="font-size:${isHalf ? '7.4pt' : '9.6pt'};margin-bottom:1mm">Prescrição:</div>
+        <div class="af-rx-body fit-box" style="border-top:0.5pt solid #ccc;padding-top:1.5mm">${corpoRx(doc)}</div>
+
+        <div class="af-ce-boxes">
+          <div class="af-ce-box">
+            <div class="af-ce-bar">IDENTIFICAÇÃO DO COMPRADOR</div>
+            <div class="af-ce-box-b">
+              <div class="af-ce-ln"><span>Nome:</span><span class="u"></span></div>
+              <div class="af-ce-ln"><span>Ident.:</span><span class="u"></span><span>Órgão Emissor:</span><span class="u" style="flex:0.55"></span></div>
+              <div class="af-ce-ln"><span>End.:</span><span class="u"></span></div>
+              <div class="af-ce-ln"><span>Cidade:</span><span class="u"></span><span>UF</span><span class="u" style="flex:0.25"></span></div>
+              <div class="af-ce-ln"><span>Telefone:</span><span class="u"></span></div>
+            </div>
+          </div>
+          <div class="af-ce-box">
+            <div class="af-ce-bar">IDENTIFICAÇÃO DO FORNECEDOR</div>
+            <div class="af-ce-box-b">
+              <div class="af-ce-forn-f">
+                <div style="flex:1.5">ASSINATURA DO FARMACÊUTICO</div>
+                <div style="flex:1">${esc(c.data || '____/____/____')}<br>DATA</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>`;
+  }
+
+  function buildAfExamesHTML(doc, c, isHalf) {
+    const pac = c.pac.nome || '';
+    const pNome = limpoP(c.presc.nome), pCrm = limpoP(c.presc.crm);
+    const medLine = [pNome, pCrm].filter(Boolean).join(' · ');
+    const examesDoc = Array.isArray(doc.exames) ? doc.exames.filter(x => (x || '').trim()) : [];
+    const normEx = s => norm(s).replace(/[^a-z0-9]+/g, ' ').trim();
+    const docNormSet = examesDoc.map(x => ({ raw: x, n: normEx(x) }));
+    const casados = new Set();
+
+    const estaMarcado = label => {
+      const nl = normEx(label);
+      const hit = docNormSet.findIndex((x, i) => !casados.has(i) && (
+        x.n === nl || x.n.includes(nl) || nl.includes(x.n) ||
+        (nl.includes('hdl') && /lipidic|colesterol.*hdl|ldl|vldl/.test(x.n)) ||
+        (nl.includes('tap') && /tap|inr|protromb/.test(x.n)) ||
+        (nl.includes('tsh') && /tsh|t4\s*livre/.test(x.n)) ||
+        (nl.includes('hba1c') && /hba1c|hemoglobina\s*glicada/.test(x.n)) ||
+        (nl.includes('ns1') && /ns1|dengue/.test(x.n)) ||
+        (nl.includes('tgo') && /tgo|ast/.test(x.n)) ||
+        (nl.includes('tgp') && /tgp|alt/.test(x.n)) ||
+        (nl.includes('eas') && /eas|urina/.test(x.n)) ||
+        (nl.includes('epf') && /epf|parasitol/.test(x.n)) ||
+        (nl.includes('vitamina d') && /vitamina\s*d/.test(x.n)) ||
+        (nl.includes('vdrl') && /vdrl|hiv|hepatit|sorolog/.test(x.n)) ||
+        (nl.includes('eletrocardiograma') && /ecg|eletro/.test(x.n)) ||
+        (nl.includes('raio x') && /raio|rx.*torax/.test(x.n))
+      ));
+      if (hit >= 0) { casados.add(hit); return true; }
+      return false;
+    };
+
+    const cksHTML = EX_AF_LISTA.map(lbl => {
+      const on = estaMarcado(lbl);
+      return `<div class="af-ex-ck${on ? ' on' : ''}"><span class="b">(${on ? '✓' : '&nbsp;'})</span><span>${esc(lbl)}</span></div>`;
+    }).join('');
+
+    const extras = docNormSet.filter((_, i) => !casados.has(i)).map(x => x.raw);
+    const numLinhas = isHalf ? 2 : 4;
+    const extraLinhas = [];
+    for (let i = 0; i < Math.max(numLinhas, extras.length); i++) {
+      extraLinhas.push(`<div class="af-ex-ext-ln">${extras[i] ? esc(extras[i]) : ''}</div>`);
+    }
+
+    const wrapCls = isHalf ? 'half af-half fit-host' : 'af-page fit-host';
+    return `<div class="${wrapCls}">
+      <div class="af-ex-top">
+        <img src="${AF_BRASAO_SRC}" alt="Brasão de Alta Floresta D'Oeste">
+        <div class="h1">PREFEITURA MUNICIPAL DE ALTA FLORESTA D'OESTE</div>
+        <div class="h2">SECRETARIA MUNICIPAL DE SAÚDE<br>HOSPITAL MUNICIPAL VANESSA E VÂNIA FUZARI</div>
+      </div>
+      <div class="af-ex-tt">SOLICITO</div>
+      <div class="af-pac-ln" style="margin-bottom:2mm"><b>PACIENTE:</b><span class="af-line">${esc(pac)}</span></div>
+      ${(doc.indicacao || doc.cid) ? `<div class="af-pac-ln" style="margin-bottom:2mm;font-size:${isHalf ? '6.6pt' : '8.5pt'}"><b>INDICAÇÃO / CID:</b><span class="af-line">${esc([doc.indicacao, doc.cid ? `CID ${doc.cid}` : ''].filter(Boolean).join(' · '))}</span></div>` : ''}
+      <div class="af-ex-grid">${cksHTML}</div>
+      <div class="af-ex-extras">
+        <div style="font-weight:700;margin-bottom:0.8mm">OUTROS EXAMES SOLICITADOS:</div>
+        ${extraLinhas.join('')}
+      </div>
+      <div class="af-ex-sign">
+        <div class="af-ex-sign-dt">Alta Floresta D'Oeste - RO, ${esc(c.data || '____/____/____')}</div>
+        <div class="af-ex-sign-med">${medLine ? `<b>${esc(medLine)}</b>` : ''}MÉDICO</div>
+      </div>
+    </div>`;
+  }
+
+  function buildAfAtestadoHTML(doc, c) {
+    const pNome = limpoP(c.presc.nome), pCrm = limpoP(c.presc.crm);
+    const medLine = [pNome, pCrm].filter(Boolean).join(' - ');
+    const dias = Math.max(0, parseInt(doc.dias, 10) || 0);
+    const pac = c.pac.nome ? `<b>${esc(c.pac.nome)}</b>` : '________________________________________';
+    const diasTxt = dias ? `<b>${String(dias).padStart(2, '0')}</b> (<b>${esc(extenso(dias))}</b>)` : '____ (____________________)';
+    const cidTxt = doc.cid ? `, CID-10: <b>${esc(doc.cid)}</b>` : '';
+    const unid = c.local?.nome || 'Hospital Municipal Vanessa e Vânia Fuzari';
+    const dataStr = c.data || '____/____/____';
+
+    return `<div class="af-page fit-host" style="padding:14mm 18mm 12mm">
+      <div class="af-at-hdr">
+        <img src="${AF_BRASAO_SRC}" alt="Brasão de Alta Floresta D'Oeste">
+        <div class="af-at-hdr-txt">Prefeitura do Município de Alta Floresta D'Oeste<br>Secretaria Municipal da Saúde</div>
+      </div>
+      <div class="af-at-tt">ATESTADO MÉDICO</div>
+      <div class="af-at-txt">
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Atesto que o(a) segurado(a) ${pac}, portador(a) da Carteira Profissional nº ______________________ Série ____________, necessita de ${diasTxt} dia(s) de afastamento do trabalho, a partir desta data, por motivo de doença${cidTxt}.
+        ${doc.obs ? `<div style="margin-top:3mm;line-height:1.5"><b>Obs.:</b> ${esc(doc.obs)}</div>` : ''}
+      </div>
+      <div class="af-at-row2">
+        <div><div class="ln">${esc(unid)}</div><div>Unidade de Saúde</div></div>
+        <div><div class="ln">Alta Floresta D'Oeste - RO, ${esc(dataStr)}</div><div>Localidade e Data</div></div>
+      </div>
+      <div class="af-at-med">
+        <div class="ln">${esc(medLine)}</div>
+        <div>Ass. do Médico - CRM</div>
+      </div>
+      <div class="af-at-legal">
+        * Este atestado é válido para as finalidades previstas no Art. 87 do RGPS, aprovado pelo Decreto nº 60.501, de 14/03/97 e será expedido para justificativa de 1 a 15 dias de afastamento do trabalho.
+      </div>
+      <div class="af-at-obs">Obs. Este atestado só terá validade se tiver carimbo da Unidade de Saúde</div>
+    </div>`;
+  }
+
+  function buildAfDocHTML(doc, c, isHalf, via) {
+    if (doc.tipo === 'especial') return buildAfControleEspecialHTML(doc, c, isHalf, via);
+    if (doc.tipo === 'exame') return buildAfExamesHTML(doc, c, isHalf);
+    if (doc.tipo === 'atestado') return buildAfAtestadoHTML(doc, c);
+    return buildAfReceituarioSimplesHTML(doc, c, isHalf, via);
+  }
+
+  window._buildAfDocHTML = buildAfDocHTML;
+  window.sincronizarLocalAltaFloresta = sincronizarLocalAltaFloresta;
+
+  const deveUsarAf = (doc, c) => {
+    if (!doc || !['receita', 'especial', 'exame', 'atestado'].includes(doc.tipo)) return false;
+    if (doc.layoutPoc || doc.layoutSemusa || doc.layoutPitra || doc.layoutEsus || doc.layoutPreOpLab) return false;
+    if (doc.layoutAltaFloresta === true) return true;
+    if (doc.layoutAltaFloresta === false) return false;
+    const l = (c && c.local) || localAtivo();
+    if (!ehLocalAfObj(l)) return false;
+    const pf = db?.prefs?.perfisPorLocal?.[l?.id];
+    if (pf && pf.estiloFolha && pf.estiloFolha !== 'nativo' && pf.estiloFolha !== 'padrao') return false;
+    return true;
+  };
+
+  const _folhaAf = folhaInteira;
+  folhaInteira = function (doc, c) {
+    if (deveUsarAf(doc, c)) return buildAfDocHTML(doc, c, false, 0);
+    return _folhaAf(doc, c);
+  };
+
+  const _meiaAf = meiaFolha;
+  meiaFolha = function (doc, c, via = 1) {
+    if (deveUsarAf(doc, c)) return buildAfDocHTML(doc, c, true, via);
+    return _meiaAf(doc, c, via);
+  };
+
+  const _resumoAf = resumo;
+  resumo = function (d) {
+    if (deveUsarAf(d, null)) {
+      return `Alta Floresta${isSplit(d) ? ' · 2 vias A4 deitado' : d.meiaFolha ? ' · Meia folha' : ' · A4'}`;
+    }
+    return _resumoAf(d);
+  };
+
+  const _corpoEditorAf = corpoEditor;
+  corpoEditor = function (doc) {
+    let box = '';
+    if (localEhAf() && ['receita', 'especial', 'exame', 'atestado'].includes(doc.tipo)) {
+      const ligado = deveUsarAf(doc, null);
+      box = `<div class="grp poc-toggles"><div class="grp-h">Formatação Alta Floresta D'Oeste</div><label class="switch"><input type="checkbox" data-b="layoutAltaFloresta"${ligado ? ' checked' : ''}><span><b>Usar papelaria Hospital Municipal Vanessa e Vânia Fuzari</b></span></label></div>`;
+    }
+    return _corpoEditorAf(doc) + box;
+  };
+
+  const _bootAf = window._pinmedBoot;
+  if (typeof _bootAf === 'function') {
+    window._pinmedBoot = function (...args) {
+      const r = _bootAf.apply(this, args);
+      setTimeout(sincronizarLocalAltaFloresta, 60);
+      return r;
+    };
+  }
+  setTimeout(sincronizarLocalAltaFloresta, 250);
+  setTimeout(sincronizarLocalAltaFloresta, 1200);
 })();
 </script>
 <script>
