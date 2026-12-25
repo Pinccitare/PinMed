@@ -2005,7 +2005,7 @@ aside.ed.ed-pulse{animation:pm-ed-pulse .9s ease-out}
         <circle cx="24" cy="20.2" r="5.6" fill="var(--surface)" stroke="url(#pm-pin-t)" stroke-width="2.2"/>
         <path d="M24 17.4v5.6M21.2 20.2h5.6" stroke="#0b6fc7" stroke-width="2.2" stroke-linecap="round"/>
       </svg>
-      <span class="brand-wrap"><span class="brand-name">Pin<b>Med</b></span><small class="brand-ver" id="brand-ver">v0.84 beta</small></span>
+      <span class="brand-wrap"><span class="brand-name">Pin<b>Med</b></span><small class="brand-ver" id="brand-ver">v0.85 beta</small></span>
     </div>
 
     <button type="button" class="mob-pac-toggle mob-only" id="btn-mob-pac-toggle" aria-expanded="false" title="Mostrar ou ocultar dados do paciente"><span id="mob-pac-toggle-lbl">Paciente ▾</span></button>
@@ -16444,9 +16444,12 @@ window._pinmedBoot = function boot() {
   const AF_LOC = {
     id: AF_ID,
     nome: 'Hospital Municipal Vanessa e Vânia Fuzari',
-    subtitulo: 'Prefeitura Municipal de Alta Floresta D\'Oeste · Secretaria Municipal de Saúde',
+    subtitulo: 'Prefeitura Municipal de Alta Floresta D\'Oeste · Secretaria Municipal de Saúde · CNES 2679477',
     cidade: 'Alta Floresta D\'Oeste',
-    rodape: 'PREFEITURA MUNICIPAL DE ALTA FLORESTA D\'OESTE · SECRETARIA MUNICIPAL DE SAÚDE · HOSPITAL MUNICIPAL VANESSA E VÂNIA FUZARI',
+    rodape: 'Av. Minas Gerais, 4850 · Cidade Alta · CEP 76954-000 · Alta Floresta D\'Oeste - RO · Tel. (69) 3641-3394 · CNES 2679477',
+    endereco: 'Av. Minas Gerais, 4850 - Cidade Alta, Alta Floresta D\'Oeste - RO, CEP 76954-000',
+    telefone: '(69) 3641-3394',
+    cnes: '2679477',
     logo: '',
     modoCab: 'timbrado',
     exclusivoLucas: true
@@ -16508,10 +16511,32 @@ window._pinmedBoot = function boot() {
     if (!db || !Array.isArray(db.locais)) return;
     const ehLucas = typeof usuarioEhLucasPinccitare === 'function' && usuarioEhLucasPinccitare();
     const idx = db.locais.findIndex(l => l.id === AF_ID);
-    if (ehLucas && idx < 0) {
-      db.locais.push({ ...AF_LOC });
-      if (typeof save === 'function') save(false);
-    } else if (!ehLucas && idx >= 0) {
+    let mudou = false;
+    if (ehLucas) {
+      if (idx < 0) {
+        db.locais.push({ ...AF_LOC });
+        mudou = true;
+      } else if (!db.locais[idx].cnes || !db.locais[idx].endereco) {
+        db.locais[idx] = { ...db.locais[idx], ...AF_LOC };
+        mudou = true;
+      }
+      if (!db.prefs) db.prefs = {};
+      if (!db.prefs.perfisPorLocal || typeof db.prefs.perfisPorLocal !== 'object') db.prefs.perfisPorLocal = {};
+      if (!db.prefs.perfisPorLocal[AF_ID]) {
+        db.prefs.perfisPorLocal[AF_ID] = { estiloFolha: 'nativo' };
+        mudou = true;
+      }
+      if (!db.prescritor) db.prescritor = {};
+      if (!limpoP(db.prescritor.nome)) {
+        db.prescritor.nome = 'Dr. Lucas Pinccitare';
+        mudou = true;
+      }
+      if (!limpoP(db.prescritor.crm) || /^crm[-/\s]*ro\s*0+$/i.test(String(db.prescritor.crm || '').trim())) {
+        db.prescritor.crm = 'CRM-RO 10637';
+        mudou = true;
+      }
+      if (mudou && typeof save === 'function') save(false);
+    } else if (idx >= 0) {
       if (db.localAtivoId === AF_ID) db.localAtivoId = db.locais.find(l => l.id !== AF_ID)?.id || '';
     }
     if (typeof renderLocalSel === 'function') renderLocalSel();
@@ -16552,9 +16577,9 @@ window._pinmedBoot = function boot() {
     const crmUfMatch = String(pCrm || '').match(/\b(AC|AL|AP|AM|BA|CE|DF|ES|GO|MA|MT|MS|MG|PA|PB|PR|PE|PI|RJ|RN|RS|RO|RR|SC|SP|SE|TO)\b/i);
     const crmNum = crmMatch ? crmMatch[2].trim() : pCrm.replace(/^CRM\s*/i, '').trim();
     const crmUf = crmUfMatch ? crmUfMatch[1].toUpperCase() : 'RO';
-    const endEmit = P.endereco || 'Hospital Municipal Vanessa e Vânia Fuzari';
+    const endEmit = P.endereco || L.endereco || 'Av. Minas Gerais, 4850 - Cidade Alta, Alta Floresta D\'Oeste - RO';
     const cidEmit = c.cidade || P.cidade || L.cidade || 'Alta Floresta D\'Oeste';
-    const telEmit = P.telefone || '';
+    const telEmit = P.telefone || L.telefone || '(69) 3641-3394';
     const wrapCls = isHalf ? 'half af-half fit-host' : 'af-page fit-host';
 
     return `<div class="${wrapCls}">
@@ -16630,17 +16655,17 @@ window._pinmedBoot = function boot() {
       const hit = docNormSet.findIndex((x, i) => !casados.has(i) && (
         x.n === nl || x.n.includes(nl) || nl.includes(x.n) ||
         (nl.includes('hdl') && /lipidic|colesterol.*hdl|ldl|vldl/.test(x.n)) ||
-        (nl.includes('tap') && /tap|inr|protromb/.test(x.n)) ||
-        (nl.includes('tsh') && /tsh|t4\s*livre/.test(x.n)) ||
+        (nl.includes('tap') && /\btap\b|\binr\b|protromb/.test(x.n)) ||
+        (nl.includes('tsh') && /\btsh\b|t4\s*livre/.test(x.n)) ||
         (nl.includes('hba1c') && /hba1c|hemoglobina\s*glicada/.test(x.n)) ||
-        (nl.includes('ns1') && /ns1|dengue/.test(x.n)) ||
-        (nl.includes('tgo') && /tgo|ast/.test(x.n)) ||
-        (nl.includes('tgp') && /tgp|alt/.test(x.n)) ||
-        (nl.includes('eas') && /eas|urina/.test(x.n)) ||
-        (nl.includes('epf') && /epf|parasitol/.test(x.n)) ||
+        (nl.includes('ns1') && /\bns1\b|dengue/.test(x.n)) ||
+        (nl.includes('tgo') && /\btgo\b|\bast\b/.test(x.n)) ||
+        (nl.includes('tgp') && /\btgp\b|\balt\b/.test(x.n)) ||
+        (nl.includes('eas') && /\beas\b|urina/.test(x.n)) ||
+        (nl.includes('epf') && /\bepf\b|parasitol/.test(x.n)) ||
         (nl.includes('vitamina d') && /vitamina\s*d/.test(x.n)) ||
         (nl.includes('vdrl') && /vdrl|hiv|hepatit|sorolog/.test(x.n)) ||
-        (nl.includes('eletrocardiograma') && /ecg|eletro/.test(x.n)) ||
+        (nl.includes('eletrocardiograma') && /\becg\b|eletro/.test(x.n)) ||
         (nl.includes('raio x') && /raio|rx.*torax/.test(x.n))
       ));
       if (hit >= 0) { casados.add(hit); return true; }
