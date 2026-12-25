@@ -1113,7 +1113,7 @@ dialog.dlg::backdrop{background:rgba(8,20,40,.45);backdrop-filter:blur(4px)}
 .loc-vis-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px;padding:8px 10px;border-radius:10px;background:var(--surface-2);border:1px solid var(--line)}
 .loc-vis-bar small{font-size:11.6px;color:var(--text-3)}
 .loc-vis-acts{display:flex;gap:6px;flex-wrap:wrap}
-.pf-data-btn{cursor:pointer;user-select:none;font-variant-numeric:tabular-nums;justify-content:space-between;gap:6px;font-weight:550;font-size:13.5px}
+.pf-data-btn{flex-direction:row;align-items:center;justify-content:space-between;gap:6px;white-space:nowrap;cursor:pointer;user-select:none;font-variant-numeric:tabular-nums;font-weight:550;font-size:13.5px}
 .pf-data-btn svg.i{width:14px;height:14px;opacity:.75;flex:none}
 .pf-data-btn.is-sem-data{opacity:.78;font-style:italic}
 .pm-cal-pop{position:fixed;z-index:320;width:284px;max-width:calc(100vw - 20px);background:var(--surface,#fff);color:var(--text,#0f1c2e);border:1px solid var(--line-strong,#cbd5e1);border-radius:14px;box-shadow:0 18px 46px rgba(8,20,38,.28);padding:12px;display:flex;flex-direction:column;gap:10px}
@@ -2005,7 +2005,7 @@ aside.ed.ed-pulse{animation:pm-ed-pulse .9s ease-out}
         <circle cx="24" cy="20.2" r="5.6" fill="var(--surface)" stroke="url(#pm-pin-t)" stroke-width="2.2"/>
         <path d="M24 17.4v5.6M21.2 20.2h5.6" stroke="#0b6fc7" stroke-width="2.2" stroke-linecap="round"/>
       </svg>
-      <span class="brand-wrap"><span class="brand-name">Pin<b>Med</b></span><small class="brand-ver" id="brand-ver">v0.86 beta</small></span>
+      <span class="brand-wrap"><span class="brand-name">Pin<b>Med</b></span><small class="brand-ver" id="brand-ver">v0.87 beta</small></span>
     </div>
 
     <button type="button" class="mob-pac-toggle mob-only" id="btn-mob-pac-toggle" aria-expanded="false" title="Mostrar ou ocultar dados do paciente"><span id="mob-pac-toggle-lbl">Paciente ▾</span></button>
