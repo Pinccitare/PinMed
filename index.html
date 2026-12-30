@@ -2005,7 +2005,7 @@ aside.ed.ed-pulse{animation:pm-ed-pulse .9s ease-out}
         <circle cx="24" cy="20.2" r="5.6" fill="var(--surface)" stroke="url(#pm-pin-t)" stroke-width="2.2"/>
         <path d="M24 17.4v5.6M21.2 20.2h5.6" stroke="#0b6fc7" stroke-width="2.2" stroke-linecap="round"/>
       </svg>
-      <span class="brand-wrap"><span class="brand-name">Pin<b>Med</b></span><small class="brand-ver" id="brand-ver">v0.90 beta</small></span>
+      <span class="brand-wrap"><span class="brand-name">Pin<b>Med</b></span><small class="brand-ver" id="brand-ver">v0.91 beta</small></span>
     </div>
 
     <button type="button" class="mob-pac-toggle mob-only" id="btn-mob-pac-toggle" aria-expanded="false" title="Mostrar ou ocultar dados do paciente"><span id="mob-pac-toggle-lbl">Paciente ▾</span></button>
@@ -5250,12 +5250,12 @@ const MODELOS_PADRAO = [
     { nome: 'Ringer Lactato', dose: 'Solução injetável 500 mL', via: 'endovenoso', qtd: '4 frascos', posologia: 'Infundir 30 mL/kg EV nas primeiras 3 horas.' },
     { nome: 'Ceftriaxona sódica', dose: '1 g pó para solução injetável', via: 'endovenoso', qtd: '2 frascos', posologia: 'Administrar 2 g EV na 1ª hora após hemoculturas.' },
     { nome: 'Bitartarato de norepinefrina', dose: '2 mg/mL solução injetável (4 mL)', via: 'endovenoso', qtd: '4 ampolas', posologia: 'Diluir 4 ampolas (16 mg) em 234 mL de SG 5% e titular em BIC para manter PAM >= 65 mmHg.' }
-  ], 'Coletar lactato arterial e 2 pares de hemoculturas antes do ATB sem atrasar a 1ª dose além de 1 hora.', { duasVias: true }),
+  ], 'Coletar lactato arterial e 2 pares de hemoculturas antes do ATB sem atrasar a 1ª dose além de 1 hora.', { duasVias: false }),
   RX('mod-gp-hda-varicosa', 'Gastrointestinal', '[Urgência / PS] Hemorragia digestiva alta (Varicosa / Cirrose) (CID I85.0)', [
     { nome: 'Acetato de terlipressina', dose: '1 mg pó para solução injetável', via: 'endovenoso', qtd: '6 frascos', posologia: 'Administrar 2 mg EV em bolus de 4/4 horas nas primeiras 48 horas.' },
     { nome: 'Ceftriaxona sódica', dose: '1 g pó para solução injetável', via: 'endovenoso', qtd: '7 frascos', posologia: 'Administrar 1 g EV 1 vez ao dia, por 7 dias.' },
     { nome: 'Omeprazol sódico', dose: '40 mg pó para solução injetável', via: 'endovenoso', qtd: '2 frascos', posologia: 'Administrar 40 mg EV de 12/12 horas.' }
-  ], 'Reduzir terlipressina para 1 mg 4/4 h após controle do sangramento. Solicitar EDA em <= 12 h.', { duasVias: true }),
+  ], 'Reduzir terlipressina para 1 mg 4/4 h após controle do sangramento. Solicitar EDA em <= 12 h.', { duasVias: false }),
   RX('mod-gp-pancreatite', 'Gastrointestinal', '[Urgência / PS] Pancreatite aguda — Ringer + Dipirona + Morfina (CID K85)', [
     { nome: 'Ringer Lactato', dose: 'Solução injetável 500 mL', via: 'endovenoso', qtd: '4 frascos', posologia: 'Infundir 1,5 mL/kg/h EV em bomba de infusão (bolus de 10 mL/kg se hipovolêmico).' },
     { nome: 'Dipirona monoidratada', dose: '500 mg/mL solução injetável (2 mL)', via: 'endovenoso', qtd: '4 ampolas', posologia: 'Administrar 1 g EV de 6/6 horas.' },
@@ -5264,7 +5264,7 @@ const MODELOS_PADRAO = [
   RX('mod-gp-meningite-bact', 'Infecções', '[Urgência / PS] Meningite bacteriana aguda — Ceftriaxona + Dexametasona (CID G00)', [
     { nome: 'Ceftriaxona sódica', dose: '1 g pó para solução injetável', via: 'endovenoso', qtd: '4 frascos', posologia: 'Administrar 2 g EV de 12/12 horas.' },
     { nome: 'Dexametasona (fosfato dissódico)', dose: '4 mg/mL solução injetável (2,5 mL)', via: 'endovenoso', qtd: '4 ampolas', posologia: 'Administrar 10 mg EV de 6/6 horas, por 4 dias.' }
-  ], 'Associar ampicilina 2 g EV 4/4 h se >= 50 anos ou imunossuprimido. Aplicar 1ª dose de dexametasona antes ou junto ao ATB.', { duasVias: true }),
+  ], 'Associar ampicilina 2 g EV 4/4 h se >= 50 anos ou imunossuprimido. Aplicar 1ª dose de dexametasona antes ou junto ao ATB.', { duasVias: false }),
   RX('mod-gp-pericardite', 'Doenças crônicas', '[Urgência / PS] Pericardite aguda — Ibuprofeno + Colchicina + Omeprazol (CID I30)', [
     { nome: 'Ibuprofeno', dose: '600 mg comprimido', via: 'oral', qtd: '42 comprimidos', posologia: 'Tomar 1 comprimido via oral de 8/8 horas após refeição, por 14 dias.' },
     { nome: 'Colchicina', dose: '0,5 mg comprimido', via: 'oral', qtd: '60 comprimidos', posologia: 'Tomar 1 comprimido via oral de 12/12 horas, por 90 dias.' },
@@ -5524,7 +5524,7 @@ const LOCAIS_PADRAO = [
 
 /* ---------- Armazenamento ---------- */
 // cada conta tem os próprios dados neste aparelho; 'pinmed_v15' (antes das contas) vai para a primeira conta que entrar
-const LEGACY_STORE = 'pinmed_v15', STORE = window.PINMED_UID ? 'pinmed_v15_' + window.PINMED_UID : 'pinmed_v15_anon', OLD_STORE = 'pinmed_v14', SEED = 25;
+const LEGACY_STORE = 'pinmed_v15', STORE = window.PINMED_UID ? 'pinmed_v15_' + window.PINMED_UID : 'pinmed_v15_anon', OLD_STORE = 'pinmed_v14', SEED = 26;
 const RE_SAFE_LOGO = /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/;
 const safeLogo = v => (typeof v === 'string' && RE_SAFE_LOGO.test(v.trim())) ? v.trim() : '';
 const RECOVERABLE_IDS = new Set([
@@ -6075,10 +6075,10 @@ function microBadges(doc, t, ctxTag, qi, emBusca) {
   const b = [];
   if (emBusca && qi >= 0) b.push(`<span class="mb mb-q">Na fila #${qi + 1}</span>`);
   if (ctxTag === 'PED' || (!ctxTag && /pediatr/i.test(doc.grupo || ''))) b.push('<span class="mb mb-ped">PED</span>');
-  else if (ctxTag === 'PS') b.push('<span class="mb mb-ps">PS</span>');
+  if (ctxTag === 'PS' || ehUsoHospitalar(doc)) b.push('<span class="mb mb-ps">PS</span>');
   if (t === 'especial') b.push('<span class="mb mb-c1">C1</span>');
   else if (t === 'exame_imagem') b.push('<span class="mb mb-img">Img</span>');
-  if (t === 'receita' && !ehUsoHospitalar(doc)) {
+  if (t === 'receita') {
     const its = itensValidos(doc);
     if (its.some(i => ehAtb(i.nome, i.apresentacao))) b.push('<span class="mb mb-atb">ATB</span>');
   }
