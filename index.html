@@ -498,6 +498,21 @@ dialog.drawer[open]{animation:slide .2s ease-out}
 .texto{font-size:1.14em;line-height:1.85;text-align:justify;margin-top:5mm;white-space:pre-line}
 .texto-cid{margin-top:1.4em;font-size:.95em}
 .texto-cid small{color:#777}
+.texto-rich{font-size:1.02em;line-height:1.48;text-align:left;margin-top:2.5mm;white-space:normal}
+.texto-rich .doc-sec{font-size:1em;font-weight:700;color:#111;text-transform:uppercase;letter-spacing:.03em;margin:3.4mm 0 1.4mm;padding-bottom:.8mm;border-bottom:.7pt solid #cfd6e0;break-after:avoid}
+.texto-rich .doc-sec:first-child{margin-top:0}
+.texto-rich .doc-sub{font-size:.97em;font-weight:700;color:#1f2937;margin:2.2mm 0 1mm}
+.texto-rich .doc-p{margin:1mm 0;text-align:justify}
+.texto-rich .doc-li{display:flex;gap:2mm;margin:.8mm 0 .8mm 1.5mm;text-align:left}
+.texto-rich .doc-li>span:first-child{flex:none;font-weight:700;color:#334155}
+.texto-rich .doc-ck-row{display:flex;align-items:flex-start;gap:1.8mm;margin:.8mm 0 .8mm 1mm;text-align:left}
+.texto-rich .doc-ck{flex:none;font-size:1.08em;line-height:1.2;color:#334155}
+.texto-rich .doc-ck.on{color:#0b6fc7;font-weight:700}
+.texto-rich .doc-callout{margin:2.2mm 0;padding:2.2mm 3mm;background:#f8fafc;border-left:2.2pt solid #b91c1c;border-radius:0 1.2mm 1.2mm 0;font-size:.96em;line-height:1.42}
+.texto-rich .doc-callout.info{border-left-color:#0b6fc7;background:#f1f6fc}
+.texto-rich .doc-hr{border:0;border-top:.6pt solid #cbd5e1;margin:2.4mm 0}
+.pitra-page .texto-rich .doc-sec{border-bottom-color:rgba(139,105,67,.35);color:#2b2117}
+.pitra-page .texto-rich .doc-callout{background:rgba(255,252,246,.85)}
 
 /* Duas vias — A4 paisagem dividido ao meio */
 .split{display:flex;height:100%;position:relative}
@@ -2005,7 +2020,7 @@ aside.ed.ed-pulse{animation:pm-ed-pulse .9s ease-out}
         <circle cx="24" cy="20.2" r="5.6" fill="var(--surface)" stroke="url(#pm-pin-t)" stroke-width="2.2"/>
         <path d="M24 17.4v5.6M21.2 20.2h5.6" stroke="#0b6fc7" stroke-width="2.2" stroke-linecap="round"/>
       </svg>
-      <span class="brand-wrap"><span class="brand-name">Pin<b>Med</b></span><small class="brand-ver" id="brand-ver">v0.91 beta</small></span>
+      <span class="brand-wrap"><span class="brand-name">Pin<b>Med</b></span><small class="brand-ver" id="brand-ver">v0.92 beta</small></span>
     </div>
 
     <button type="button" class="mob-pac-toggle mob-only" id="btn-mob-pac-toggle" aria-expanded="false" title="Mostrar ou ocultar dados do paciente"><span id="mob-pac-toggle-lbl">Paciente ▾</span></button>
@@ -5113,16 +5128,109 @@ const MODELOS_PADRAO = [
     { nome: 'Permanganato de potássio', dose: '100 mg comprimido para uso tópico', via: 'topico', qtd: '1 caixa', posologia: 'Diluir 1 comprimido em 4 L de água morna para banho rápido 1x ao dia.' }
   ], 'PROIBIDO usar AAS (risco de Síndrome de Reye) e evitar Ibuprofeno (risco de infecção bacteriana secundária de pele). Manter unhas bem cortadas.'),
   {
-    id: 'mod-liv-laudo-inss', grupo: 'Laudos e Relatórios', titulo: 'Laudo Médico Pericial / Benefício (INSS)', tipo: 'livre', tituloFolha: 'Laudo Médico',
-    texto: 'Paciente: {paciente}\nData da avaliação: {data}\n\n1. HISTÓRICO CLÍNICO E EVOLUÇÃO:\nPaciente em acompanhamento médico devido a quadro de ________________________________________, com início dos sintomas há cerca de ____________.\n\n2. EXAME FÍSICO E EXAMES COMPLEMENTARES RELEVANTES:\n________________________________________________________________________________\n\n3. LIMITAÇÕES FUNCIONAIS ATUAIS E TRATAMENTO EM CURSO:\nApresenta limitação funcional para atividades laborais habituais que exijam ________________________. Em uso regular de tratamento medicamentoso e acompanhamento especializado.\n\n4. HIPÓTESE DIAGNÓSTICA (CID-10 — mediante autorização do paciente): ____________\n5. TEMPO ESTIMADO DE AFASTAMENTO / REAVALIAÇÃO: ______ dias.'
+    id: 'mod-liv-laudo-inss', grupo: 'Laudos e Relatórios', titulo: 'Laudo Médico Pericial / Benefício (INSS)', tipo: 'livre', tituloFolha: 'Laudo Médico Pericial / Benefício Previdenciário',
+    texto: [
+      '## 1. IDENTIFICAÇÃO E CONTEXTO CLÍNICO',
+      '**Paciente:** {paciente} · **Data da avaliação:** {data}',
+      '**Unidade de atendimento:** {local}',
+      '',
+      '## 2. HISTÓRICO CLÍNICO E EVOLUÇÃO',
+      'Paciente em acompanhamento médico regular por quadro de ________________________________________, com início dos sintomas em ____/____/________ e evolução clínica atual caracterizada por ________________________________________.',
+      '',
+      '## 3. EXAME FÍSICO E EXAMES COMPLEMENTARES RELEVANTES',
+      '- **Achados ao exame físico:** ________________________________________',
+      '- **Exames complementares:** ________________________________________',
+      '',
+      '## 4. LIMITAÇÃO FUNCIONAL E TRATAMENTO EM CURSO',
+      'No momento, o(a) paciente apresenta incapacidade/limitação funcional temporária para suas atividades laborais habituais (especialmente tarefas que exijam ________________________________________). Encontra-se em uso regular de tratamento medicamentoso e seguimento médico especializado, sem resposta suficiente para retorno imediato ao trabalho.',
+      '',
+      '## 5. CONCLUSÃO PERICIAL E PROGNÓSTICO',
+      '- **CID-10 (mediante autorização do paciente):** ____________',
+      '- **Tempo estimado de afastamento:** ______ dias, com necessidade de reavaliação médica ao término do período.'
+    ].join('\n')
   },
   {
-    id: 'mod-liv-alta-hospitalar', grupo: 'Laudos e Relatórios', titulo: 'Relatório de Alta Hospitalar / Resumo Clínico', tipo: 'livre', tituloFolha: 'Relatório de Alta Médica',
-    texto: 'Paciente: {paciente}\nUnidade: {local} · Data da alta: {data}\n\n• MOTIVO DA INTERNAÇÃO / ADMISSÃO:\n________________________________________________________________________________\n\n• DIAGNÓSTICO PRINCIPAL E SECUNDÁRIOS:\n________________________________________________________________________________\n\n• RESUMO DA EVOLUÇÃO E PROCEDIMENTOS REALIZADOS:\n________________________________________________________________________________\n\n• EXAMES RELEVANTES:\n________________________________________________________________________________\n\n• CONDUTA NA ALTA E ORIENTAÇÕES DE RETORNO:\nSegue de alta em bom estado geral, afebril, hemodinamicamente estável, com receita médica orientativa em anexo. Orientado(a) retorno ambulatorial e procura imediata ao pronto atendimento em caso de sinais de alarme (febre persistente, dispneia, dor refratária ou piora clínica).'
-  },
-  {
-    id: 'mod-liv-recusa-atendimento', grupo: 'Atestados e Declarações', titulo: 'Termo de Recusa Terapêutica / Alta a Pedido', tipo: 'livre', tituloFolha: 'Termo de Esclarecimento e Recusa',
-    texto: 'Eu, {paciente} (ou responsável legal: ________________________________________, documento: ____________________), na data de {data}, declaro que fui devidamente esclarecido(a) pela equipe médica da unidade {local}, em linguagem clara e acessível, sobre meu quadro clínico, a indicação de ________________________________________ e os potenciais riscos decorrentes da não realização do atendimento/procedimento proposto (incluindo agravamento clínico).\n\nMesmo ciente dos riscos explicados, opto livre e espontaneamente por recusar a conduta indicada neste momento, sendo orientado(a) a retornar imediatamente à unidade de saúde a qualquer momento caso deseje retomar o atendimento ou apresente sinais de piora.\n\nAssinatura do paciente / responsável: ________________________________________\nTestemunha 1: ____________________________   Testemunha 2: ____________________________'
+    id: 'mod-liv-recusa-atendimento', grupo: 'Atestados e declarações', titulo: 'Termo de Recusa Terapêutica / Alta a Pedido', tipo: 'livre', tituloFolha: 'TERMO DE RECUSA TERAPÊUTICA E/OU SAÍDA CONTRA RECOMENDAÇÃO MÉDICA', semAssinaturaRodape: true,
+    texto: [
+      '### REGISTRO DE INFORMAÇÃO, DECISÃO E ORIENTAÇÕES',
+      '## 1. IDENTIFICAÇÃO',
+      '**Paciente:** {paciente} · **Data de nascimento:** ____/____/________',
+      '**Prontuário/atendimento:** ________________ · **Unidade/setor:** {local}',
+      '**Data:** {data} · **Horário:** ____:____',
+      '',
+      '## 2. QUEM MANIFESTA A DECISÃO',
+      '[ ] O(A) próprio(a) paciente.',
+      '[ ] Representante legal (anexar/identificar documento comprobatório e especificar poderes) — **Nome:** ________________________ · **CPF/Doc:** ______________ · **Vínculo/fundamento:** __________________',
+      '[ ] Terceiro/familiar sem comprovação de representação legal (não substitui automaticamente a vontade de paciente capaz) — **Nome e vínculo:** ________________________________________',
+      '',
+      '## 3. AVALIAÇÃO DA CAPACIDADE PARA ESTA DECISÃO',
+      'A capacidade decisória foi avaliada pelo médico no momento da conversa, considerando a aptidão do paciente para compreender as informações relevantes, reconhecer como se aplicam à própria situação, ponderar opções e consequências e comunicar uma escolha.',
+      '[ ] Paciente avaliado como capaz para esta decisão.',
+      '[ ] Capacidade prejudicada/ausente ou avaliação inconclusiva. **Motivo e achados objetivos:** ________________________________________',
+      '[ ] Paciente com alteração de consciência, delirium, intoxicação, sedação, déficit cognitivo ou condição interferente. **Descrever:** ________________________________________',
+      '> Se o paciente não tiver capacidade decisória, identificar quem foi ouvido e a base da representação. Em urgência/emergência com risco relevante ou perigo iminente de morte, seguir as normas éticas e protocolos aplicáveis, priorizando o melhor interesse do paciente.',
+      '',
+      '## 4. SITUAÇÃO CLÍNICA E RECOMENDAÇÃO MÉDICA',
+      '- **Resumo objetivo do quadro, hipótese/diagnóstico, gravidade e justificativa:** ________________________________________________________________________________',
+      '- **Conduta/procedimento/medida recomendada:** ________________________________________________________________________________',
+      '- **Urgência da medida e consequências previsíveis caso não realizada:** ________________________________________________________________________________',
+      '',
+      '## 5. RECUSA OU SAÍDA — OBJETO EXATO DA DECISÃO',
+      'Declaro que a decisão se limita aos itens assinalados abaixo, não significando recusa genérica de todo cuidado ou tratamento:',
+      '[ ] Recusa de procedimento/medida: ________________________________________',
+      '===QUEBRA===',
+      '[ ] Recusa de exame/avaliação: ________________________________________',
+      '[ ] Recusa de medicação/tratamento: ________________________________________',
+      '[ ] Recusa de internação/observação: ________________________________________',
+      '[ ] Recusa de transferência/remoção para outra unidade: ________________________________________',
+      '[ ] Solicitação de saída da unidade antes da alta/recomendação médica.',
+      '[ ] Outro: ________________________________________',
+      '**Motivo informado pelo paciente/representante:** ________________________________________________________________________________',
+      '',
+      '## 6. INFORMAÇÕES PRESTADAS E COMPREENSÃO',
+      'O médico declara ter explicado em linguagem acessível e registrado os seguintes pontos:',
+      '[ ] Diagnóstico/hipótese diagnóstica, estado clínico atual e grau de incerteza.',
+      '[ ] Finalidade, benefícios esperados, urgência e razão da recomendação.',
+      '[ ] Riscos relevantes da recusa/não realização, inclusive agravamento, sequelas permanentes e/ou morte, quando aplicável.',
+      '[ ] Alternativas razoáveis disponíveis, seus limites e riscos.',
+      '[ ] Consequências previsíveis da saída, necessidade de continuidade do tratamento e riscos do deslocamento.',
+      '[ ] Oportunidade para perguntas; dúvidas respondidas e compreensão verificada.',
+      '- **Riscos e consequências individualizados explicados:** ________________________________________________________________________________',
+      '- **Alternativas oferecidas/discutidas e resposta:** ________________________________________________________________________________',
+      '- **Dúvidas apresentadas e esclarecimentos fornecidos:** ________________________________________________________________________________',
+      '',
+      '## 7. DECISÃO E PLANO ASSISTENCIAL',
+      '[ ] Após os esclarecimentos, o paciente capaz mantém a recusa de forma livre, consciente e voluntária.',
+      '[ ] O representante mantém a manifestação, após esclarecimentos; fundamento e compatibilidade com o melhor interesse avaliados.',
+      '[ ] A pessoa reconsiderou a decisão e aceitou a conduta recomendada.',
+      '[ ] A decisão não pôde ser formalizada por escrito. **Motivo e meio alternativo:** ________________________________________',
+      '- **Cuidados mantidos e limites acordados:** ________________________________________',
+      '- **Plano de segurança/continuidade (retorno, unidade de destino, contato):** ________________________________________',
+      '- **Orientações e sinais de alarme para procura imediata:** ________________________________________',
+      '===QUEBRA===',
+      '## 8. DECLARAÇÃO DO PACIENTE OU REPRESENTANTE',
+      'Declaro que recebi explicações compreensíveis sobre a situação clínica, a recomendação médica, os benefícios esperados, os riscos e as consequências previsíveis da recusa ou da saída, bem como sobre as alternativas apresentadas. Tive oportunidade de fazer perguntas e obter esclarecimentos. Registro que esta decisão corresponde à minha manifestação neste momento, sem coação, e compreendo que posso solicitar nova avaliação e atendimento a qualquer momento.',
+      'Estou ciente de que este documento registra a informação prestada e a decisão manifestada, não representa renúncia a direitos, não transfere ao paciente ou familiares a responsabilidade legal do profissional e não substitui o prontuário.',
+      '**Local e data:** {cidade}, {data}',
+      '**Assinatura do paciente ou representante:** ________________________________________',
+      '**Nome legível:** ____________________________________ · **Documento:** __________________ · **Telefone:** __________________',
+      '',
+      '## 9. REGISTRO MÉDICO E ASSINATURAS',
+      'Declaro que prestei as informações descritas neste termo, avaliei e registrei a capacidade decisória quando pertinente, respondi às dúvidas, documentei a decisão e adotei as providências assistenciais cabíveis, complementadas pela evolução médica no prontuário.',
+      '**Médico(a):** {medico} · **CRM/UF:** {crm}',
+      '**Assinatura e carimbo:** ________________________________________ · **Data e horário:** {data}  ____:____',
+      '',
+      '## 10. TESTEMUNHAS / REGISTRO DE RECUSA DE ASSINATURA',
+      'As testemunhas abaixo atestam apenas a ocorrência da conversa/manifestação e, se aplicável, a recusa de assinatura ou a saída observada.',
+      '**Testemunha 1 (nome/doc/assinatura):** __________________________________________________',
+      '**Testemunha 2 (nome/doc/assinatura):** __________________________________________________',
+      '[ ] Paciente/representante recusou-se a assinar, após leitura ou explicação do conteúdo.',
+      '[ ] Paciente/representante não pôde assinar. **Motivo:** ________________________________________',
+      '[ ] Paciente deixou a unidade antes da conclusão do atendimento, sem possibilidade de assinatura.',
+      '**Descrição objetiva das circunstâncias, horário, tentativas de contato e providências adotadas:** ________________________________________________________________________________',
+      '',
+      '> **ORIENTAÇÃO IMPORTANTE PARA A EQUIPE:** Este formulário não valida recusa feita por familiar sem poderes de representação e não substitui a evolução detalhada no prontuário. Em incapacidade decisória, risco iminente de morte ou dúvida jurídica, seguir as normas aplicáveis (Res. CFM 2.232/2019 e 2.217/2018) e acionar a direção técnica.'
+    ].join('\n')
   },
   RX('mod-rx-uso-continuo-90d', 'Crônicos e Uso Contínuo', 'Receita de Uso Contínuo — HAS e DM2 (90 dias)', [
     { nome: 'Losartana potássica', dose: '50 mg comprimido', via: 'oral', qtd: '180 comprimidos (uso contínuo — 90 dias)', posologia: 'Tomar 1 comprimido pela manhã e 1 comprimido à noite, todos os dias (uso contínuo).' },
@@ -5132,11 +5240,40 @@ const MODELOS_PADRAO = [
   ], 'Receita para tratamento de uso contínuo (validade para dispensação por até 90 dias conforme protocolo vigente). Manter dieta com redução de sódio e açúcares, hidratação adequada e aferição periódica de PA e glicemia.'),
   {
     id: 'mod-liv-cuidados-curativo', grupo: 'Orientações ao Paciente', titulo: 'Orientações de Curativo e Cuidados Pós-Operatórios', tipo: 'livre', tituloFolha: 'Orientações de Cuidados com a Ferida / Curativo',
-    texto: 'Paciente: {paciente} · Data: {data}\n\n1. HIGIENE DAS MÃOS: Lave bem as mãos com água e sabão antes e após manipular o curativo.\n2. LIMPEZA DIÁRIA: Lave suavemente a região com água corrente limpa e sabonete neutro durante o banho (ou soro fisiológico 0,9%), sem esfregar.\n3. SECAGEM: Seque delicadamente com gaze limpa ou toalha exclusiva limpa, sem friccionar.\n4. COBERTURA: Ocluir com gaze estéril e micropore nas primeiras 24–48h ou conforme orientação específica da equipe.\n5. REMOÇÃO DE PONTOS / REAVALIAÇÃO: Retornar em ______ dias na unidade de saúde.\n\n⚠️ SINAIS DE ALARME (procurar avaliação médica imediata): vermelhidão progressiva, calor local intenso, saída de secreção purulenta, abertura dos pontos, sangramento ativo ou febre (≥ 37,8 °C).'
+    texto: [
+      '## 1. HIGIENIZAÇÃO E TROCA DO CURATIVO',
+      '- **Higiene das mãos:** Lave bem as mãos com água e sabão (ou utilize álcool em gel 70%) antes e após manipular o curativo.',
+      '- **Limpeza diária:** Lave suavemente a ferida durante o banho com água corrente limpa e sabonete neutro, ou utilize soro fisiológico 0,9%, sem esfregar a área operada.',
+      '- **Secagem:** Seque delicadamente com gaze estéril ou toalha limpa de uso exclusivo, apenas pressionando de leve, sem friccionar.',
+      '- **Cobertura:** Mantenha a ferida coberta com gaze estéril e fita hipoalergênica (micropore) nas primeiras 24 a 48 horas, ou conforme orientação específica da equipe.',
+      '',
+      '## 2. CUIDADOS GERAIS E RETORNO',
+      '- Não aplique pomadas, pós, óleos ou receitas caseiras sobre os pontos sem prescrição médica.',
+      '- Evite exposição solar direta sobre a cicatriz, esforços físicos intensos e banhos de imersão (piscina, mar ou banheira) até a liberação médica.',
+      '- **Retirada de pontos / Reavaliação:** Retornar em ______ dias na unidade de saúde ({local}).',
+      '',
+      '> ⚠️ **SINAIS DE ALARME — PROCURE AVALIAÇÃO MÉDICA IMEDIATA SE APRESENTAR:** vermelhidão que aumenta ao redor da ferida, calor local intenso, inchaço progressivo, saída de pus ou secreção com mau cheiro, abertura dos pontos, sangramento ativo ou febre (>= 37,8 °C).'
+    ].join('\n')
   },
   {
     id: 'mod-liv-hidratacao-alarme', grupo: 'Orientações ao Paciente', titulo: 'Plano de Hidratação Oral e Sinais de Alarme (Dengue / GECA)', tipo: 'livre', tituloFolha: 'Plano de Hidratação Oral e Sinais de Alarme',
-    texto: 'Paciente: {paciente} · Data: {data}\n\n• META DE HIDRATAÇÃO ORAL DIÁRIA (60 mL/kg/dia em adultos): ingerir aproximadamente ______ Litros de líquidos ao longo do dia.\n  – 1/3 do volume com Soro de Reidratação Oral (SRO).\n  – 2/3 do volume com água, água de coco, sucos naturais claros, chás ou sopas leves.\n• EVITAR AUTOMEDICAÇÃO: NÃO utilizar Ácido Acetilsalicílico (AAS) nem anti-inflamatórios (Ibuprofeno, Diclofenaco, Nimesulida, Cetoprofeno) em suspeita de Dengue.\n\n🚨 SINAIS DE ALARME — PROCURAR PRONTO ATENDIMENTO IMEDIATAMENTE SE APRESENTAR:\n• Dor abdominal intensa e contínua;\n• Vômitos persistentes que impeçam a hidratação oral;\n• Tontura ao levantar, sensação de desmaio ou prostração intensa;\n• Sangramento em gengivas, nariz, urina ou fezes escurecidas;\n• Diminuição importante do volume urinário.'
+    texto: [
+      '## 1. META DIÁRIA DE HIDRATAÇÃO ORAL',
+      '- **Volume recomendado (60 mL/kg/dia para adultos):** ingerir aproximadamente ______ litros de líquidos fracionados ao longo do dia (em pequenas quantidades, com frequência).',
+      '- **1/3 do volume total:** Soro de Reidratação Oral (SRO — preparar 1 envelope em 1 litro de água filtrada ou fervida fria; descartar após 24 horas).',
+      '- **2/3 do volume total:** água filtrada, água de coco, sucos naturais claros, chás ou sopas leves.',
+      '',
+      '## 2. CUIDADOS E MEDICAÇÕES PROIBIDAS',
+      '- **NÃO se automedique:** é proibido o uso de Ácido Acetilsalicílico (AAS) e anti-inflamatórios (Ibuprofeno, Diclofenaco, Nimesulida, Cetoprofeno, Naproxeno) em suspeita de Dengue pelo risco de sangramento.',
+      '- Mantenha repouso relativo e alimentação leve, evitando alimentos gordurosos, frituras, bebidas alcoólicas e cafeína em excesso.',
+      '',
+      '> 🚨 **SINAIS DE ALARME — PROCURE O PRONTO ATENDIMENTO IMEDIATAMENTE SE SURGIR QUALQUER UM DESTES SINAIS:**',
+      '- Dor abdominal intensa e contínua (espontânea ou à palpação);',
+      '- Vômitos persistentes que impeçam a ingestão de líquidos;',
+      '- Tontura ao levantar, sensação de desmaio, queda de pressão ou fraqueza/prostração intensa;',
+      '- Sangramento em gengivas, nariz, vômitos, urina ou fezes escuras/avermelhadas;',
+      '- Diminuição importante do volume de urina (ficar mais de 6 horas sem urinar).'
+    ].join('\n')
   },
   /* ============================================================================
      M2 — MODELOS DE PRESCRIÇÃO EXTRAÍDOS DO PDF 1 (FICHAS VERDES PS / UPA)
@@ -5524,7 +5661,7 @@ const LOCAIS_PADRAO = [
 
 /* ---------- Armazenamento ---------- */
 // cada conta tem os próprios dados neste aparelho; 'pinmed_v15' (antes das contas) vai para a primeira conta que entrar
-const LEGACY_STORE = 'pinmed_v15', STORE = window.PINMED_UID ? 'pinmed_v15_' + window.PINMED_UID : 'pinmed_v15_anon', OLD_STORE = 'pinmed_v14', SEED = 26;
+const LEGACY_STORE = 'pinmed_v15', STORE = window.PINMED_UID ? 'pinmed_v15_' + window.PINMED_UID : 'pinmed_v15_anon', OLD_STORE = 'pinmed_v14', SEED = 27;
 const RE_SAFE_LOGO = /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/;
 const safeLogo = v => (typeof v === 'string' && RE_SAFE_LOGO.test(v.trim())) ? v.trim() : '';
 const RECOVERABLE_IDS = new Set([
@@ -5548,7 +5685,7 @@ const RECYCLED_REMOVED_IDS = new Set([
   'mod-pdf-oxiuriase-2', 'mod-pdf-vermifugo-2', 'mod-pdf-vermifugo-3', 'mod-pdf-tosse-produtiva-2',
   'mod-pdf-tosse-seca-2', 'mod-pdf-asma-crise-2', 'mod-pdf-pac-levo', 'mod-pdf-pac-atipico',
   'mod-pdf-hipercolesterolemia-1', 'mod-pdf-anemia-ferropriva', 'mod-pdf-onicomicose-2', 'mod-pdf-dismenorreia-2',
-  'mod-pdf-urgencia-hipertensiva-2', 'mod-pdf-osteoporose-2'
+  'mod-pdf-urgencia-hipertensiva-2', 'mod-pdf-osteoporose-2', 'mod-liv-alta-hospitalar'
 ]);
 const RECYCLED_UPDATED_IDS = new Set([
   'mod-preop-sol-ecg', 'mod-preop-sol-rx-torax',
@@ -5579,7 +5716,8 @@ const RECYCLED_UPDATED_IDS = new Set([
   'mod-pdf-laringite-aguda', 'mod-pdf-sifilis-tardia', 'mod-pdf-pre-natal-1-trim',
   'mod-pdf-pre-natal-2-3-trim', 'mod-pdf-tricomoniase-gestante', 'mod-pdf-dpoc-ps',
   'mod-pdf-epilepsia-crise', 'mod-pdf-crise-ansiedade-ps', 'mod-pdf-eap', 'mod-pdf-iot',
-  'mod-pdf-queimadura-grave-ps'
+  'mod-pdf-queimadura-grave-ps',
+  'mod-liv-laudo-inss', 'mod-liv-recusa-atendimento', 'mod-liv-cuidados-curativo', 'mod-liv-hidratacao-alarme'
 ]);
 let db;
 function hydrate(o = {}) {
@@ -5764,8 +5902,48 @@ function ctx() {
 }
 function tokens(txt, doc, c) {
   const dias = Math.max(0, parseInt(doc.dias, 10) || 0);
-  const map = { paciente: c.pac.nome ? `<b>${esc(c.pac.nome)}</b>` : blank(70), data: esc(c.data || '____/____/____'), data_extenso: esc(c.dataExt || '____/____/____'), dias: String(dias).padStart(2, '0'), dias_extenso: extenso(dias), local: esc(c.local.nome) };
+  const pNome = limpoP(c.presc?.nome), pCrm = limpoP(c.presc?.crm);
+  const map = {
+    paciente: c.pac.nome ? `<b>${esc(c.pac.nome)}</b>` : blank(70),
+    data: esc(c.data || '____/____/____'),
+    data_extenso: esc(c.dataExt || '____/____/____'),
+    dias: String(dias).padStart(2, '0'),
+    dias_extenso: extenso(dias),
+    local: esc(c.local.nome),
+    cidade: esc(c.cidade || c.local?.cidade || ''),
+    medico: pNome ? `<b>${esc(pNome)}</b>` : '________________________',
+    crm: pCrm ? `<b>${esc(pCrm)}</b>` : '________________'
+  };
   return esc(txt || '').replace(/\{(\w+)\}/g, (m, k) => Object.prototype.hasOwnProperty.call(map, k) ? map[k] : m);
+}
+function formatTextoDoc(txt, doc, c) {
+  const raw = String(txt || '');
+  if (!/(^|\n)(##\s|###\s|>\s|-\s|•\s|\[\s?[xX]?\s?\]\s|☐\s|☑\s|---+$)|\*\*[^*]+\*\*/m.test(raw)) {
+    return `<div class="texto">${tokens(raw, doc, c)}</div>`;
+  }
+  const inlineFmt = s => s.replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>');
+  const lines = tokens(raw, doc, c).split('\n');
+  const out = [];
+  for (const ln of lines) {
+    const t = ln.trim();
+    if (!t) continue;
+    if (/^---+$/.test(t)) { out.push('<hr class="doc-hr">'); continue; }
+    if (t.startsWith('## ')) { out.push(`<div class="doc-sec">${inlineFmt(t.slice(3))}</div>`); continue; }
+    if (t.startsWith('### ')) { out.push(`<div class="doc-sub">${inlineFmt(t.slice(4))}</div>`); continue; }
+    if (t.startsWith('&gt; ')) {
+      const body = t.slice(5);
+      const cls = /orienta[cç][aã]o|nota|informa/i.test(body) ? 'doc-callout info' : 'doc-callout';
+      out.push(`<div class="${cls}">${inlineFmt(body)}</div>`); continue;
+    }
+    const ckOn = t.match(/^(?:\[[xX]\]|☑)\s+(.*)$/);
+    if (ckOn) { out.push(`<div class="doc-ck-row"><span class="doc-ck on">☑</span><span>${inlineFmt(ckOn[1])}</span></div>`); continue; }
+    const ckOff = t.match(/^(?:\[\s?\]|☐)\s+(.*)$/);
+    if (ckOff) { out.push(`<div class="doc-ck-row"><span class="doc-ck">☐</span><span>${inlineFmt(ckOff[1])}</span></div>`); continue; }
+    const li = t.match(/^(?:-|•)\s+(.*)$/);
+    if (li) { out.push(`<div class="doc-li"><span>•</span><span>${inlineFmt(li[1])}</span></div>`); continue; }
+    out.push(`<p class="doc-p">${inlineFmt(t)}</p>`);
+  }
+  return `<div class="texto-rich">${out.join('')}</div>`;
 }
 const limpoP = v => (v && String(v).trim() !== '.') ? String(v).trim() : '';
 const assinatura = P => `<div class="sig"><div class="sig-n">${esc(limpoP(P.nome))}</div><div class="sig-c">${[limpoP(P.crm), limpoP(P.esp)].filter(Boolean).map(esc).join(' · ')}</div></div>`;
@@ -5807,19 +5985,20 @@ function corpo(doc, c) {
         <div class="box enc-res"><div class="cap">Resumo clínico e justificativa</div><div class="pre">${esc(doc.historico || '')}</div></div>
         ${doc.fechamento ? `<p class="fech">${esc(doc.fechamento)}</p>` : ''}`;
     case 'atestado':
-      return `<div class="texto">${tokens(doc.texto, doc, c)}</div>${doc.cid && doc.cidAutorizado ? `<div class="texto-cid"><b>CID-10:</b> ${esc(doc.cid)} <small>— incluído com autorização do paciente</small></div>` : ''}`;
-    case 'livre': return `<div class="texto">${tokens(doc.texto, doc, c)}</div>`;
+      return `${formatTextoDoc(doc.texto, doc, c)}${doc.cid && doc.cidAutorizado ? `<div class="texto-cid"><b>CID-10:</b> ${esc(doc.cid)} <small>— incluído com autorização do paciente</small></div>` : ''}`;
+    case 'livre': return formatTextoDoc(doc.texto, doc, c);
   }
   return '';
 }
 function folhaInteira(doc, c) {
   const L = c.local, titulo = doc.tipo === 'livre' ? (doc.tituloFolha || '') : TIPOS[doc.tipo].folha;
+  const semSig = !!doc.semAssinaturaRodape || doc.id === 'mod-liv-recusa-atendimento';
   return `<div class="sheet fit-host">
     ${cabecalho(L)}
     ${titulo ? `<div class="sh-title">${esc(titulo)}</div>` : '<div class="sh-title-sp"></div>'}
     <div class="sh-pac"><div><span class="k">Paciente</span>${nomePac(c, 100)}</div><div><span class="k">Data</span>${esc(c.data || '____/____/____')}</div></div>
     <div class="sh-body fit-box">${corpo(doc, c)}</div>
-    <div class="sh-sign"><div class="sh-cd">${c.cidade ? esc(c.cidade) + ', ' : ''}${esc(c.dataExt || '____/____/____')}</div>${assinatura(c.presc)}</div>
+    ${semSig ? '' : `<div class="sh-sign"><div class="sh-cd">${c.cidade ? esc(c.cidade) + ', ' : ''}${esc(c.dataExt || '____/____/____')}</div>${assinatura(c.presc)}</div>`}
     ${L.rodape ? `<footer class="sh-foot">${esc(L.rodape)}</footer>` : ''}
   </div>`;
 }
@@ -5849,6 +6028,15 @@ function meiaFolha(doc, c, via) {
 }
 function paginaHTML(doc, c) {
   if (isSplit(doc)) return `<div class="page land"><div class="split">${meiaFolha(doc, c, 1)}${meiaFolha(doc, c, 2)}<span class="cutlbl">✂ Recortar aqui</span></div></div>`;
+  if ((doc.tipo === 'livre' || doc.tipo === 'atestado') && /===QUEBRA===/i.test(doc.texto || '')) {
+    const partes = String(doc.texto).split(/\n?\s*===QUEBRA===\s*\n?/i).filter(p => p.trim());
+    if (partes.length > 1) {
+      return partes.map((parte, idx) => {
+        const subDoc = { ...doc, texto: parte, semAssinaturaRodape: doc.semAssinaturaRodape || doc.id === 'mod-liv-recusa-atendimento' || idx < partes.length - 1 };
+        return `<div class="page">${folhaInteira(subDoc, c)}</div>`;
+      }).join('');
+    }
+  }
   return `<div class="page">${folhaInteira(doc, c)}</div>`;
 }
 function fitPage(page) {
@@ -16225,7 +16413,7 @@ window._pinmedBoot = function boot() {
   const PITRA_LOC = {
     id: PITRA_ID,
     nome: 'Pitra Medicina',
-    subtitulo: 'Confiança · Precisão · Discrição',
+    subtitulo: '',
     cidade: 'Porto Velho',
     rodape: 'DR. LUCAS PINCCITARE',
     logo: '',
@@ -16267,6 +16455,9 @@ window._pinmedBoot = function boot() {
     const idx = db.locais.findIndex(l => l.id === PITRA_ID);
     if (ehLucas && idx < 0) {
       db.locais.push({ ...PITRA_LOC });
+      if (typeof save === 'function') save(false);
+    } else if (ehLucas && idx >= 0 && /confian.*precis/i.test(db.locais[idx].subtitulo || '')) {
+      db.locais[idx].subtitulo = '';
       if (typeof save === 'function') save(false);
     } else if (!ehLucas && idx >= 0) {
       if (db.localAtivoId === PITRA_ID) db.localAtivoId = db.locais.find(l => l.id !== PITRA_ID)?.id || '';
@@ -16311,11 +16502,28 @@ window._pinmedBoot = function boot() {
     const docNormSet = examesDoc.map(x => ({ raw: x, n: normEx(x) }));
     const casados = new Set();
 
+    const casaPitra = (nl, x) => (
+      x.n === nl || x.n.includes(nl) || nl.includes(x.n) ||
+      (nl.includes('glicemia') && /\bglicemia\b.*\bjejum\b/.test(x.n)) ||
+      (nl.includes('hba1c') && /\bhba1c\b|hemoglobina\s*glicada/.test(x.n)) ||
+      (nl.includes('perfil lipidico') && (/perfil\s*lipid|lipidograma|colesterol/.test(x.n) || (x.n === 'triglicerideos' && docNormSet.some(y => /colesterol/.test(y.n))))) ||
+      (nl.includes('ureia') && /\bureia\b|\bcreatinina\b/.test(x.n)) ||
+      (nl.includes('tgo') && /\btgo\b|\btgp\b|\bast\b|\balt\b|transaminas/.test(x.n)) ||
+      (nl.includes('tsh') && /\btsh\b|\bt4\s*livre\b|\bt4l\b/.test(x.n)) ||
+      (nl.includes('vitamina d') && /vitamina\s*d|25\s*oh/.test(x.n)) ||
+      (nl.includes('pcr') && /^(pcr|proteina\s*c\s*reativa)(\s+pcr)?$/.test(x.n)) ||
+      (nl.includes('eas') && /^(eas(\s+urina\s*tipo\s*(1|i))?|urina\s*tipo\s*(1|i)|sumario\s*de\s*urina)$/.test(x.n)) ||
+      (nl.includes('eletrocardiograma') && /\becg\b|eletrocardiograma/.test(x.n)) ||
+      (nl.includes('raio x de torax') && /\b(rx|raio\s*x)\b.*\btorax\b/.test(x.n)) ||
+      (nl.includes('usg abdome total') && /\busg\b.*\babdome\s*total\b|ultrasso.*\babdome\s*total\b/.test(x.n))
+    );
     const estaMarcado = label => {
       const nl = normEx(label);
-      const hit = docNormSet.findIndex((x, i) => !casados.has(i) && (x.n === nl || x.n.includes(nl) || nl.includes(x.n) || (nl.includes('ureia') && x.n.includes('creatinina')) || (nl.includes('tgo') && /\btgo\b|\bast\b/.test(x.n)) || (nl.includes('tsh') && /\btsh\b/.test(x.n)) || (nl.includes('vitamina d') && /vitamina\s*d/.test(x.n)) || (nl.includes('eas') && /\beas\b|urina/.test(x.n)) || (nl.includes('eletrocardiograma') && /\becg\b|eletro/.test(x.n)) || (nl.includes('rx') && /raio|rx/.test(x.n))));
-      if (hit >= 0) { casados.add(hit); return true; }
-      return false;
+      let matched = false;
+      docNormSet.forEach((x, i) => {
+        if (casaPitra(nl, x)) { casados.add(i); matched = true; }
+      });
+      return matched;
     };
 
     const ckHtml = arr => arr.map(lbl => {
@@ -16358,6 +16566,31 @@ window._pinmedBoot = function boot() {
     </div>`;
   }
 
+  function buildPitraDocumentoHTML(doc, c) {
+    const pac = c.pac.nome || '';
+    const pNome = limpoP(c.presc.nome) || 'Dr. Lucas Pinccitare';
+    const pCrm = limpoP(c.presc.crm);
+    const tt = (doc.tipo === 'livre' ? (doc.tituloFolha || doc.titulo || 'DOCUMENTO') : (TIPOS[doc.tipo]?.folha || 'DOCUMENTO')).toUpperCase();
+    const semSig = !!doc.semAssinaturaRodape || doc.id === 'mod-liv-recusa-atendimento';
+    return `<div class="pitra-page fit-host">
+      ${SVG_WM}
+      <div class="pitra-inner">
+        ${SVG_LOGO_VERT('md')}
+        <hr class="pitra-hr">
+        <div class="pitra-pill">${esc(tt)}</div>
+        ${semSig ? '' : `<div class="pitra-row-pac">
+          <div class="pitra-field"><span class="lbl">Paciente:</span><span class="val">${esc(pac)}</span></div>
+          <div class="pitra-field dt"><span class="lbl">Data:</span><span class="val" style="text-align:center">${esc(c.data || '____/____/____')}</span></div>
+        </div>`}
+        <div class="pitra-rx-body fit-box">${corpo(doc, c)}</div>
+        ${semSig ? '' : `<div class="pitra-sign-row">
+          <div class="pitra-sign-date">${esc(c.cidade || 'Porto Velho')}, ${esc(c.dataExt || '____/____/____')}</div>
+          <div class="pitra-sign-med"><b>${esc(pNome)}</b>${pCrm ? `<span>${esc(pCrm)}</span>` : ''}</div>
+        </div>`}
+      </div>
+    </div>`;
+  }
+
   // Expõe builders para prévia fiel em Configurações > Modelos de receituário
   window._buildPitraReceituarioHTML = buildPitraReceituarioHTML;
   window._buildPitraExamesHTML = buildPitraExamesHTML;
@@ -16367,7 +16600,7 @@ window._pinmedBoot = function boot() {
     return !!l && (l.id === PITRA_ID || /\bpitra\b/i.test((l.nome || '') + ' ' + (l.subtitulo || '')));
   };
   const deveUsarPitra = (doc, c) => {
-    if (!doc || !['receita', 'especial', 'exame'].includes(doc.tipo)) return false;
+    if (!doc || !['receita', 'especial', 'exame', 'atestado', 'encaminhamento', 'orientacao', 'livre'].includes(doc.tipo)) return false;
     if (doc.layoutPoc || doc.layoutSemusa || doc.layoutEsus || doc.layoutPreOpLab) return false;
     if (doc.layoutPitra === true) return true;
     if (doc.layoutPitra === false) return false;
@@ -16384,6 +16617,7 @@ window._pinmedBoot = function boot() {
     if (deveUsarPitra(doc, c)) {
       if (doc.tipo === 'receita' || doc.tipo === 'especial') return buildPitraReceituarioHTML(doc, c, false, 0);
       if (doc.tipo === 'exame') return buildPitraExamesHTML(doc, c, false);
+      if (['atestado', 'encaminhamento', 'orientacao', 'livre'].includes(doc.tipo)) return buildPitraDocumentoHTML(doc, c);
     }
     return _folhaPitra(doc, c);
   };
@@ -16408,7 +16642,7 @@ window._pinmedBoot = function boot() {
   const _corpoEditorPitra = corpoEditor;
   corpoEditor = function (doc) {
     let box = '';
-    if (localEhPitra() && ['receita', 'especial', 'exame'].includes(doc.tipo)) {
+    if (localEhPitra() && ['receita', 'especial', 'exame', 'atestado', 'encaminhamento', 'orientacao', 'livre'].includes(doc.tipo)) {
       const ligado = deveUsarPitra(doc, null);
       box = `<div class="grp poc-toggles"><div class="grp-h">Formatação Pitra Medicina</div><label class="switch"><input type="checkbox" data-b="layoutPitra"${ligado ? ' checked' : ''}><span><b>Usar papelaria Pitra Medicina</b></span></label></div>`;
     }
@@ -17151,26 +17385,30 @@ window._pinmedBoot = function boot() {
     const docNormSet = examesDoc.map(x => ({ raw: x, n: normEx(x) }));
     const casados = new Set();
 
+    const casaAf = (nl, x) => (
+      x.n === nl || x.n.includes(nl) || nl.includes(x.n) ||
+      (nl.includes('glicemia') && /\bglicemia\b.*\bjejum\b/.test(x.n)) ||
+      (nl.includes('hdl') && /lipidic|lipidograma|colesterol.*hdl|ldl|vldl/.test(x.n)) ||
+      (nl.includes('tap') && /\btap\b|\binr\b|protromb/.test(x.n)) ||
+      (nl.includes('tsh') && /\btsh\b|\bt4\s*livre\b|\bt4l\b/.test(x.n)) ||
+      (nl.includes('hba1c') && /hba1c|hemoglobina\s*glicada/.test(x.n)) ||
+      (nl.includes('ns1') && /\bns1\b|dengue/.test(x.n)) ||
+      (nl.includes('tgo') && /\btgo\b|\btgp\b|\bast\b|\balt\b|transaminas/.test(x.n)) ||
+      (nl.includes('tgp') && /\btgp\b|\balt\b/.test(x.n)) ||
+      (nl.includes('eas') && /^(eas(\s+urina\s*tipo\s*(1|i))?|urina\s*tipo\s*(1|i)|sumario\s*de\s*urina)$/.test(x.n)) ||
+      (nl.includes('epf') && /\bepf\b|parasitol/.test(x.n)) ||
+      (nl.includes('vitamina d') && /vitamina\s*d|25\s*oh/.test(x.n)) ||
+      (nl.includes('vdrl') && /vdrl|hiv|hepatit|sorolog/.test(x.n)) ||
+      (nl.includes('eletrocardiograma') && /\becg\b|eletrocardiograma/.test(x.n)) ||
+      (nl.includes('raio x') && /\b(rx|raio\s*x)\b.*\btorax\b/.test(x.n))
+    );
     const estaMarcado = label => {
       const nl = normEx(label);
-      const hit = docNormSet.findIndex((x, i) => !casados.has(i) && (
-        x.n === nl || x.n.includes(nl) || nl.includes(x.n) ||
-        (nl.includes('hdl') && /lipidic|colesterol.*hdl|ldl|vldl/.test(x.n)) ||
-        (nl.includes('tap') && /\btap\b|\binr\b|protromb/.test(x.n)) ||
-        (nl.includes('tsh') && /\btsh\b|t4\s*livre/.test(x.n)) ||
-        (nl.includes('hba1c') && /hba1c|hemoglobina\s*glicada/.test(x.n)) ||
-        (nl.includes('ns1') && /\bns1\b|dengue/.test(x.n)) ||
-        (nl.includes('tgo') && /\btgo\b|\bast\b/.test(x.n)) ||
-        (nl.includes('tgp') && /\btgp\b|\balt\b/.test(x.n)) ||
-        (nl.includes('eas') && /\beas\b|urina/.test(x.n)) ||
-        (nl.includes('epf') && /\bepf\b|parasitol/.test(x.n)) ||
-        (nl.includes('vitamina d') && /vitamina\s*d/.test(x.n)) ||
-        (nl.includes('vdrl') && /vdrl|hiv|hepatit|sorolog/.test(x.n)) ||
-        (nl.includes('eletrocardiograma') && /\becg\b|eletro/.test(x.n)) ||
-        (nl.includes('raio x') && /raio|rx.*torax/.test(x.n))
-      ));
-      if (hit >= 0) { casados.add(hit); return true; }
-      return false;
+      let matched = false;
+      docNormSet.forEach((x, i) => {
+        if (casaAf(nl, x)) { casados.add(i); matched = true; }
+      });
+      return matched;
     };
 
     const cksHTML = EX_AF_LISTA.map(lbl => {
