@@ -2,8 +2,11 @@
 // Proxy seguro para a API do Gemini (sem expor a GEMINI_API_KEY no navegador).
 // Configure o secret no projeto Supabase do PinMed:
 //   supabase secrets set GEMINI_API_KEY="SUA_CHAVE_AQUI"
+//   supabase secrets set PINVOICE_EMAILS="medico1@exemplo.com,medico2@exemplo.com"
 // Deploy:
 //   supabase functions deploy pinvoice-gemini
+
+const MAX_BODY_BYTES = 12 * 1024 * 1024; // áudio curto em base64
 
 const CORS_HEADERS = {
   'Access-Control-Allow-Origin': '*',
@@ -25,12 +28,16 @@ function jsonResponse(body: unknown, status = 200): Response {
   });
 }
 
+// Quem pode usar a IA: e-mail confirmado e listado no secret PINVOICE_EMAILS, ou conta marcada com
+// app_metadata.beta_ia = true. Nunca use o nome ou o user_metadata: o próprio usuário escreve esses
+// campos no cadastro, então qualquer pessoa poderia se passar pela conta autorizada.
 function isAllowedBetaUser(user: Record<string, unknown> | null): boolean {
-  if (!user) return false;
-  const email = String(user.email || '');
-  const meta = (user.user_metadata || {}) as Record<string, unknown>;
-  const nome = String(meta.nome || meta.name || meta.full_name || '');
-  return /pinccitare|lucas\s+pin/i.test(`${nome} ${email}`);
+  if (!user || !user.email_confirmed_at) return false;
+  const app = (user.app_metadata || {}) as Record<string, unknown>;
+  if (app.beta_ia === true) return true;
+  const permitidos = (Deno.env.get('PINVOICE_EMAILS') || '')
+    .split(',').map((e) => e.trim().toLowerCase()).filter(Boolean);
+  return permitidos.includes(String(user.email || '').trim().toLowerCase());
 }
 
 Deno.serve(async (req: Request) => {
@@ -64,9 +71,13 @@ Deno.serve(async (req: Request) => {
   }
   const user = (await authResp.json()) as Record<string, unknown>;
 
-  // Beta restrito à conta do Dr. Lucas Pinccitare
+  // Beta restrito às contas autorizadas
   if (!isAllowedBetaUser(user)) {
     return jsonResponse({ error: 'Recurso em beta restrito à conta autorizada.' }, 403);
+  }
+
+  if (Number(req.headers.get('Content-Length') || 0) > MAX_BODY_BYTES) {
+    return jsonResponse({ error: 'Conteúdo muito grande.' }, 413);
   }
 
   let body: {
