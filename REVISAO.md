@@ -1,5 +1,26 @@
 # Revisões gerais do PinMed
 
+## v0.128 (31/12/2026)
+
+Revisão completa da v0.127 em computador (1440×900, 1280×720), meia tela (960×900, 900×720, 861×768, 720×900, 683×768 e modo 2 colunas `Alt+M`), celular (390×844, 360×740, 320×640 e paisagem 667×375), temas claro e escuro, além da Edge Function `pinvoice-gemini`.
+
+### Correções e melhorias
+
+1. **Higiene e segurança:** removido o print residual `a/l/trava.png` (407 KB sem referência). Na Edge Function `supabase/functions/pinvoice-gemini/index.ts`, CORS restrito às origens permitidas (`https://pinccitare.github.io`, `localhost` e `127.0.0.1`), validação real do tamanho do corpo em bytes (não só `Content-Length`) e timeouts (`10s` Auth / `45s` Gemini) com respostas `502`/`504`.
+2. **Privacidade no bloqueio de tela:** ao bloquear (`pinmed:bloqueio`), o PinVoice encerra e descarta gravação ativa sem aviso, oculta a barra de vidro de sugestões e o calendário é fechado.
+3. **Persistência e avisos:** `evolucaoModeloAtivoId` agora é sempre salvo em `hydrate()` mesmo sem customizar a lista de modelos de evolução. O aviso `"Biblioteca atualizada com novos modelos"` só aparece quando havia modelos salvos anteriormente.
+4. **Computador em meia tela (`861px–1120px`):** colunas mais equilibradas (`284/280px` em `<=1024px` e `268/266px` em `<=980px`), botões compactos no rodapé do editor (`Adc. à fila` / `Imprimir`), data `31/12/2026` sem corte em `960px`, abas da biblioteca com `>=12px` e opção **Modo 2 colunas (meia tela)** no menu da engrenagem (`Alt+M`).
+5. **Celular e paisagem:** áreas de toque `>=40px` no topo, pílulas de paciente, barra de ações, favoritos e links da tela de entrada; ocultados `Fila`/`Imprimir` duplicados no topo quando a barra flutuante está visível; `toast` e aviso de atualização movidos para acima da barra inferior (sem cobrir topo nem editor); modo paisagem compacto recolhendo pílulas de paciente e encurtando barras; encaixe da tela inicial sincronizado com o topo (`51px`/`100px`).
+6. **Editores, janelas e tutorial:** corrigido estouro horizontal em `exame_imagem`, `sol_especializada`, `apac`, `solicitacao_cirurgia` e na janela de atalhos (`320px`); `dialog.drawer` ajustado para `100dvh`; cartão do tutorial com `max-height` rolável fora do recorte em celulares pequenos (`320×640`).
+7. **Acessibilidade e contraste:** corrigido contraste no tema escuro em `.lock-link` (`#7cb3ff`) e contadores `.n` (`#8ec0ff`); `#pop-data-cal` criado na inicialização (eliminando `aria-controls` quebrado) com foco gerenciado; `aria-labelledby` e limpeza de DOM adicionados em `dlg-evo-cfg` e `dlg-pinvoice-cfg`; `role="tab"` e `aria-selected` nas abas do modo 2 colunas (renomeando `Texto` para `Evolução`).
+
+### Fica com você
+
+- Configurar no painel do Supabase: **URL Configuration**, **SMTP próprio** e templates de e-mail (`SUPABASE.md`).
+- Se quiser usar a IA sem chave local em outros computadores: publicar `supabase/functions/pinvoice-gemini` com os secrets `GEMINI_API_KEY` e `PINVOICE_EMAILS` (e girar a chave compartilhada anteriormente no chat).
+- Opcional: rodar a migration `supabase/migrations/20261223001000_create_user_data.sql` para ligar a sincronização da biblioteca entre aparelhos.
+- Se usar o lançador `.exe` externo do pen drive, recompilar com o novo `index.html`.
+
 ## v0.126 (31/12/2026)
 
 Revisão da v0.124 em computador (1440×900), celular (390×844) e tema escuro. A tela inicial também

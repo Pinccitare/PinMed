@@ -2226,12 +2226,56 @@ html:not([data-theme=dark]) .mb-img{background:#e4eefe;color:#0048b8;border-colo
   #btn-nova .lbl-nova{display:inline;font-size:13.2px;font-weight:620;white-space:nowrap}
 }
 
+/* ---------- Contraste, janelas e campos (v0.128) ---------- */
+.lock-link{color:var(--brand)}
+.lock-link:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+[data-theme=dark] .lock-link{color:#7cb3ff}
+[data-theme=dark] .grp-h .n,[data-theme=dark] .sec-h .n,[data-theme=dark] .sec-t .n{color:#8ec0ff}
+dialog.dlg.drawer{height:100dvh;max-height:100dvh;border-radius:0;margin:0 0 0 auto;width:min(470px,100vw)}
+.pm-cal-pop{max-width:calc(100vw - 20px)}
+.img-b .seg.img-mod{flex-wrap:wrap;gap:3px}
+.img-b .seg.img-mod button{flex:1 1 auto;min-width:0;padding:5px 7px;white-space:nowrap}
+.switch{min-width:0}
+.switch>span{min-width:0;overflow-wrap:break-word}
+.row .switch{padding:9px 10px;gap:8px}
+.keys{gap:10px 12px}
+.keys>span:nth-child(odd){display:flex;flex-wrap:wrap;gap:3px;min-width:0}
+.keys>span:nth-child(even){min-width:0;overflow-wrap:break-word}
+@media (max-width:420px){.keys{grid-template-columns:minmax(0,112px) minmax(0,1fr);gap:10px}}
+.ed-foot .lbl-short{display:none}
+
 /* ---------- Toque no celular ---------- */
 @media (max-width:860px){
-  .toast{top:calc(58px + env(safe-area-inset-top,0px));bottom:auto;transform:translate(-50%,-14px)}
-  body.pm-home-open .toast{bottom:auto}
+  .top{padding:5px 8px;gap:5px}
+  .top>.brand{min-height:40px}
+  .top-r .ib{width:40px;height:40px}
+  .top-r #btn-print{height:40px;min-width:40px;padding:0 10px}
+  .top-r #btn-fila{height:40px;padding:0 8px}
+  .mob-pac-toggle{height:40px;padding:0 12px;max-width:165px}
+  .pf-btn,.mob-pill-btn{height:40px}
+  .mob-act-bar .btn{height:40px}
+  .mob-act-bar .btn-fila-view .count,.ed-foot .btn-fila-view .count,.top #btn-fila .count{font-size:12px}
+  .mob-tab,.mob-home-btn{font-size:12px}
+  .side .mi:not(.sel-item) .mi-a [data-act="fav"],.side .md-fav{width:40px;height:40px}
+  .lock-link{min-height:40px;display:inline-flex;align-items:center}
+  body:not(.pm-home-open) .app[data-mob="ed"] .top-r #btn-fila,
+  body:not(.pm-home-open) .app[data-mob="ed"] .top-r #btn-print,
+  body:not(.pm-home-open) .app[data-mob="center"] .top-r #btn-fila,
+  body:not(.pm-home-open) .app[data-mob="center"] .top-r #btn-print{display:none!important}
+  .home-view{top:51px}
+  body.pm-home-open .app.mob-pac-open .home-view{top:100px}
+  .top-pop,.top-pop.pop-alg{top:56px}
+  .toast{top:auto;bottom:calc(78px + env(safe-area-inset-bottom,0px));transform:translate(-50%,14px);max-width:calc(100vw - 24px);pointer-events:none}
+  .toast.show{transform:translate(-50%,0)}
+  body:not(.pm-home-open) .app[data-mob="ed"] ~ .toast,
+  body:not(.pm-home-open) .app[data-mob="center"] ~ .toast{bottom:calc(136px + env(safe-area-inset-bottom,0px))}
+  body.pm-home-open .toast{bottom:calc(78px + env(safe-area-inset-bottom,0px))}
+  .sw-upd{left:10px;right:10px;max-width:none;bottom:calc(78px + env(safe-area-inset-bottom,0px))}
+  body:not(.pm-home-open) .app[data-mob="ed"] ~ .sw-upd,
+  body:not(.pm-home-open) .app[data-mob="center"] ~ .sw-upd{bottom:calc(136px + env(safe-area-inset-bottom,0px))}
+  dialog.dlg.drawer{width:min(420px,100vw);height:100dvh;max-height:100dvh;border-radius:0;margin:0 0 0 auto}
   .home-sec-h button{min-height:40px}
-  #btn-mob-nova{min-height:36px}
+  #btn-mob-nova{min-height:40px}
 }
 @media (max-width:860px) and (pointer:coarse){
   /* 16px evita que o iPhone aproxime a tela sozinho ao tocar em um campo */
@@ -2241,15 +2285,21 @@ html:not([data-theme=dark]) .mb-img{background:#e4eefe;color:#0048b8;border-colo
 }
 @media (max-width:359px){.mob-nav .mob-tab svg.i,.mob-nav .mob-home-btn svg.i{display:none}.mob-tab,.mob-home-btn{min-width:0;padding:0 9px}}
 
-/* ---------- Variáveis das colunas, tela reduzida e mobile (v0.127) ---------- */
+/* ---------- Variáveis das colunas, tela reduzida e mobile (v0.127 / v0.128) ---------- */
 :root{--side-w:420px;--ed-w:350px}
 @media (max-width:1400px){:root{--side-w:385px;--ed-w:334px}}
 @media (max-width:1280px){:root{--side-w:352px;--ed-w:321px}}
 @media (max-width:1120px){:root{--side-w:321px;--ed-w:306px}}
 @media (max-width:1024px) and (min-width:861px){
-  :root{--side-w:292px;--ed-w:286px}
-  .app{grid-template-columns:292px minmax(0,1fr) 286px}
-  .app.no-side{grid-template-columns:minmax(0,1fr) 286px}
+  :root{--side-w:284px;--ed-w:280px}
+  .app{grid-template-columns:284px minmax(0,1fr) 280px}
+  .app.no-side{grid-template-columns:minmax(0,1fr) 280px}
+  .app.modo-s7{grid-template-columns:minmax(360px,0.96fr) minmax(0,1.04fr)!important}
+}
+@media (max-width:980px) and (min-width:861px){
+  :root{--side-w:268px;--ed-w:266px}
+  .app{grid-template-columns:268px minmax(0,1fr) 266px}
+  .app.no-side{grid-template-columns:minmax(0,1fr) 266px}
 }
 @media (min-width:861px){
   .app{overflow-x:clip}
@@ -2260,6 +2310,9 @@ html:not([data-theme=dark]) .mb-img{background:#e4eefe;color:#0048b8;border-colo
 }
 @media (max-width:1120px) and (min-width:861px){
   .top>.brand{width:auto;padding-left:10px;padding-right:4px}
+  .ed-foot .lbl-full{display:none}
+  .ed-foot .lbl-short{display:inline}
+  .ed-foot .btn{font-size:12.5px;padding:0 8px}
   .app .side-local.is-pv-rec .loc-btn{max-width:36px;padding:0;justify-content:center}
   .app .side-local.is-pv-rec .loc-btn-tx{display:none}
 }
@@ -2271,11 +2324,15 @@ html:not([data-theme=dark]) .mb-img{background:#e4eefe;color:#0048b8;border-colo
   .pf-alg-wrap{flex:0 1 106px;min-width:74px}
   .pf-cond-btn{min-width:78px}
   .pf-data{flex:0 0 94px;font-size:12px}
-  .side .seg button{font-size:11.4px;padding:6px 2px}
+  .side .seg button{font-size:12px;padding:6px 2px;letter-spacing:-.018em}
 }
 @media (max-width:960px) and (min-width:861px){
+  .top{gap:4px}
+  .pf-nome{min-width:68px}
+  .pf-alg-wrap{min-width:68px}
+  .pf-cond-btn{min-width:72px}
   #btn-p-data svg.i{display:none}
-  .pf-data{flex:0 0 82px}
+  .pf-data{flex:0 0 92px;padding:0 6px;font-size:12px;justify-content:center}
   #btn-print span{display:none}
   #btn-print{padding:0 9px}
 }
@@ -2317,6 +2374,32 @@ html:not([data-theme=dark]) .mb-img{background:#e4eefe;color:#0048b8;border-colo
 @media (max-width:365px){
   .mob-tab,.mob-home-btn{padding:0 7.5px}
   .mob-nav .mob-tab svg.i,.mob-nav .mob-home-btn svg.i{width:14px;height:14px}
+}
+@media (max-width:360px){
+  .top>.brand{font-size:15px;gap:5px}
+  .top>.brand svg{width:24px;height:24px}
+  .mob-pac-toggle{max-width:118px;padding:0 9px;font-size:12px}
+}
+@media (max-width:380px),(max-height:700px) and (max-width:860px){
+  #tour-card{padding:14px 14px 12px}
+  #tour-card h3{font-size:16px;margin:6px 0 4px}
+  #tour-card p,#tour-card .tour-list{font-size:13px;line-height:1.38}
+  #tour-card .tour-list{gap:4px;margin:6px 0 0}
+  #tour-card .tour-tip{font-size:12.2px;padding:7px 9px;margin-top:8px}
+  #tour-card .tour-foot{margin-top:10px;padding-top:9px}
+}
+@media (max-width:860px) and (max-height:500px){
+  body:not(.pm-home-open) .app[data-mob="side"]:not(.mob-pac-open) .pac{display:none}
+  body:not(.pm-home-open) .app[data-mob="side"] .mob-pac-toggle{display:inline-flex}
+  .mob-nav{height:44px;padding:3px 5px}
+  .mob-tab,.mob-home-btn{height:36px}
+  .mob-new{width:36px;height:36px}
+  .mob-act-bar{padding:3px}
+  .mob-act-bar .btn{height:36px}
+  .mob-bottom-stack{bottom:6px;gap:5px}
+  .pv-zoom-float{bottom:calc(104px + env(safe-area-inset-bottom,0px))}
+  .pv-scroll{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
+  .ed-body{padding-bottom:calc(112px + env(safe-area-inset-bottom,0px))}
 }
 
 /* ---------- Acessibilidade ---------- */
@@ -2414,7 +2497,7 @@ html:not([data-theme=dark]) .mb-img{background:#e4eefe;color:#0048b8;border-colo
         <circle cx="24" cy="20.2" r="5.6" fill="var(--surface)" stroke="url(#pm-pin-t)" stroke-width="2.2"/>
         <path d="M24 17.4v5.6M21.2 20.2h5.6" stroke="#0b6fc7" stroke-width="2.2" stroke-linecap="round"/>
       </svg>
-      <span class="brand-wrap"><span class="brand-name">Pin<b>Med</b></span><small class="brand-ver" id="brand-ver">v0.127 beta</small></span>
+      <span class="brand-wrap"><span class="brand-name">Pin<b>Med</b></span><small class="brand-ver" id="brand-ver">v0.128 beta</small></span>
     </div>
 
     <button type="button" class="mob-pac-toggle mob-only" id="btn-mob-pac-toggle" aria-expanded="false" title="Mostrar ou ocultar dados do paciente"><span id="mob-pac-toggle-lbl">Paciente ▾</span></button>
@@ -6300,9 +6383,9 @@ function hydrate(o = {}) {
     prescritor: { nome: limparPonto(p.nome), crm: limparPonto(p.crm), esp: String(p.esp || p.especialidade || ''), endereco: String(p.endereco || ''), telefone: String(p.telefone || ''), cidade: String(p.cidade || '') },
     prefs: { tema: prefs.tema || (o.darkMode ? 'escuro' : 'auto'), zoom: +prefs.zoom || 0, zoomMode: prefs.zoomMode === 'page' ? 'page' : 'width', paperDim: !!prefs.paperDim, semBiblioteca: !!prefs.semBiblioteca, modoEstilo7: !!prefs.modoEstilo7, estiloFolha: ['padrao', 'institucional', 'suico', 'hospitalar'].includes(prefs.estiloFolha) ? prefs.estiloFolha : 'padrao', blocosFolha: Array.isArray(prefs.blocosFolha) ? prefs.blocosFolha : null, perfisPorLocal: (prefs.perfisPorLocal && typeof prefs.perfisPorLocal === 'object' && !Array.isArray(prefs.perfisPorLocal)) ? prefs.perfisPorLocal : {}, locaisOcultos: ehUsuarioNovo ? locais.filter(l => l.id !== 'loc-pinmed-padrao').map(l => l.id) : (Array.isArray(prefs.locaisOcultos) ? prefs.locaisOcultos.map(String) : []), abertos: Array.isArray(prefs.abertos) ? prefs.abertos.map(String) : [], secFechadas: Array.isArray(prefs.secFechadas) ? prefs.secFechadas.map(String) : null,
       ...(Array.isArray(prefs.evolucaoModelos) && prefs.evolucaoModelos.length ? {
-        evolucaoModelos: prefs.evolucaoModelos.filter(m => m && typeof m === 'object' && m.id).slice(0, 60).map(m => ({ id: String(m.id), nome: String(m.nome || 'Modelo'), corpo: String(m.corpo || '') })),
-        evolucaoModeloAtivoId: String(prefs.evolucaoModeloAtivoId || '')
+        evolucaoModelos: prefs.evolucaoModelos.filter(m => m && typeof m === 'object' && m.id).slice(0, 60).map(m => ({ id: String(m.id), nome: String(m.nome || 'Modelo'), corpo: String(m.corpo || '') }))
       } : {}),
+      evolucaoModeloAtivoId: String(prefs.evolucaoModeloAtivoId || ''),
       primeirosPassos: String(prefs.primeirosPassos || ''), tutorialVisto: !!prefs.tutorialVisto },
     ultimoBackup: o.ultimoBackup || null, alteradoEm: o.alteradoEm || null
   };
@@ -6320,7 +6403,9 @@ function load() {
       invalidarBusca();
       if (!o || (o.seed || 0) < SEED) {
         save(false);
-        setTimeout(() => toast('Biblioteca atualizada com novos modelos', 'info'), 700);
+        if (o && Array.isArray(o.modelos) && o.modelos.length > 0) {
+          setTimeout(() => toast('Biblioteca atualizada com novos modelos', 'info'), 700);
+        }
       }
       return;
     }
@@ -8338,8 +8423,8 @@ function renderFoot() {
   const d = draft(), n = S.fila.length, pos = d ? S.fila.indexOf(S.ativo) : -1;
   const popOpen = !$('#pop-fila-ed')?.classList.contains('hidden');
   const hDesk = d
-    ? `<button type="button" class="btn btn-secondary" data-act="fila" title="Ctrl+Enter">${ic(pos >= 0 ? 'check' : 'layers')}${pos >= 0 ? `Na fila (${pos + 1}º)` : 'Adicionar à fila'}</button>
-      <button type="button" class="btn btn-primary" data-act="print-one" title="Imprimir apenas esta folha (Ctrl+Shift+P)">${ic('print')} Imprimir esta folha</button>`
+    ? `<button type="button" class="btn btn-secondary" data-act="fila" title="Ctrl+Enter">${ic(pos >= 0 ? 'check' : 'layers')}${pos >= 0 ? `Na fila (${pos + 1}º)` : '<span class="lbl-full">Adicionar à fila</span><span class="lbl-short">Adc. à fila</span>'}</button>
+      <button type="button" class="btn btn-primary" data-act="print-one" title="Imprimir apenas esta folha (Ctrl+Shift+P)">${ic('print')} <span class="lbl-full">Imprimir esta folha</span><span class="lbl-short">Imprimir</span></button>`
     : '';
   const hMob = d
     ? `<button type="button" class="btn btn-secondary btn-fila-view${n ? ' has-q' : ''}" data-act="fila-pop" aria-haspopup="dialog" aria-expanded="${popOpen ? 'true' : 'false'}" title="Visualizar e alternar documentos na fila">${ic('layers')}<span class="lbl-fv">Fila</span><span class="count">${n}</span></button>
@@ -9702,6 +9787,7 @@ function menuCfg(anchor) {
   const itens = [
     { icon: 'layout', label: 'Modelos de receituário e blocos', run: () => window.abrirModelosCfg?.() },
     { icon: 'file', label: 'Modelos de evolução', run: () => window.abrirModelosEvolucaoCfg?.() },
+    ...(window.innerWidth > 860 ? [{ icon: 'panel', label: db?.prefs?.modoEstilo7 ? 'Voltar para 3 colunas' : 'Modo 2 colunas (meia tela)', kbd: 'Alt+M', run: () => window.alternarModoS7?.() }] : []),
     ...(usuarioEhLucasPinccitare() ? [{ icon: 'sparkles', label: 'PinVoice / IA (beta)', run: () => window.abrirPinVoiceCfg?.() }] : []),
     { icon: 'building', label: 'Locais e cabeçalhos', run: abrirLocais },
     { icon: 'doctor', label: 'Dados do prescritor', run: abrirPresc, dot: false },
@@ -9876,9 +9962,13 @@ function iniciarTutorial() {
     spot.style.width = Math.round(sw) + 'px'; spot.style.height = Math.round(sh) + 'px';
     bg.style.background = 'transparent';
 
+    card.style.maxHeight = '';
+    card.style.overflowY = '';
     const cw = Math.min(card.offsetWidth || 400, window.innerWidth - 20);
     const ch = Math.min(card.offsetHeight || 260, window.innerHeight - 24);
     const gap = 12, m = 10;
+    const availBelow = window.innerHeight - m - (st + sh + gap);
+    const availAbove = st - gap - m;
     let top, left;
     if (st + sh + gap + ch <= window.innerHeight - m) {
       top = st + sh + gap; left = Math.min(Math.max(m, sl), window.innerWidth - cw - m);
@@ -9888,6 +9978,19 @@ function iniciarTutorial() {
       left = sl + sw + gap; top = Math.min(Math.max(m, st), window.innerHeight - ch - m);
     } else if (!isMob && sl - gap - cw >= m) {
       left = sl - gap - cw; top = Math.min(Math.max(m, st), window.innerHeight - ch - m);
+    } else if (Math.max(availBelow, availAbove) >= 165) {
+      left = Math.min(Math.max(m, sl), window.innerWidth - cw - m);
+      if (availBelow >= availAbove) {
+        card.style.maxHeight = Math.floor(availBelow) + 'px';
+        card.style.overflowY = 'auto';
+        top = st + sh + gap;
+      } else {
+        const mh = Math.floor(availAbove);
+        card.style.maxHeight = mh + 'px';
+        card.style.overflowY = 'auto';
+        const realH = Math.min(card.offsetHeight || mh, mh);
+        top = Math.max(m, st - gap - realH);
+      }
     } else {
       top = Math.max(m, Math.min(window.innerHeight - ch - m, (window.innerHeight - ch) / 2));
       left = Math.max(m, Math.min(window.innerWidth - cw - m, (window.innerWidth - cw) / 2));
@@ -14195,13 +14298,15 @@ window._pinmedBoot = function boot() {
     const modelos = getEvoModelos();
     let selId = getEvoModeloAtivo().id;
     const dlg = document.createElement('dialog');
+    dlg.id = 'dlg-evo-cfg';
     dlg.className = 'dlg';
+    dlg.setAttribute('aria-labelledby', 'dlg-evo-cfg-t');
     dlg.style.maxWidth = '640px';
     dlg.style.width = '94vw';
     function renderDlg() {
       const m = modelos.find(x => x.id === selId) || modelos[0];
       selId = m.id;
-      dlg.innerHTML = `${dlgHead('Modelos de evolução', 'Defina o modelo padrão e personalize a estrutura usada na aba Evolução.')}
+      dlg.innerHTML = `${dlgHead('Modelos de evolução', 'Defina o modelo padrão e personalize a estrutura usada na aba Evolução.', 'dlg-evo-cfg-t')}
         <div class="dlg-b evom">
           <div class="evom-l">
             ${modelos.map(x => `<button type="button" class="btn ${x.id === selId ? 'btn-primary' : 'btn-secondary'} btn-sm" style="justify-content:space-between;text-align:left" data-evom-sel="${esc(x.id)}"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(x.nome)}</span>${db.prefs.evolucaoModeloAtivoId === x.id || (!db.prefs.evolucaoModeloAtivoId && x.id === modelos[0].id) ? '<span style="font-size:10px;opacity:.85">★</span>' : ''}</button>`).join('')}
@@ -15380,6 +15485,17 @@ window._pinmedBoot = function boot() {
     pvRenderDock();
   }
   window.atualizarVisibilidadePinVoiceDock = () => { pvRenderDock(); pvRenderSugBar(); };
+  document.addEventListener('pinmed:bloqueio', () => {
+    _pvSugBarOpen = false;
+    pvRenderSugBar();
+    if (_pvDockState === 'recording' || _pvDockState === 'paused') {
+      pvStopWaveLoop();
+      _pvRec.cancel?.();
+      _pvElapsedMs = 0;
+      _pvDockState = 'idle';
+      pvRenderDock();
+    }
+  });
   setTimeout(pvMontarDock, 150);
 
   window.abrirPinVoiceCfg = function () {
@@ -15389,10 +15505,11 @@ window._pinmedBoot = function boot() {
     dlg = document.createElement('dialog');
     dlg.id = 'dlg-pinvoice-cfg';
     dlg.className = 'dlg';
+    dlg.setAttribute('aria-labelledby', 'dlg-pv-cfg-t');
     dlg.style.width = 'min(520px, 95vw)';
     const curKey = pvGetKey();
     const curModel = pvGetModel();
-    dlg.innerHTML = `${dlgHead('PinVoice / IA (beta)', 'Chave Gemini salva somente neste aparelho — nunca sincroniza na nuvem.')}
+    dlg.innerHTML = `${dlgHead('PinVoice / IA (beta)', 'Chave Gemini salva somente neste aparelho — nunca sincroniza na nuvem.', 'dlg-pv-cfg-t')}
       <div class="dlg-b" style="display:flex;flex-direction:column;gap:12px">
         <div style="font-size:12px;line-height:1.45;padding:9px 11px;border-radius:9px;background:var(--surface-2);border:1px solid var(--line);color:var(--text-2)">
           <b>Privacidade:</b> sua chave fica apenas no <code>localStorage</code> deste navegador e não vai para o Supabase nem para o GitHub. As evoluções só são enviadas ao Gemini quando você clicar em <b>Melhorar IA</b>.
@@ -15417,6 +15534,7 @@ window._pinmedBoot = function boot() {
         </div>
       </div>`;
     document.body.appendChild(dlg);
+    dlg.addEventListener('close', () => dlg.remove());
     dlg.showModal();
     dlg.addEventListener('click', e => {
       if (e.target.closest('[data-pv-close]') || e.target.closest('[data-close]')) { dlg.close(); return; }
@@ -17275,10 +17393,10 @@ window._pinmedBoot = function boot() {
     bar.dataset.s7Host = hostId;
     bar.innerHTML = `
       <div class="s7-tabs" role="tablist" aria-label="Painel unificado">
-        <button type="button" class="s7-tab" data-s7-go="ed">${ic('edit')}<span>Editor</span></button>
-        <button type="button" class="s7-tab" data-s7-go="modelos">${ic('book')}<span>Modelos</span></button>
-        <button type="button" class="s7-tab" data-s7-go="meds">${ic('pill')}<span>Meds</span></button>
-        <button type="button" class="s7-tab" data-s7-go="texto">${ic('sparkles')}<span>Texto</span></button>
+        <button type="button" class="s7-tab" role="tab" aria-selected="false" data-s7-go="ed">${ic('edit')}<span>Editor</span></button>
+        <button type="button" class="s7-tab" role="tab" aria-selected="false" data-s7-go="modelos">${ic('book')}<span>Modelos</span></button>
+        <button type="button" class="s7-tab" role="tab" aria-selected="false" data-s7-go="meds">${ic('pill')}<span>Meds</span></button>
+        <button type="button" class="s7-tab" role="tab" aria-selected="false" data-s7-go="texto">${ic('sparkles')}<span>Evolução</span></button>
       </div>
       <div class="s7-top-acts">
         <button type="button" class="ib ib-sm btn-s7-back" data-s7-exit title="Voltar para 3 colunas" aria-label="Voltar para 3 colunas"><svg class="i" aria-hidden="true"><use href="#i-chev"/></svg></button>
@@ -17390,7 +17508,9 @@ window._pinmedBoot = function boot() {
       b.title = 'Voltar para 3 colunas (Alt+M ou Ctrl+\\)';
     });
     document.querySelectorAll('.s7-top-bar .s7-tab').forEach(b => {
-      b.classList.toggle('on', b.dataset.s7Go === s7SubTab);
+      const onTab = b.dataset.s7Go === s7SubTab;
+      b.classList.toggle('on', onTab);
+      b.setAttribute('aria-selected', onTab ? 'true' : 'false');
     });
   }
 
@@ -17416,6 +17536,7 @@ window._pinmedBoot = function boot() {
     }
     if (typeof applyZoom === 'function') setTimeout(applyZoom, 40);
   }
+  window.alternarModoS7 = alternarModoS7;
 
   // Re-injeta a barra S7 sempre que renderEditor() reconstruir o #ed
   const _renderEditorOrig = renderEditor;
@@ -20219,7 +20340,7 @@ window._pinmedBoot = function boot() {
       /* Sem data tratado no evento change de #cal-chk-sem-data */
       if (btn.id === 'cal-btn-confirm') {
         aplicarData(pendSemData ? '' : (pendISO || hojeISO()), pendSemData);
-        fecharCal();
+        fecharCal(true);
       }
     });
 
@@ -20227,11 +20348,15 @@ window._pinmedBoot = function boot() {
       if (!pop || pop.classList.contains('hidden')) return;
       if (pop.contains(e.target)) return;
       if (e.target.closest('#btn-p-data, #p-data-mob')) return;
-      fecharCal();
+      fecharCal(false);
     });
     document.addEventListener('keydown', e => {
-      if (e.key === 'Escape' && pop && !pop.classList.contains('hidden')) fecharCal();
+      if (e.key === 'Escape' && pop && !pop.classList.contains('hidden')) {
+        e.preventDefault();
+        fecharCal(true);
+      }
     });
+    document.addEventListener('pinmed:bloqueio', () => fecharCal(false));
     window.addEventListener('resize', () => { if (pop && !pop.classList.contains('hidden')) posicionarCal(); });
     return pop;
   }
@@ -20305,13 +20430,17 @@ window._pinmedBoot = function boot() {
     renderCal();
     pop.classList.remove('hidden');
     anchor.setAttribute?.('aria-expanded', 'true');
-    requestAnimationFrame(posicionarCal);
+    requestAnimationFrame(() => {
+      posicionarCal();
+      pop.querySelector('.pm-cal-day.sel, .pm-cal-hj')?.focus?.({ preventScroll: true });
+    });
   }
 
-  function fecharCal() {
+  function fecharCal(restoreFocus = false) {
     if (!pop) return;
     pop.classList.add('hidden');
     curAnchor?.setAttribute?.('aria-expanded', 'false');
+    if (restoreFocus && curAnchor?.isConnected) curAnchor.focus?.({ preventScroll: true });
   }
 
   function aplicarData(iso, semData) {
@@ -20341,7 +20470,7 @@ window._pinmedBoot = function boot() {
 
   document.getElementById('btn-p-data')?.addEventListener('click', e => {
     e.preventDefault();
-    if (pop && !pop.classList.contains('hidden')) fecharCal();
+    if (pop && !pop.classList.contains('hidden')) fecharCal(true);
     else abrirCal(e.currentTarget);
   });
   document.getElementById('p-data-mob')?.addEventListener('click', e => {
@@ -20351,6 +20480,7 @@ window._pinmedBoot = function boot() {
   });
   document.getElementById('btn-nova')?.addEventListener('click', () => setTimeout(syncSemDataUI, 120));
   document.getElementById('btn-mob-nova')?.addEventListener('click', () => setTimeout(syncSemDataUI, 120));
+  ensurePop();
   window.syncSemDataUI = syncSemDataUI;
   setTimeout(syncSemDataUI, 180);
   setTimeout(syncSemDataUI, 700);
