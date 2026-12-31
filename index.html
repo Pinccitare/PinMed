@@ -2030,7 +2030,7 @@ html:not([data-theme=dark]) .tr-chip.warn{background:var(--warn-soft);color:var(
         <circle cx="24" cy="20.2" r="5.6" fill="var(--surface)" stroke="url(#pm-pin-t)" stroke-width="2.2"/>
         <path d="M24 17.4v5.6M21.2 20.2h5.6" stroke="#0b6fc7" stroke-width="2.2" stroke-linecap="round"/>
       </svg>
-      <span class="brand-wrap"><span class="brand-name">Pin<b>Med</b></span><small class="brand-ver" id="brand-ver">v0.114 beta</small></span>
+      <span class="brand-wrap"><span class="brand-name">Pin<b>Med</b></span><small class="brand-ver" id="brand-ver">v0.115 beta</small></span>
     </div>
 
     <button type="button" class="mob-pac-toggle mob-only" id="btn-mob-pac-toggle" aria-expanded="false" title="Mostrar ou ocultar dados do paciente"><span id="mob-pac-toggle-lbl">Paciente ▾</span></button>
@@ -13985,14 +13985,513 @@ window._pinmedBoot = function boot() {
     });
     return { ...pvFormatBlocks(res.text, tpl), modelUsed: res.modelUsed };
   }
+  // ---------- Fase 3: Streaming SSE + Gravador Efêmero (RAM apenas) + Pop-up PinVoice ----------
+  const PV_MIN_REC_MS = 3500;
+  const PV_MIN_BYTES = 4000;
+  const PV_MIN_SILENCE_PEAK = 0.008;
+  const PV_SILENCE_FRAMES = 10;
+
+  function pvPickMime() {
+    if (typeof MediaRecorder === 'undefined' || typeof MediaRecorder.isTypeSupported !== 'function') return undefined;
+    const prefs = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg;codecs=opus'];
+    return prefs.find(m => MediaRecorder.isTypeSupported(m));
+  }
+  class EphemeralAudioRecorder {
+    constructor() {
+      this.mediaRecorder = null;
+      this.stream = null;
+      this.audioContext = null;
+      this.sourceNode = null;
+      this.analyser = null;
+      this.silenceTimer = null;
+      this.peakDelta = 0;
+      this.sampledFrames = 0;
+      this.chunks = [];
+      this.startedAt = 0;
+      this.activeMimeType = 'audio/webm';
+    }
+    purgeMemoryBuffers() {
+      if (this.silenceTimer !== null) { clearInterval(this.silenceTimer); this.silenceTimer = null; }
+      this.peakDelta = 0; this.sampledFrames = 0; this.chunks = [];
+      if (this.sourceNode) { try { this.sourceNode.disconnect(); } catch (_) {} this.sourceNode = null; }
+      if (this.stream) { try { this.stream.getTracks().forEach(t => t.stop()); } catch (_) {} this.stream = null; }
+      if (this.audioContext) { try { this.audioContext.close().catch(() => {}); } catch (_) {} this.audioContext = null; }
+      this.analyser = null;
+      if (this.mediaRecorder) {
+        this.mediaRecorder.ondataavailable = null;
+        this.mediaRecorder.onstop = null;
+        this.mediaRecorder.onerror = null;
+        this.mediaRecorder = null;
+      }
+    }
+    getAnalyser() { return this.analyser; }
+    async start() {
+      this.purgeMemoryBuffers();
+      if (!navigator.mediaDevices?.getUserMedia) throw new Error('Microfone não suportado neste navegador.');
+      try {
+        this.stream = await navigator.mediaDevices.getUserMedia({
+          audio: { channelCount: 1, sampleRate: 16000, echoCancellation: true, noiseSuppression: true, autoGainControl: true }
+        });
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (AudioCtx) {
+          this.audioContext = new AudioCtx();
+          if (this.audioContext.state === 'suspended') this.audioContext.resume().catch(() => {});
+          this.sourceNode = this.audioContext.createMediaStreamSource(this.stream);
+          this.analyser = this.audioContext.createAnalyser();
+          this.analyser.fftSize = 64;
+          this.sourceNode.connect(this.analyser);
+          const timeData = new Uint8Array(this.analyser.fftSize);
+          this.silenceTimer = setInterval(() => {
+            if (!this.analyser) return;
+            this.analyser.getByteTimeDomainData(timeData);
+            let maxDev = 0;
+            for (let i = 0; i < timeData.length; i++) {
+              const dev = Math.abs(timeData[i] - 128) / 128;
+              if (dev > maxDev) maxDev = dev;
+            }
+            if (maxDev > this.peakDelta) this.peakDelta = maxDev;
+            this.sampledFrames += 1;
+          }, 200);
+        }
+        const preferredMime = pvPickMime();
+        const opts = { audioBitsPerSecond: 16000 };
+        if (preferredMime) opts.mimeType = preferredMime;
+        this.mediaRecorder = new MediaRecorder(this.stream, opts);
+        this.activeMimeType = this.mediaRecorder.mimeType || preferredMime || 'audio/webm';
+        this.chunks = [];
+        this.mediaRecorder.ondataavailable = e => { if (e.data && e.data.size > 0) this.chunks.push(e.data); };
+        this.startedAt = Date.now();
+        this.mediaRecorder.start(this.activeMimeType.includes('mp4') ? 1000 : 250);
+      } catch (err) {
+        this.purgeMemoryBuffers();
+        throw err;
+      }
+    }
+    stop() {
+      return new Promise((resolve, reject) => {
+        if (!this.mediaRecorder || this.mediaRecorder.state === 'inactive') {
+          this.purgeMemoryBuffers();
+          reject(new Error('Nenhuma gravação ativa.'));
+          return;
+        }
+        const rec = this.mediaRecorder;
+        const measuredPeak = this.peakDelta;
+        const measuredFrames = this.sampledFrames;
+        rec.onstop = () => {
+          const durationMs = Math.max(0, Date.now() - this.startedAt);
+          const durationSec = Math.max(1, Math.round(durationMs / 1000));
+          const cleanMime = (rec.mimeType || this.activeMimeType || 'audio/webm').split(';')[0] || 'audio/webm';
+          const blob = new Blob(this.chunks, { type: cleanMime });
+          const isSilent = measuredFrames >= PV_SILENCE_FRAMES && measuredPeak < PV_MIN_SILENCE_PEAK;
+          this.purgeMemoryBuffers();
+          resolve({ blob, mimeType: cleanMime, durationSec, durationMs, isSilent });
+        };
+        rec.onerror = () => { this.purgeMemoryBuffers(); reject(new Error('Falha ao finalizar gravação de áudio.')); };
+        rec.stop();
+      });
+    }
+    cancel() {
+      if (this.mediaRecorder && this.mediaRecorder.state !== 'inactive') {
+        this.mediaRecorder.ondataavailable = null;
+        this.mediaRecorder.onstop = null;
+        this.mediaRecorder.onerror = null;
+        try { this.mediaRecorder.stop(); } catch (_) {}
+      }
+      this.purgeMemoryBuffers();
+    }
+  }
+  async function pvBlobToBase64(blob) {
+    const buffer = await blob.arrayBuffer();
+    const bytes = new Uint8Array(buffer);
+    let binary = '';
+    const chunkSize = 0x8000;
+    for (let i = 0; i < bytes.length; i += chunkSize) {
+      binary += String.fromCharCode(...bytes.subarray(i, i + chunkSize));
+    }
+    return btoa(binary);
+  }
+  function pvUnescapePartial(raw) {
+    let out = '';
+    for (let i = 0; i < raw.length; i++) {
+      const ch = raw[i];
+      if (ch !== '\\') { out += ch; continue; }
+      if (i + 1 >= raw.length) break;
+      const n = raw[++i];
+      if (n === 'n') out += '\n';
+      else if (n === 'r') out += '\r';
+      else if (n === 't') out += '\t';
+      else out += n;
+    }
+    return out;
+  }
+  function pvExtractStreamPreview(partialJson, tpl) {
+    const blocksIdx = partialJson.indexOf('"blocks"');
+    if (blocksIdx === -1) return '';
+    const slice = partialJson.slice(blocksIdx);
+    const re = /"blockId"\s*:\s*"([^"]+)"\s*,\s*"content"\s*:\s*"/g;
+    const sections = [];
+    let m;
+    while ((m = re.exec(slice)) !== null) {
+      const blockId = m[1];
+      let i = m.index + m[0].length, escaped = false;
+      while (i < slice.length) {
+        const c = slice[i];
+        if (escaped) escaped = false;
+        else if (c === '\\') escaped = true;
+        else if (c === '"') break;
+        i++;
+      }
+      const content = pvUnescapePartial(slice.slice(m.index + m[0].length, i)).trim();
+      if (!content) continue;
+      const bObj = tpl.blocks.find(b => b.id === blockId);
+      const title = bObj ? bObj.title : blockId.toUpperCase();
+      sections.push(`${title}:\n${pvNormalizarLinhas(content, blockId, title)}`);
+    }
+    return sections.join('\n\n');
+  }
+  async function pvCallGeminiStream({ apiKey, model, systemInstruction, temperature, contents, onPreview, tpl }) {
+    const key = (apiKey || '').trim();
+    if (!key) throw new Error('Configure sua Gemini API Key em Configurações → PinVoice / IA (beta).');
+    if (!navigator.onLine) throw new Error('Sem conexão com a internet. O PinVoice precisa estar online.');
+    const order = pvBuildOrder(model);
+    let lastErr = null;
+    for (const cand of order) {
+      const thinkModes = pvShouldThinkZero(cand) ? [true, false] : [false];
+      for (const useZero of thinkModes) {
+        try {
+          const generationConfig = {
+            temperature,
+            responseMimeType: 'application/json',
+            responseSchema: PV_RESPONSE_SCHEMA,
+            ...(useZero ? { thinkingConfig: { thinkingBudget: 0 } } : {})
+          };
+          const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(cand)}:streamGenerateContent?alt=sse&key=${encodeURIComponent(key)}`;
+          const resp = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ systemInstruction: { parts: [{ text: systemInstruction }] }, contents, generationConfig })
+          });
+          if (!resp.ok) {
+            const errTxt = await resp.text().catch(() => '');
+            let errMsg = `Erro HTTP ${resp.status}`;
+            try { const ej = JSON.parse(errTxt); if (ej?.error?.message) errMsg = `${resp.status}: ${ej.error.message}`; } catch (_) { if (errTxt) errMsg = `${resp.status}: ${errTxt.slice(0, 180)}`; }
+            throw new Error(errMsg);
+          }
+          if (!resp.body || !resp.body.getReader) {
+            const resFb = await pvCallGemini({ apiKey: key, model: cand, systemInstruction, temperature, contents });
+            return resFb;
+          }
+          const reader = resp.body.getReader();
+          const decoder = new TextDecoder('utf-8');
+          let buf = '', acc = '';
+          while (true) {
+            const { value, done } = await reader.read();
+            if (done) break;
+            buf += decoder.decode(value, { stream: true });
+            const lines = buf.split('\n');
+            buf = lines.pop() || '';
+            for (const line of lines) {
+              if (!line.startsWith('data:')) continue;
+              const payload = line.slice(5).trim();
+              if (!payload || payload === '[DONE]') continue;
+              try {
+                const j = JSON.parse(payload);
+                const chunk = j?.candidates?.[0]?.content?.parts?.map(p => p?.text || '').join('') || '';
+                if (chunk) {
+                  acc += chunk;
+                  if (onPreview && tpl) {
+                    const prev = pvExtractStreamPreview(acc, tpl);
+                    if (prev) onPreview(prev);
+                  }
+                }
+              } catch (_) {}
+            }
+          }
+          if (!acc.trim()) throw new Error('A API do Gemini retornou uma resposta vazia.');
+          return { text: acc.trim(), modelUsed: cand };
+        } catch (err) {
+          lastErr = err;
+          if (useZero && pvIsThinkingUnsupported(err)) continue;
+          if (!pvIsRetryable(err)) throw err;
+          break;
+        }
+      }
+    }
+    throw lastErr || new Error('Todos os modelos Gemini estão temporariamente indisponíveis.');
+  }
+  async function pvProcessClinicalAudio({ audioBase64, mimeType, existingText, modelo, onPreview }) {
+    const tpl = evoModeloParaTemplate(modelo);
+    const sys = pvBuildSystemInstruction(tpl);
+    const ehComplemento = !!(existingText && existingText.trim() && norm(existingText) !== norm(modelo?.corpo || ''));
+    const userPrompt = ehComplemento
+      ? `EVOLUÇÃO ATUAL (preserve 100% dos fatos existentes que não forem corrigidos pelo novo áudio):\n${existingText}\n\nTAREFA: Ouça o áudio complementar, filtre apenas informações clinicamente pertinentes (descartando conversa informal) e integre os novos achados, exames, condutas ou correções nos blocos corretos do template "${tpl.name}" em PT-BR técnico, sem duplicar informações e sem inventar doses/posologias. Retorne o JSON completo atualizado.`
+      : 'Ouça o áudio com rigor anti-alucinação e diarização (Médico vs Paciente/Acompanhante). Extraia APENAS fatos clínicos claramente audíveis e pertinentes à consulta (descartando conversa informal, ruído ou fala abafada). Se não houver conteúdo clínico claro, retorne blocks: [] e patientLabel: "". Retorne apenas JSON.';
+    const parts = ehComplemento
+      ? [{ text: userPrompt }, { inlineData: { mimeType, data: audioBase64 } }]
+      : [{ inlineData: { mimeType, data: audioBase64 } }, { text: userPrompt }];
+    const res = await pvCallGeminiStream({
+      apiKey: pvGetKey(),
+      model: pvGetModel(),
+      systemInstruction: sys,
+      temperature: ehComplemento ? 0.12 : 0.0,
+      contents: [{ role: 'user', parts }],
+      onPreview,
+      tpl
+    });
+    return { ...pvFormatBlocks(res.text, tpl), modelUsed: res.modelUsed, ehComplemento };
+  }
+
   window.PinVoiceAI = {
     getKey: pvGetKey, setKey: pvSetKey,
     getModel: pvGetModel, setModel: pvSetModel,
     reformatEvolutionToTemplate: pvReformatEvolution,
+    processClinicalAudio: pvProcessClinicalAudio,
     evoModeloParaTemplate, buildSystemInstruction: pvBuildSystemInstruction,
     callGemini: pvCallGemini, formatBlocks: pvFormatBlocks,
     MODELS: PV_MODELS
   };
+
+  // ---------- Pop-up flutuante arrastável PinVoice (#pv-dock) ----------
+  document.head.insertAdjacentHTML('beforeend', `<style>
+    .pv-dock{position:fixed;z-index:840;top:66px;left:50%;transform:translateX(-50%);display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 12px 0 8px;border-radius:999px;background:rgba(12,24,42,.78);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid rgba(148,184,228,.28);box-shadow:0 14px 34px -14px rgba(0,0,0,.62),inset 0 1px 0 rgba(255,255,255,.10);color:#eef4ff;font-family:var(--font);font-size:12.2px;font-weight:600;user-select:none;touch-action:none;cursor:grab;transition:box-shadow .18s,border-color .18s,background .18s,width .18s}
+    html:not([data-theme=dark]) .pv-dock{background:rgba(255,255,255,.86);border-color:rgba(15,40,80,.16);color:#0b1626;box-shadow:0 12px 30px -14px rgba(10,28,56,.28),inset 0 1px 0 rgba(255,255,255,.9)}
+    .pv-dock.dragging{cursor:grabbing;transition:none!important}
+    .pv-dock.has-pos{transform:none!important}
+    .pv-dock.is-rec{border-color:rgba(248,113,113,.55);background:rgba(28,14,22,.86);padding-right:8px}
+    html:not([data-theme=dark]) .pv-dock.is-rec{background:rgba(255,244,244,.94);border-color:rgba(220,38,38,.42)}
+    .pv-dock.is-busy{border-color:rgba(96,165,250,.55);padding-right:13px}
+    .pv-dock.hidden{display:none!important}
+    .pv-mic-btn{flex:0 0 28px;width:28px;height:28px;border-radius:50%;border:0;background:linear-gradient(135deg,#0062fe 0%,#4f46e5 100%);color:#fff;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0;box-shadow:0 4px 12px -4px rgba(0,98,254,.75);transition:transform .12s,filter .12s}
+    .pv-mic-btn:hover{filter:brightness(1.08);transform:scale(1.04)}
+    .pv-mic-btn svg.i{width:14px;height:14px}
+    .pv-dock-lbl{white-space:nowrap;letter-spacing:-.01em;cursor:pointer}
+    .pv-rec-dot{width:8px;height:8px;border-radius:50%;background:#ef4444;flex:none;box-shadow:0 0 0 0 rgba(239,68,68,.7);animation:pv-pulse 1.2s ease-in-out infinite}
+    @keyframes pv-pulse{0%,100%{box-shadow:0 0 0 0 rgba(239,68,68,.65)}50%{box-shadow:0 0 0 6px rgba(239,68,68,0)}}
+    .pv-rec-time{font-variant-numeric:tabular-nums;font-size:12px;font-weight:700;min-width:36px}
+    .pv-wave{display:inline-flex;align-items:center;gap:2px;height:18px}
+    .pv-wave i{display:block;width:2.5px;height:4px;border-radius:99px;background:#60a5fa;transition:height .08s ease}
+    .pv-dock.is-rec .pv-wave i{background:#f87171}
+    .pv-dock-btn{height:26px;padding:0 10px;border-radius:999px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.08);color:inherit;font-size:11.2px;font-weight:650;cursor:pointer;display:inline-flex;align-items:center;gap:4px;transition:background .12s,filter .12s}
+    .pv-dock-btn:hover{background:rgba(255,255,255,.16)}
+    .pv-dock-btn.stop{background:linear-gradient(135deg,#059669 0%,#10b981 100%);border-color:rgba(16,185,129,.45);color:#fff}
+    .pv-dock-btn.stop:hover{filter:brightness(1.07)}
+    .pv-dock-btn.cancel{width:26px;padding:0;justify-content:center;color:#fca5a5}
+    html:not([data-theme=dark]) .pv-dock-btn.cancel{color:#dc2626;border-color:rgba(220,38,38,.25);background:rgba(220,38,38,.08)}
+    .pv-dock-btn svg.i{width:12.5px;height:12.5px}
+    @media (max-width:860px){
+      .pv-dock{top:auto!important;left:auto!important;right:14px;bottom:74px;transform:none!important;height:46px;padding:0 9px}
+      .pv-dock:not(.is-rec):not(.is-busy){width:46px;justify-content:center;padding:0}
+      .pv-dock:not(.is-rec):not(.is-busy) .pv-dock-lbl{display:none}
+      .pv-mic-btn{width:34px;height:34px;flex-basis:34px}
+      .pv-mic-btn svg.i{width:17px;height:17px}
+    }
+  </style>`);
+
+  const _pvRec = new EphemeralAudioRecorder();
+  let _pvDockState = 'idle'; // 'idle' | 'recording' | 'processing'
+  let _pvTimer = null;
+  let _pvRecStart = 0;
+  let _pvWaveRaf = 0;
+
+  function pvFmtTempo(ms) {
+    const s = Math.max(0, Math.floor(ms / 1000));
+    const m = Math.floor(s / 60);
+    return `${String(m).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+  }
+  function pvApplyDockPos(el) {
+    if (!el || window.innerWidth <= 860) return;
+    const p = db?.prefs?.pinvoicePos;
+    if (p && typeof p.x === 'number' && typeof p.y === 'number') {
+      const maxX = Math.max(12, window.innerWidth - 180);
+      const maxY = Math.max(58, window.innerHeight - 54);
+      el.style.left = Math.min(maxX, Math.max(8, p.x)) + 'px';
+      el.style.top = Math.min(maxY, Math.max(58, p.y)) + 'px';
+      el.classList.add('has-pos');
+    } else {
+      el.classList.remove('has-pos');
+      el.style.left = '50%';
+      el.style.top = '66px';
+    }
+  }
+  function pvStopWaveLoop() {
+    if (_pvWaveRaf) { cancelAnimationFrame(_pvWaveRaf); _pvWaveRaf = 0; }
+    if (_pvTimer) { clearInterval(_pvTimer); _pvTimer = null; }
+  }
+  function pvStartWaveLoop(el) {
+    pvStopWaveLoop();
+    const bars = Array.from(el.querySelectorAll('.pv-wave i'));
+    const tEl = el.querySelector('.pv-rec-time');
+    const analyser = _pvRec.getAnalyser();
+    const data = analyser ? new Uint8Array(analyser.frequencyBinCount) : null;
+    _pvTimer = setInterval(() => {
+      if (tEl) tEl.textContent = pvFmtTempo(Date.now() - _pvRecStart);
+    }, 250);
+    const tick = () => {
+      if (_pvDockState !== 'recording') return;
+      if (analyser && data) {
+        analyser.getByteFrequencyData(data);
+        for (let i = 0; i < bars.length; i++) {
+          const val = data[Math.min(data.length - 1, i * 2)] || 0;
+          bars[i].style.height = Math.max(4, Math.min(18, Math.round(4 + (val / 255) * 14))) + 'px';
+        }
+      }
+      _pvWaveRaf = requestAnimationFrame(tick);
+    };
+    _pvWaveRaf = requestAnimationFrame(tick);
+  }
+  function pvRenderDock() {
+    const el = $('#pv-dock');
+    if (!el) return;
+    const vis = pvAllowed() && !$('body')?.classList.contains('home-mode');
+    el.classList.toggle('hidden', !vis);
+    el.classList.toggle('is-rec', _pvDockState === 'recording');
+    el.classList.toggle('is-busy', _pvDockState === 'processing');
+    if (!vis) return;
+    if (_pvDockState === 'idle') {
+      el.innerHTML = `<button type="button" class="pv-mic-btn" data-pv-act="start" title="Gravar evolução por voz (PinVoice — beta)" aria-label="Gravar evolução com PinVoice"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg></button><span class="pv-dock-lbl" data-pv-act="start">PinVoice</span>`;
+    } else if (_pvDockState === 'recording') {
+      el.innerHTML = `<span class="pv-rec-dot" aria-hidden="true"></span>
+        <span class="pv-rec-time">00:00</span>
+        <span class="pv-wave" aria-hidden="true">${'<i></i>'.repeat(9)}</span>
+        <button type="button" class="pv-dock-btn cancel" data-pv-act="cancel" title="Descartar gravação" aria-label="Cancelar gravação">${ic('x')}</button>
+        <button type="button" class="pv-dock-btn stop" data-pv-act="stop" title="Finalizar e estruturar na aba Evolução">${ic('check')} Concluir</button>`;
+      pvStartWaveLoop(el);
+    } else {
+      el.innerHTML = `<span class="evo-spin" aria-hidden="true" style="margin-right:0"></span><span class="pv-dock-lbl">Transcrevendo…</span>`;
+    }
+    pvApplyDockPos(el);
+  }
+  async function pvIniciarGravacao() {
+    if (!pvAllowed() || _pvDockState !== 'idle') return;
+    if (!navigator.onLine) { toast('Sem internet — PinVoice precisa estar online', 'warn'); return; }
+    if (!pvGetKey()) {
+      toast('Configure sua Gemini API Key para usar o PinVoice', 'info');
+      window.abrirPinVoiceCfg?.();
+      return;
+    }
+    try {
+      await _pvRec.start();
+      _pvRecStart = Date.now();
+      _pvDockState = 'recording';
+      pvRenderDock();
+    } catch (err) {
+      _pvDockState = 'idle';
+      pvRenderDock();
+      toast('Não foi possível acessar o microfone: ' + String(err?.message || err), 'warn');
+    }
+  }
+  function pvCancelarGravacao() {
+    pvStopWaveLoop();
+    _pvRec.cancel();
+    _pvDockState = 'idle';
+    pvRenderDock();
+    toast('Gravação descartada da memória', 'info');
+  }
+  async function pvFinalizarGravacao() {
+    if (_pvDockState !== 'recording') return;
+    pvStopWaveLoop();
+    let rec;
+    try { rec = await _pvRec.stop(); } catch (err) { _pvDockState = 'idle'; pvRenderDock(); toast(String(err?.message || err), 'warn'); return; }
+    if (rec.durationMs < PV_MIN_REC_MS) {
+      _pvDockState = 'idle'; pvRenderDock();
+      toast('Áudio muito curto (< 3,5 s). Fale um pouco mais e tente novamente.', 'info');
+      return;
+    }
+    if (rec.isSilent || rec.blob.size < PV_MIN_BYTES) {
+      _pvDockState = 'idle'; pvRenderDock();
+      toast('Nenhum áudio audível detectado. Verifique o microfone.', 'info');
+      return;
+    }
+    _pvDockState = 'processing';
+    pvRenderDock();
+    if (S.aba !== 'texto') trocarAba('texto');
+    const modelo = getEvoModeloAtivo();
+    const ta = $('#tr-txt', $('#side-list'));
+    const existingText = (ta?.value ?? S.textoRapido ?? '').trim();
+    try {
+      const audioBase64 = await pvBlobToBase64(rec.blob);
+      rec.blob = null; // libera referência imediatamente
+      const res = await pvProcessClinicalAudio({
+        audioBase64,
+        mimeType: rec.mimeType,
+        existingText,
+        modelo,
+        onPreview: prev => {
+          const tEl = $('#tr-txt', $('#side-list'));
+          if (tEl) { tEl.value = prev; S.textoRapido = prev; autoSizeEvoTa(tEl); }
+        }
+      });
+      if (!res.text) {
+        toast('Não foi identificado conteúdo clínico claro no áudio.', 'info');
+        if (ta && existingText) { ta.value = existingText; S.textoRapido = existingText; autoSizeEvoTa(ta); }
+        return;
+      }
+      _evoUndoIA = existingText || '';
+      _evoIANota = true;
+      S.textoRapido = res.text;
+      if (ta) { ta.value = res.text; autoSizeEvoTa(ta); }
+      autoAplicarDadosEvolucao();
+      renderChipsAoVivo(res.text);
+      toast(res.ehComplemento ? 'Evolução complementada por voz!' : `Evolução pronta (${modelo.nome})!`, 'ok');
+    } catch (err) {
+      if (ta && existingText) { ta.value = existingText; S.textoRapido = existingText; autoSizeEvoTa(ta); }
+      toast(String(err?.message || 'Erro ao transcrever com Gemini'), 'warn');
+    } finally {
+      _pvDockState = 'idle';
+      pvRenderDock();
+      renderTexto();
+    }
+  }
+  function pvMontarDock() {
+    if ($('#pv-dock')) return;
+    const el = document.createElement('div');
+    el.id = 'pv-dock';
+    el.className = 'pv-dock hidden';
+    document.body.appendChild(el);
+    let dragging = false, moved = false, startX = 0, startY = 0, origL = 0, origT = 0;
+    el.addEventListener('pointerdown', e => {
+      if (window.innerWidth <= 860 || e.target.closest('button')) return;
+      dragging = true; moved = false;
+      const r = el.getBoundingClientRect();
+      startX = e.clientX; startY = e.clientY; origL = r.left; origT = r.top;
+      el.classList.add('dragging', 'has-pos');
+      el.setPointerCapture?.(e.pointerId);
+    });
+    el.addEventListener('pointermove', e => {
+      if (!dragging) return;
+      const dx = e.clientX - startX, dy = e.clientY - startY;
+      if (Math.abs(dx) > 4 || Math.abs(dy) > 4) moved = true;
+      const x = Math.min(Math.max(8, window.innerWidth - el.offsetWidth - 8), Math.max(8, origL + dx));
+      const y = Math.min(Math.max(58, window.innerHeight - el.offsetHeight - 8), Math.max(58, origT + dy));
+      el.style.left = x + 'px'; el.style.top = y + 'px';
+    });
+    const endDrag = () => {
+      if (!dragging) return;
+      dragging = false;
+      el.classList.remove('dragging');
+      if (moved) {
+        if (!db.prefs) db.prefs = {};
+        db.prefs.pinvoicePos = { x: parseInt(el.style.left, 10) || 0, y: parseInt(el.style.top, 10) || 66 };
+        salvarEvoPrefs();
+      }
+    };
+    el.addEventListener('pointerup', endDrag);
+    el.addEventListener('pointercancel', endDrag);
+    el.addEventListener('click', e => {
+      if (moved) { moved = false; return; }
+      const act = e.target.closest('[data-pv-act]')?.dataset.pvAct;
+      if (act === 'start') pvIniciarGravacao();
+      else if (act === 'cancel') pvCancelarGravacao();
+      else if (act === 'stop') pvFinalizarGravacao();
+    });
+    window.addEventListener('resize', () => pvApplyDockPos(el));
+    // Observa saída/entrada na home-mode para ocultar o pop-up na Tela Inicial
+    const mo = new MutationObserver(() => pvRenderDock());
+    mo.observe(document.body, { attributes: true, attributeFilter: ['class'] });
+    pvRenderDock();
+  }
+  window.atualizarVisibilidadePinVoiceDock = pvRenderDock;
+  setTimeout(pvMontarDock, 150);
 
   window.abrirPinVoiceCfg = function () {
     if (!pvAllowed()) { toast('Recurso em beta restrito.', 'info'); return; }
