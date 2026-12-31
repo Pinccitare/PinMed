@@ -755,7 +755,11 @@ body{font-size:13.3px;letter-spacing:-.006em;font-feature-settings:"cv11","ss01"
 .sel-vazio{display:flex;align-items:center;gap:7px;margin:2px 2px 6px;padding:7px 9px;border:1px dashed rgba(255,255,255,.16);border-radius:9px;color:#9bb2cc;font-size:11.2px;line-height:1.35}
 .sel-vazio>svg.i{width:14px;height:14px;flex:none;color:#7cbcff}
 .sel-vazio b svg.i{width:11px;height:11px;vertical-align:-1px;color:#eef4fb}
-.side .alg-note{background:rgba(240,90,90,.14);border-color:rgba(240,90,90,.35);color:#ffb3b3}
+html[data-theme=dark] .side .alg-note{background:rgba(240,90,90,.14);border-color:rgba(240,90,90,.35);color:#ffb3b3}
+html:not([data-theme=dark]) .side .alg-note{background:#fef2f2;border-color:#fecaca;color:#991b1b}
+html:not([data-theme=dark]) .side .alg-note b{color:#7f1d1d}
+html:not([data-theme=dark]) .side .alg-note .btn-secondary{background:#ffffff;border-color:#fca5a5;color:#991b1b}
+html:not([data-theme=dark]) .side .alg-note .btn-secondary:hover{background:#fee2e2;color:#7f1d1d}
 .side .md{width:100%;text-align:left;color:inherit}
 .side .md:hover{background:rgba(255,255,255,.06)}
 .side .side-hint{color:#9bb2cc}
@@ -1034,14 +1038,22 @@ textarea.in{padding:10px 12px;line-height:1.55}
 .in-title:hover{border-color:var(--line-strong)}
 .in-title:focus{background:var(--surface);border-color:var(--brand)}
 .in-grp{font-size:11px;height:24px;padding:0 6px;color:var(--text-3);border-color:transparent;background:transparent}
-.ed-body{padding:6px 6px 18px;gap:6px}
-.ed-body>.alerts{flex:none;position:static;margin:0;padding:0;background:transparent;max-height:none;overflow:visible}
+.ed-body{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;padding:6px 6px 24px;gap:6px}
+.ed-body>*{flex:0 0 auto}
+.ed-body>.alerts{flex:0 0 auto;position:static;margin:0;padding:0;background:transparent;max-height:none;overflow:visible}
 .ed-body>.alerts:empty{display:none;padding:0;margin:0}
-.ed-body>.grp,.ed-body>.fmt-imp,.ed-body>.fld,.ed-body>.row,.ed-body>.acc-blk{background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:7px 4px 8px;box-shadow:none}
+.ed-body>.grp,.ed-body>.fmt-imp,.ed-body>.fld,.ed-body>.row,.ed-body>.acc-blk{background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:7px 4px 8px;box-shadow:none;flex:0 0 auto}
 .ed-body>.fmt-imp{margin:0}
 .ed-body>.switch{box-shadow:none}
 .poc-toggles{display:flex;flex-direction:column;gap:4px}
 .poc-toggles .switch{border:0;padding:3px 2px;background:transparent;box-shadow:none;border-radius:6px}
+/* Diferenciação suave entre colunas laterais (biblioteca x editor) */
+html:not([data-theme=dark]) .side{background:#f3f6fb!important;border-right-color:#d8e2ee!important}
+html:not([data-theme=dark]) .ed{background:#f8f9fc!important;border-left-color:#dde4ee!important}
+html:not([data-theme=dark]) .ed .ed-top,html:not([data-theme=dark]) .ed .ed-foot{background:#f4f6fa!important}
+html[data-theme=dark] .side{background:#0f1726!important}
+html[data-theme=dark] .ed{background:#121b2b!important}
+html[data-theme=dark] .ed .ed-top,html[data-theme=dark] .ed .ed-foot{background:#101826!important}
 .grp-h,.fmt-h{font-size:10px;letter-spacing:.1em;font-weight:700;color:var(--text-2)}
 .grp-h .n{background:var(--brand-soft);color:var(--brand)}
 .ed-body .card{background:var(--surface);border:1px solid var(--line);box-shadow:none;border-radius:8px;padding:0;gap:0;overflow:hidden}
@@ -2032,7 +2044,7 @@ html:not([data-theme=dark]) .tr-chip.warn{background:var(--warn-soft);color:var(
         <circle cx="24" cy="20.2" r="5.6" fill="var(--surface)" stroke="url(#pm-pin-t)" stroke-width="2.2"/>
         <path d="M24 17.4v5.6M21.2 20.2h5.6" stroke="#0b6fc7" stroke-width="2.2" stroke-linecap="round"/>
       </svg>
-      <span class="brand-wrap"><span class="brand-name">Pin<b>Med</b></span><small class="brand-ver" id="brand-ver">v0.121 beta</small></span>
+      <span class="brand-wrap"><span class="brand-name">Pin<b>Med</b></span><small class="brand-ver" id="brand-ver">v0.122 beta</small></span>
     </div>
 
     <button type="button" class="mob-pac-toggle mob-only" id="btn-mob-pac-toggle" aria-expanded="false" title="Mostrar ou ocultar dados do paciente"><span id="mob-pac-toggle-lbl">Paciente ▾</span></button>
@@ -14679,9 +14691,10 @@ window._pinmedBoot = function boot() {
         d.doc.duasVias = true;
         d.doc.meiaFolha = false;
       }
+      if (opts.addFila && S.ativo && !S.fila.includes(S.ativo)) S.fila.push(S.ativo);
       if (!opts.lote) {
-        renderEditor(); changed({ forcarSide: true });
-        toast(`${sg.nome} aberto na coluna da direita${sg.alergia ? ' — ATENÇÃO: possível alergia!' : ''}`, sg.alergia ? 'warn' : 'ok');
+        renderEditor(); changed({ forcarSide: true }); renderFoot?.();
+        toast(opts.addFila ? `${sg.nome} adicionado à fila${sg.alergia ? ' — ATENÇÃO: possível alergia!' : ''}` : `${sg.nome} aberto na coluna da direita${sg.alergia ? ' — ATENÇÃO: possível alergia!' : ''}`, sg.alergia ? 'warn' : 'ok');
       }
       return true;
     }
@@ -14691,15 +14704,20 @@ window._pinmedBoot = function boot() {
       pushUndo(S.ativo, true);
       if (!Array.isArray(d.doc.exames)) d.doc.exames = [];
       if (!d.doc.exames.some(x => norm(x) === norm(sg.nome))) d.doc.exames.push(sg.nome);
+      if (opts.addFila && S.ativo && !S.fila.includes(S.ativo)) S.fila.push(S.ativo);
       if (!opts.lote) {
-        renderEditor(); changed({ forcarSide: true });
-        toast(`Exame "${sg.nome}" adicionado ao pedido`, 'ok');
+        renderEditor(); changed({ forcarSide: true }); renderFoot?.();
+        toast(opts.addFila ? `Exame "${sg.nome}" adicionado à fila` : `Exame "${sg.nome}" adicionado ao pedido`, 'ok');
       }
       return true;
     }
     if (sg.tipo === 'modelo' && sg.ref) {
-      abrirModelo?.(sg.ref.id);
-      if (!opts.lote) toast(`Modelo "${sg.nome}" aberto`, 'ok');
+      if (typeof abrir === 'function') abrir(sg.ref.id, { fromUser: true });
+      if (opts.addFila && sg.ref.id && !S.fila.includes(sg.ref.id)) S.fila.push(sg.ref.id);
+      if (!opts.lote) {
+        renderEditor(); renderPreview?.(); renderFoot?.();
+        toast(opts.addFila ? `Modelo "${sg.nome}" adicionado à fila` : `Modelo "${sg.nome}" aberto`, 'ok');
+      }
       return true;
     }
     return false;
@@ -14707,11 +14725,11 @@ window._pinmedBoot = function boot() {
   function pvAdicionarTodasSugestoes() {
     if (!_pvSugestoes.length) return;
     let n = 0;
-    _pvSugestoes.forEach(sg => { if (pvAplicarSugestao(sg, { lote: true })) n++; });
-    renderEditor(); changed({ forcarSide: true });
+    _pvSugestoes.forEach(sg => { if (pvAplicarSugestao(sg, { lote: true, addFila: true })) n++; });
+    renderEditor(); changed({ forcarSide: true }); renderFoot?.();
     _pvSugBarOpen = false;
     pvRenderSugBar();
-    toast(n ? `${n} sugestão(ões) adicionada(s) (exames reunidos no mesmo pedido)` : 'Nada novo para adicionar', 'ok');
+    toast(n ? `${n} sugestão(ões) adicionada(s) à fila (exames reunidos no mesmo pedido)` : 'Nada novo para adicionar', 'ok');
   }
   let _pvSugHover = false;
   function pvAgendarFadeSugBar(bar) {
@@ -15019,18 +15037,19 @@ window._pinmedBoot = function boot() {
         }
         if (sg.tipo === 'exame') {
           const ehImg = typeof RE_IMAGEM !== 'undefined' && RE_IMAGEM.test(norm(sg.nome));
-          return `<div class="evo-sug-card" role="button" tabindex="0" data-evo-sug-card="${i}" style="--tc:${ehImg ? 'var(--t-exame_imagem, #8b5cf6)' : 'var(--t-exame, #0ea5e9)'}" title="${esc(sg.reason || sg.nome)}">
-            <span class="evo-sug-ic" aria-hidden="true">${ic(ehImg ? 'image' : 'flask')}</span>
+          const tgEx = ehImg ? '<span class="tg tg-ped">Imagem</span>' : '<span class="tg tg-atb">Exame</span>';
+          return `<div class="evo-sug-card" role="button" tabindex="0" data-evo-sug-card="${i}" title="${esc(sg.reason || sg.nome)}">
             <span class="evo-sug-tx"><b>${esc(sg.nome)}</b><small>${esc(sg.reason || (ehImg ? 'Exame de imagem' : 'Exame complementar'))}</small></span>
-            <button type="button" class="evo-sug-add" data-evo-sug-i="${i}">+ Fila</button>
+            ${tgEx}
+            <span class="evo-sug-acts"><button type="button" class="evo-sug-add" data-evo-sug-i="${i}" title="Adicionar à fila">+ Fila</button></span>
           </div>`;
         }
         const tv = sg.ref ? (typeof tipoVisual === 'function' ? tipoVisual(sg.ref) : sg.ref.tipo) : 'receita';
         const info = (typeof TIPOS !== 'undefined' && TIPOS[tv]) || { icon: 'file', label: 'Modelo' };
-        return `<div class="evo-sug-card" role="button" tabindex="0" data-evo-sug-card="${i}" style="--tc:var(--t-${tv}, var(--brand))" title="${esc(sg.reason || sg.nome)}">
-          <span class="evo-sug-ic" aria-hidden="true">${ic(info.icon || 'file')}</span>
+        return `<div class="evo-sug-card" role="button" tabindex="0" data-evo-sug-card="${i}" title="${esc(sg.reason || sg.nome)}">
           <span class="evo-sug-tx"><b>${esc(sg.nome)}</b><small>${esc(sg.ref?.grupo || sg.reason || info.label)}</small></span>
-          <button type="button" class="evo-sug-add" data-evo-sug-i="${i}">+ Fila</button>
+          <span class="tg">${esc(info.label || 'Modelo')}</span>
+          <span class="evo-sug-acts"><button type="button" class="evo-sug-add" data-evo-sug-i="${i}" title="Adicionar à fila">+ Fila</button></span>
         </div>`;
       };
       sugBox.innerHTML = _pvSugestoes.length
@@ -15218,7 +15237,7 @@ window._pinmedBoot = function boot() {
     if (bSugI) {
       e.stopPropagation();
       const sg = _pvSugestoes[+bSugI.dataset.evoSugI];
-      if (sg) pvAplicarSugestao(sg);
+      if (sg) pvAplicarSugestao(sg, { addFila: true });
       return;
     }
     const bSugCard = e.target.closest('[data-evo-sug-card]');
