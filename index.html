@@ -644,13 +644,13 @@ body{font-size:13.3px;letter-spacing:-.006em;font-feature-settings:"cv11","ss01"
 ::selection{background:color-mix(in srgb,var(--brand) 22%,transparent)}
 
 /* ---------- Estrutura: 3 colunas interativas (aside.side, section.center, aside.ed) ---------- */
-.app{grid-template-columns:284px minmax(0,1fr) 420px;grid-template-rows:54px minmax(0,1fr);grid-template-areas:"top top top" "side center ed"}
+.app{grid-template-columns:392px minmax(0,1fr) 308px;grid-template-rows:54px minmax(0,1fr);grid-template-areas:"top top top" "side center ed"}
 .main{display:contents}
 .top{grid-area:top} .side{grid-area:side} .center{grid-area:center} .ed{grid-area:ed}
-.app.no-side{grid-template-columns:minmax(0,1fr) 420px;grid-template-areas:"top top" "center ed"}
-@media (max-width:1400px){.app{grid-template-columns:260px minmax(0,1fr) 380px}.app.no-side{grid-template-columns:minmax(0,1fr) 380px}}
-@media (max-width:1280px){.app{grid-template-columns:248px minmax(0,1fr) 352px}.app.no-side{grid-template-columns:minmax(0,1fr) 352px}}
-@media (max-width:1120px){.app{grid-template-columns:232px minmax(0,1fr) 332px}.app.no-side{grid-template-columns:minmax(0,1fr) 332px}}
+.app.no-side{grid-template-columns:minmax(0,1fr) 308px;grid-template-areas:"top top" "center ed"}
+@media (max-width:1400px){.app{grid-template-columns:360px minmax(0,1fr) 292px}.app.no-side{grid-template-columns:minmax(0,1fr) 292px}}
+@media (max-width:1280px){.app{grid-template-columns:330px minmax(0,1fr) 278px}.app.no-side{grid-template-columns:minmax(0,1fr) 278px}}
+@media (max-width:1120px){.app{grid-template-columns:300px minmax(0,1fr) 264px}.app.no-side{grid-template-columns:minmax(0,1fr) 264px}}
 
 /* ---------- Barra lateral azul-marinho (20% mais clara no modo claro) ---------- */
 .side{
@@ -2027,7 +2027,7 @@ aside.ed.ed-pulse{animation:pm-ed-pulse .9s ease-out}
         <circle cx="24" cy="20.2" r="5.6" fill="var(--surface)" stroke="url(#pm-pin-t)" stroke-width="2.2"/>
         <path d="M24 17.4v5.6M21.2 20.2h5.6" stroke="#0b6fc7" stroke-width="2.2" stroke-linecap="round"/>
       </svg>
-      <span class="brand-wrap"><span class="brand-name">Pin<b>Med</b></span><small class="brand-ver" id="brand-ver">v0.104 beta</small></span>
+      <span class="brand-wrap"><span class="brand-name">Pin<b>Med</b></span><small class="brand-ver" id="brand-ver">v0.105 beta</small></span>
     </div>
 
     <button type="button" class="mob-pac-toggle mob-only" id="btn-mob-pac-toggle" aria-expanded="false" title="Mostrar ou ocultar dados do paciente"><span id="mob-pac-toggle-lbl">Paciente ▾</span></button>
@@ -9111,6 +9111,7 @@ function statusOfflineTxt() {
 function menuCfg(anchor) {
   const itens = [
     { icon: 'layout', label: 'Modelos de receituário e blocos', run: () => window.abrirModelosCfg?.() },
+    { icon: 'file', label: 'Modelos de evolução', run: () => window.abrirModelosEvolucaoCfg?.() },
     { icon: 'building', label: 'Locais e cabeçalhos', run: abrirLocais },
     { icon: 'doctor', label: 'Dados do prescritor', run: abrirPresc, dot: false },
     { icon: 'db', label: 'Backup e restauração', run: abrirBackup, dot: backupPendente() },
@@ -13513,22 +13514,150 @@ window._pinmedBoot = function boot() {
     box.classList.remove('hidden');
   }
 
-  // ---------- Aba lateral ----------
+  // ---------- Modelos de Evolução (salvos em db.prefs — sincronizam sem texto clínico) ----------
+  const EVO_MODELOS_PADRAO = [
+    { id: 'soap', nome: 'SOAP Ambulatorial', corpo: 'S: \n\nO: \n\nA: \n\nP: ' },
+    { id: 'amb', nome: 'Ambulatorial Simples', corpo: 'Queixa principal:\n\nHDA:\n\nExame físico:\n\nHipótese diagnóstica:\n\nConduta:' },
+    { id: 'ps', nome: 'Pronto-Socorro', corpo: 'Motivo do atendimento:\n\nHistória / Sinais de alarme:\n\nSinais vitais e EF:\n\nExames / Medicação em sala:\n\nConduta / Alta / Retorno:' },
+    { id: 'ped', nome: 'Pediátrico', corpo: 'Queixa / Duração:\n\nPeso / Idade:\n\nEstado geral / Hidratação / EF:\n\nHipótese:\n\nConduta e sinais de alarme:' },
+    { id: 'ret', nome: 'Retorno', corpo: 'Evolução desde última consulta:\n\nAdesão / Efeitos adversos:\n\nExames trazidos:\n\nExame físico dirigido:\n\nConduta:' }
+  ];
+  function getEvoModelos() {
+    if (!db.prefs) db.prefs = {};
+    if (!Array.isArray(db.prefs.evolucaoModelos) || !db.prefs.evolucaoModelos.length) {
+      db.prefs.evolucaoModelos = EVO_MODELOS_PADRAO.map(m => ({ ...m }));
+    }
+    return db.prefs.evolucaoModelos;
+  }
+  function getEvoModeloAtivo() {
+    const lista = getEvoModelos();
+    const id = db.prefs.evolucaoModeloAtivoId || lista[0].id;
+    return lista.find(m => m.id === id) || lista[0];
+  }
+  function salvarEvoPrefs() {
+    try { salvarDB?.(); } catch (_) {}
+    try { window.agendarSyncUserData?.(); } catch (_) {}
+  }
+
+  window.abrirModelosEvolucaoCfg = function () {
+    const modelos = getEvoModelos();
+    let selId = getEvoModeloAtivo().id;
+    const dlg = document.createElement('dialog');
+    dlg.className = 'dlg';
+    dlg.style.maxWidth = '640px';
+    dlg.style.width = '94vw';
+    function renderDlg() {
+      const m = modelos.find(x => x.id === selId) || modelos[0];
+      selId = m.id;
+      dlg.innerHTML = `${dlgHead('Modelos de evolução', 'Defina o modelo padrão e personalize a estrutura usada na aba Evolução.')}
+        <div class="dlg-b" style="display:grid;grid-template-columns:195px minmax(0,1fr);gap:14px;min-height:300px">
+          <div style="display:flex;flex-direction:column;gap:6px">
+            ${modelos.map(x => `<button type="button" class="btn ${x.id === selId ? 'btn-primary' : 'btn-secondary'} btn-sm" style="justify-content:space-between;text-align:left" data-evom-sel="${esc(x.id)}"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(x.nome)}</span>${db.prefs.evolucaoModeloAtivoId === x.id || (!db.prefs.evolucaoModeloAtivoId && x.id === modelos[0].id) ? '<span style="font-size:10px;opacity:.85">★</span>' : ''}</button>`).join('')}
+            <button type="button" class="btn btn-ghost btn-sm" data-evom-add style="margin-top:6px;border:1px dashed var(--line-strong)">+ Novo modelo</button>
+            <button type="button" class="btn btn-ghost btn-sm" data-evom-reset>Restaurar padrões</button>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:10px;min-width:0">
+            <label class="fld"><span>Nome do modelo</span><input class="in" id="evom-nome" value="${esc(m.nome)}"></label>
+            <label class="fld" style="flex:1;display:flex;flex-direction:column"><span>Estrutura base da evolução</span><textarea class="in" id="evom-corpo" style="flex:1;min-height:175px;resize:vertical;line-height:1.5">${esc(m.corpo)}</textarea></label>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between">
+              <button type="button" class="btn btn-secondary btn-sm" data-evom-padrao>Definir como padrão</button>
+              <div style="display:flex;gap:8px">
+                ${modelos.length > 1 ? '<button type="button" class="btn btn-ghost btn-sm" data-evom-del style="color:var(--danger)">Excluir</button>' : ''}
+                <button type="button" class="btn btn-primary btn-sm" data-evom-save>Salvar</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="dlg-f"><button type="button" class="btn btn-secondary" data-evom-close>Fechar</button></div>`;
+    }
+    renderDlg();
+    document.body.appendChild(dlg);
+    dlg.showModal();
+    dlg.addEventListener('close', () => dlg.remove());
+    dlg.addEventListener('click', e => {
+      if (e.target.closest('[data-evom-close]') || e.target.closest('[data-close]')) { dlg.close(); return; }
+      const bSel = e.target.closest('[data-evom-sel]');
+      if (bSel) { selId = bSel.dataset.evomSel; renderDlg(); return; }
+      if (e.target.closest('[data-evom-add]')) {
+        const novo = { id: 'evo_' + Date.now(), nome: 'Novo modelo', corpo: 'Motivo:\n\nHistória:\n\nExame físico:\n\nConduta:' };
+        modelos.push(novo); selId = novo.id; salvarEvoPrefs(); renderDlg(); return;
+      }
+      if (e.target.closest('[data-evom-reset]')) {
+        db.prefs.evolucaoModelos = EVO_MODELOS_PADRAO.map(x => ({ ...x }));
+        db.prefs.evolucaoModeloAtivoId = 'soap';
+        selId = 'soap';
+        salvarEvoPrefs();
+        if (S.aba === 'texto') renderTexto();
+        toast('Modelos de evolução restaurados', 'ok');
+        renderDlg(); return;
+      }
+      if (e.target.closest('[data-evom-save]')) {
+        const m = modelos.find(x => x.id === selId);
+        if (!m) return;
+        m.nome = ($('#evom-nome', dlg)?.value || '').trim() || 'Modelo sem nome';
+        m.corpo = $('#evom-corpo', dlg)?.value || '';
+        salvarEvoPrefs();
+        if (S.aba === 'texto') renderTexto();
+        toast('Modelo de evolução salvo', 'ok');
+        renderDlg(); return;
+      }
+      if (e.target.closest('[data-evom-padrao]')) {
+        const m = modelos.find(x => x.id === selId);
+        if (!m) return;
+        m.nome = ($('#evom-nome', dlg)?.value || '').trim() || m.nome;
+        m.corpo = $('#evom-corpo', dlg)?.value || m.corpo;
+        db.prefs.evolucaoModeloAtivoId = m.id;
+        salvarEvoPrefs();
+        if (S.aba === 'texto') renderTexto();
+        toast(`"${m.nome}" definido como padrão`, 'ok');
+        renderDlg(); return;
+      }
+      if (e.target.closest('[data-evom-del]')) {
+        const idx = modelos.findIndex(x => x.id === selId);
+        if (idx >= 0 && modelos.length > 1) {
+          modelos.splice(idx, 1);
+          if (db.prefs.evolucaoModeloAtivoId === selId) db.prefs.evolucaoModeloAtivoId = modelos[0].id;
+          selId = modelos[0].id;
+          salvarEvoPrefs();
+          if (S.aba === 'texto') renderTexto();
+          renderDlg();
+        }
+      }
+    });
+  };
+
+  // ---------- Aba lateral: Evolução ----------
   window.renderTexto = function () {
     $('#chips').classList.add('hidden');
     $('#ctx-pills')?.classList.add('hidden');
     const lista = $('#side-list'), d = draft();
+    const modelos = getEvoModelos();
+    const ativo = getEvoModeloAtivo();
     if (!$('#tr-box', lista)) {
       lista.innerHTML = `<div class="tr" id="tr-box">
-        <div class="side-hint">Cole qualquer evolução (sucinta, plástica, SOAP ou completa). O PinMed identifica os dados localmente sem exigir formato fixo.</div>
-        <textarea class="in tr-in" id="tr-txt" aria-label="Evolução do paciente para preenchimento rápido" placeholder="Ex. sucinto: Maria Souza, 38a, F, PO 10d abdominoplastia, FO limpa, sem queixas. Solicito USG parede abdominal.\n\nOu completo: Paciente, idade, HD, exames, conduta..."></textarea>
+        <div class="evo-meta">
+          <select class="evo-sel" id="evo-modelo-sel" aria-label="Modelo de evolução"></select>
+          <button type="button" class="evo-cfg-lnk" data-act="evo-cfg" title="Gerenciar modelos de evolução em Configurações">Config.</button>
+        </div>
+        <textarea class="in tr-in" id="tr-txt" aria-label="Evolução do paciente" placeholder="Escreva ou cole a evolução do paciente (ex.: Maria Souza, 38a, F, PO 10d, sem queixas...). O texto fica apenas neste aparelho."></textarea>
         <div class="tr-live hidden" id="tr-live" aria-live="polite"></div>
         <div id="tr-conflict"></div>
+        <div class="evo-acts-main">
+          <button type="button" class="btn btn-sm evo-btn-ai" data-act="evo-ia" disabled title="Integração PinVoice/IA será ativada na próxima fase">${ic('sparkles')} Melhorar IA</button>
+          <button type="button" class="btn btn-secondary btn-sm" data-act="evo-copiar">${ic('copy')} Copiar</button>
+        </div>
+        <div class="btn-row"><button type="button" class="btn btn-primary btn-sm" data-act="tr-preencher">${ic('file')} Preencher doc.</button><button type="button" class="btn btn-ghost btn-sm" data-act="tr-limpar">Limpar</button></div>
+        <button type="button" class="evo-btn-sug" data-act="evo-sug" disabled title="Sugestões automáticas via PinVoice serão ativadas na Fase 4">
+          <span>Sugestões da consulta</span><span class="evo-sug-badge">Em breve</span>
+        </button>
         <div class="tr-alvo" id="tr-alvo"></div>
-        <div class="btn-row"><button type="button" class="btn btn-primary btn-sm" data-act="tr-preencher">${ic('sparkles')} Preencher documento</button><button type="button" class="btn btn-ghost btn-sm" data-act="tr-limpar">Limpar</button></div>
         <div id="tr-res"></div></div>`;
       lista._h = null;
       $('#tr-txt', lista).value = S.textoRapido || '';
+    }
+    const sel = $('#evo-modelo-sel', lista);
+    if (sel) {
+      sel.innerHTML = modelos.map(m => `<option value="${esc(m.id)}"${m.id === ativo.id ? ' selected' : ''}>Modelo: ${esc(m.nome)}</option>`).join('');
     }
     renderChipsAoVivo(S.textoRapido || '');
     const cBox = $('#tr-conflict', lista);
@@ -13557,14 +13686,22 @@ window._pinmedBoot = function boot() {
       </div>` : '';
   };
 
-  // CSS
+  // CSS — caixa de escrita quase encostando nas bordas da coluna
   document.head.insertAdjacentHTML('beforeend', `<style>
     .side.modo-texto .search{display:none}
+    .side.modo-texto #side-list{padding-left:4px!important;padding-right:4px!important}
     .side-h .seg button{white-space:nowrap;padding:6px 4px;font-size:12px}
-    .tr{display:flex;flex-direction:column;gap:8px;padding:4px 2px}
-    .tr .side-hint{padding:2px 2px 0}
-    .tr-in{height:200px!important;min-height:110px;resize:vertical;font-size:12.5px;line-height:1.45;white-space:pre-wrap}
-    .tr-alvo{font-size:12px;color:var(--text-2);line-height:1.4}
+    .tr{display:flex;flex-direction:column;gap:6px;padding:4px 0 8px;min-height:100%}
+    .evo-meta{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:0 2px}
+    .evo-sel{flex:1;min-width:0;height:28px;border-radius:7px;border:1px solid var(--line-strong);background:var(--surface-2);color:var(--text);padding:0 7px;font-size:11.6px;font-weight:550}
+    .evo-cfg-lnk{background:none;border:0;color:#7cbcff;font-size:11.6px;font-weight:600;cursor:pointer;padding:2px 4px;white-space:nowrap}
+    .evo-cfg-lnk:hover{text-decoration:underline}
+    .tr-in{width:100%;min-height:240px!important;height:calc(100vh - 410px)!important;max-height:520px;resize:vertical;font-size:12.8px;line-height:1.5;white-space:pre-wrap;padding:9px 9px;border-radius:8px}
+    .evo-acts-main{display:grid;grid-template-columns:1.25fr 1fr;gap:5px}
+    .evo-btn-ai{background:linear-gradient(135deg,#2563eb 0%,#4f46e5 55%,#7c3aed 100%);color:#fff;border:1px solid rgba(129,140,248,.45);opacity:.55;cursor:not-allowed}
+    .evo-btn-sug{width:100%;height:34px;border-radius:8px;border:1px solid var(--line-strong);background:var(--surface-2);color:var(--text-3);display:flex;align-items:center;justify-content:space-between;padding:0 10px;font-size:12px;font-weight:600;opacity:.68;cursor:not-allowed}
+    .evo-sug-badge{font-size:10px;padding:2px 7px;border-radius:999px;background:rgba(255,255,255,.1);color:var(--text-2);font-weight:650}
+    .tr-alvo{font-size:11.8px;color:var(--text-2);line-height:1.4;padding:2px 2px 0}
     .tr-aviso{color:var(--text-3)}
     .tr-r{border:1px solid var(--line);border-radius:var(--r);padding:8px 10px;background:var(--surface-2);font-size:12px}
     .tr-h{font-size:10.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--text-3);margin:6px 0 4px}
@@ -13576,10 +13713,10 @@ window._pinmedBoot = function boot() {
     .tr-v{color:var(--text-3);line-height:1.5}
   </style>`);
 
-  // Aba "Texto rápido" ao lado de Modelos / Medicamentos
+  // Aba "Evolução" como PRIMEIRA aba (Evolução | Modelos | Medicamentos) — substitui "Texto rápido"
   const seg = $('.side-h .seg');
-  seg.insertAdjacentHTML('beforeend', '<button type="button" id="tab-texto" data-tab="texto" role="tab" aria-selected="false" aria-controls="side-list" tabindex="-1">Texto rápido</button>');
-  seg.lastElementChild.onclick = () => trocarAba('texto');
+  seg.insertAdjacentHTML('afterbegin', '<button type="button" id="tab-texto" data-tab="texto" role="tab" aria-selected="false" aria-controls="side-list" tabindex="-1">Evolução</button>');
+  seg.firstElementChild.onclick = () => trocarAba('texto');
   const _trocar = trocarAba;
   trocarAba = function (aba) { $('.side').classList.toggle('modo-texto', aba === 'texto'); _trocar(aba); };
 
@@ -13590,6 +13727,23 @@ window._pinmedBoot = function boot() {
       renderChipsAoVivo(S.textoRapido);
     }
   });
+  lista.addEventListener('change', e => {
+    if (e.target.id === 'evo-modelo-sel') {
+      const m = getEvoModelos().find(x => x.id === e.target.value);
+      if (!m) return;
+      db.prefs.evolucaoModeloAtivoId = m.id;
+      salvarEvoPrefs();
+      const ta = $('#tr-txt', lista);
+      if (ta && !ta.value.trim()) {
+        ta.value = m.corpo;
+        S.textoRapido = m.corpo;
+        renderChipsAoVivo(m.corpo);
+        toast(`Estrutura "${m.nome}" aplicada`, 'info');
+      } else {
+        toast(`Modelo ativo: ${m.nome}`, 'info');
+      }
+    }
+  });
   lista.addEventListener('click', e => {
     const qNew = e.target.closest('[data-tr-novo]');
     if (qNew) {
@@ -13597,7 +13751,15 @@ window._pinmedBoot = function boot() {
       if ((S.textoRapido || '').trim()) preencher();
       return;
     }
-    if (e.target.closest('[data-act="tr-preencher"]')) preencher();
+    if (e.target.closest('[data-act="evo-cfg"]')) window.abrirModelosEvolucaoCfg?.();
+    else if (e.target.closest('[data-act="evo-copiar"]')) {
+      const txt = (S.textoRapido || '').trim();
+      if (!txt) { toast('Nada para copiar ainda', 'info'); return; }
+      navigator.clipboard?.writeText(txt)
+        .then(() => toast('Evolução copiada!', 'ok'))
+        .catch(() => { const ta = $('#tr-txt', lista); ta?.select(); document.execCommand?.('copy'); toast('Evolução copiada!', 'ok'); });
+    }
+    else if (e.target.closest('[data-act="tr-preencher"]')) preencher();
     else if (e.target.closest('[data-act="tr-trocar-pac"]')) preencher({ forcarTroca: true });
     else if (e.target.closest('[data-act="tr-manter-pac"]')) { _conflitoPac = null; renderTexto(); }
     else if (e.target.closest('[data-act="tr-limpar"]')) {
@@ -14152,10 +14314,10 @@ window._pinmedBoot = function boot() {
 
       <div class="home-tr-box">
         <div class="home-sec-h" style="margin-bottom:0">
-          <h3>${ic('sparkles')} Texto Rápido inteligente (100% offline)</h3>
-          <span class="muted" style="font-size:11.8px">Aceita evolução sucinta, plástica, SOAP ou completa</span>
+          <h3>${ic('sparkles')} Evolução clínica (100% offline)</h3>
+          <span class="muted" style="font-size:11.8px">Aceita evolução sucinta, SOAP ou completa</span>
         </div>
-        <textarea id="home-tr-txt" placeholder="Cole aqui a evolução do paciente (ex.: Maria Souza, 38a, F, PO 10d abdominoplastia, FO limpa e seca, sem queixas. Solicito USG parede abdominal.) e clique no documento abaixo...">${esc(S.textoRapido || '')}</textarea>
+        <textarea id="home-tr-txt" placeholder="Cole ou escreva aqui a evolução do paciente (ex.: Maria Souza, 38a, F, PO 10d abdominoplastia, FO limpa e seca, sem queixas. Solicito USG parede abdominal.) e clique no documento abaixo...">${esc(S.textoRapido || '')}</textarea>
         <div class="home-tr-foot">
           <span class="muted" style="font-size:12px">Gerar já preenchido:</span>
           <div class="home-tr-btns">
@@ -14164,7 +14326,7 @@ window._pinmedBoot = function boot() {
             <button type="button" class="btn btn-secondary btn-sm" data-home-tr="exame_imagem">Imagem</button>
             <button type="button" class="btn btn-secondary btn-sm" data-home-tr="atestado">Atestado</button>
             <button type="button" class="btn btn-secondary btn-sm" data-home-tr="livre">Doc. livre</button>
-            <button type="button" class="btn btn-ghost btn-sm" data-home-act="ir-tr">Abrir aba Texto rápido</button>
+            <button type="button" class="btn btn-ghost btn-sm" data-home-act="ir-tr">Abrir aba Evolução</button>
           </div>
         </div>
       </div>
