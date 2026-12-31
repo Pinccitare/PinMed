@@ -144,6 +144,7 @@ select.in{padding-right:6px;cursor:pointer}
 .tg{font-size:10px;font-weight:700;letter-spacing:.03em;padding:1px 6px;border-radius:5px;flex:none}
 .tg-c1{background:color-mix(in srgb,var(--t-especial) 15%,transparent);color:var(--t-especial)}
 .tg-atb{background:color-mix(in srgb,var(--t-receita) 13%,transparent);color:var(--t-receita)}
+.tg-ped{background:#14364a;color:#6ce5da}
 .t-receita{--tc:var(--t-receita)} .t-especial{--tc:var(--t-especial)} .t-exame{--tc:var(--t-exame)}
 .t-encaminhamento{--tc:var(--t-encaminhamento)} .t-atestado{--tc:var(--t-atestado)} .t-livre{--tc:var(--t-livre)}
 
@@ -2020,7 +2021,7 @@ aside.ed.ed-pulse{animation:pm-ed-pulse .9s ease-out}
         <circle cx="24" cy="20.2" r="5.6" fill="var(--surface)" stroke="url(#pm-pin-t)" stroke-width="2.2"/>
         <path d="M24 17.4v5.6M21.2 20.2h5.6" stroke="#0b6fc7" stroke-width="2.2" stroke-linecap="round"/>
       </svg>
-      <span class="brand-wrap"><span class="brand-name">Pin<b>Med</b></span><small class="brand-ver" id="brand-ver">v0.95 beta</small></span>
+      <span class="brand-wrap"><span class="brand-name">Pin<b>Med</b></span><small class="brand-ver" id="brand-ver">v0.96 beta</small></span>
     </div>
 
     <button type="button" class="mob-pac-toggle mob-only" id="btn-mob-pac-toggle" aria-expanded="false" title="Mostrar ou ocultar dados do paciente"><span id="mob-pac-toggle-lbl">Paciente ▾</span></button>
@@ -2517,10 +2518,10 @@ const CATALOGO = [
   M('Anti-inflamatórios e corticoides', 'Naproxeno', '500 mg comprimido', '10 comprimidos', 'Tomar 1 comprimido via oral de 12/12 horas, após as refeições, por 5 dias.'),
   M('Anti-inflamatórios e corticoides', 'Meloxicam', '15 mg comprimido', '10 comprimidos', 'Tomar 1 comprimido via oral 1 vez ao dia, após refeição, por 5 a 7 dias.'),
   M('Anti-inflamatórios e corticoides', 'Etoricoxibe', '90 mg comprimido', '10 comprimidos', 'Tomar 1 comprimido via oral 1 vez ao dia, por 5 a 7 dias.', 'Receita de controle especial (C1). Evitar em doença cardiovascular grave.', 'oral', 'C1'),
-  M('Anti-inflamatórios e corticoides', 'Ciclobenzaprina', '5 mg comprimido', '5 a 10 comprimidos', 'Tomar 1 comprimido via oral à noite, por 5 dias.', 'Pode causar sonolência.'),
+  M('Anti-inflamatórios e corticoides', 'Ciclobenzaprina', '5 mg comprimido', '5 comprimidos', 'Tomar 1 comprimido via oral à noite, por 5 dias.', 'Pode causar sonolência.'),
   M('Anti-inflamatórios e corticoides', 'Prednisona', '20 mg comprimido', '10 comprimidos', 'Tomar 2 comprimidos (40 mg) via oral pela manhã, por 5 dias.', 'Tomar após o café da manhã.'),
   M('Anti-inflamatórios e corticoides', 'Prednisona', '5 mg comprimido', '20 comprimidos', 'Tomar 1 comprimido via oral 1 vez ao dia pela manhã, após o café da manhã, por 5 dias.'),
-  M('Anti-inflamatórios e corticoides', 'Fosfato sódico de prednisolona', '3 mg/mL solução oral', '1 frasco (60 mL)', 'Tomar conforme peso (1 a 2 mg/kg/dia, máx. 40 mg/dia) via oral pela manhã, por 3 a 5 dias.'),
+  M('Anti-inflamatórios e corticoides', 'Fosfato sódico de prednisolona', '3 mg/mL solução oral', '1 frasco (60 mL)', 'Tomar 1 mg/kg/dia (máx. 40 mg/dia) via oral pela manhã, por 5 dias.'),
   M('Antibióticos', 'Amoxicilina', '500 mg cápsula', '21 cápsulas', 'Tomar 1 cápsula via oral de 8/8 horas, por 7 dias.', 'Completar o tratamento mesmo com melhora.', 'oral', 'ATB'),
   M('Antibióticos', 'Amoxicilina + clavulanato de potássio', '875 mg + 125 mg comprimido', '14 comprimidos', 'Tomar 1 comprimido via oral de 12/12 horas, por 7 dias.', 'Tomar no início das refeições.', 'oral', 'ATB'),
   M('Antibióticos', 'Azitromicina', '500 mg comprimido', '3 comprimidos', 'Tomar 1 comprimido via oral 1 vez ao dia, por 3 dias.', '', 'oral', 'ATB'),
@@ -2603,16 +2604,16 @@ const CATALOGO = [
   M('Saúde mental (controle especial)', 'Cloridrato de amitriptilina', '25 mg comprimido', '30 comprimidos', 'Tomar 1 comprimido via oral à noite.', 'Pode causar sonolência e boca seca.', 'oral', 'C1'),
   M('Saúde mental (controle especial)', 'Cloridrato de nortriptilina', '25 mg cápsula', '30 cápsulas', 'Tomar 1 cápsula via oral à noite.', 'Pode causar sonolência e boca seca.', 'oral', 'C1'),
   M('Saúde mental (controle especial)', 'Cloridrato de trazodona', '50 mg comprimido', '30 comprimidos', 'Tomar 1 comprimido via oral à noite, antes de deitar.', 'Pode causar sonolência.', 'oral', 'C1'),
-  M('Saúde mental (controle especial)', 'Pregabalina', '75 mg cápsula', '30 cápsulas', 'Tomar 1 cápsula via oral à noite (ou de 12/12 horas conforme resposta).', 'Pode causar sonolência e tontura.', 'oral', 'C1'),
-  M('Saúde mental (controle especial)', 'Gabapentina', '300 mg cápsula', '30 cápsulas', 'Tomar 1 cápsula via oral à noite, titulando gradualmente conforme resposta clínica.', 'Pode causar sonolência.', 'oral', 'C1'),
+  M('Saúde mental (controle especial)', 'Pregabalina', '75 mg cápsula', '30 cápsulas', 'Tomar 1 cápsula via oral à noite.', 'Pode causar sonolência e tontura.', 'oral', 'C1'),
+  M('Saúde mental (controle especial)', 'Gabapentina', '300 mg cápsula', '30 cápsulas', 'Tomar 1 cápsula via oral à noite.', 'Pode causar sonolência.', 'oral', 'C1'),
   M('Saúde mental (controle especial)', 'Carbamazepina', '200 mg comprimido', '60 comprimidos', 'Iniciar com meio comprimido (100 mg) de 12/12 horas e titular gradualmente até 1 comprimido de 12/12 horas.', 'Monitorar hemograma, sódio e função hepática.', 'oral', 'C1'),
-  M('Saúde mental (controle especial)', 'Fenitoína sódica', '100 mg comprimido', '90 comprimidos', 'Tomar 1 comprimido via oral de 8/8 horas (ou 300 mg/dia conforme nível sérico).', 'Uso contínuo sob acompanhamento neurológico.', 'oral', 'C1'),
-  M('Saúde mental (controle especial)', 'Ácido valproico (Valproato de sódio)', '250 mg cápsula', '60 cápsulas', 'Tomar 1 cápsula via oral de 12/12 horas, junto às refeições, titulando conforme resposta.', 'Altamente teratogênico — evitar em mulheres em idade fértil sem contracepção eficaz.', 'oral', 'C1'),
-  M('Saúde mental (controle especial)', 'Topiramato', '25 mg comprimido', '30 comprimidos', 'Iniciar com 1 comprimido via oral à noite por 1 a 2 semanas e titular conforme indicação.', 'Manter boa hidratação; evitar na gestação.', 'oral', 'C1'),
+  M('Saúde mental (controle especial)', 'Fenitoína sódica', '100 mg comprimido', '90 comprimidos', 'Tomar 1 comprimido via oral de 8/8 horas.', 'Uso contínuo sob acompanhamento neurológico.', 'oral', 'C1'),
+  M('Saúde mental (controle especial)', 'Ácido valproico (Valproato de sódio)', '250 mg cápsula', '60 cápsulas', 'Tomar 1 cápsula via oral de 12/12 horas, junto às refeições.', 'Altamente teratogênico — evitar em mulheres em idade fértil sem contracepção eficaz.', 'oral', 'C1'),
+  M('Saúde mental (controle especial)', 'Topiramato', '25 mg comprimido', '30 comprimidos', 'Tomar 1 comprimido via oral à noite.', 'Manter boa hidratação; evitar na gestação.', 'oral', 'C1'),
   M('Saúde mental (controle especial)', 'Hemifumarato de quetiapina', '25 mg comprimido', '30 comprimidos', 'Tomar 1 comprimido via oral à noite, antes de deitar. Uso contínuo.', 'Pode causar sonolência e hipotensão postural.', 'oral', 'C1'),
   M('Saúde mental (controle especial)', 'Risperidona', '1 mg comprimido', '30 comprimidos', 'Tomar 1 comprimido via oral à noite. Uso contínuo.', '', 'oral', 'C1'),
   M('Saúde mental (controle especial)', 'Haloperidol', '5 mg comprimido', '30 comprimidos', 'Tomar 1 comprimido via oral 1 vez ao dia. Uso contínuo.', 'Vigiar sintomas extrapiramidais.', 'oral', 'C1'),
-  M('Saúde mental (controle especial)', 'Carbonato de lítio', '300 mg comprimido', '60 comprimidos', 'Tomar 1 comprimido via oral de 12/12 horas, após refeições, titulando pela litemia.', 'Monitorar litemia, creatinina e TSH; evitar AINEs e desidratação.', 'oral', 'C1'),
+  M('Saúde mental (controle especial)', 'Carbonato de lítio', '300 mg comprimido', '60 comprimidos', 'Tomar 1 comprimido via oral de 12/12 horas, após refeições.', 'Monitorar litemia, creatinina e TSH; evitar AINEs e desidratação.', 'oral', 'C1'),
   M('Saúde mental (controle especial)', 'Cloridrato de donepezila', '5 mg comprimido', '30 comprimidos', 'Tomar 1 comprimido via oral à noite, antes de deitar.', 'Avaliar ajuste para 10 mg/dia após 4 a 6 semanas.', 'oral', 'C1'),
   M('Analgésicos e antitérmicos', 'Cloridrato de tramadol', '50 mg cápsula', '15 cápsulas', 'Tomar 1 cápsula via oral de 8/8 horas, se dor intensa.', 'Pode causar sonolência e náuseas.', 'oral', 'C1'),
   M('Analgésicos e antitérmicos', 'Paracetamol + fosfato de codeína (Tylex / Paco)', '500 mg + 30 mg comprimido', '12 comprimidos', 'Tomar 1 comprimido via oral de 8/8 horas, se dor forte.', 'Pode causar sonolência e constipação.', 'oral', 'C1'),
@@ -2629,7 +2630,7 @@ const CATALOGO = [
   M('Antibióticos', 'Ceftriaxona', '500 mg pó para solução injetável', '1 frasco-ampola', 'Aplicar 500 mg via intramuscular profunda em dose única (PCDT-IST).', '', 'intramuscular', 'ATB'),
   M('Antibióticos', 'Ceftriaxona', '1 g pó para solução injetável', '1 frasco-ampola', 'Aplicar 1 g via intramuscular profunda (ou EV) conforme protocolo.', '', 'intramuscular', 'ATB'),
   M('Antivirais e antifúngicos', 'Itraconazol', '100 mg cápsula', '28 cápsulas', 'Tomar 2 cápsulas via oral de 12/12 horas, após refeição, por 7 dias ao mês (pulsoterapia).'),
-  M('Antivirais e antifúngicos', 'Cloridrato de terbinafina', '250 mg comprimido', '42 a 84 comprimidos', 'Tomar 1 comprimido via oral 1 vez ao dia, por 6 semanas (mãos) a 12 semanas (pés).'),
+  M('Antivirais e antifúngicos', 'Cloridrato de terbinafina', '250 mg comprimido', '42 comprimidos', 'Tomar 1 comprimido via oral 1 vez ao dia, por 6 semanas.', 'Para onicomicose dos pés, estender para 12 semanas (84 comprimidos).'),
   M('Antivirais e antifúngicos', 'Griseofulvina', '500 mg comprimido', '30 comprimidos', 'Tomar 1 comprimido via oral 1 vez ao dia, após refeição, por 30 dias.'),
   M('Gastrointestinal', 'Domperidona', '10 mg comprimido', '20 comprimidos', 'Tomar 1 comprimido via oral 3 vezes ao dia, 15 a 30 minutos antes das refeições, por até 7 dias.', 'Usar na menor dose e menor tempo possível (≤ 7 dias); risco de prolongamento do intervalo QT.'),
   M('Gastrointestinal', 'Dimenidrinato + cloridrato de piridoxina', '50 mg + 10 mg comprimido', '20 comprimidos', 'Tomar 1 comprimido via oral de 6/6 ou 8/8 horas, se náuseas, vômitos ou vertigem.'),
@@ -2651,7 +2652,7 @@ const CATALOGO = [
   M('Urologia', 'Finasterida', '5 mg comprimido', '30 comprimidos', 'Tomar 1 comprimido via oral 1 vez ao dia. Uso contínuo.'),
   M('Diabetes e tireoide', 'Tiamazol (Metimazol)', '5 mg comprimido', '30 comprimidos', 'Tomar 1 comprimido via oral 1 vez ao dia, pela manhã. Uso contínuo.', 'Retornar se febre ou dor de garganta (risco de agranulocitose).'),
   M('Diabetes e tireoide', 'Propiltiouracil', '100 mg comprimido', '60 comprimidos', 'Tomar 1 comprimido via oral de 8/8 horas. Uso contínuo.'),
-  M('Reumatologia e ossos', 'Alopurinol', '100 mg comprimido', '30 comprimidos', 'Iniciar com 1 comprimido (100 mg) via oral 1 vez ao dia, após refeição, titulando gradualmente a cada 2–4 semanas conforme ácido úrico sérico.', 'Não iniciar durante crise aguda de gota; titular progressivamente (iniciar com 50 mg/dia se DRC) pelo risco de reação de hipersensibilidade.'),
+  M('Reumatologia e ossos', 'Alopurinol', '100 mg comprimido', '30 comprimidos', 'Tomar 1 comprimido (100 mg) via oral 1 vez ao dia, após refeição.', 'Não iniciar durante crise aguda de gota; ajustar progressivamente conforme ácido úrico sérico (iniciar com 50 mg/dia se DRC).'),
   M('Reumatologia e ossos', 'Alendronato de sódio', '70 mg comprimido', '4 comprimidos', 'Tomar 1 comprimido via oral em jejum, 30 a 40 minutos antes do café, 1 vez por semana, com copo cheio de água, sem deitar.'),
   M('Reumatologia e ossos', 'Risedronato sódico', '35 mg comprimido', '4 comprimidos', 'Tomar 1 comprimido via oral em jejum, 30 a 40 minutos antes do café, 1 vez por semana, com copo cheio de água, sem deitar.'),
   M('Vitaminas e minerais', 'Carbonato de cálcio + colecalciferol', '600 mg + 400 UI comprimido', '60 comprimidos', 'Tomar 1 comprimido via oral junto às refeições (almoço e/ou jantar), todos os dias.', 'Separar pelo menos 30–60 min de alendronato e 4h de levotiroxina.'),
@@ -2699,8 +2700,8 @@ const CATALOGO = [
   M('Antibióticos', 'Norfloxacino', '400 mg comprimido', '30 comprimidos', 'Profilaxia secundária de PBE (cirrose): tomar 1 comprimido (400 mg) via oral 1 vez ao dia, uso contínuo.', 'Não usar como 1ª linha empírica em cistite comunitária no Brasil.', 'oral', 'ATB'),
   M('Antibióticos', 'Rifaximina', '550 mg comprimido', '28 comprimidos', 'Encefalopatia hepática (prevenção de recorrência): tomar 1 comprimido (550 mg) via oral de 12/12 horas.', 'Associar à lactulose conforme resposta clínica.', 'oral', 'ATB'),
   M('Antibióticos', 'Rifampicina', '300 mg cápsula', '8 cápsulas', 'Quimioprofilaxia meningocócica (adulto): tomar 2 cápsulas (600 mg) via oral de 12/12 horas por 2 dias (H. influenzae b: 600 mg 1x/dia por 4 dias).', 'Urina/lágrimas podem ficar alaranjadas. Potente indutor CYP450.', 'oral', 'ATB'),
-  M('Antibióticos', 'Rifampicina + isoniazida + pirazinamida + etambutol (RHZE)', '150 mg + 75 mg + 400 mg + 275 mg comprimido', '120 comprimidos', 'Tuberculose (fase intensiva, 2 meses): tomar em jejum 1x/dia conforme peso (20–35 kg: 2 cp; 36–50 kg: 3 cp; 51–70 kg: 4 cp; > 70 kg: 5 cp).', 'Notificar SINAN. Associar piridoxina 50 mg/dia em gestantes/DM/PVHIV/etilistas.', 'oral', 'ATB'),
-  M('Antibióticos', 'Rifampicina + isoniazida (RH)', '300 mg + 150 mg comprimido', '120 comprimidos', 'Tuberculose (fase de manutenção, 4 meses): tomar em jejum 1x/dia conforme peso (51–70 kg: 2 cp/dia; ajustar se < 50 kg ou > 70 kg).', 'Vigiar hepatotoxicidade e interações CYP450.', 'oral', 'ATB'),
+  M('Antibióticos', 'Rifampicina + isoniazida + pirazinamida + etambutol (RHZE)', '150 mg + 75 mg + 400 mg + 275 mg comprimido', '240 comprimidos', 'Tuberculose — Fase intensiva (2 meses): tomar 4 comprimidos juntos via oral, 1 vez ao dia em jejum (adulto > 50 kg).', 'Faixa por peso: 20–35 kg: 2 cp; 36–50 kg: 3 cp; 51–70 kg: 4 cp; > 70 kg: 5 cp. Associar piridoxina 50 mg/dia se gestante/DM/PVHIV/etilista.', 'oral', 'ATB'),
+  M('Antibióticos', 'Rifampicina + isoniazida (RH)', '300 mg + 150 mg comprimido', '240 comprimidos', 'Tuberculose — Fase de manutenção (4 meses): tomar 2 comprimidos juntos via oral, 1 vez ao dia em jejum (adulto > 50 kg).', 'Ajustar dose se < 50 kg ou > 70 kg. Vigiar hepatotoxicidade e interações CYP450.', 'oral', 'ATB'),
   M('Antibióticos', 'Cloridrato de vancomicina', '500 mg pó para solução injetável', '1 frasco-ampola', 'EV: ataque 20–25 mg/kg -> 15–20 mg/kg 8/8–12/12 h (<= 5 mg/mL, >= 60–120 min, teto 10 mg/min). C. difficile (VO): reconstituir 125 mg VO 6/6 h por 10 dias.', 'Ajustar por TFG/vancocinemia. Atenção à nefrotoxicidade aditiva com piperacilina-tazobactam.', 'endovenoso', 'ATB'),
   M('Antibióticos', 'Fidaxomicina', '200 mg comprimido', '20 comprimidos', 'Infecção por Clostridioides difficile: tomar 1 comprimido (200 mg) via oral de 12/12 horas, por 10 dias.', 'Opção preferencial IDSA/SHEA quando disponível.', 'oral', 'ATB'),
   M('Antibióticos', 'Amicacina', '250 mg/mL (500 mg/2 mL) solução injetável', '1 ampola (2 mL)', 'Administrar 15 mg/kg (máx. 1,5 g/dia) diluído em 100–250 mL SF/SG via endovenosa em 30–60 minutos, de 24/24 horas.', 'Nefro/ototóxico; ajustar se TFG < 50 mL/min. Não misturar em Y com Tazocin.', 'endovenoso', 'ATB'),
@@ -2912,7 +2913,7 @@ const CATALOGO = [
   M('Gastrointestinal', 'Simeticona', '75 mg/mL suspensão oral (gotas)', '1 frasco (15 mL)', 'Lactentes: 4–6 gotas; < 12 anos: 6–12 gotas; > 12 anos: 16 gotas via oral de 8/8 a 6/6 horas.', 'Ação exclusivamente intraluminal.', 'oral'),
   M('Vitaminas e minerais', 'Sulfato de zinco', '4 mg/mL solução oral', '1 frasco (100 mL)', 'GECA pediátrica (MS, 10–14 dias): < 6 meses: 10 mg (2,5 mL)/dia; >= 6 meses a 5 anos: 20 mg (5 mL)/dia via oral.', 'Obrigatório nos Planos A/B do MS em < 5 anos (reduz duração e recorrência da diarreia).', 'oral'),
   M('Anti-inflamatórios e corticoides', 'Dexametasona', '0,1 mg/mL (0,5 mg/5 mL) elixir oral', '1 frasco (120 mL)', 'Crupe (laringite): administrar 0,6 mg/kg via oral em dose única (máx. 10–16 mg).', 'ALERTA 40x: não aplicar cálculo de elixir (0,1 mg/mL) à ampola EV (4 mg/mL)!', 'oral'),
-  M('Anti-inflamatórios e corticoides', 'Fosfato sódico de prednisolona', '11 mg/mL solução oral (gotas)', '1 frasco (20 mL)', 'Asma pediátrica: administrar 1 a 2 mg/kg/dia (~2 a 4 gotas/kg/dia) via oral pela manhã, por 3 a 5 dias (máx. 40 mg/dia).', '0,55 mg/gota. Sem necessidade de desmame se <= 7 dias.', 'oral'),
+  M('Anti-inflamatórios e corticoides', 'Fosfato sódico de prednisolona', '11 mg/mL solução oral (gotas)', '1 frasco (20 mL)', 'Asma pediátrica: administrar 1 mg/kg/dia (~2 gotas/kg/dia) via oral pela manhã, por 5 dias (máx. 40 mg/dia).', '0,55 mg/gota. Sem necessidade de desmame se <= 7 dias.', 'oral'),
   M('Antialérgicos', 'Maleato de dexclorfeniramina', '0,4 mg/mL (2 mg/5 mL) solução oral', '1 frasco (120 mL)', 'Pediatria (>= 2 anos): 0,15 mg/kg/dia divididos de 8/8 horas (2–5a: 1,25 mL 8/8 h; 6–11a: 2,5 mL 8/8 h).', 'Sedativo (1ª geração); evitar < 2 anos.', 'oral'),
   M('Antialérgicos', 'Cloridrato de hidroxizina', '2 mg/mL (10 mg/5 mL) xarope', '1 frasco (120 mL)', 'Pediatria: administrar 1 a 2 mg/kg/dia divididos de 6/6 ou 8/8 horas (0,25 mL/kg/dose 8/8–12/12 h).', 'Máximo 50 mg/dia (< 6a) ou 100 mg/dia (>= 6a). Sedativo; atenção ao QTc.', 'oral'),
   M('Antialérgicos', 'Loratadina', '1 mg/mL xarope', '1 frasco (100 mL)', 'Pediatria (>= 2 anos): <= 30 kg (2–5a): 5 mL (5 mg) VO 1x/dia; > 30 kg (>= 6a): 10 mL (10 mg) VO 1x/dia.', 'Não sedativo. Para 6 meses a 2 anos, preferir desloratadina.', 'oral'),
@@ -2968,9 +2969,9 @@ const CATALOGO = [
   M('Gastrointestinal', 'Esomeprazol magnésico', '40 mg comprimido revestido', '28 comprimidos', 'Tomar 1 comprimido via oral em jejum, 30 minutos antes do café da manhã, por 4 semanas.', '', 'oral'),
   M('Gastrointestinal', 'Glicerol (Supositório de glicerina)', 'supositório adulto', '1 caixa (6 supositórios)', 'Introduzir 1 supositório por via retal em dose única (resgate na constipação).', '', 'retal'),
   M('Gastrointestinal', 'Nitroglicerina (Trinitrato de glicerila)', '0,2% pomada retal (manipulada)', '1 bisnaga (30 g)', 'Fissura anal crônica: aplicar pequena quantidade na margem anal de 12/12 horas, por 6 a 8 semanas.', 'Alertar sobre cefaleia; não associar com inibidores de PDE-5.', 'retal'),
-  M('Cardiovascular', 'Complexo protrombínico humano (4 fatores)', '500 UI pó liofilizado para solução injetável', 'Conforme peso/INR (uso hospitalar)', 'Reversão de sangramento grave por varfarina: 25–50 UI/kg IV conforme INR basal (repetir INR em 30 min).', '', 'endovenoso'),
+  M('Cardiovascular', 'Complexo protrombínico humano (4 fatores)', '500 UI pó liofilizado para solução injetável', '4 frascos (uso hospitalar)', 'Reversão de sangramento grave por varfarina: administrar 25 UI/kg IV (repetir INR em 30 min).', 'Ajustar entre 25 e 50 UI/kg conforme INR basal.', 'endovenoso'),
   M('Olhos e ouvidos', 'Tobramicina', '3 mg/g (0,3%) pomada oftálmica', '1 bisnaga (3,5 g)', 'Hordéolo com secreção: aplicar pequena quantidade na borda palpebral de 12/12 horas, por 7 dias.', '', 'oftalmico', 'ATB'),
-  M('Pele e mucosas', 'Loção hidratante emoliente sem perfume', 'frasco 200 mL', '1 frasco (200–400 mL)', 'Aplicar 2 a 3 vezes ao dia em toda a área afetada (especialmente até 3 min após banho morno).', '', 'topico'),
+  M('Pele e mucosas', 'Loção hidratante emoliente sem perfume', 'frasco 200 mL', '1 frasco (200 mL)', 'Aplicar 2 a 3 vezes ao dia em toda a área afetada (especialmente até 3 min após banho morno).', '', 'topico'),
   M('Pele e mucosas', 'Cloreto de sódio 0,9%', 'solução estéril (frasco 250 mL)', '1 frasco (250 mL)', 'Lavar ferida 1 a 2 vezes ao dia após água e sabão neutro, secar delicadamente e cobrir com curativo limpo.', '', 'topico'),
   M('Pele e mucosas', 'Fosfato de clindamicina', '2% creme tópico/vaginal', '1 bisnaga (45 g)', 'Aplicar 2 vezes ao dia por 7 dias (parceiro em VB recorrente) ou 1 aplicador vaginal à noite por 7 dias.', '', 'topico', 'ATB')
 ];
@@ -3682,44 +3683,8 @@ const MODELOS_PADRAO = [
     "duasVias": true
   },
   {
-    "id": "mod-q-sinusite",
-    "titulo": "Rinossinusite bacteriana aguda — Amoxicilina simples (7 dias) (CID J01)",
-    "tipo": "receita",
-    "grupo": "Respiratório",
-    "usos": 0,
-    "fav": false,
-    "itens": [
-      {
-        "nome": "Amoxicilina",
-        "apresentacao": "500 mg cápsula",
-        "qtd": "21 cápsulas",
-        "posologia": "Tomar 1 cápsula via oral de 8/8 horas, por 7 dias.",
-        "obs": "Completar o tratamento mesmo com melhora.",
-        "via": "oral"
-      },
-      {
-        "nome": "Cloreto de sódio 0,9%",
-        "apresentacao": "solução nasal",
-        "qtd": "1 frasco",
-        "posologia": "Aplicar 2 a 3 jatos em cada narina várias vezes ao dia (lavagem nasal).",
-        "obs": "",
-        "via": "nasal"
-      },
-      {
-        "nome": "Dipirona monoidratada",
-        "apresentacao": "1 g comprimido",
-        "qtd": "10 comprimidos",
-        "posologia": "Tomar 1 comprimido via oral de 6/6 horas, se dor ou febre.",
-        "obs": "",
-        "via": "oral"
-      }
-    ],
-    "orientacoes": "• Lavagem nasal com soro fisiológico várias vezes ao dia.\n• Inalação de vapor e boa hidratação.\n• Retornar se piora, febre persistente por mais de 3 dias ou falta de ar.",
-    "duasVias": true
-  },
-  {
     "id": "mod-q-otite",
-    "titulo": "Otite média aguda — Amoxicilina simples (7 dias) (CID H66)",
+    "titulo": "Otite média aguda (OMA) — Amoxicilina + Ibuprofeno + Dipirona (CID H66)",
     "tipo": "receita",
     "grupo": "Infecções",
     "usos": 0,
@@ -3740,9 +3705,17 @@ const MODELOS_PADRAO = [
         "posologia": "Tomar 1 comprimido via oral de 8/8 horas, após as refeições, por 5 dias.",
         "obs": "",
         "via": "oral"
+      },
+      {
+        "nome": "Dipirona monoidratada",
+        "apresentacao": "500 mg comprimido",
+        "qtd": "20 comprimidos",
+        "posologia": "Tomar 1 comprimido via oral de 6/6 horas, se dor ou febre.",
+        "obs": "",
+        "via": "oral"
       }
     ],
-    "orientacoes": "• Não introduzir objetos ou cotonetes no ouvido.\n• Retornar se secreção, febre persistente ou piora da dor.",
+    "orientacoes": "• Não introduzir objetos ou cotonetes no ouvido.\n• Retornar se secreção, febre persistente após 48–72 horas ou piora da dor.",
     "duasVias": true
   },
   {
@@ -4479,7 +4452,7 @@ const MODELOS_PADRAO = [
     { nome: 'Sais para reidratação oral (SRO)', dose: 'pó para solução oral (envelope)', via: 'oral', qtd: '5 envelopes', posologia: 'Diluir 1 envelope em 1 litro de água filtrada. Ingerir 60 mL/kg/dia (1/3 com SRO e 2/3 com água, sucos ou água de coco).' },
     { nome: 'Dipirona', dose: '500 mg', via: 'oral', qtd: '20 comprimidos', posologia: 'Tomar 1 a 2 comprimidos de 6/6h se febre ou dor.' },
     { nome: 'Metoclopramida', dose: '10 mg', via: 'oral', qtd: '10 comprimidos', posologia: 'Tomar 1 comprimido de 8/8h se náuseas ou vômitos.' }
-  ], 'Alternativa se alergia ou intolerância à dipirona: Paracetamol 500 mg VO de 6/6h (máx. 4 g/dia; não associar os dois). PROIBIDO usar AAS e anti-inflamatórios (Ibuprofeno, Diclofenaco, Nimesulida, Cetoprofeno). Retornar imediatamente se dor abdominal intensa, vômitos persistentes, sangramentos ou tontura ao levantar.'),
+  ], 'PROIBIDO usar AAS e anti-inflamatórios (Ibuprofeno, Diclofenaco, Nimesulida, Cetoprofeno). Manter hidratação oral abundante e retornar imediatamente se dor abdominal intensa, vômitos persistentes, sangramentos ou tontura ao levantar.'),
   RX('mod-pdf-insolacao', 'Dor e febre', 'Insolação / Intermação leve (CID T67.0)', [
     { nome: 'Sais para reidratação oral (SRO)', dose: 'envelope', via: 'oral', qtd: '3 envelopes', posologia: 'Diluir 1 envelope em 1 litro de água filtrada e beber ao longo do dia.' },
     { nome: 'Dipirona', dose: '500 mg', via: 'oral', qtd: '1 caixa', posologia: 'Tomar 1 a 2 comprimidos de 6/6h se cefaleia ou mal-estar.' },
@@ -4521,19 +4494,19 @@ const MODELOS_PADRAO = [
     { nome: 'Loratadina', dose: '10 mg', via: 'oral', qtd: '1 caixa', posologia: 'Tomar 1 comprimido 1x ao dia por 5 dias.' }
   ], 'Hidratação abundante e repouso.'),
   RX('mod-pdf-laringite-aguda', 'Respiratório', 'Laringite aguda / Rouquidão (CID J04.0)', [
-    { nome: 'Dipirona', dose: '500 mg', via: 'oral', qtd: '20 comprimidos', posologia: 'Tomar 1 a 2 comprimidos de 6/6h se dor ou febre.' }
-  ], 'Repouso vocal absoluto (evitar sussurrar ou pigarrear), inalação com vapor/SF 0,9% e hidratação oral constante. Corticoide oral não é indicado de rotina na laringite viral aguda do adulto — reservar ciclo curto apenas se edema laríngeo grave ou estridor.'),
+    { nome: 'Dipirona', dose: '500 mg', via: 'oral', qtd: '20 comprimidos', posologia: 'Tomar 1 comprimido de 6/6h se dor ou febre.' }
+  ], 'Repouso vocal (evitar sussurrar ou pigarrear), inalação com vapor ou soro fisiológico 0,9% e hidratação oral constante. Retornar se falta de ar, estridor ou piora progressiva.'),
   RX('mod-pdf-rinite-alergica', 'Respiratório', 'Rinite alérgica — Budesonida + Loratadina + SF (CID J30.4)', [
     { nome: 'Budesonida', dose: '32 mcg/dose spray nasal', via: 'nasal', qtd: '1 frasco', posologia: 'Aplicar 2 jatos em cada narina de 12/12h por 30 dias.' },
     { nome: 'Loratadina', dose: '10 mg', via: 'oral', qtd: '1 caixa', posologia: 'Tomar 1 comprimido 1x ao dia por 5 a 10 dias.' },
     { nome: 'Soro fisiológico 0,9%', dose: 'solução nasal (frasco 250 mL + seringa)', via: 'nasal', qtd: '1 frasco (250 mL) + seringa', posologia: 'Lavar cada narina com 10 mL (ou lavagem abundante com seringa) antes do spray nasal, 4 a 6x ao dia.' }
   ], 'Manter ambiente arejado, sem poeira, tapetes ou cortinas pesadas.'),
   RX('mod-pdf-sinusite-aguda', 'Respiratório', 'Rinossinusite aguda bacteriana — 10 dias (CID J01)', [
-    { nome: 'Amoxicilina + Clavulanato', dose: '500 mg + 125 mg', via: 'oral', qtd: '30 comprimidos', posologia: 'Tomar 1 comprimido de 8/8h por 10 dias.' },
+    { nome: 'Amoxicilina + Clavulanato', dose: '500 mg + 125 mg', via: 'oral', qtd: '30 comprimidos', posologia: 'Tomar 1 comprimido de 8/8h, no início das refeições, por 10 dias.' },
     { nome: 'Loratadina', dose: '10 mg', via: 'oral', qtd: '1 caixa', posologia: 'Tomar 1 comprimido 1x ao dia por 7 dias.' },
-    { nome: 'Dipirona', dose: '500 mg', via: 'oral', qtd: '1 caixa', posologia: 'Tomar 1 a 2 comprimidos de 6/6h se dor ou febre.' },
+    { nome: 'Dipirona', dose: '500 mg', via: 'oral', qtd: '20 comprimidos', posologia: 'Tomar 1 comprimido de 6/6h se dor ou febre.' },
     { nome: 'Soro fisiológico 0,9%', dose: 'solução nasal (frasco 250 mL + seringa)', via: 'nasal', qtd: '1 frasco (250 mL) + seringa', posologia: 'Realizar lavagem nasal abundante com seringa 4x ao dia.' }
-  ]),
+  ], '• Realizar lavagem nasal abundante com soro fisiológico 0,9% várias vezes ao dia.\n• Manter boa hidratação oral e inalação com vapor.\n• Completar todo o período de uso do antibiótico mesmo com melhora dos sintomas.\n• Retornar se febre persistente após 72 horas, piora da dor facial ou inchaço ao redor dos olhos.'),
   RX('mod-pdf-sindrome-gripal', 'Respiratório', 'Síndrome gripal / IVAS — sintomáticos (CID J06.9)', [
     { nome: 'Dipirona', dose: '500 mg', via: 'oral', qtd: '1 caixa', posologia: 'Tomar 1 a 2 comprimidos de 6/6h se dor ou febre.' },
     { nome: 'Loratadina', dose: '10 mg', via: 'oral', qtd: '1 caixa', posologia: 'Tomar 1 comprimido 1x ao dia por 5 dias se coriza ou espirros.' },
@@ -4568,10 +4541,10 @@ const MODELOS_PADRAO = [
   ], 'Lavar os olhos com soro fisiológico 0,9% gelado. Não coçar os olhos e separar toalhas e fronhas.'),
   RX('mod-pdf-conjuntivite-bact-grave', 'Infecções', 'Conjuntivite bacteriana intensa — Vigadexa (CID H10)', [
     { nome: 'Moxifloxacino + Dexametasona (Vigadexa)', dose: '5 mg/mL + 1 mg/mL colírio', via: 'oftalmico', qtd: '1 frasco', posologia: 'Pingar 1 gota no olho afetado de 6/6h por 7 dias.' }
-  ], 'ATENÇÃO: excluir úlcera de córnea e ceratite herpética antes de usar corticoide oftálmico; monitorar pressão intraocular (PIO) se uso > 7 dias. Reavaliar com Oftalmologia se dor ocular intensa ou turvação visual.', { duasVias: true }),
+  ], 'Lavar as mãos antes de aplicar o colírio e não encostar o bico do frasco no olho. Não usar por mais de 7 dias sem reavaliação. Procurar Oftalmologia imediatamente se dor ocular intensa ou turvação visual.', { duasVias: true }),
   RX('mod-pdf-enterobiase', 'Infecções', 'Enterobíase / Oxiuríase — Albendazol (CID B80)', [
     { nome: 'Albendazol', dose: '400 mg', via: 'oral', qtd: '2 comprimidos', posologia: 'Tomar 1 comprimido mastigável em dose única e repetir após 14 dias.' }
-  ], 'Alternativa (ex.: intolerância — não combinar os dois): Pamoato de pirvínio (Pyr-Pam) 10 mg/kg (máx. 600 mg) em dose única, repetindo em 14 dias. Tratar todos os moradores da casa simultaneamente e trocar roupas de cama e banho.'),
+  ], 'Tratar todos os moradores da casa simultaneamente e trocar roupas de cama e banho no dia do tratamento.'),
   RX('mod-pdf-escabiose', 'Infecções', 'Escabiose — Ivermectina + Permetrina (CID B86)', [
     { nome: 'Ivermectina', dose: '6 mg', via: 'oral', qtd: '4 comprimidos', posologia: 'Tomar 2 comprimidos (200 mcg/kg) em dose única e repetir após 7 a 14 dias.' },
     { nome: 'Permetrina', dose: '5% loção', via: 'topico', qtd: '1 frasco', posologia: 'Aplicar do pescoço para baixo à noite após o banho, remover na manhã seguinte; repetir após 7 dias.' },
@@ -4583,7 +4556,7 @@ const MODELOS_PADRAO = [
   ], 'Realizar compressas mornas locais por 15 minutos 4x ao dia. Não espremer a lesão.'),
   RX('mod-pdf-herpes-simples', 'Infecções', 'Herpes simples / labial — Aciclovir oral (CID B00)', [
     { nome: 'Aciclovir', dose: '200 mg', via: 'oral', qtd: '25 comprimidos', posologia: 'Tomar 1 comprimido 5x ao dia (de 4/4h, pulando a dose da madrugada) por 5 dias.' }
-  ], 'Iniciar preferencialmente nos pródromos (formigamento/ardor). Terapia oral dispensa associação com creme tópico. Não manipular as vesículas.'),
+  ], 'Iniciar preferencialmente nos pródromos (formigamento/ardor). Não manipular as vesículas.'),
   RX('mod-pdf-impetigo-cefalexina', 'Infecções', 'Impetigo extenso — Cefalexina (CID L01)', [
     { nome: 'Cefalexina', dose: '500 mg', via: 'oral', qtd: '28 comprimidos', posologia: 'Tomar 1 comprimido de 6/6h por 7 dias.' }
   ], 'Higienizar as lesões com água e sabonete antisséptico, removendo as crostas suavemente.'),
@@ -4595,13 +4568,13 @@ const MODELOS_PADRAO = [
   RX('mod-pdf-itu-cipro', 'Infecções', 'Infecção urinária — Pielonefrite leve / ITU complicada — Ciprofloxacino (CID N10 / N39.0)', [
     { nome: 'Ciprofloxacino', dose: '500 mg', via: 'oral', qtd: '14 comprimidos', posologia: 'Tomar 1 comprimido de 12/12h por 7 dias.' },
     { nome: 'Escopolamina + Dipirona (Buscopan Composto)', dose: '10 mg + 250 mg', via: 'oral', qtd: '1 caixa', posologia: 'Tomar 1 comprimido de 8/8h se dor ou cólica.' }
-  ], 'Reservar fluoroquinolonas para pielonefrite leve ou ITU complicada (evitar em cistite simples não complicada). Solicitar urocultura antes da 1ª dose.'),
+  ], 'Manter boa hidratação oral e completar os 7 dias de antibiótico mesmo com melhora dos sintomas. Não tomar o antibiótico junto com leite, derivados ou antiácidos. Retornar imediatamente se vômitos persistentes, febre após 48h ou piora clínica.'),
   RX('mod-pdf-itu-gestante-1', 'Infecções', 'ITU na gestação — Cefalexina (CID O23.4)', [
     { nome: 'Cefalexina', dose: '500 mg', via: 'oral', qtd: '28 comprimidos', posologia: 'Tomar 1 comprimido de 6/6h por 7 dias.' }
-  ], 'Solicitar urocultura de controle 7 dias após o término do tratamento.'),
+  ], 'Manter boa hidratação oral e retornar para acompanhamento pré-natal com exame de urina de controle 7 dias após o término do tratamento.'),
   RX('mod-pdf-itu-gestante-2', 'Infecções', 'ITU na gestação — Fosfomicina dose única (CID O23.4)', [
     { nome: 'Fosfomicina trometamol', dose: '3 g granulado', via: 'oral', qtd: '1 envelope', posologia: 'Diluir 1 envelope em meio copo de água e tomar em dose única, à noite ao deitar, após esvaziar a bexiga.' }
-  ], 'Solicitar urocultura de controle 7 dias após o tratamento.'),
+  ], 'Manter boa hidratação oral e retornar para acompanhamento pré-natal com exame de urina de controle 7 dias após o tratamento.'),
   RX('mod-pdf-larva-migrans-1', 'Infecções', 'Larva migrans cutânea (bicho-geográfico) — Tiabendazol tópico + Albendazol (CID B76.9)', [
     { nome: 'Tiabendazol', dose: '50 mg/g pomada', via: 'topico', qtd: '1 bisnaga', posologia: 'Aplicar sobre o trajeto da lesão 3x ao dia por 5 a 7 dias.' },
     { nome: 'Albendazol', dose: '400 mg', via: 'oral', qtd: '3 comprimidos', posologia: 'Tomar 1 comprimido 1x ao dia por 3 dias.' }
@@ -4609,51 +4582,47 @@ const MODELOS_PADRAO = [
   RX('mod-pdf-mordedura-canina', 'Infecções', 'Mordedura de cão / gato — profilaxia (CID W54)', [
     { nome: 'Amoxicilina + Clavulanato', dose: '875 mg + 125 mg', via: 'oral', qtd: '14 comprimidos', posologia: 'Tomar 1 comprimido de 12/12h por 7 dias.' },
     { nome: 'Ibuprofeno', dose: '600 mg', via: 'oral', qtd: '1 caixa', posologia: 'Tomar 1 comprimido de 8/8h por 5 dias.' },
-    { nome: 'Dipirona', dose: '500 mg', via: 'oral', qtd: '1 caixa', posologia: 'Tomar 1 a 2 comprimidos de 6/6h se dor.' }
-  ], 'Lavar exaustivamente a ferida com água e sabão. Avaliar profilaxia antirrábica (observar animal por 10 dias se sadio) e vacinação antitetânica.'),
+    { nome: 'Dipirona', dose: '500 mg', via: 'oral', qtd: '1 caixa', posologia: 'Tomar 1 comprimido de 6/6h se dor.' }
+  ], 'Lavar exaustivamente a ferida com água e sabão. Manter curativo limpo e retornar se vermelhidão crescente, secreção ou febre.'),
   RX('mod-pdf-otite-externa', 'Infecções', 'Otite externa aguda — Otosporin / Elotin (CID H60)', [
     { nome: 'Fluocinolona + Polimixina B + Neomicina + Lidocaína (Elotin / Otosynalar)', dose: 'gotas otológicas', via: 'otologico', qtd: '1 frasco', posologia: 'Pingar 3 gotas no ouvido afetado de 8/8h por 7 dias.' },
     { nome: 'Ibuprofeno', dose: '600 mg', via: 'oral', qtd: '1 caixa', posologia: 'Tomar 1 comprimido de 8/8h por 5 dias.' },
-    { nome: 'Dipirona', dose: '500 mg', via: 'oral', qtd: '1 caixa', posologia: 'Tomar 1 a 2 comprimidos de 6/6h se dor.' }
+    { nome: 'Dipirona', dose: '500 mg', via: 'oral', qtd: '1 caixa', posologia: 'Tomar 1 comprimido de 6/6h se dor.' }
   ], 'Proteger o ouvido com algodão embebido em óleo/vaselina durante o banho. Não molhar o conduto auditivo.'),
-  RX('mod-pdf-otite-media-aguda', 'Infecções', 'Otite média aguda — Amox+Clav (CID H66)', [
-    { nome: 'Amoxicilina + Clavulanato', dose: '875 mg + 125 mg', via: 'oral', qtd: '20 comprimidos', posologia: 'Tomar 1 comprimido de 12/12h por 10 dias.' },
-    { nome: 'Ibuprofeno', dose: '600 mg', via: 'oral', qtd: '1 caixa', posologia: 'Tomar 1 comprimido de 8/8h por 5 dias.' },
-    { nome: 'Dipirona', dose: '500 mg', via: 'oral', qtd: '1 caixa', posologia: 'Tomar 1 a 2 comprimidos de 6/6h se dor ou febre.' }
-  ]),
   RX('mod-pdf-rolha-cerumen', 'Infecções', 'Rolha de cerúmen — Cerumin (CID H61.2)', [
     { nome: 'Hidroxiquinolina + Trolamina (Cerumin)', dose: 'gotas otológicas', via: 'otologico', qtd: '1 frasco', posologia: 'Pingar 5 gotas no ouvido afetado de 8/8h por 5 a 7 dias antes da lavagem otológica.' }
   ], 'Não usar hastes flexíveis (cotonetes).'),
   RX('mod-pdf-pac-sem-comorb', 'Infecções', 'Pneumonia adquirida na comunidade (PAC) — sem comorbidades (CID J18.9)', [
     { nome: 'Amoxicilina', dose: '500 mg', via: 'oral', qtd: '21 cápsulas', posologia: 'Tomar 1 cápsula de 8/8h por 7 dias.' },
-    { nome: 'Dipirona', dose: '500 mg', via: 'oral', qtd: '1 caixa', posologia: 'Tomar 1 a 2 comprimidos de 6/6h se dor ou febre.' }
+    { nome: 'Dipirona', dose: '500 mg', via: 'oral', qtd: '1 caixa', posologia: 'Tomar 1 comprimido de 6/6h se dor ou febre.' }
   ], 'Reavaliação clínica em 48 a 72 horas. Retornar imediatamente se falta de ar, confusão mental ou febre persistente.'),
   RX('mod-pdf-pac-com-comorb', 'Infecções', 'Pneumonia adquirida na comunidade (PAC) — com comorbidades (CID J18.9)', [
     { nome: 'Amoxicilina + Clavulanato', dose: '875 mg + 125 mg', via: 'oral', qtd: '14 comprimidos', posologia: 'Tomar 1 comprimido de 12/12h por 7 dias.' },
     { nome: 'Azitromicina', dose: '500 mg', via: 'oral', qtd: '5 comprimidos', posologia: 'Tomar 1 comprimido 1x ao dia por 5 dias.' },
-    { nome: 'Dipirona', dose: '500 mg', via: 'oral', qtd: '1 caixa', posologia: 'Tomar 1 a 2 comprimidos de 6/6h se dor ou febre.' }
+    { nome: 'Dipirona', dose: '500 mg', via: 'oral', qtd: '1 caixa', posologia: 'Tomar 1 comprimido de 6/6h se dor ou febre.' }
   ], 'Reavaliar em 48–72h.'),
   RX('mod-pdf-pe-diabetico', 'Infecções', 'Pé diabético infectado leve (CID E11.5)', [
     { nome: 'Ciprofloxacino', dose: '500 mg', via: 'oral', qtd: '28 comprimidos', posologia: 'Tomar 1 comprimido de 12/12h por 14 dias.' },
     { nome: 'Clindamicina', dose: '300 mg', via: 'oral', qtd: '42 cápsulas', posologia: 'Tomar 1 cápsula de 8/8h por 14 dias.' },
-    { nome: 'Dipirona', dose: '500 mg', via: 'oral', qtd: '1 caixa', posologia: 'Tomar 1 a 2 comprimidos de 6/6h se dor.' }
+    { nome: 'Dipirona', dose: '500 mg', via: 'oral', qtd: '1 caixa', posologia: 'Tomar 1 comprimido de 6/6h se dor.' }
   ], 'Curativo diário, controle glicêmico rigoroso e retorno imediato se sinais sistêmicos de infecção ou necrose.'),
   RX('mod-pdf-pediculose-1', 'Infecções', 'Pediculose (piolho) — Permetrina 1% (CID B85.0)', [
     { nome: 'Permetrina', dose: '1% loção', via: 'topico', qtd: '1 frasco', posologia: 'Aplicar nos cabelos limpos e úmidos, deixar agir por 10 minutos e enxaguar; repetir após 7 dias.' }
   ], 'Passar pente fino diariamente para remoção das lêndeas.'),
   RX('mod-pdf-pelviperitonite', 'Infecções', 'Doença inflamatória pélvica (DIP) ambulatorial (CID N73.9)', [
-    { nome: 'Ceftriaxona', dose: '500 mg pó para solução injetável', via: 'intramuscular', qtd: '1 frasco-ampola', posologia: 'Aplicar 500 mg por via intramuscular profunda em dose única (PCDT-IST MS Brasil).' },
+    { nome: 'Ceftriaxona', dose: '500 mg pó para solução injetável', via: 'intramuscular', qtd: '1 frasco-ampola', posologia: 'Aplicar 500 mg por via intramuscular profunda em dose única.' },
     { nome: 'Doxiciclina', dose: '100 mg', via: 'oral', qtd: '28 comprimidos', posologia: 'Tomar 1 comprimido de 12/12h por 14 dias.' },
     { nome: 'Metronidazol', dose: '250 mg', via: 'oral', qtd: '56 comprimidos', posologia: 'Tomar 2 comprimidos (500 mg) de 12/12h por 14 dias.' }
-  ], 'Esquema ambulatorial conforme PCDT-IST MS Brasil. Reavaliação clínica obrigatória em 72 horas. Abstinência sexual durante o tratamento, convocação das parcerias sexuais e proibição total de álcool durante o metronidazol e até 48h após.'),
+  ], 'Reavaliação clínica obrigatória em 72 horas. Manter abstinência sexual durante o tratamento, orientar avaliação das parcerias sexuais e não ingerir bebida alcoólica durante o uso de metronidazol e até 48h após.'),
   RX('mod-pdf-toxoplasmose', 'Infecções', 'Toxoplasmose aguda (CID B58)', [
-    { nome: 'Sulfadiazina', dose: '500 mg', via: 'oral', qtd: '224 a 336 comprimidos (conforme 4 a 6 semanas)', posologia: 'Tomar 2 comprimidos (1 g) de 6/6h por 4 a 6 semanas.' },
-    { nome: 'Pirimetamina', dose: '25 mg', via: 'oral', qtd: '30 a 45 comprimidos', posologia: 'Tomar 2 comprimidos (50 mg) 1x ao dia no 1º dia, depois 1 comprimido (25 mg) ao dia por 4 a 6 semanas.' },
-    { nome: 'Ácido folínico', dose: '15 mg', via: 'oral', qtd: '30 a 42 comprimidos', posologia: 'Tomar 1 comprimido ao dia para prevenção de mielotoxicidade (não substituir por ácido fólico).' }
+    { nome: 'Sulfadiazina', dose: '500 mg', via: 'oral', qtd: '224 comprimidos', posologia: 'Tomar 2 comprimidos (1 g) de 6/6h por 4 semanas.' },
+    { nome: 'Pirimetamina', dose: '25 mg', via: 'oral', qtd: '30 comprimidos', posologia: 'Tomar 2 comprimidos (50 mg) 1x ao dia no 1º dia, depois 1 comprimido (25 mg) ao dia por 4 semanas.' },
+    { nome: 'Ácido folínico', dose: '15 mg', via: 'oral', qtd: '30 comprimidos', posologia: 'Tomar 1 comprimido ao dia durante todo o tratamento (não substituir por ácido fólico).' }
   ], 'Acompanhamento com Infectologia / Oftalmologia e hemograma seriado.'),
   RX('mod-pdf-tuberculose', 'Infecções', 'Tuberculose pulmonar — esquema básico RHZE (CID A15)', [
-    { nome: 'Rifampicina + Isoniazida + Pirazinamida + Etambutol (RHZE)', dose: '150/75/400/275 mg', via: 'oral', qtd: 'uso institucional', posologia: 'Fase intensiva (2 meses): tomar 4 comprimidos em dose única diária em jejum (para peso > 50 kg); seguido de fase de manutenção com RH por 4 meses.' }
-  ], 'Tratamento diretamente observado (TDO) na UBS e notificação compulsória.'),
+    { nome: 'Rifampicina 150 mg + Isoniazida 75 mg + Pirazinamida 400 mg + Etambutol 275 mg (RHZE)', dose: 'comprimido — Fase Intensiva (2 meses)', via: 'oral', qtd: '240 comprimidos (uso institucional)', posologia: 'Tomar 4 comprimidos juntos via oral, 1 vez ao dia em jejum, por 2 meses (60 dias).' },
+    { nome: 'Rifampicina 300 mg + Isoniazida 150 mg (RH)', dose: 'comprimido — Fase de Manutenção (4 meses)', via: 'oral', qtd: '240 comprimidos (uso institucional)', posologia: 'Iniciar após concluir a fase intensiva: tomar 2 comprimidos juntos via oral, 1 vez ao dia em jejum, por 4 meses (120 dias).' }
+  ], 'Dose padrão para adultos acima de 50 kg (ajustar na UBS se peso <= 50 kg). Manter Tratamento Diretamente Observado (TDO) na UBS; a urina pode ficar alaranjada durante o tratamento.'),
   RX('mod-pdf-uretrite', 'Infecções', 'Uretrite gonocócica e não gonocócica (CID N34)', [
     { nome: 'Ceftriaxona', dose: '500 mg IM', via: 'intramuscular', qtd: '1 frasco-ampola', posologia: 'Aplicar 500 mg por via intramuscular profunda em dose única.' },
     { nome: 'Azitromicina', dose: '500 mg', via: 'oral', qtd: '2 comprimidos', posologia: 'Tomar 2 comprimidos (1 g) por via oral em dose única.' }
@@ -4788,7 +4757,7 @@ const MODELOS_PADRAO = [
   ]),
   RX('mod-pdf-ptiriase-versicolor', 'Pele', 'Pitiríase versicolor (pano branco) (CID B36.0)', [
     { nome: 'Cetoconazol', dose: '20 mg/g (2%) shampoo', via: 'topico', qtd: '1 frasco', posologia: 'Ensaboar o tronco e áreas afetadas no banho, deixar agir por 5 minutos e enxaguar, 3x por semana por 4 semanas.' }
-  ], 'Para lesões pequenas e bem localizadas, pode-se optar isoladamente por Cetoconazol 2% creme 12/12h por 14 dias (sem necessidade de associar shampoo + creme rotineiramente). A repigmentação da pele pode levar semanas após a cura.'),
+  ], 'A repigmentação da pele pode levar algumas semanas após o término do tratamento.'),
   RX('mod-pdf-urticaria-aguda', 'Pele', 'Urticária aguda — Loratadina + Prednisona (CID L50)', [
     { nome: 'Loratadina', dose: '10 mg', via: 'oral', qtd: '1 caixa', posologia: 'Tomar 1 comprimido de 12/12h ou 1x ao dia por 5 a 7 dias.' },
     { nome: 'Prednisona', dose: '20 mg', via: 'oral', qtd: '10 comprimidos', posologia: 'Tomar 1 a 2 comprimidos pela manhã por 5 dias.' }
@@ -4892,7 +4861,7 @@ const MODELOS_PADRAO = [
   ], 'Associar meia elástica de média compressão e caminhadas regulares.'),
   RX('mod-pdf-vertigem', 'Doenças crônicas', 'Vertigem / Labirintopatia — Betaistina (CID H81)', [
     { nome: 'Betaistina (Labirin)', dose: '16 mg', via: 'oral', qtd: '30 comprimidos', posologia: 'Tomar 1 comprimido de 8/8h junto às refeições.' }
-  ], 'Não associar simultaneamente com anti-histamínicos anti-H1 (ex.: dimenidrinato/Dramin, meclizina, cinarizina), pois antagonizam a betaistina. Se crise aguda intensa com vômitos, pode-se usar dimenidrinato 50 mg VO de 8/8h isoladamente por curto prazo (até 3 dias) como alternativa.'),
+  ], 'Evitar associar por conta própria com remédios para enjoo/tontura como dimenidrinato (Dramin), meclizina ou cinarizina, pois reduzem o efeito da betaistina. Retornar imediatamente se fraqueza de um lado do corpo, fala enrolada ou visão dupla.'),
   RX('mod-pdf-suplementacao-vit-d', 'Doenças crônicas', 'Hipovitaminose D — Colecalciferol (CID E55)', [
     { nome: 'Colecalciferol (Vitamina D3)', dose: '7.000 UI', via: 'oral', qtd: '8 cápsulas', posologia: 'Tomar 1 cápsula por semana (ou 50.000 UI/semana na fase de ataque por 8 semanas, se < 20 ng/mL), junto ao almoço.' }
   ]),
@@ -4932,7 +4901,7 @@ const MODELOS_PADRAO = [
     { nome: 'Hidrocortisona frasco-ampola EV', dose: '100 a 200 mg', via: 'endovenoso', qtd: 'uso hospitalar', posologia: 'Administrar 100 a 200 mg EV diluído em 10 mL de AD (ou Prednisona 40 mg VO se via oral disponível).' },
     { nome: 'Ceftriaxona frasco-ampola EV (se indicação infecciosa)', dose: '1 g (2 g/dia)', via: 'endovenoso', qtd: 'uso hospitalar', posologia: 'Indicar se exacerbação com escarro purulento / critérios de Anthonisen ou necessidade de VNI/VM: administrar 2 g EV 1x ao dia.' },
     { nome: 'Claritromicina EV (se indicação infecciosa)', dose: '500 mg', via: 'endovenoso', qtd: 'uso hospitalar', posologia: 'Indicar se exacerbação com escarro purulento / critérios de Anthonisen (associada se suspeita de atípicos/PAC): administrar 500 mg EV de 12/12h.' }
-  ], 'PROTOCOLO DE USO INTERNO / PRONTO-SOCORRO — não dispensar em farmácia comercial. Indicar antibiótico apenas se exacerbação com escarro purulento / critérios de Anthonisen ou necessidade de VNI/VM. Manter O2 suplementar titulado para SpO2 alvo entre 88% e 92%. Avaliar VNI precoce se acidose respiratória (pH < 7,35).', { duasVias: false }),
+  ], 'PROTOCOLO DE USO INTERNO / PRONTO-SOCORRO — não dispensar em farmácia comercial. Indicar antibiótico apenas se exacerbação com escarro purulento / critérios de Anthonisen ou necessidade de VNI/VM. Manter O2 suplementar titulado para SpO2 alvo entre 88% e 92%. Avaliar VNI precoce se acidose respiratória (pH < 7,35).'),
   RX('mod-pdf-eap', 'Doenças crônicas', '[Urgência / PS] Edema agudo de pulmão (EAP) hipertensivo (CID J81)', [
     { nome: 'Furosemida ampola EV', dose: '20 mg/2 mL (0,5 a 1 mg/kg)', via: 'endovenoso', qtd: 'uso hospitalar', posologia: 'Administrar 2 a 4 ampolas (40 a 80 mg) EV em bolus lento.' },
     { nome: 'Morfina ampola EV', dose: '10 mg/mL (2 a 4 mg EV)', via: 'endovenoso', qtd: 'uso hospitalar', posologia: 'Diluir 1 ampola (10 mg/1 mL) em 9 mL de AD (1 mg/mL) e fazer 2 a 3 mL EV lento se dispneia intensa/ansiedade (evitar se hipotensão ou rebaixamento).' },
@@ -4944,17 +4913,17 @@ const MODELOS_PADRAO = [
     { nome: 'OPÇÃO 2: Nitroglicerina (Tridil) ampola EV', dose: '50 mg/10 mL (5 a 100 mcg/min)', via: 'endovenoso', qtd: 'uso hospitalar', posologia: 'OPÇÃO 2 (Preferencial em SCA / EAP — não associar com Nipride): diluir 1 ampola (50 mg/10 mL) em 240 mL de SG 5% ou SF 0,9% (200 mcg/mL); iniciar a 3–5 mL/h em BIC.' }
   ], 'PROTOCOLO DE USO INTERNO / PRONTO-SOCORRO — não dispensar em farmácia comercial. Escolher APENAS 1 vasodilatador EV (OPÇÃO 1 ou OPÇÃO 2 — não infundir simultaneamente). Meta geral (exceto dissecção de aorta): reduzir PAM em no máximo 20–25% na 1ª hora.'),
   RX('mod-pdf-urgencia-hipertensiva-1', 'Doenças crônicas', '[Urgência / PS] Urgência hipertensiva — Captopril (CID I10)', [
-    { nome: 'Captopril', dose: '25 mg', via: 'oral', qtd: 'uso hospitalar (1 a 2 comprimidos)', posologia: 'Administrar 25 mg por via oral (engolir, não sublingual) e reavaliar PA após 60 minutos.' }
+    { nome: 'Captopril', dose: '25 mg', via: 'oral', qtd: '1 comprimido (uso hospitalar)', posologia: 'Administrar 1 comprimido (25 mg) via oral (engolir, não sublingual) e reavaliar PA após 60 minutos.' }
   ], 'PROTOCOLO DE USO INTERNO / PRONTO-SOCORRO — não dispensar em farmácia comercial. Repouso em ambiente calmo e ajuste das medicações anti-hipertensivas de uso contínuo.'),
   RX('mod-pdf-encefalopatia-hepatica', 'Gastrointestinal', '[Urgência / PS] Encefalopatia hepática (CID K72)', [
     { nome: 'Lactulose', dose: '667 mg/mL xarope', via: 'oral', qtd: 'uso hospitalar', posologia: 'Administrar 20 a 30 mL VO ou por SNG de 8/8h (ajustar para manter 2 a 3 evacuações pastosas/dia).' },
     { nome: 'Metronidazol', dose: '250 mg', via: 'oral', qtd: 'uso hospitalar', posologia: 'Administrar 1 comprimido (250 mg) de 8/8h ou de 12/12h por 5 a 7 dias.' }
-  ], 'PROTOCOLO DE USO INTERNO / PRONTO-SOCORRO — não dispensar em farmácia comercial. Investigar e tratar fatores precipitantes (PBE, HDA, infecções, hipocalemia, constipação, uso de benzodiazepínicos).', { duasVias: false }),
+  ], 'PROTOCOLO DE USO INTERNO / PRONTO-SOCORRO — não dispensar em farmácia comercial. Investigar e tratar fatores precipitantes (PBE, HDA, infecções, hipocalemia, constipação, uso de benzodiazepínicos).'),
   RX('mod-pdf-hdb', 'Gastrointestinal', '[Urgência / PS] Hemorragia digestiva alta (HDA) — conduta inicial (CID K92.2)', [
     { nome: 'Omeprazol frasco-ampola EV', dose: '40 mg (ataque 80 mg + 40 mg 12/12h)', via: 'endovenoso', qtd: 'uso hospitalar', posologia: 'Ataque de 80 mg (2 frascos) EV em bolus, seguido de 40 mg EV de 12/12h.' },
     { nome: 'Terlipressina frasco-ampola EV (se suspeita varicosa)', dose: '1 mg (2 mg EV 4/4h)', via: 'endovenoso', qtd: 'uso hospitalar', posologia: 'Se HDA varicosa: ataque de 2 mg EV em bolus, seguido de 1 a 2 mg EV de 4/4h.' },
     { nome: 'Ceftriaxona frasco-ampola EV (profilaxia em cirrótico)', dose: '1 g/dia', via: 'endovenoso', qtd: 'uso hospitalar', posologia: 'Se cirrótico com HDA: administrar 1 g EV 1x ao dia por 7 dias.' }
-  ], 'PROTOCOLO DE USO INTERNO / PRONTO-SOCORRO — não dispensar em farmácia comercial. Dieta zero, 2 acessos venosos calibrosos, reposição cristaloide, reserva de concentrado de hemácias (transfundir se Hb < 7 g/dL) e EDA em até 12–24h.', { duasVias: false }),
+  ], 'PROTOCOLO DE USO INTERNO / PRONTO-SOCORRO — não dispensar em farmácia comercial. Dieta zero, 2 acessos venosos calibrosos, reposição cristaloide, reserva de concentrado de hemácias (transfundir se Hb < 7 g/dL) e EDA em até 12–24h.'),
   RX('mod-pdf-hipercalemia', 'Doenças crônicas', '[Urgência / PS] Hipercalemia aguda (K+ > 6,0 mEq/L ou alteração de ECG) (CID E87.5)', [
     { nome: 'Gluconato de cálcio 10% ampola EV', dose: '10 mL', via: 'endovenoso', qtd: 'uso hospitalar', posologia: '1º Estabilizar membrana (se alteração no ECG): 1 ampola (10 mL) de Gluconato de Cálcio 10% + 100 mL de SF 0,9% EV correr em 5 a 10 minutos sob monitorização cardíaca.' },
     { nome: 'Insulina humana regular + Glicose 50% EV (Solução polarizante)', dose: '10 UI + 100 mL G50% (50 g glicose)', via: 'endovenoso', qtd: 'uso hospitalar', posologia: '2º Shift intracelular: 10 UI de Insulina Regular + 100 mL de Glicose 50% (ou 500 mL de SG 10%) EV correr em 30 minutos. Monitorar HGT seriado por 4 a 6 horas.' },
@@ -4973,11 +4942,11 @@ const MODELOS_PADRAO = [
     { nome: 'Insulina humana regular SC', dose: '100 UI/mL (conforme HGT)', via: 'subcutaneo', qtd: 'uso hospitalar', posologia: 'Administrar 6 a 10 UI de Insulina Regular SC conforme glicemia capilar (ex.: 250–300: 6 UI; 301–350: 8 UI; > 350: 10 UI) e reavaliar em 2 horas.' }
   ], 'PROTOCOLO DE USO INTERNO / PRONTO-SOCORRO — não dispensar em farmácia comercial. Excluir cetoacidose diabética e estado hiperosmolar antes da alta.'),
   RX('mod-pdf-iam', 'Doenças crônicas', '[Urgência / PS] Síndrome coronariana aguda / IAM — conduta inicial (CID I21)', [
-    { nome: 'Ácido acetilsalicílico (AAS)', dose: '100 mg (ataque 300 mg)', via: 'oral', qtd: 'uso hospitalar (3 comprimidos)', posologia: 'Ataque: mastigar e engolir 3 comprimidos (300 mg) imediatamente.' },
-    { nome: 'Clopidogrel', dose: '75 mg (ataque 300 a 600 mg)', via: 'oral', qtd: 'uso hospitalar (4 a 8 comprimidos)', posologia: 'Ataque: tomar 4 comprimidos (300 mg) se trombólise ou < 75 anos (ou 8 cp / 600 mg se angioplastia primária; se > 75 anos em trombólise: 75 mg sem ataque).' },
+    { nome: 'Ácido acetilsalicílico (AAS)', dose: '100 mg (ataque 300 mg)', via: 'oral', qtd: '3 comprimidos (uso hospitalar)', posologia: 'Ataque: mastigar e engolir 3 comprimidos (300 mg) imediatamente.' },
+    { nome: 'Clopidogrel', dose: '75 mg (ataque 300 mg)', via: 'oral', qtd: '4 comprimidos (uso hospitalar)', posologia: 'Ataque: tomar 4 comprimidos (300 mg) via oral na admissão (se angioplastia primária: 600 mg; se > 75 anos em trombólise: 75 mg sem ataque).' },
     { nome: 'Enoxaparina (Clexane) SC', dose: '1 mg/kg', via: 'subcutaneo', qtd: 'uso hospitalar', posologia: 'Administrar 1 mg/kg SC de 12/12h (ajustar se > 75 anos para 0,75 mg/kg ou ClCr < 30 mL/min para 1 mg/kg 1x/dia).' },
     { nome: 'Dinitrato de isossorbida (Isordil)', dose: '5 mg sublingual', via: 'sublingual', qtd: 'uso hospitalar', posologia: '1 comprimido SL se dor torácica persistente (CONTRAINDICADO se IAM de VD/inferior, hipotensão ou uso de sildenafila/tadalafila nas últimas 24–48h).' },
-    { nome: 'Atorvastatina (ou Sinvastatina)', dose: '40 a 80 mg', via: 'oral', qtd: 'uso hospitalar', posologia: 'Tomar 40 a 80 mg VO na admissão.' }
+    { nome: 'Atorvastatina', dose: '80 mg comprimido', via: 'oral', qtd: '1 comprimido (uso hospitalar)', posologia: 'Tomar 80 mg via oral na admissão.', obs: 'Considerar 40 mg se paciente idoso (>= 75 anos) ou fragilizado.' }
   ], 'PROTOCOLO DE USO INTERNO / PRONTO-SOCORRO — não dispensar em farmácia comercial. Realizar ECG de 12 derivações em até 10 min, monitorização cardíaca, coletar troponina seriada e definir estratégia de reperfusão imediata se IAMCSST.'),
   RX('mod-pdf-intoxicacao-exogena', 'Gastrointestinal', '[Urgência / PS] Intoxicação exógena aguda — Carvão ativado (CID T65.9)', [
     { nome: 'Carvão ativado pó', dose: '1 g/kg (máx. 50 g)', via: 'oral', qtd: 'uso hospitalar', posologia: 'Diluir 50 g (ou 1 g/kg) de carvão ativado em 250 a 400 mL de água ou SF 0,9% e administrar VO ou por SNG (se exposição há menos de 1–2h e via aérea protegida).' }
@@ -4994,17 +4963,12 @@ const MODELOS_PADRAO = [
   RX('mod-pdf-pbe', 'Gastrointestinal', '[Urgência / PS] Peritonite bacteriana espontânea (PBE) (CID K65.0)', [
     { nome: 'Ceftriaxona frasco-ampola EV', dose: '1 g (2 g/dia)', via: 'endovenoso', qtd: 'uso hospitalar', posologia: 'Administrar 2 g EV 1x ao dia (ou 1 g de 12/12h) por 5 a 7 dias.' },
     { nome: 'Albumina humana 20% frasco 50 mL (10 g) EV', dose: '1,5 g/kg no D1 e 1 g/kg no D3', via: 'endovenoso', qtd: 'uso hospitalar', posologia: 'Prevenção de síndrome hepatorrenal: infundir 1,5 g/kg EV no 1º dia (máx. 100 g) e 1,0 g/kg EV no 3º dia.' }
-  ], 'PROTOCOLO DE USO INTERNO / PRONTO-SOCORRO — não dispensar em farmácia comercial. Diagnóstico na paracentese: PMN ≥ 250 células/mm³ no líquido ascítico.', { duasVias: false }),
-  RX('mod-pdf-pielonefrite-1', 'Infecções', 'Pielonefrite aguda não complicada — Ciprofloxacino ambulatorial (CID N10)', [
-    { nome: 'Ciprofloxacino', dose: '500 mg', via: 'oral', qtd: '20 comprimidos', posologia: 'Tomar 1 comprimido de 12/12h por 7 a 10 dias.' },
-    { nome: 'Dipirona', dose: '500 mg', via: 'oral', qtd: '1 caixa', posologia: 'Tomar 1 a 2 comprimidos de 6/6h se dor ou febre.' },
-    { nome: 'Metoclopramida', dose: '10 mg', via: 'oral', qtd: '10 comprimidos', posologia: 'Tomar 1 comprimido de 8/8h se náuseas ou vômitos.' }
-  ], 'Solicitar urocultura antes da 1ª dose. Evitar associar ciprofloxacino com ondansetrona (risco aditivo de prolongamento do QT). Retornar imediatamente se vômitos persistentes, febre refratária após 48h ou queda do estado geral.'),
+  ], 'PROTOCOLO DE USO INTERNO / PRONTO-SOCORRO — não dispensar em farmácia comercial. Diagnóstico na paracentese: PMN ≥ 250 células/mm³ no líquido ascítico.'),
   RX('mod-pdf-pielonefrite-2', 'Infecções', '[Urgência / PS] Pielonefrite aguda — internação com Ceftriaxona (CID N10)', [
     { nome: 'Ceftriaxona frasco-ampola EV', dose: '1 g (12/12h ou 2 g 1x/dia)', via: 'endovenoso', qtd: 'uso hospitalar', posologia: 'Administrar 1 g EV de 12/12h (ou 2 g EV 1x ao dia).' },
     { nome: 'Dipirona ampola 2 mL EV', dose: '500 mg/mL (1 g)', via: 'endovenoso', qtd: 'uso hospitalar', posologia: '1 ampola + 8 mL AD EV de 6/6h se dor ou febre.' },
     { nome: 'Bromoprida ampola EV', dose: '10 mg/2 mL', via: 'endovenoso', qtd: 'uso hospitalar', posologia: '1 ampola + 18 mL AD EV lento de 8/8h se náuseas ou vômitos.' }
-  ], 'PROTOCOLO DE USO INTERNO / PRONTO-SOCORRO — não dispensar em farmácia comercial. Coletar urocultura e hemoculturas antes da 1ª dose.', { duasVias: false }),
+  ], 'PROTOCOLO DE USO INTERNO / PRONTO-SOCORRO — não dispensar em farmácia comercial. Coletar urocultura e hemoculturas antes da 1ª dose.'),
   RX('mod-pdf-queimadura-grave-ps', 'Dor e febre', '[Urgência / PS] Grande queimado — reposição volêmica de Parkland (CID T31)', [
     { nome: 'Ringer Lactato EV', dose: '1000 mL (2 a 4 mL × Peso × %SCQ)', via: 'endovenoso', qtd: 'uso hospitalar', posologia: 'Infundir metade do volume calculado nas primeiras 8 horas (contadas a partir do momento do trauma) e a outra metade nas 16 horas seguintes, titulando para diurese ≥ 0,5 mL/kg/h.' },
     { nome: 'Morfina ampola EV', dose: '10 mg/mL (2 a 4 mg EV)', via: 'endovenoso', qtd: 'uso hospitalar', posologia: 'Diluir 1 ampola em 9 mL AD (1 mg/mL) e fazer 2 a 4 mL EV lento para controle da dor.' }
@@ -5012,7 +4976,7 @@ const MODELOS_PADRAO = [
   RX('mod-pdf-sindrome-nefritica', 'Doenças crônicas', '[Urgência / PS] Síndrome nefrítica / GNPE (CID N00)', [
     { nome: 'Furosemida ampola EV (ou 40 mg VO)', dose: '20 mg/2 mL (20 a 40 mg)', via: 'endovenoso', qtd: 'uso hospitalar', posologia: 'Administrar 1 a 2 ampolas EV de 8/8h ou 12/12h para controle do edema e da hipertensão.' },
     { nome: 'Benzilpenicilina benzatina (Benzetacil) IM', dose: '1.200.000 UI', via: 'intramuscular', qtd: 'uso hospitalar (1 frasco-ampola)', posologia: 'Aplicar 1.200.000 UI IM profundamente em dose única para erradicação estreptocócica.' }
-  ], 'PROTOCOLO DE USO INTERNO / PRONTO-SOCORRO — não dispensar em farmácia comercial. Restrição hídrica e salina rigorosa, controle de PA, peso diário e diurese.', { duasVias: false }),
+  ], 'PROTOCOLO DE USO INTERNO / PRONTO-SOCORRO — não dispensar em farmácia comercial. Restrição hídrica e salina rigorosa, controle de PA, peso diário e diurese.'),
   RX('mod-pdf-taquiarritmia', 'Doenças crônicas', '[Urgência / PS] Taquiarritmia estável — Amiodarona / Adenosina (CID I47)', [
     { nome: 'Adenosina ampola EV (se TSV paroxística regular)', dose: '6 mg/2 mL (6 mg / 12 mg)', via: 'endovenoso', qtd: 'uso hospitalar', posologia: 'Se TSV regular após manobra vagal: 6 mg (1 ampola) EV em bolus rápido na dobra do cotovelo seguido de flush de 20 mL de SF 0,9% e elevação do membro; se não reverter, fazer 12 mg (2 ampolas).' },
     { nome: 'Amiodarona (Ancoron) ampola EV', dose: '150 mg/3 mL', via: 'endovenoso', qtd: 'uso hospitalar', posologia: 'Ataque: 1 ampola (150 mg) + 100 mL de SG 5% EV correr em 10 minutos. Manutenção: 6 ampolas (900 mg) em 250 mL de SG 5% (3,6 mg/mL) APENAS em acesso venoso central (CVC); para veia periférica, diluir em 500 mL de SG 5% (1,8 mg/mL) para prevenir flebite química grave — infundir em BIC a 1 mg/min nas primeiras 6h, depois 0,5 mg/min por 18h.' }
@@ -5042,7 +5006,7 @@ const MODELOS_PADRAO = [
   /* Pediatria — Peso-dependentes e faixas etárias */
   RX('mod-pdf-ped-alergia', 'Pele', '[Pediatria] Alergia / Urticária pediátrica (CID L50)', [
     { nome: 'Desloratadina', dose: '0,5 mg/mL xarope', via: 'oral', qtd: '1 frasco (60 mL)', posologia: '6 a 11 meses: 2 mL (1 mg) 1x/dia; 1 a 5 anos: 2,5 mL (1,25 mg) 1x/dia; 6 a 11 anos: 5 mL (2,5 mg) 1x/dia, por 5 dias.' }
-  ], 'Alternativa se prurido noturno intenso (não associar dois anti-histamínicos rotineiramente): Hidroxizina 2 mg/mL na dose de 0,25 mL/kg/dose (máx. 12,5 mL/dose; uso ≥ 6 meses) de 8/8h. Retornar imediatamente se angioedema ou falta de ar.'),
+  ], 'Retornar imediatamente ao pronto atendimento se inchaço nos lábios/olhos, rouquidão ou falta de ar.'),
   RX('mod-pdf-ped-amigdalite-1', 'Infecções', '[Pediatria] Amigdalite bacteriana — Amoxicilina suspensão (CID J03)', [
     { nome: 'Amoxicilina', dose: '250 mg/5 mL suspensão oral (50 mg/kg/dia)', via: 'oral', qtd: '1 a 2 frascos', posologia: 'Dar [Peso ÷ 3] mL (máx. 10 mL/dose) de 8/8h por 10 dias.' },
     { nome: 'Ibuprofeno', dose: '100 mg/mL suspensão oral (gotas)', via: 'oral', qtd: '1 frasco', posologia: 'Dar 1 gota por kg de peso (máx. 40 gotas/dose; uso ≥ 6 meses) de 8/8h por 3 a 5 dias, após as refeições.' },
@@ -5103,17 +5067,17 @@ const MODELOS_PADRAO = [
     { nome: 'Ondansetrona', dose: '4 mg comprimido orodispersível (ou solução oral 0,8 mg/mL)', via: 'oral', qtd: '4 comprimidos (ou 1 frasco)', posologia: 'Dose única (0,15 mg/kg) se vômitos persistentes (SBP/OMS): 8 a 15 kg: 2 mg (2,5 mL de solução oral — evitar partir comprimido orodispersível); 15 a 30 kg: 1 comprimido orodispersível (4 mg); > 30 kg: 4 a 8 mg.' }
   ], 'Em GECA pediátrica (SBP/OMS), preferir ondansetrona em dose única para viabilizar terapia de reidratação oral (TRO). Retornar se sinais de desidratação, prostração ou sangue nas fezes.'),
   RX('mod-pdf-ped-itu', 'Infecções', '[Pediatria] Infecção urinária (ITU) pediátrica (CID N39.0)', [
-    { nome: 'Cefalexina', dose: '250 mg/5 mL suspensão oral (50 mg/kg/dia)', via: 'oral', qtd: '1 a 2 frascos', posologia: 'Dar [Peso ÷ 4] mL (máx. 10 mL/dose) de 6/6h por 7 a 10 dias.' },
+    { nome: 'Cefalexina', dose: '250 mg/5 mL suspensão oral (50 mg/kg/dia)', via: 'oral', qtd: '2 frascos', posologia: 'Dar [Peso ÷ 4] mL (máx. 10 mL/dose) de 6/6h por 7 dias.' },
     { nome: 'Dipirona', dose: '500 mg/mL solução oral (gotas)', via: 'oral', qtd: '1 frasco', posologia: 'Dar 1 gota a cada 2 kg (máx. 40 gotas/dose; contraindicado < 3 meses ou < 5 kg) de 6/6h se dor ou febre.' }
-  ], 'Coletar urocultura antes de iniciar o antibiótico.'),
+  ], 'Completar todo o tratamento mesmo com melhora dos sintomas. Manter boa hidratação e retornar se febre persistente após 48 horas ou vômitos.'),
   RX('mod-pdf-ped-laringite', 'Respiratório', '[Pediatria] Laringite aguda / Crupe viral (CID J05.0)', [
     { nome: 'Prednisolona', dose: '3 mg/mL solução oral (1 a 2 mg/kg/dia)', via: 'oral', qtd: '1 frasco (60 mL)', posologia: 'Dar 0,5 mL/kg (máx. 13 mL / 40 mg) 1x ao dia pela manhã por 3 a 5 dias.' }
-  ], 'Conduta em Pronto-Socorro (se estridor em repouso ou quadro moderado/grave): Dexametasona 0,15 a 0,6 mg/kg IM/VO/EV dose única (máx. 10 mg) + Nebulização com Adrenalina pura (3 a 5 ampolas = 3 a 5 mL) e observação mínima de 2–4 horas.'),
+  ], 'Manter boa hidratação oral e umidificação do ambiente. Retornar imediatamente se estridor em repouso, esforço para respirar ou prostração.'),
   RX('mod-pdf-ped-oma', 'Infecções', '[Pediatria] Otite média aguda (OMA) (CID H66)', [
-    { nome: 'Amoxicilina', dose: '250 mg/5 mL suspensão oral (50 a 90 mg/kg/dia)', via: 'oral', qtd: '2 frascos', posologia: 'Dar [Peso ÷ 3] mL (máx. 10 mL/dose; ou dose alta 90 mg/kg/dia) de 8/8h por 10 dias (ou Amoxicilina + Clavulanato 400 mg/5 mL: [Peso ÷ 3] mL de 12/12h se uso recente de ATB ou conjuntivite associada).' },
+    { nome: 'Amoxicilina', dose: '250 mg/5 mL suspensão oral (50 mg/kg/dia)', via: 'oral', qtd: '2 frascos', posologia: 'Dar [Peso ÷ 3] mL (máx. 10 mL/dose) de 8/8h por 10 dias.' },
     { nome: 'Ibuprofeno', dose: '100 mg/mL suspensão oral (gotas)', via: 'oral', qtd: '1 frasco', posologia: 'Dar 1 gota/kg (máx. 40 gotas/dose; uso ≥ 6 meses) de 8/8h por 3 a 5 dias.' },
     { nome: 'Dipirona', dose: '500 mg/mL solução oral (gotas)', via: 'oral', qtd: '1 frasco', posologia: 'Dar 1 gota a cada 2 kg (máx. 40 gotas/dose; contraindicado < 3 meses ou < 5 kg) de 6/6h se dor ou febre.' }
-  ]),
+  ], 'Não introduzir objetos ou cotonetes no ouvido. Retornar se secreção, febre persistente após 48–72 horas ou piora da dor.'),
   RX('mod-pdf-ped-pac', 'Infecções', '[Pediatria] Pneumonia comunitária (PAC) ambulatorial (CID J18.9)', [
     { nome: 'Amoxicilina', dose: '250 mg/5 mL suspensão oral (50 mg/kg/dia)', via: 'oral', qtd: '2 frascos', posologia: 'Dar [Peso ÷ 3] mL (máx. 10 mL/dose) de 8/8h por 7 a 10 dias.' },
     { nome: 'Dipirona', dose: '500 mg/mL solução oral (gotas)', via: 'oral', qtd: '1 frasco', posologia: 'Dar 1 gota a cada 2 kg (máx. 40 gotas/dose; contraindicado < 3 meses ou < 5 kg) de 6/6h se febre.' }
@@ -5391,12 +5355,12 @@ const MODELOS_PADRAO = [
     { nome: 'Ringer Lactato', dose: 'Solução injetável 500 mL', via: 'endovenoso', qtd: '4 frascos', posologia: 'Infundir 30 mL/kg EV nas primeiras 3 horas.' },
     { nome: 'Ceftriaxona sódica', dose: '1 g pó para solução injetável', via: 'endovenoso', qtd: '2 frascos', posologia: 'Administrar 2 g EV na 1ª hora após hemoculturas.' },
     { nome: 'Bitartarato de norepinefrina', dose: '2 mg/mL solução injetável (4 mL)', via: 'endovenoso', qtd: '4 ampolas', posologia: 'Diluir 4 ampolas (16 mg) em 234 mL de SG 5% e titular em BIC para manter PAM >= 65 mmHg.' }
-  ], 'Coletar lactato arterial e 2 pares de hemoculturas antes do ATB sem atrasar a 1ª dose além de 1 hora.', { duasVias: false }),
+  ], 'Coletar lactato arterial e 2 pares de hemoculturas antes do ATB sem atrasar a 1ª dose além de 1 hora.'),
   RX('mod-gp-hda-varicosa', 'Gastrointestinal', '[Urgência / PS] Hemorragia digestiva alta (Varicosa / Cirrose) (CID I85.0)', [
     { nome: 'Acetato de terlipressina', dose: '1 mg pó para solução injetável', via: 'endovenoso', qtd: '6 frascos', posologia: 'Administrar 2 mg EV em bolus de 4/4 horas nas primeiras 48 horas.' },
     { nome: 'Ceftriaxona sódica', dose: '1 g pó para solução injetável', via: 'endovenoso', qtd: '7 frascos', posologia: 'Administrar 1 g EV 1 vez ao dia, por 7 dias.' },
     { nome: 'Omeprazol sódico', dose: '40 mg pó para solução injetável', via: 'endovenoso', qtd: '2 frascos', posologia: 'Administrar 40 mg EV de 12/12 horas.' }
-  ], 'Reduzir terlipressina para 1 mg 4/4 h após controle do sangramento. Solicitar EDA em <= 12 h.', { duasVias: false }),
+  ], 'Reduzir terlipressina para 1 mg 4/4 h após controle do sangramento. Solicitar EDA em <= 12 h.'),
   RX('mod-gp-pancreatite', 'Gastrointestinal', '[Urgência / PS] Pancreatite aguda — Ringer + Dipirona + Morfina (CID K85)', [
     { nome: 'Ringer Lactato', dose: 'Solução injetável 500 mL', via: 'endovenoso', qtd: '4 frascos', posologia: 'Infundir 1,5 mL/kg/h EV em bomba de infusão (bolus de 10 mL/kg se hipovolêmico).' },
     { nome: 'Dipirona monoidratada', dose: '500 mg/mL solução injetável (2 mL)', via: 'endovenoso', qtd: '4 ampolas', posologia: 'Administrar 1 g EV de 6/6 horas.' },
@@ -5405,7 +5369,7 @@ const MODELOS_PADRAO = [
   RX('mod-gp-meningite-bact', 'Infecções', '[Urgência / PS] Meningite bacteriana aguda — Ceftriaxona + Dexametasona (CID G00)', [
     { nome: 'Ceftriaxona sódica', dose: '1 g pó para solução injetável', via: 'endovenoso', qtd: '4 frascos', posologia: 'Administrar 2 g EV de 12/12 horas.' },
     { nome: 'Dexametasona (fosfato dissódico)', dose: '4 mg/mL solução injetável (2,5 mL)', via: 'endovenoso', qtd: '4 ampolas', posologia: 'Administrar 10 mg EV de 6/6 horas, por 4 dias.' }
-  ], 'Associar ampicilina 2 g EV 4/4 h se >= 50 anos ou imunossuprimido. Aplicar 1ª dose de dexametasona antes ou junto ao ATB.', { duasVias: false }),
+  ], 'Associar ampicilina 2 g EV 4/4 h se >= 50 anos ou imunossuprimido. Aplicar 1ª dose de dexametasona antes ou junto ao ATB.'),
   RX('mod-gp-pericardite', 'Doenças crônicas', '[Urgência / PS] Pericardite aguda — Ibuprofeno + Colchicina + Omeprazol (CID I30)', [
     { nome: 'Ibuprofeno', dose: '600 mg comprimido', via: 'oral', qtd: '42 comprimidos', posologia: 'Tomar 1 comprimido via oral de 8/8 horas após refeição, por 14 dias.' },
     { nome: 'Colchicina', dose: '0,5 mg comprimido', via: 'oral', qtd: '60 comprimidos', posologia: 'Tomar 1 comprimido via oral de 12/12 horas, por 90 dias.' },
@@ -5444,10 +5408,10 @@ const MODELOS_PADRAO = [
   ], 'Proibido usar AAS ou AINEs. Internação hospitalar obrigatória por no mínimo 48 h com reavaliação de hematócrito.'),
   RX('mod-gp-ubs-aco', 'Saúde da mulher', 'Anticoncepção oral combinada (ACO) — Etinilestradiol + Levonorgestrel (CID Z30.0)', [
     { nome: 'Etinilestradiol + levonorgestrel', dose: '0,03 mg + 0,15 mg comprimido', via: 'oral', qtd: '1 cartela (21 comprimidos)', posologia: 'Tomar 1 comprimido via oral no mesmo horário por 21 dias consecutivos, seguido de pausa de 7 dias.' }
-  ], 'Checar critérios de elegibilidade (evitar se tabagismo >= 35 anos, enxaqueca com aura, TVP prévia ou HAS descontrolada).'),
+  ], 'Tomar sempre no mesmo horário todos os dias. Em caso de esquecimento, dor intensa na panturrilha, falta de ar súbita ou dor de cabeça forte com alteração visual, procurar avaliação médica.'),
   RX('mod-gp-ubs-bexiga-hiperativa', 'Doenças crônicas', 'Bexiga hiperativa / Incontinência urinária — Oxibutinina (CID N39.4)', [
     { nome: 'Cloridrato de oxibutinina', dose: '5 mg comprimido', via: 'oral', qtd: '60 comprimidos', posologia: 'Tomar 1 comprimido via oral de 12/12 horas.' }
-  ], 'Associar treinamento vesical e fisioterapia do assoalho pélvico. Evitar em idosos frágeis ou glaucoma de ângulo fechado.'),
+  ], 'Associar treinamento vesical e fisioterapia do assoalho pélvico. Pode causar boca seca ou prisão de ventre; manter boa hidratação.'),
   RX('mod-gp-ubs-puericultura', 'Doenças crônicas', '[Pediatria] Puericultura — Suplementação de lactente (Vitamina D + Ferro) (CID Z00.1)', [
     { nome: 'Colecalciferol (Vitamina D3)', dose: '200 UI/gota solução oral', via: 'oral', qtd: '1 frasco (10 mL)', posologia: 'Dar 2 gotas (400 UI) via oral 1 vez ao dia, uso contínuo até 12 meses.' },
     { nome: 'Sulfato ferroso', dose: '125 mg/mL (25 mg Fe/mL) gotas', via: 'oral', qtd: '1 frasco (30 mL)', posologia: 'Dar 1 mg de ferro elementar/kg/dia via oral 1 vez ao dia, longe de lácteos.' }
@@ -5665,7 +5629,7 @@ const LOCAIS_PADRAO = [
 
 /* ---------- Armazenamento ---------- */
 // cada conta tem os próprios dados neste aparelho; 'pinmed_v15' (antes das contas) vai para a primeira conta que entrar
-const LEGACY_STORE = 'pinmed_v15', STORE = window.PINMED_UID ? 'pinmed_v15_' + window.PINMED_UID : 'pinmed_v15_anon', OLD_STORE = 'pinmed_v14', SEED = 28;
+const LEGACY_STORE = 'pinmed_v15', STORE = window.PINMED_UID ? 'pinmed_v15_' + window.PINMED_UID : 'pinmed_v15_anon', OLD_STORE = 'pinmed_v14', SEED = 29;
 const RE_SAFE_LOGO = /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/;
 const safeLogo = v => (typeof v === 'string' && RE_SAFE_LOGO.test(v.trim())) ? v.trim() : '';
 const RECOVERABLE_IDS = new Set([
@@ -5689,7 +5653,8 @@ const RECYCLED_REMOVED_IDS = new Set([
   'mod-pdf-oxiuriase-2', 'mod-pdf-vermifugo-2', 'mod-pdf-vermifugo-3', 'mod-pdf-tosse-produtiva-2',
   'mod-pdf-tosse-seca-2', 'mod-pdf-asma-crise-2', 'mod-pdf-pac-levo', 'mod-pdf-pac-atipico',
   'mod-pdf-hipercolesterolemia-1', 'mod-pdf-anemia-ferropriva', 'mod-pdf-onicomicose-2', 'mod-pdf-dismenorreia-2',
-  'mod-pdf-urgencia-hipertensiva-2', 'mod-pdf-osteoporose-2', 'mod-liv-alta-hospitalar'
+  'mod-pdf-urgencia-hipertensiva-2', 'mod-pdf-osteoporose-2', 'mod-liv-alta-hospitalar',
+  'mod-q-sinusite', 'mod-pdf-otite-media-aguda', 'mod-pdf-pielonefrite-1'
 ]);
 const RECYCLED_UPDATED_IDS = new Set([
   'mod-preop-sol-ecg', 'mod-preop-sol-rx-torax',
@@ -5721,7 +5686,11 @@ const RECYCLED_UPDATED_IDS = new Set([
   'mod-pdf-pre-natal-2-3-trim', 'mod-pdf-tricomoniase-gestante', 'mod-pdf-dpoc-ps',
   'mod-pdf-epilepsia-crise', 'mod-pdf-crise-ansiedade-ps', 'mod-pdf-eap', 'mod-pdf-iot',
   'mod-pdf-queimadura-grave-ps',
-  'mod-liv-laudo-inss', 'mod-liv-recusa-atendimento', 'mod-liv-cuidados-curativo', 'mod-liv-hidratacao-alarme'
+  'mod-liv-laudo-inss', 'mod-liv-recusa-atendimento', 'mod-liv-cuidados-curativo', 'mod-liv-hidratacao-alarme',
+  'mod-pdf-urgencia-hipertensiva-1', 'mod-pdf-iam', 'mod-pdf-sinusite-aguda', 'mod-pdf-tuberculose',
+  'mod-pdf-encefalopatia-hepatica', 'mod-pdf-pbe', 'mod-pdf-pielonefrite-2', 'mod-pdf-sindrome-nefritica',
+  'mod-pdf-ped-itu', 'mod-pdf-ped-oma', 'mod-pdf-itu-gestante-1', 'mod-pdf-itu-gestante-2',
+  'mod-gp-sepse', 'mod-gp-hda-varicosa', 'mod-gp-meningite-bact', 'mod-gp-ubs-aco', 'mod-gp-ubs-bexiga-hiperativa'
 ]);
 let db;
 function hydrate(o = {}) {
@@ -5885,7 +5854,7 @@ const docDe = k => S.drafts[k]?.doc || getModelo(k);
 const sig = d => { const { id, usos, fav, atualizadoEm, ...r } = d; return JSON.stringify(r); };
 function isDirty(k) {
   const d = S.drafts[k]; if (!d) return false;
-  if (!d.modeloId) return true;
+  if (!d.modeloId) return !d.brancoInicial || itensValidos(d.doc).length > 0 || !!(d.doc.orientacoes || '').trim() || !!(d.doc.titulo || '').trim();
   const m = getModelo(d.modeloId); if (!m) return true;
   if (d.autoPoc || d.autoSemusa) {
     const cmpDoc = { ...d.doc, ...(d.autoPoc ? { layoutPoc: m.layoutPoc } : {}), ...(d.autoSemusa ? { layoutSemusa: m.layoutSemusa } : {}) };
@@ -6583,6 +6552,15 @@ function buscarMedsFiltrados(termos) {
     ? base.filter(({ m }) => !alertaIdadeMed(m).some(([nv]) => nv === 'danger'))
     : base;
 }
+const medEhPediatrico = m => {
+  if (!m) return false;
+  const a = norm(m.a || ''), p = norm(m.p || ''), o = norm(m.o || ''), n = norm(m.n || '');
+  if (/injetavel/.test(a)) return false;
+  if (/bebe|crianca|pediatr|lactente|puericult|infantil/.test(a + ' ' + p + ' ' + o)) return true;
+  if (/suspensao oral|xarope|elixir/.test(a) && !/lactulose|ambroxol|acebrofilina|dropropizina|poliestirenossulfonato|carvao/.test(n)) return true;
+  if (/gotas/.test(a) && /mg\/kg|gota\/kg|gotas\/kg|lactente|crianca|pediatr/.test(p)) return true;
+  return false;
+};
 function renderMedBtnHTML({ m, i }) {
   const aId = alertaIdadeMed(m);
   const idDanger = aId.find(([nv]) => nv === 'danger');
@@ -6593,6 +6571,7 @@ function renderMedBtnHTML({ m, i }) {
   const obsIdade = idDanger ? idDanger[1] : (idWarn ? idWarn[1] : '');
   const ehEsp = medEhEspecial(m);
   const tj = medTarjaEfetiva(m);
+  const pedBadge = medEhPediatrico(m) ? '<span class="tg tg-ped" title="Apresentação / uso pediátrico">PED</span>' : '';
   const tgBadge = tj === 'A' ? '<span class="tg tg-c1" title="Notificação A (amarela)">Lista A</span>'
     : tj === 'B' ? '<span class="tg tg-c1" title="Notificação B (azul)">Lista B</span>'
     : tj === 'C1' ? '<span class="tg tg-c1">C1</span>'
@@ -6603,7 +6582,7 @@ function renderMedBtnHTML({ m, i }) {
   const aberto = S.medViewIdx === i;
   return `<div class="md-wrap" data-med="${i}">
     <span class="mi-sw md-sw${ehEsp ? ' is-c1' : ''}" aria-hidden="true">${ic('layers')}<span>Adc. à Fila · ${ehEsp ? 'Controle Especial' : 'Receita'}</span></span>
-    <button type="button" class="md" data-med="${i}" title="${esc(obsIdade ? `${obsIdade}\n${m.p}` : m.p)}"><span class="md-b"><b>${esc(m.n)}</b><small>${esc(m.a)} · ${esc(m.q)}</small>${obsIdade ? `<small style="color:${idDanger ? '#ff99a8' : '#f6be7e'}">⚠ ${esc(obsIdade)}</small>` : ''}</span>${medAlergico(m.n) ? '<span class="tg tg-alg" title="Paciente com alergia registrada">Alergia</span>' : ''}${idTag}${tgBadge}<span class="md-act"><span class="md-fav${fav ? ' fav-on' : ''}" data-med-fav="${i}" role="button" tabindex="0" title="${fav ? 'Remover dos favoritos' : 'Favoritar'}" aria-label="${fav ? 'Remover dos favoritos' : 'Favoritar'}">${ic(fav ? 'star-f' : 'star')}</span><span class="md-view${aberto ? ' on' : ''}" data-med-view="${i}" role="button" tabindex="0" title="${aberto ? 'Ocultar visualização' : 'Visualizar medicação'}" aria-label="Visualizar medicação" aria-expanded="${aberto ? 'true' : 'false'}">${ic('eye')}</span></span></button>
+    <button type="button" class="md" data-med="${i}" title="${esc(obsIdade ? `${obsIdade}\n${m.p}` : m.p)}"><span class="md-b"><b>${esc(m.n)}</b><small>${esc(m.a)} · ${esc(m.q)}</small>${obsIdade ? `<small style="color:${idDanger ? '#ff99a8' : '#f6be7e'}">⚠ ${esc(obsIdade)}</small>` : ''}</span>${medAlergico(m.n) ? '<span class="tg tg-alg" title="Paciente com alergia registrada">Alergia</span>' : ''}${idTag}${pedBadge}${tgBadge}<span class="md-act"><span class="md-fav${fav ? ' fav-on' : ''}" data-med-fav="${i}" role="button" tabindex="0" title="${fav ? 'Remover dos favoritos' : 'Favoritar'}" aria-label="${fav ? 'Remover dos favoritos' : 'Favoritar'}">${ic(fav ? 'star-f' : 'star')}</span><span class="md-view${aberto ? ' on' : ''}" data-med-view="${i}" role="button" tabindex="0" title="${aberto ? 'Ocultar visualização' : 'Visualizar medicação'}" aria-label="Visualizar medicação" aria-expanded="${aberto ? 'true' : 'false'}">${ic('eye')}</span></span></button>
   </div>`;
 }
 /* ---------- Base oficial ANVISA/CMED (carregamento sob demanda, offline-first) ---------- */
@@ -7153,14 +7132,76 @@ window.aplicarPesoPediatrico = aplicarPesoPediatrico;
 window.temPlaceholders = temPlaceholders;
 const pesoAtualKg = () => { const v = num(S.paciente.peso); return (v > 0 && v <= 150) ? v : 0; };
 const docAceitaPesoPed = doc => !!doc && (doc.tipo === 'receita' || doc.tipo === 'especial') && (temPlaceholders(doc) || (ehDocPediatrico(doc) && (doc.itens || []).some(i => /\[peso|kg\b/i.test(i.posologia || ''))));
-function aplicarPesoNoDraft(d, pesoVal) {
+const docAceitaIdade = doc => !!doc && (doc.tipo === 'receita' || doc.tipo === 'especial') && (doc.itens || []).some(i => /6 a 11 meses|menores de 6 meses|<\s*1 ano|total 2 mL em lactentes|em menores de 2 anos|até 12 meses|>\s*75 anos|idoso/i.test((i.posologia || '') + ' ' + (i.obs || '')));
+function aplicarIdadeNaReceita(doc, idadeAnos) {
+  const nd = clone(doc);
+  if (!(idadeAnos > 0) || !nd || !Array.isArray(nd.itens)) return nd;
+  nd.itens = nd.itens.map(it => {
+    const out = { ...it };
+    const n = norm((out.nome || '') + ' ' + (out.apresentacao || ''));
+    const p = out.posologia || '';
+    // Desloratadina xarope (pediatria)
+    if (/desloratadina/.test(n) && /6 a 11 meses/i.test(p)) {
+      if (idadeAnos < 0.5) out.posologia = 'Uso recomendado a partir de 6 meses de idade.';
+      else if (idadeAnos < 1) out.posologia = 'Dar 2 mL (1 mg) via oral 1 vez ao dia, por 5 dias.';
+      else if (idadeAnos < 6) out.posologia = 'Dar 2,5 mL (1,25 mg) via oral 1 vez ao dia, por 5 dias.';
+      else if (idadeAnos < 12) out.posologia = 'Dar 5 mL (2,5 mg) via oral 1 vez ao dia, por 5 dias.';
+      else out.posologia = 'Tomar 10 mL (5 mg) via oral 1 vez ao dia, por 5 dias.';
+    }
+    // SRO pediátrico
+    if (/reidrata/.test(n) && /<\s*1 ano/i.test(p)) {
+      if (idadeAnos < 1) out.posologia = 'Diluir 1 envelope em 1 L de água filtrada. Dar 50 a 100 mL após cada evacuação líquida.';
+      else if (idadeAnos <= 10) out.posologia = 'Diluir 1 envelope em 1 L de água filtrada. Dar 100 a 200 mL após cada evacuação líquida.';
+      else out.posologia = 'Diluir 1 envelope em 1 L de água filtrada. Oferecer livre demanda após cada evacuação líquida.';
+    }
+    // Sulfato de zinco pediátrico
+    if (/zinco/.test(n) && /menores de 6 meses/i.test(p)) {
+      out.posologia = idadeAnos < 0.5
+        ? 'Dar 2,5 mL (10 mg) via oral 1 vez ao dia, por 10 a 14 dias.'
+        : 'Dar 5 mL (20 mg) via oral 1 vez ao dia, por 10 a 14 dias.';
+    }
+    // Nistatina suspensão oral (candidíase oral)
+    if (/nistatina/.test(n) && /total 2 mL em lactentes/i.test(p)) {
+      out.posologia = idadeAnos < 1
+        ? 'Aplicar 1 mL em cada canto da boca (total 2 mL) de 6/6 horas, por 7 a 10 dias.'
+        : 'Aplicar 2 mL em cada canto da boca (total 4 mL) de 6/6 horas, por 7 a 10 dias.';
+    }
+    // Permetrina pediátrica (escabiose)
+    if (/permetrina/.test(n) && /menores de 2 anos/i.test(p)) {
+      out.posologia = idadeAnos < 2
+        ? 'Aplicar do couro cabeludo até os pés (poupando ao redor de olhos e boca) à noite por 8 horas e lavar pela manhã; repetir em 7 dias.'
+        : 'Aplicar do pescoço para baixo à noite por 8 horas e lavar pela manhã; repetir em 7 dias.';
+    }
+    // Vitamina D3 (puericultura)
+    if (/colecalciferol|vitamina d/.test(n) && /at[eé] 12 meses/i.test(p)) {
+      out.posologia = idadeAnos < 1
+        ? 'Dar 2 gotas (400 UI) via oral 1 vez ao dia, uso contínuo.'
+        : 'Dar 3 gotas (600 UI) via oral 1 vez ao dia, uso contínuo.';
+    }
+    // IAM: Enoxaparina e Atorvastatina em >= 75 anos
+    if (/enoxaparina/.test(n) && />\s*75 anos/i.test(p) && idadeAnos >= 75) {
+      out.posologia = 'Administrar 0,75 mg/kg SC de 12/12h (dose ajustada para idade >= 75 anos; se ClCr < 30 mL/min: 1 mg/kg 1x/dia).';
+    }
+    if (/atorvastatina/.test(n) && /80\s*mg/i.test(p) && idadeAnos >= 75) {
+      out.posologia = 'Tomar 40 mg VO na admissão (dose ajustada para paciente idoso >= 75 anos).';
+    }
+    return out;
+  });
+  return nd;
+}
+window.aplicarIdadeNaReceita = aplicarIdadeNaReceita;
+function aplicarPesoNoDraft(d, pesoVal, idadeAnos = idadeAtualAnos()) {
   if (!d || !d.doc || !['receita', 'especial'].includes(d.doc.tipo)) return false;
-  if (!d._pesoTpl && !docAceitaPesoPed(d.doc)) return false;
+  if (!d._pesoTpl && !docAceitaPesoPed(d.doc) && !docAceitaIdade(d.doc)) return false;
   const peso = num(pesoVal);
+  const temPeso = peso > 0 && peso <= 150;
+  const temIdade = idadeAnos !== null && idadeAnos > 0;
   const antes = JSON.stringify(d.doc.itens);
-  if (peso > 0 && peso <= 150) {
+  if (temPeso || temIdade) {
     if (!d._pesoTpl) d._pesoTpl = clone(d.doc.itens);
-    const calc = aplicarPesoPediatrico({ ...d.doc, itens: clone(d._pesoTpl) }, peso);
+    let calc = { ...d.doc, itens: clone(d._pesoTpl) };
+    if (temPeso) calc = aplicarPesoPediatrico(calc, peso);
+    if (temIdade) calc = aplicarIdadeNaReceita(calc, idadeAnos);
     d.doc.itens = calc.itens;
   } else if (d._pesoTpl) {
     d.doc.itens = clone(d._pesoTpl);
@@ -7168,10 +7209,10 @@ function aplicarPesoNoDraft(d, pesoVal) {
   }
   return JSON.stringify(d.doc.itens) !== antes;
 }
-function sincronizarPesoNosDrafts(pesoVal) {
+function sincronizarPesoNosDrafts(pesoVal = S.paciente.peso, idadeAnos = idadeAtualAnos()) {
   let ativoMudou = false;
   Object.entries(S.drafts).forEach(([k, d]) => {
-    if (aplicarPesoNoDraft(d, pesoVal) && k === S.ativo) ativoMudou = true;
+    if (aplicarPesoNoDraft(d, pesoVal, idadeAnos) && k === S.ativo) ativoMudou = true;
   });
   return ativoMudou;
 }
@@ -8218,7 +8259,7 @@ function abrir(key, opts = {}) {
       autoSemusa = true;
     }
     S.drafts[key] = { doc: docClone, modeloId: m.id, autoPoc, autoSemusa };
-    if (pesoAtualKg() > 0) aplicarPesoNoDraft(S.drafts[key], S.paciente.peso);
+    if (pesoAtualKg() > 0 || idadeAtualAnos() !== null) aplicarPesoNoDraft(S.drafts[key], S.paciente.peso, idadeAtualAnos());
   }
   S.ativo = key; S.calcAberta = false;
   S.edAbertos.clear();
@@ -8413,15 +8454,17 @@ async function novaConsulta() {
   S.textoRapido = ''; S.trResultado = null;
   S.undo = {}; S.redo = {};
   clearTimeout(_undoTimer); _undoTimer = 0; _undoKey = null;
-  const manter = S.ativo && getModelo(S.ativo) ? S.ativo : (db.recentes.find(getModelo) || db.modelos[0]?.id);
   S.drafts = {}; S.fila = []; S.calcAberta = false;
   S.rxSwipe = { simples: null, especial: null };
   S.rxNiveis = { simples: null, especial: null };
   S.medViewIdx = null;
   renderMobRxDock(); toggleFilaPop(true);
   if (S.aba === 'texto') $('#tr-box')?.remove();
-  fillPaciente(); abrir(manter, { semSalvar: true }); renderFilaUI();
-  $('#p-nome').focus();
+  fillPaciente();
+  const keyBlank = novoDocumento('receita', null, { semTrocarAba: true });
+  if (S.drafts[keyBlank]) S.drafts[keyBlank].brancoInicial = true;
+  renderFilaUI();
+  setTimeout(() => { $('#p-nome')?.focus(); }, 60);
   toast('Pronto para a próxima consulta');
 }
 
@@ -9413,7 +9456,9 @@ function bind() {
       if (mudou) renderEditor();
       renderAlerts(); renderPreview();
     } else if (k === 'idade' || k === 'idadeUn') {
+      const mudou = sincronizarPesoNosDrafts(S.paciente.peso, idadeAtualAnos());
       renderTopCond();
+      if (mudou) renderEditor();
       renderSide(); renderAlerts(); renderPreview();
     }
     changed();
