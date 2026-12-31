@@ -888,6 +888,9 @@ html:not([data-theme=dark]) .top>.brand .brand-ver{color:#6a84a2;opacity:.52}
 .pf-btn .pf-v.ph{color:var(--text-3);font-weight:550}
 .pf-alg-btn.has-val{border-color:var(--danger-line);background:var(--danger-soft)}
 .pf-alg-btn.has-val .pf-l,.pf-alg-btn.has-val .pf-v{color:var(--danger)}
+.pf-alg-btn.is-nega{border-color:rgba(34,211,238,.5)!important;background:rgba(6,182,212,.16)!important}
+.pf-alg-btn.is-nega .pf-l,.pf-alg-btn.is-nega .pf-v{color:#0e7490!important}
+html[data-theme=dark] .pf-alg-btn.is-nega .pf-l,html[data-theme=dark] .pf-alg-btn.is-nega .pf-v{color:#67e8f9!important}
 .pf-cond-btn{min-width:118px;max-width:210px}
 .pf-cond-btn.has-val{border-color:var(--info-line);background:var(--info-soft)}
 .pf-cond-btn.has-val .pf-l,.pf-cond-btn.has-val .pf-v{color:var(--info)}
@@ -926,6 +929,8 @@ html:not([data-theme=dark]) .top>.brand .brand-ver{color:#6a84a2;opacity:.52}
 .tg-warn{background:var(--warn-soft);color:var(--warn);border:1px solid var(--warn-line)}
 .alg-chips{display:flex;flex-wrap:wrap;gap:5px}
 .alg-chip{display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:999px;background:var(--danger-soft);border:1px solid var(--danger-line);color:var(--danger);font-size:11.5px;font-weight:650}
+.alg-chip.is-nega{background:rgba(6,182,212,.14);border-color:rgba(34,211,238,.5);color:#0e7490}
+html[data-theme=dark] .alg-chip.is-nega{color:#67e8f9}
 .alg-chip button{width:16px;height:16px;border-radius:50%;display:inline-grid;place-items:center;color:inherit;font-size:13px;line-height:1}
 .alg-chip button:hover{background:rgba(0,0,0,.1)}
 .alg-res{max-height:220px;overflow-y:auto;display:flex;flex-direction:column;gap:2px;border-top:1px solid var(--line);padding-top:6px}
@@ -2044,7 +2049,7 @@ html:not([data-theme=dark]) .tr-chip.warn{background:var(--warn-soft);color:var(
         <circle cx="24" cy="20.2" r="5.6" fill="var(--surface)" stroke="url(#pm-pin-t)" stroke-width="2.2"/>
         <path d="M24 17.4v5.6M21.2 20.2h5.6" stroke="#0b6fc7" stroke-width="2.2" stroke-linecap="round"/>
       </svg>
-      <span class="brand-wrap"><span class="brand-name">Pin<b>Med</b></span><small class="brand-ver" id="brand-ver">v0.123 beta</small></span>
+      <span class="brand-wrap"><span class="brand-name">Pin<b>Med</b></span><small class="brand-ver" id="brand-ver">v0.124 beta</small></span>
     </div>
 
     <button type="button" class="mob-pac-toggle mob-only" id="btn-mob-pac-toggle" aria-expanded="false" title="Mostrar ou ocultar dados do paciente"><span id="mob-pac-toggle-lbl">Paciente ▾</span></button>
@@ -8294,8 +8299,13 @@ function setAlergiasLista(arr) {
 }
 function renderTopAlg() {
   const lista = listaAlergiasAtual();
+  const reais = lista.filter(x => !NAO_ALERGIA.test(norm(x)));
+  const soNega = lista.length > 0 && reais.length === 0;
   const btn = $('#pf-alg'), sum = $('#alg-summary'), chips = $('#alg-chips'), clr = $('#alg-clear-all');
-  if (btn) btn.classList.toggle('has-val', lista.length > 0);
+  if (btn) {
+    btn.classList.toggle('has-val', reais.length > 0);
+    btn.classList.toggle('is-nega', soNega);
+  }
   if (sum) {
     const isMob = window.innerWidth <= 860;
     sum.textContent = lista.length
@@ -8306,7 +8316,7 @@ function renderTopAlg() {
   if (clr) clr.classList.toggle('hidden', !lista.length);
   if (chips) {
     chips.classList.toggle('hidden', !lista.length);
-    chips.innerHTML = lista.map((item, i) => `<span class="alg-chip">${esc(item)}<button type="button" data-alg-rm="${i}" aria-label="Remover alergia ${esc(item)}">×</button></span>`).join('');
+    chips.innerHTML = lista.map((item, i) => `<span class="alg-chip${NAO_ALERGIA.test(norm(item)) ? ' is-nega' : ''}">${esc(item)}<button type="button" data-alg-rm="${i}" aria-label="Remover alergia ${esc(item)}">×</button></span>`).join('');
   }
   renderAlgResultados($('#alg-search')?.value || '');
   renderMobPacUI();
@@ -13904,7 +13914,6 @@ window._pinmedBoot = function boot() {
       '9. CAIXA E ORTOGRAFIA (PT-BR): NÃO escreva frases inteiras em CAIXA ALTA. Siga as regras normais do português (inicial maiúscula apenas no começo da frase/item e nomes próprios), mantendo em maiúsculas SOMENTE siglas médicas consagradas (ex.: BEG, RCR, BNF, MV, SRA, RHA, TEC, ECG, TC, RM, USG, RX, HAS, DM, DRC, DPOC, ICC, IAM, AVC, TEA, GECA, ITU, IVAS, PS, UTI, APS, MUC, HDA, HPP, QP, HD, CD, VO, EV, IV, IM, SC, SL, SF, ATB, AINE, PO, DIH, FO, PA, FC, FR, HGT).',
       '10. PRIMEIRA PESSOA E 1 COMANDO POR LINHA NO PLANO / P / CONDUTAS / CD (OBRIGATÓRIO): todo texto do bloco P / Plano / Condutas / CD deve ser escrito em 1ª pessoa do singular como conduta assumida diretamente pelo médico (ex.: "Prescrevo...", "Solicito...", "Oriento retorno se...", "Mantenho...", "Encaminho para...", "Reavalio em..."), com CADA COMANDO em sua própria linha começando com "- ". NUNCA escreva o P em texto corrido nem use frases impessoais como "orientação médica", "solicitação de exames", "sugere-se", "foi orientado".',
       '10b. AVALIAÇÃO / A / HIPÓTESES / HD: cada quadro/hipótese em sua própria linha começando com "- ". Quando for quadro sugestivo ou hipótese a esclarecer, finalize com "?" (ex.: "- Infecção de trato urinário?").',
-      '11. SUGESTÕES (campo suggestions): extraia em suggestions apenas medicações (name + dose se citada + reason curta), exames (name + reason curta) e modelos/documentos sugeridos (title + reason curta) que tenham relação direta com o caso clínico. Se não houver, retorne arrays vazios.',
       `TEMPLATE:${JSON.stringify(tpl)}`
     ];
     return lines.join('\n');
@@ -13925,38 +13934,39 @@ window._pinmedBoot = function boot() {
           },
           required: ['blockId', 'content']
         }
+      }
+    },
+    required: ['selectedTemplateId', 'selectionMode', 'patientLabel', 'blocks']
+  };
+  const PV_SUGGESTIONS_SCHEMA = {
+    type: 'OBJECT',
+    properties: {
+      medications: {
+        type: 'ARRAY',
+        items: {
+          type: 'OBJECT',
+          properties: { name: { type: 'STRING' }, reason: { type: 'STRING' } },
+          required: ['name']
+        }
       },
-      suggestions: {
-        type: 'OBJECT',
-        properties: {
-          medications: {
-            type: 'ARRAY',
-            items: {
-              type: 'OBJECT',
-              properties: { name: { type: 'STRING' }, dose: { type: 'STRING' }, reason: { type: 'STRING' } },
-              required: ['name']
-            }
-          },
-          exams: {
-            type: 'ARRAY',
-            items: {
-              type: 'OBJECT',
-              properties: { name: { type: 'STRING' }, reason: { type: 'STRING' } },
-              required: ['name']
-            }
-          },
-          models: {
-            type: 'ARRAY',
-            items: {
-              type: 'OBJECT',
-              properties: { title: { type: 'STRING' }, reason: { type: 'STRING' } },
-              required: ['title']
-            }
-          }
+      exams: {
+        type: 'ARRAY',
+        items: {
+          type: 'OBJECT',
+          properties: { name: { type: 'STRING' }, reason: { type: 'STRING' } },
+          required: ['name']
+        }
+      },
+      models: {
+        type: 'ARRAY',
+        items: {
+          type: 'OBJECT',
+          properties: { title: { type: 'STRING' }, reason: { type: 'STRING' } },
+          required: ['title']
         }
       }
     },
-    required: ['selectedTemplateId', 'selectionMode', 'patientLabel', 'blocks', 'suggestions']
+    required: ['medications', 'exams', 'models']
   };
   function pvIsRetryable(err) {
     const msg = String(err?.message || err || '');
@@ -14007,7 +14017,7 @@ window._pinmedBoot = function boot() {
       body: JSON.stringify(payload)
     });
   }
-  async function pvCallGemini({ apiKey, model, systemInstruction, temperature, contents }) {
+  async function pvCallGemini({ apiKey, model, systemInstruction, temperature, contents, responseSchema }) {
     const key = (apiKey || '').trim();
     const hasEdge = !!(window.pinmedSbUrl && typeof window.pinmedSupabaseToken === 'function' && window.pinmedSupabaseToken());
     if (!key && !hasEdge) throw new Error('Entre na sua conta ou configure sua Gemini API Key em Configurações → PinVoice / IA (beta).');
@@ -14021,7 +14031,7 @@ window._pinmedBoot = function boot() {
           const generationConfig = {
             temperature,
             responseMimeType: 'application/json',
-            responseSchema: PV_RESPONSE_SCHEMA,
+            responseSchema: responseSchema || PV_RESPONSE_SCHEMA,
             ...(useZero ? { thinkingConfig: { thinkingBudget: 0 } } : {})
           };
           const resp = await pvFetchGemini(cand, {
@@ -14119,11 +14129,33 @@ window._pinmedBoot = function boot() {
       contents: [{
         role: 'user',
         parts: [{
-          text: `Reestruture e refine a redação médica do texto abaixo para os blocos do template "${tpl.name}" (PT-BR técnico, conciso e sem repetições), preservando 100% dos fatos clínicos sem inventar nada e OMITINDO blocos sem informação. Além de preencher blocks, preencha obrigatoriamente suggestions (medications, exams e models) com todas as medicações, exames e documentos/modelos citados ou diretamente indicados para o caso:\n\n${currentText}`
+          text: `Reestruture e refine a redação médica do texto abaixo para os blocos do template "${tpl.name}" (PT-BR técnico, conciso e sem repetições), preservando 100% dos fatos clínicos sem inventar nada e OMITINDO blocos sem informação:\n\n${currentText}`
         }]
       }]
     });
     return { ...pvFormatBlocks(res.text, tpl), modelUsed: res.modelUsed };
+  }
+  async function pvGerarSugestoesSeparado(evolucaoTexto) {
+    const txt = String(evolucaoTexto || '').trim();
+    if (!txt || !pvAllowed() || !pvHasAuth() || !navigator.onLine) return { medications: [], exams: [], models: [] };
+    const titulosModelos = (Array.isArray(db?.modelos) ? db.modelos : []).slice(0, 140).map(m => m.titulo).filter(Boolean);
+    const sys = [
+      'Você extrai sugestões clínicas do PinMed a partir de uma evolução pronta.',
+      'Regras estritas:',
+      '- medications: retorne APENAS o nome genérico/princípio ativo do fármaco citado ou diretamente indicado (ex.: "Dipirona", "Lactulose", "Risperidona"). NÃO coloque dose, "S/N", via ou posologia em name.',
+      '- exams: exames complementares citados ou diretamente indicados (nome objetivo em PT-BR).',
+      '- models: escolha SOMENTE títulos EXATOS da lista de modelos disponíveis abaixo. Se nenhum título da lista combinar com o caso, retorne models:[].',
+      `MODELOS_DISPONIVEIS:${JSON.stringify(titulosModelos)}`
+    ].join('\n');
+    const res = await pvCallGemini({
+      apiKey: pvGetKey(),
+      model: pvGetModel(),
+      systemInstruction: sys,
+      temperature: 0.05,
+      responseSchema: PV_SUGGESTIONS_SCHEMA,
+      contents: [{ role: 'user', parts: [{ text: `Evolução clínica:\n\n${txt}` }] }]
+    });
+    try { return JSON.parse(res.text); } catch (_) { return { medications: [], exams: [], models: [] }; }
   }
   // ---------- Fase 3: Streaming SSE + Gravador Efêmero (RAM apenas) + Pop-up PinVoice ----------
   const PV_MIN_REC_MS = 3500;
@@ -14585,11 +14617,13 @@ window._pinmedBoot = function boot() {
     toast('Gravação excluída da memória', 'info');
   }
   // ---------- Fase 4: Validação local de sugestões + Fileira de Vidro Fosco ----------
+  let _pvSugBusy = false;
+  let _pvSugSeq = 0;
   function pvChecarAlergiaNome(nome) {
     const al = norm(S.paciente?.alergias || '');
     if (!al) return false;
     const nm = norm(nome || '');
-    return al.split(/[,;/]+/).map(x => x.trim()).filter(x => x.length >= 3).some(t => nm.includes(t) || t.includes(nm.split(' ')[0]));
+    return al.split(/[,;/]+/).map(x => x.trim()).filter(x => x.length >= 3 && !NAO_ALERGIA.test(x)).some(t => nm.includes(t) || t.includes(nm.split(' ')[0]));
   }
   function pvValidarSugestoes(rawSug) {
     const out = [];
@@ -14602,18 +14636,19 @@ window._pinmedBoot = function boot() {
       const q = norm(m?.name || '');
       if (!q || q.length < 3) return;
       const first = q.split(' ')[0];
-      const matchCatIdx = cat.findIndex(c => norm(c.n).includes(first) || q.includes(norm(c.n).split(' ')[0]));
+      const matchCatIdx = cat.findIndex(c => norm(c.n) === q || norm(c.n).split(' ')[0] === first || norm(c.n).includes(first));
       const matchCat = matchCatIdx >= 0 ? cat[matchCatIdx] : null;
-      const matchBase = !matchCat ? base.find(b => norm(b.n).includes(first)) : null;
-      if (!matchCat && !matchBase) return; // só vira botão se existir na base local
+      const matchBase = !matchCat ? base.find(b => norm(b.n) === q || norm(b.n).startsWith(first)) : null;
+      if (!matchCat && !matchBase) return; // só vira card se existir na base do PinMed
       const nomeReal = matchCat ? matchCat.n : matchBase.n;
+      const apresReal = ((matchCat ? matchCat.a : matchBase.a) || '').trim();
       const key = 'med:' + norm(nomeReal);
       if (seen.has(key)) return;
       seen.add(key);
       out.push({
         tipo: 'med',
         nome: nomeReal,
-        dose: (m.dose || (matchCat ? matchCat.a : matchBase.a) || '').trim(),
+        dose: apresReal,
         reason: (m.reason || '').trim(),
         alergia: pvChecarAlergiaNome(nomeReal),
         ref: matchCat || matchBase,
@@ -14632,16 +14667,47 @@ window._pinmedBoot = function boot() {
     const allMods = Array.isArray(db?.modelos) ? db.modelos : [];
     mods.forEach(md => {
       const q = norm(md?.title || '');
-      if (!q || q.length < 3) return;
-      const tok = q.split(' ').filter(x => x.length >= 4)[0] || q;
-      const found = allMods.find(x => norm(x.titulo).includes(tok));
-      if (!found) return;
+      if (!q || q.length < 4) return;
+      let found = allMods.find(x => norm(x.titulo) === q);
+      if (!found) {
+        const toks = q.split(' ').filter(x => x.length >= 4);
+        if (toks.length >= 2) {
+          found = allMods.find(x => {
+            const t = norm(x.titulo);
+            return toks.every(tk => t.includes(tk));
+          });
+        }
+      }
+      if (!found) return; // só sugere modelo que realmente existe no PinMed
       const key = 'mod:' + found.id;
       if (seen.has(key)) return;
       seen.add(key);
       out.push({ tipo: 'modelo', nome: found.titulo, reason: (md.reason || '').trim(), ref: found });
     });
     return out.slice(0, 10);
+  }
+  function pvDispararSugestoesBg(evolucaoTexto) {
+    const seq = ++_pvSugSeq;
+    _pvSugBusy = true;
+    _pvSugestoes = [];
+    _pvSugBarOpen = false;
+    try { pvRenderSugBar(); } catch (_) {}
+    if (S.aba === 'texto') renderTexto();
+    pvGerarSugestoesSeparado(evolucaoTexto)
+      .then(raw => {
+        if (seq !== _pvSugSeq) return;
+        _pvSugestoes = pvValidarSugestoes(raw);
+        if (_pvSugestoes.length) _pvSugBarOpen = true;
+      })
+      .catch(() => {
+        if (seq === _pvSugSeq) _pvSugestoes = [];
+      })
+      .finally(() => {
+        if (seq !== _pvSugSeq) return;
+        _pvSugBusy = false;
+        try { pvRenderSugBar(); } catch (_) {}
+        if (S.aba === 'texto') renderTexto();
+      });
   }
   let _pvSugFadeTimer = null;
   let _pvSugHideTimer = null;
@@ -14679,7 +14745,7 @@ window._pinmedBoot = function boot() {
       if (!jaTem) {
         const item = novoItem({
           nome: r.n || sg.nome,
-          apresentacao: sg.dose || r.a || '',
+          apresentacao: r.a || '',
           qtd: r.q || '',
           posologia: r.p || '',
           obs: r.o || '',
@@ -14837,9 +14903,7 @@ window._pinmedBoot = function boot() {
       if (ta) { ta.value = res.text; autoSizeEvoTa(ta); }
       autoAplicarDadosEvolucao(res.patientLabel);
       renderChipsAoVivo(res.text);
-      _pvSugestoes = pvValidarSugestoes(res.raw?.suggestions);
-      if (_pvSugestoes.length) _pvSugBarOpen = true;
-      pvRenderSugBar();
+      pvDispararSugestoesBg(res.text);
       toast(res.ehComplemento ? 'Evolução complementada por voz!' : `Evolução pronta (${modelo.nome})!`, 'ok');
     } catch (err) {
       if (ta && existingText) { ta.value = existingText; S.textoRapido = existingText; autoSizeEvoTa(ta); }
@@ -14946,6 +15010,8 @@ window._pinmedBoot = function boot() {
     _evoIANota = false;
     _evoMelhorado = false;
     _evoPadraoIniciado = false;
+    _pvSugSeq++;
+    _pvSugBusy = false;
     _pvSugestoes = [];
     _pvSugBarOpen = false;
     try { pvRenderSugBar(); } catch (_) {}
@@ -15063,12 +15129,14 @@ window._pinmedBoot = function boot() {
           <span class="evo-sug-acts"><button type="button" class="evo-sug-add" data-evo-sug-i="${i}" title="Adicionar à fila">+ Fila</button></span>
         </div>`;
       };
-      sugBox.innerHTML = _pvSugestoes.length
-        ? `<div class="evo-sug-list">
-            <div class="evo-sug-list-h"><span>Sugestões (${_pvSugestoes.length})</span><button type="button" class="evo-sug-all" data-evo-sug-all>Adicionar todas</button></div>
-            ${_pvSugestoes.map(renderSugCard).join('')}
-          </div>`
-        : '';
+      sugBox.innerHTML = _pvSugBusy
+        ? `<div class="evo-sug-list"><div class="evo-sug-list-h"><span>Sugestões</span></div><div style="font-size:11.5px;color:var(--text-3);padding:6px 4px"><span class="evo-spin" aria-hidden="true"></span>Buscando sugestões do PinMed…</div></div>`
+        : _pvSugestoes.length
+          ? `<div class="evo-sug-list">
+              <div class="evo-sug-list-h"><span>Sugestões (${_pvSugestoes.length})</span><button type="button" class="evo-sug-all" data-evo-sug-all>Adicionar todas</button></div>
+              ${_pvSugestoes.map(renderSugCard).join('')}
+            </div>`
+          : '';
     }
     const nBox = $('#evo-ia-note', lista);
     if (nBox) {
@@ -15123,9 +15191,7 @@ window._pinmedBoot = function boot() {
       if (ta) { ta.value = res.text; autoSizeEvoTa(ta); }
       autoAplicarDadosEvolucao(res.patientLabel);
       renderChipsAoVivo(res.text);
-      _pvSugestoes = pvValidarSugestoes(res.raw?.suggestions);
-      if (_pvSugestoes.length) _pvSugBarOpen = true;
-      pvRenderSugBar();
+      pvDispararSugestoesBg(res.text);
       toast(`Evolução estruturada (${modelo.nome})`, 'ok');
     } catch (err) {
       toast(String(err?.message || 'Erro ao chamar o Gemini'), 'warn');
@@ -16174,6 +16240,8 @@ window._pinmedBoot = function boot() {
     .top .pf-btn .pf-v.ph { color: rgba(216, 233, 255, .75) !important; }
     .top .pf-alg-btn.has-val { background: rgba(225, 29, 72, .32) !important; border-color: rgba(254, 202, 202, .62) !important; }
     .top .pf-alg-btn.has-val .pf-v { color: #ffe4e6 !important; }
+    .top .pf-alg-btn.is-nega { background: rgba(6, 182, 212, .22) !important; border-color: rgba(103, 232, 249, .58) !important; }
+    .top .pf-alg-btn.is-nega .pf-l, .top .pf-alg-btn.is-nega .pf-v { color: #cffafe !important; }
     .top .pf-cond-btn.has-val { background: rgba(59, 130, 246, .30) !important; border-color: rgba(191, 219, 254, .58) !important; }
     .top .pf-cond-btn.has-val .pf-v { color: #e0f2fe !important; }
     .top .pf-cond-btn.has-gest { background: rgba(219, 39, 119, .34) !important; border-color: rgba(251, 207, 232, .62) !important; }
