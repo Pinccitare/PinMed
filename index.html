@@ -2383,12 +2383,14 @@ dialog.dlg.drawer{height:100dvh;max-height:100dvh;border-radius:0;margin:0 0 0 a
   /* Cabeçalho nativo em linha única: dados do paciente abrem sob demanda em qualquer aba */
   .top{height:auto;min-height:52px;padding:6px 10px;gap:6px}
   body.pm-home-open .mob-pac-toggle{display:none!important}
+  body.pm-home-open .top-r #btn-print{display:none!important}
   body.pm-home-open .app:not(.mob-pac-open) .pac{display:none!important}
   body:not(.pm-home-open) .app[data-mob="side"] .mob-pac-toggle{display:inline-flex;max-width:104px;padding:0 8px}
   body:not(.pm-home-open) .app[data-mob="side"] .top-r #btn-print{display:none!important}
   body:not(.pm-home-open) .app:not(.mob-pac-open) .pac{display:none}
   #btn-mob-nova-top{display:inline-flex!important;align-items:center;justify-content:center;padding:0!important}
-  .home-view{top:52px;padding:12px 12px calc(134px + env(safe-area-inset-bottom,0px))}
+  .home-view{top:52px;padding:12px 12px calc(134px + env(safe-area-inset-bottom,0px));opacity:1!important;will-change:transform}
+  .home-wrap>*{animation:none!important}
   body.pm-home-open .app.mob-pac-open .home-view{top:102px}
   .side-local #pv-slot{display:none!important}
   .side-list{padding-bottom:calc(146px + env(safe-area-inset-bottom,0px))}
@@ -2476,7 +2478,6 @@ dialog.dlg.drawer{height:100dvh;max-height:100dvh;border-radius:0;margin:0 0 0 a
   .top-r{gap:3px}
   .top-r .ib{width:36px;height:40px}
   .top-r #btn-fila{padding:0 6px}
-  body.pm-home-open .top-r #btn-print{display:none!important}
   body:not(.pm-home-open) .app[data-mob="side"] .mob-pac-toggle{max-width:86px;padding:0 7px;font-size:12px}
   .mob-pac-toggle{max-width:108px;padding:0 8px;font-size:12px}
 }
@@ -2597,7 +2598,7 @@ dialog.dlg.drawer{height:100dvh;max-height:100dvh;border-radius:0;margin:0 0 0 a
         <circle cx="24" cy="20.2" r="5.6" fill="var(--surface)" stroke="url(#pm-pin-t)" stroke-width="2.2"/>
         <path d="M24 17.4v5.6M21.2 20.2h5.6" stroke="#0b6fc7" stroke-width="2.2" stroke-linecap="round"/>
       </svg>
-      <span class="brand-wrap"><span class="brand-name">Pin<b>Med</b></span><small class="brand-ver" id="brand-ver">v0.135 beta</small></span>
+      <span class="brand-wrap"><span class="brand-name">Pin<b>Med</b></span><small class="brand-ver" id="brand-ver">v0.136 beta</small></span>
     </div>
 
     <button type="button" class="mob-pac-toggle mob-only" id="btn-mob-pac-toggle" aria-expanded="false" title="Mostrar ou ocultar dados do paciente"><span id="mob-pac-toggle-lbl">Paciente ▾</span></button>
@@ -10252,10 +10253,34 @@ function flashSalvo(txt = 'Salvo!') {
     setTimeout(() => el.remove(), 130);
   }, 550);
 }
-function setMobTab(tab) {
+window._pmMobHomeTimer = 0;
+window._pmClearMobCarousel = () => {
+  if (window._pmMobHomeTimer) { clearTimeout(window._pmMobHomeTimer); window._pmMobHomeTimer = 0; }
+  const hv = $('#home-view'), mainEl = $('.main');
+  if (hv) {
+    hv.classList.remove('dragging', 'pm-home-entering', 'pm-home-leaving');
+    hv.style.transform = '';
+    hv.style.transition = '';
+    hv.style.opacity = '';
+  }
+  if (mainEl) {
+    mainEl.classList.remove('dragging');
+    mainEl.style.transform = '';
+    mainEl.style.transition = '';
+  }
+};
+function setMobTab(tab, opts = {}) {
   const app = $('#app'); if (!app) return;
   const mainEl = $('.main');
-  if (mainEl) { mainEl.classList.remove('dragging'); mainEl.style.transform = ''; mainEl.scrollLeft = 0; }
+  if (mainEl) {
+    if (!opts.manterTransform) {
+      if (window._pmMobHomeTimer) { clearTimeout(window._pmMobHomeTimer); window._pmMobHomeTimer = 0; }
+      mainEl.classList.remove('dragging');
+      mainEl.style.transform = '';
+      mainEl.style.transition = '';
+    }
+    mainEl.scrollLeft = 0;
+  }
   app.scrollLeft = 0;
   document.documentElement.scrollLeft = 0;
   document.body.scrollLeft = 0;
@@ -10665,19 +10690,24 @@ function bind() {
           if (Math.abs(dy) > Math.abs(dx) * 1.15) { ativoSwipe = false; return; }
           travado = true;
           modoHomeDrag = true;
+          window._pmCancelHomeExit?.();
+          if (window._pmMobHomeTimer) { clearTimeout(window._pmMobHomeTimer); window._pmMobHomeTimer = 0; }
           const hv = $('#home-view');
           if (hv) {
-            hv.style.transition = '';
+            if (!hv.children.length) window.renderInicio?.();
+            hv.style.transition = 'none';
+            hv.style.opacity = '1';
             hv.classList.remove('hidden', 'pm-home-entering', 'pm-home-leaving');
             hv.classList.add('dragging');
           }
+          mainEl.style.transition = 'none';
+          mainEl.classList.add('dragging');
         }
+        const W = window.innerWidth;
+        const d = Math.max(0, Math.min(W, dx));
         const hv = $('#home-view');
-        if (hv) {
-          const nx = Math.min(0, -window.innerWidth + dx);
-          hv.style.transform = `translate3d(${nx}px,0,0)`;
-          hv.style.opacity = String(Math.min(1, 0.4 + dx / window.innerWidth));
-        }
+        if (hv) hv.style.transform = `translate3d(${d - W}px,0,0)`;
+        mainEl.style.transform = `translate3d(${d}px,0,0)`;
         return;
       }
       if (modoHomeDrag) return;
@@ -10698,30 +10728,40 @@ function bind() {
       ativoSwipe = false;
       const wasHomeDrag = modoHomeDrag;
       modoHomeDrag = false;
-      mainEl.classList.remove('dragging');
-      mainEl.style.transform = '';
       if (wasHomeDrag) {
         const hv = $('#home-view');
+        const W = window.innerWidth;
         const dx = (e.changedTouches?.[0]?.clientX ?? sx) - sx;
-        if (hv) hv.classList.remove('dragging');
-        if (dx > 55 && window.innerWidth <= 860) {
-          if (hv) { hv.style.transform = ''; hv.style.opacity = ''; hv.style.transition = ''; }
-          window.mostrarInicio?.({ semAnimacao: true });
-        } else if (hv) {
-          hv.style.transition = 'transform .18s ease, opacity .18s ease';
-          hv.style.transform = 'translate3d(-100vw,0,0)';
-          hv.style.opacity = '0.4';
-          setTimeout(() => {
-            if (!window.isInicioAberto?.()) {
-              hv.classList.add('hidden');
-              hv.style.transform = '';
-              hv.style.opacity = '';
-              hv.style.transition = '';
-            }
-          }, 190);
+        const ease = 'transform .26s cubic-bezier(.22,1,.36,1)';
+        if (hv) { hv.classList.remove('dragging'); hv.style.transition = ease; hv.style.opacity = '1'; }
+        mainEl.classList.remove('dragging');
+        mainEl.style.transition = ease;
+        if (window._pmMobHomeTimer) { clearTimeout(window._pmMobHomeTimer); window._pmMobHomeTimer = 0; }
+        if (dx > 55 && W <= 860) {
+          window.mostrarInicio?.({ semAnimacao: true, manterTransform: true, semRender: true });
+          if (hv) hv.style.transform = 'translate3d(0,0,0)';
+          mainEl.style.transform = `translate3d(${W}px,0,0)`;
+          window._pmMobHomeTimer = setTimeout(() => {
+            window._pmMobHomeTimer = 0;
+            if (hv) { hv.style.transform = ''; hv.style.transition = ''; hv.style.opacity = ''; }
+            mainEl.style.transform = '';
+            mainEl.style.transition = '';
+          }, 270);
+        } else {
+          if (hv) hv.style.transform = `translate3d(${-W}px,0,0)`;
+          mainEl.style.transform = 'translate3d(0,0,0)';
+          window._pmMobHomeTimer = setTimeout(() => {
+            window._pmMobHomeTimer = 0;
+            if (hv && !window.isInicioAberto?.()) hv.classList.add('hidden');
+            if (hv) { hv.style.transform = ''; hv.style.transition = ''; hv.style.opacity = ''; }
+            mainEl.style.transform = '';
+            mainEl.style.transition = '';
+          }, 270);
         }
         return;
       }
+      mainEl.classList.remove('dragging');
+      mainEl.style.transform = '';
       if (!travado || window.innerWidth > 860) return;
       const dx = (e.changedTouches?.[0]?.clientX ?? sx) - sx;
       const idx = Math.max(0, mobOrdem.indexOf($('#app')?.dataset.mob || 'side'));
@@ -13971,7 +14011,7 @@ window._pinmedBoot = function boot() {
     const ate = '([^\\n;|]{2,120}?)(?=\\s*(?:[,;|\\n]|\\.\\s|\\.$|\\s-\\s|\\s{2,}|\\b(?:idade|dn|data de nasc|sexo|cns|cpf|cartao|prontuario|registro|leito|mae|peso|tel|telefone|fone|cel|endereco|po\\b|dpo\\b|\\d{1,3}\\s*(?:a\\b|anos))\\b|$))';
 
     // 1) Nome com rótulo explícito
-    r.nome = limpa(pega(new RegExp(`(?:^|\\n)\\s*(?:nome do paciente|nome completo|paciente|nome|pcte|pct)\\s*[:\\-]\\s*${ate}`)));
+    r.nome = limpa(pega(new RegExp(`(?:^|\\n)[ \\t]*(?:nome do paciente|nome completo|paciente|nome|pcte|pct)[ \\t]*[:\\-][ \\t]*${ate}`)));
     if (/^\d|^(?:de |do |da |com |em )/i.test(r.nome) || r.nome.split(' ').length < 2) r.nome = '';
 
     // 2) Fallback inteligente de Nome na 1ª linha sem rótulo (ex.: "Maria Souza, 38a, F, PO 10d..." ou "Paciente Jorge de 27 anos")
@@ -14013,13 +14053,13 @@ window._pinmedBoot = function boot() {
     if (!id && r.dn) id = calcularIdadeDeDN(r.dn);
     if (id && +id > 0 && +id < 120) r.idade = id;
 
-    // Sexo ultra-flexível (inclui "42a, F" / "58a M" / "mulher" / "homem")
+    // Sexo ultra-flexível (inclui "42a, F" / "58a M" / "mulher" / "homem" / "idosa" / "idoso")
     const sx = pega(/\bsexo\s*[:\-]?\s*(masculino|feminino|masc\.?|fem\.?|m|f)\b/)
-      || pega(/\b(masculino|feminino|masc|fem|mulher|homem)\b/)
+      || pega(/\b(masculino|feminino|masc|fem|mulher|homem|idosa|idoso|menina|menino)\b/)
       || pega(/\b\d{1,3}\s*(?:a|anos?)\s*[,;\-\/\s]+\s*(m|f)\b/);
     if (sx) {
       const ds = dobra(sx);
-      r.sexo = /^(?:m|homem)/.test(ds) ? 'M' : 'F';
+      r.sexo = /^(?:m(?!ulher|enina)|homem|idoso|menino)/.test(ds) ? 'M' : 'F';
     } else if (/\b(gestante|puerpera|primigesta|secundigesta|multipara|nulipara|mamoplastia|mastopexia|histerectomia|cesarea)\b/.test(F)) {
       r.sexo = 'F';
     }
@@ -14031,8 +14071,8 @@ window._pinmedBoot = function boot() {
     // Registro / prontuário / leito / enfermaria / mãe
     r.registro = limpa(pega(/(?:prontuario|\bpront\b\.?|registro|\breg\b\.?|\bbe\b|n[°º.]?\s*atendimento|atendimento\s*(?:n[°º.o]?|[:\-]))\s*(?:n[°º.o]?\s*)?[:\-]?\s*((?=[a-z0-9.\-\/]*\d)[a-z0-9][\w.\-\/]{1,20})/));
     r.leito = limpa(pega(/\bleito\s*[:\-]?\s*([\w\-]{1,10})/));
-    r.enf = limpa(pega(/\b(?:enfermaria|enf\.?|setor|ala)\s*[:\-]?\s*([^\n,;|]{1,40}?)(?=\s*(?:[,;|\n]|\.\s|\.$|\s-\s|\s{2,}|\b(?:leito|lt\.?|prontuario|registro|cns|paciente|idade|dn|sexo|peso)\b|$))/));
-    r.mae = limpa(pega(new RegExp(`(?:nome da mae|mae|genitora)\\s*[:\\-]\\s*${ate}`)));
+    r.enf = limpa(pega(/\b(?:enfermaria|enf\.?|setor|ala)[ \t]*[:\-]?[ \t]*([^\n,;|]{1,40}?)(?=\s*(?:[,;|\n]|\.\s|\.$|\s-\s|\s{2,}|\b(?:leito|lt\.?|prontuario|registro|cns|paciente|idade|dn|sexo|peso)\b|$))/));
+    r.mae = limpa(pega(new RegExp(`(?:nome da mae|mae|genitora)[ \\t]*[:\\-][ \\t]*${ate}`)));
 
     // Peso
     const peso = pega(/(?:peso\s*[:\-]?\s*)?\b(\d{1,3}(?:[.,]\d{1,3})?)\s*kg\b/) || pega(/\bpeso\s*[:\-]\s*(\d{1,3}(?:[.,]\d{1,2})?)\b/);
@@ -14078,8 +14118,8 @@ window._pinmedBoot = function boot() {
 
     // Pós-operatório / Procedimento cirúrgico (inclui cirurgia plástica e geral)
     r.procedimento = limpa(
-      pega(/(?:procedimento(?: proposto| solicitado| cirurgico)?|cirurgia proposta|programad[oa] (?:para|cirurgia de)|sera submetid[oa] a|indicad[oa] (?:cirurgia de|a))\s*[:\-]?\s*([^\n;.]{4,120})/)
-      || pega(/\b(?:d?po\s*\d*\s*d?(?:\s*de)?|pos[\s-]?operatorio(?:\s+(?:imediato|tardio|recente|\d+\s*d(?:ias?)?))?\s+de)\s+([^\n,;.]{4,90})/)
+      pega(/(?:procedimento(?: proposto| solicitado| cirurgico)?|cirurgia proposta|programad[oa] (?:para|cirurgia de)|sera submetid[oa] a|indicad[oa] (?:cirurgia de|a))[ \t]*[:\-]?[ \t]*([^\n;.]{4,120})/)
+      || pega(/\b(?:d?po\s*\d*\s*d?(?:\s*de)?|pos[\s-]?operatorio(?:\s+(?:imediato|tardio|recente|\d+\s*d(?:ias?)?))?\s+de)[ \t]+([^\n,;.]{4,90})/)
       || pega(/\b((?:abdominoplastia|lipoabdominoplastia|mamoplastia(?:\s+\w+)?|mastopexia(?:\s+\w+)?|lipoaspiracao(?:\s+\w+)?|rinoplastia|blefaroplastia|ritidoplastia|otoplastia|mentoplastia|ginecomastia|reconstrucao\s+mamaria|protese\s+mamaria|enxerto\s+de\s+pele|retalho\s+\w+|exerese\s+de\s+[^\n,;.]{3,50}|biopsia\s+de\s+[^\n,;.]{3,50}|colecistectomia|hernioplastia(?:\s+\w+)?|apendicectomia|cesarea|histerectomia|artroplastia(?:\s+\w+)?))/)
     );
     const poM = /\b(?:d?po\s*(\d{1,3})\s*d?|(?:pos[\s-]?operatorio)\s+(?:de\s+)?(\d{1,3})\s*d(?:ias?)?)\b/.exec(F);
@@ -14088,8 +14128,9 @@ window._pinmedBoot = function boot() {
     // Diagnóstico / HD / CID
     r.hd = limpa(
       sec.hd ? sec.hd.split('\n').map(limpa).filter(Boolean).join('; ')
-      : (pega(/\b(?:hd|hipoteses? diagnosticas?|diagnosticos?|dx)\s*[:\-]\s*([^\n]{3,200}?)(?=\.\s|\.$|\n|$)/) || r.po || r.procedimento || '')
+      : (pega(/\b(?:hd|hipoteses? diagnosticas?|diagnosticos?|dx)[ \t]*[:\-][ \t]*([^\n]{3,200}?)(?=\.\s|\.$|\n|$)/) || r.po || r.procedimento || '')
     );
+    if (/^(?:qp|hda|hma|hpp|ef|ex\.?\s*f[ií]sico|hd|cd|p|s|o|a|plano|conduta\w*|h[aá]bitos?(?:\s*\/\s*muc)?|muc|alergias?|exames?)\s*:?$/i.test(r.hd)) r.hd = '';
     const cidM = new RegExp(`(?:\\bcid(?:-?10)?\\s*[:\\-]?\\s*)([A-TV-Z]\\d{2}(?:\\.\\d{1,2})?)`, 'i').exec(O)
       || /\b([A-TV-Z]\d{2}\.\d{1,2})\b/.exec(O)
       || /\(([A-TV-Z]\d{2}(?:\.\d{1,2})?)\)/.exec(O);
@@ -14100,7 +14141,7 @@ window._pinmedBoot = function boot() {
     if (diasM && +diasM[1] > 0 && +diasM[1] <= 180) r.dias = diasM[1];
 
     // Exames solicitados na evolução (ex.: "solicito hemograma, coagulograma e USG mamas")
-    const solEx = pega(/\b(?:solicito|solicitado|pedir|peco)\s+(?:exames?\s*[:\-]?\s*)?([^\n.]{4,180})/);
+    const solEx = pega(/\b(?:solicito|solicitado|pedir|peco)[ \t]+(?:exames?[ \t]*[:\-]?[ \t]*)?([^\n.]{4,180})/);
     if (solEx) {
       const listaEx = solEx
         .replace(/\b(?:avaliacao|parecer|encaminhamento|retorno)\b.*$/i, '')
@@ -14114,8 +14155,8 @@ window._pinmedBoot = function boot() {
     r.destino = limpa(pega(/(?:encaminh\w*|solicito avaliacao|solicito parecer|parecer|avaliacao)\s+(?:a[os]?\s+|para\s+(?:[oa]s?\s+)?|com\s+(?:[oa]\s+)?|d[aeo]s?\s+)?(?:servico de\s+|equipe d[ae]\s+)?((?:cardio|nefro|neuro|gastro|endocrino|pneumo|reumato|hemato|uro|gineco|obstetr|orto|oftalmo|otorrino|dermato|psiqui|onco|infecto|geriatr|pediatr|cirurgi|proctolog|mastolog|angiolog|vascular|fisiatr|nutri|psicolog|fisioter|fono|plastica)[a-z]*(?:\s+(?:geral|vascular|toracica|pediatrica|plastica|digestiva|do aparelho digestivo|de cabeca e pescoco|oncologica))?)/));
     if (r.destino) r.destino = r.destino.toUpperCase();
     const cpf = pega(/\bcpf\s*[:\-]?\s*(\d{3}\.?\d{3}\.?\d{3}-?\d{2})/); if (cpf) r.cpf = cpf;
-    r.endereco = limpa(pega(/(?:endereco|residente (?:a|na|no|em)|reside (?:a|na|no|em))\s*[:\-]?\s*([^\n;]{5,120})/));
-    r.tel = pega(/(?:tel\w*|fone|cel\w*|contato)\s*[:\-]?\s*(\(?\d{2}\)?\s?9?\s?\d{4}[\s\-]?\d{4})/);
+    r.endereco = limpa(pega(/(?:endereco|residente (?:a|na|no|em)|reside (?:a|na|no|em))[ \t]*[:\-]?[ \t]*([^\n;]{5,120})/));
+    r.tel = pega(/(?:tel\w*|fone|cel\w*|contato)[ \t]*[:\-]?[ \t]*(\(?\d{2}\)?\s?9?\s?\d{4}[\s\-]?\d{4})/);
 
     // Hemoterapia (negação antes e depois)
     const antNeg = /\b(?:nega(?:ndo)?|sem|ausencia\s+de)\s+(?:historia\s+de\s+|antecedentes?\s+(?:de\s+)?)?(?:\w+\s+){0,3}transfus|\bnunca\s+(?:foi\s+)?transfundid|\bnao\s+(?:foi\s+)?transfundid|\bnao\s+(?:recebeu|possui|tem|relata|refere)\s+(?:\w+\s+){0,2}transfus|\b(?:antecedentes?\s+(?:de\s+)?transfus\w*|transfus\w*\s+(?:previa|anterior|pregressa)s?|historia\s+(?:de\s+)?transfus\w*)\s*[:\-=]?\s*(?:nao\b|nega\w*|nenhum[ao]?|sem\b|ausente|inexistente|desconhec\w*)/;
@@ -14747,10 +14788,23 @@ window._pinmedBoot = function boot() {
   }
   function pvIsThinkingUnsupported(err) {
     const msg = String(err?.message || err || '').toLowerCase();
-    return msg.includes('thinking') && /400|invalid|not support|unsupported|budget/.test(msg);
+    return /\b400\b|invalid argument|invalid_argument/.test(msg)
+      || (msg.includes('thinking') && /invalid|not support|unsupported|budget/.test(msg));
   }
   const PV_GOOD_MODEL_LS = 'pinmed_pv_good_model_v1';
-  const _pvNoThinkModels = new Set();
+  const PV_NO_THINK_LS = 'pinmed_pv_no_think_v1';
+  const _pvNoThinkModels = new Set((() => {
+    try {
+      const arr = JSON.parse(localStorage.getItem(PV_NO_THINK_LS) || '[]');
+      return Array.isArray(arr) ? arr.filter(x => typeof x === 'string' && x.trim()) : [];
+    } catch (_) { return []; }
+  })());
+  function pvMarkNoThink(m) {
+    const clean = String(m || '').trim();
+    if (!clean) return;
+    _pvNoThinkModels.add(clean);
+    try { localStorage.setItem(PV_NO_THINK_LS, JSON.stringify([..._pvNoThinkModels])); } catch (_) {}
+  }
   let _pvEdgeDownUntil = 0;
   function pvRememberGoodModel(m) {
     try { localStorage.setItem(PV_GOOD_MODEL_LS, JSON.stringify({ id: m, ts: Date.now() })); } catch (_) {}
@@ -14762,7 +14816,10 @@ window._pinmedBoot = function boot() {
     } catch (_) {}
     return '';
   }
-  function pvShouldThinkZero(model) { return !_pvNoThinkModels.has(String(model || '').trim()); }
+  function pvShouldThinkZero(model) {
+    const clean = String(model || '').trim();
+    return !!clean && !/flash-lite/i.test(clean) && !_pvNoThinkModels.has(clean);
+  }
   function pvBuildOrder(pref) {
     const clean = (pref || PV_FALLBACK_MODELS[0]).trim();
     const cached = clean === PV_FALLBACK_MODELS[0] ? pvGetGoodModel() : '';
@@ -14856,14 +14913,14 @@ window._pinmedBoot = function boot() {
             throw new Error(errMsg);
           }
           const data = await resp.json();
-          const txt = data?.candidates?.[0]?.content?.parts?.map(p => p?.text || '').join('').trim() || '';
+          const txt = data?.candidates?.[0]?.content?.parts?.filter(p => !p?.thought).map(p => p?.text || '').join('').trim() || '';
           if (!txt) throw new Error('A API do Gemini retornou uma resposta vazia.');
           pvRememberGoodModel(cand);
           return { text: txt, modelUsed: cand };
         } catch (err) {
           if (err?.pvNeedKey) throw err;
           lastErr = pvFriendlyNetErr(err);
-          if (useZero && pvIsThinkingUnsupported(err)) { _pvNoThinkModels.add(cand); continue; }
+          if (useZero && pvIsThinkingUnsupported(err)) { pvMarkNoThink(cand); continue; }
           if (!pvIsRetryable(err)) throw lastErr;
           break;
         }
@@ -14939,9 +14996,17 @@ window._pinmedBoot = function boot() {
         text: `Reestruture e refine a redação médica do texto abaixo para os blocos do template "${tpl.name}" (PT-BR técnico, conciso e sem repetições), preservando 100% dos fatos clínicos sem inventar nada e OMITINDO blocos sem informação:\n\n${currentText}`
       }]
     }];
-    const res = onPreview
-      ? await pvCallGeminiStream({ apiKey: pvGetKey(), model: pvGetModel(), systemInstruction: sys, temperature: 0.1, contents, onPreview, tpl })
-      : await pvCallGemini({ apiKey: pvGetKey(), model: pvGetModel(), systemInstruction: sys, temperature: 0.1, contents });
+    if (onPreview) {
+      try {
+        const res = await pvCallGeminiStream({ apiKey: pvGetKey(), model: pvGetModel(), systemInstruction: sys, temperature: 0.1, contents, onPreview, tpl });
+        return { ...pvFormatBlocks(res.text, tpl), modelUsed: res.modelUsed };
+      } catch (err) {
+        if (err?.pvNeedKey || !navigator.onLine) throw err;
+        const resFb = await pvCallGemini({ apiKey: pvGetKey(), model: pvGetModel(), systemInstruction: sys, temperature: 0.1, contents });
+        return { ...pvFormatBlocks(resFb.text, tpl), modelUsed: resFb.modelUsed };
+      }
+    }
+    const res = await pvCallGemini({ apiKey: pvGetKey(), model: pvGetModel(), systemInstruction: sys, temperature: 0.1, contents });
     return { ...pvFormatBlocks(res.text, tpl), modelUsed: res.modelUsed };
   }
   async function pvGerarSugestoesSeparado(evolucaoTexto) {
@@ -15177,7 +15242,7 @@ window._pinmedBoot = function boot() {
               if (!payload || payload === '[DONE]') continue;
               try {
                 const j = JSON.parse(payload);
-                const chunk = j?.candidates?.[0]?.content?.parts?.map(p => p?.text || '').join('') || '';
+                const chunk = j?.candidates?.[0]?.content?.parts?.filter(p => !p?.thought).map(p => p?.text || '').join('') || '';
                 if (chunk) {
                   acc += chunk;
                   if (onPreview && tpl) {
@@ -15194,7 +15259,7 @@ window._pinmedBoot = function boot() {
         } catch (err) {
           if (err?.pvNeedKey) throw err;
           lastErr = pvFriendlyNetErr(err);
-          if (useZero && pvIsThinkingUnsupported(err)) { _pvNoThinkModels.add(cand); continue; }
+          if (useZero && pvIsThinkingUnsupported(err)) { pvMarkNoThink(cand); continue; }
           if (!pvIsRetryable(err)) throw lastErr;
           break;
         }
@@ -17491,32 +17556,120 @@ window._pinmedBoot = function boot() {
   });
 
   let _homeExitTimer = 0;
+  window._pmCancelHomeExit = () => { clearTimeout(_homeExitTimer); _homeExitTimer = 0; };
   function mostrarInicio(opts = {}) {
     if (!homeEl) return;
-    clearTimeout(_homeExitTimer);
+    clearTimeout(_homeExitTimer); _homeExitTimer = 0;
+    if (window._pmMobHomeTimer) { clearTimeout(window._pmMobHomeTimer); window._pmMobHomeTimer = 0; }
     homeAberta = true;
     document.body.classList.add('pm-home-open');
     alcanceDoTeclado(false);
-    renderInicio();
+    if (!opts.semRender) renderInicio();
+    document.getElementById('btn-home')?.classList.add('on');
+    document.getElementById('btn-home')?.setAttribute('aria-pressed', 'true');
+    window.atualizarVisibilidadePinVoiceDock?.();
+    if (opts.manterTransform) {
+      homeEl.classList.remove('hidden', 'pm-home-leaving', 'pm-home-entering');
+      return;
+    }
+    const isMob = window.innerWidth <= 860;
+    const mainEl = document.querySelector('.main');
+    const curMob = document.getElementById('app')?.dataset.mob || 'side';
+    if (isMob) {
+      homeEl.classList.remove('hidden', 'pm-home-leaving', 'pm-home-entering', 'dragging');
+      homeEl.style.opacity = '1';
+      if (opts.semAnimacao) {
+        homeEl.style.transform = '';
+        homeEl.style.transition = '';
+        if (mainEl) { mainEl.classList.remove('dragging'); mainEl.style.transform = ''; mainEl.style.transition = ''; }
+      } else {
+        const W = window.innerWidth;
+        const ease = 'transform .26s cubic-bezier(.22,1,.36,1)';
+        homeEl.style.transition = 'none';
+        homeEl.style.transform = `translate3d(${-W}px,0,0)`;
+        if (mainEl && curMob === 'side') {
+          mainEl.classList.remove('dragging');
+          mainEl.style.transition = 'none';
+          mainEl.style.transform = 'translate3d(0,0,0)';
+        }
+        void homeEl.offsetWidth;
+        homeEl.style.transition = ease;
+        homeEl.style.transform = 'translate3d(0,0,0)';
+        if (mainEl && curMob === 'side') {
+          mainEl.style.transition = ease;
+          mainEl.style.transform = `translate3d(${W}px,0,0)`;
+        }
+        window._pmMobHomeTimer = setTimeout(() => {
+          window._pmMobHomeTimer = 0;
+          homeEl.style.transform = '';
+          homeEl.style.transition = '';
+          if (mainEl && curMob === 'side') { mainEl.style.transform = ''; mainEl.style.transition = ''; }
+        }, 270);
+      }
+      return;
+    }
     homeEl.style.transform = '';
     homeEl.style.opacity = '';
     homeEl.style.transition = '';
     homeEl.classList.remove('hidden', 'pm-home-leaving', 'dragging');
     if (opts.semAnimacao) homeEl.classList.remove('pm-home-entering');
     else homeEl.classList.add('pm-home-entering');
-    document.getElementById('btn-home')?.classList.add('on');
-    document.getElementById('btn-home')?.setAttribute('aria-pressed', 'true');
-    window.atualizarVisibilidadePinVoiceDock?.();
   }
 
-  function fecharInicio() {
+  function fecharInicio(opts = {}) {
     if (!homeEl || !homeAberta) return;
+    clearTimeout(_homeExitTimer); _homeExitTimer = 0;
+    if (window._pmMobHomeTimer) { clearTimeout(window._pmMobHomeTimer); window._pmMobHomeTimer = 0; }
     homeAberta = false;
     alcanceDoTeclado(true);
     document.body.classList.remove('pm-home-open');
     document.getElementById('btn-home')?.classList.remove('on');
     document.getElementById('btn-home')?.setAttribute('aria-pressed', 'false');
     window.atualizarVisibilidadePinVoiceDock?.();
+    if (opts.manterTransform) {
+      homeEl.classList.remove('pm-home-entering', 'pm-home-leaving');
+      if (typeof applyZoom === 'function') setTimeout(applyZoom, 35);
+      return;
+    }
+    const isMob = window.innerWidth <= 860;
+    const mainEl = document.querySelector('.main');
+    const curMob = document.getElementById('app')?.dataset.mob || 'side';
+    if (isMob) {
+      homeEl.classList.remove('pm-home-entering', 'pm-home-leaving', 'dragging');
+      homeEl.style.opacity = '1';
+      if (opts.semAnimacao) {
+        homeEl.classList.add('hidden');
+        homeEl.style.transform = '';
+        homeEl.style.transition = '';
+        if (mainEl && curMob === 'side') { mainEl.classList.remove('dragging'); mainEl.style.transform = ''; mainEl.style.transition = ''; }
+      } else {
+        const W = window.innerWidth;
+        const ease = 'transform .26s cubic-bezier(.22,1,.36,1)';
+        homeEl.style.transition = 'none';
+        homeEl.style.transform = 'translate3d(0,0,0)';
+        if (mainEl && curMob === 'side') {
+          mainEl.classList.remove('dragging');
+          mainEl.style.transition = 'none';
+          mainEl.style.transform = `translate3d(${W}px,0,0)`;
+        }
+        void homeEl.offsetWidth;
+        homeEl.style.transition = ease;
+        homeEl.style.transform = `translate3d(${-W}px,0,0)`;
+        if (mainEl && curMob === 'side') {
+          mainEl.style.transition = ease;
+          mainEl.style.transform = 'translate3d(0,0,0)';
+        }
+        window._pmMobHomeTimer = setTimeout(() => {
+          window._pmMobHomeTimer = 0;
+          if (!homeAberta) homeEl.classList.add('hidden');
+          homeEl.style.transform = '';
+          homeEl.style.transition = '';
+          if (mainEl && curMob === 'side') { mainEl.style.transform = ''; mainEl.style.transition = ''; }
+        }, 270);
+      }
+      if (typeof applyZoom === 'function') setTimeout(applyZoom, 35);
+      return;
+    }
     const appNode = document.getElementById('app');
     if (appNode) {
       appNode.classList.remove('ws-slide-in');
@@ -17552,33 +17705,67 @@ window._pinmedBoot = function boot() {
     if (!_hmDrag || window.innerWidth > 860) return;
     const dx = e.touches[0].clientX - _hmSx;
     const dy = e.touches[0].clientY - _hmSy;
+    const mainEl = document.querySelector('.main');
     if (!_hmLocked) {
       if (Math.abs(dx) < 14 && Math.abs(dy) < 14) return;
       if (dx >= 0 || Math.abs(dy) > Math.abs(dx) * 0.95) { _hmDrag = false; return; }
       _hmLocked = true;
       _cancelHomeHold();
+      clearTimeout(_homeExitTimer); _homeExitTimer = 0;
+      if (window._pmMobHomeTimer) { clearTimeout(window._pmMobHomeTimer); window._pmMobHomeTimer = 0; }
+      homeEl.style.transition = 'none';
+      homeEl.style.opacity = '1';
       homeEl.classList.add('dragging');
+      if (mainEl) { mainEl.style.transition = 'none'; mainEl.classList.add('dragging'); }
     }
-    const nx = Math.min(0, dx);
-    homeEl.style.transform = `translate3d(${nx}px,0,0)`;
-    homeEl.style.opacity = String(Math.max(0.35, 1 + nx / (window.innerWidth * 1.15)));
+    const W = window.innerWidth;
+    const d = Math.max(-W, Math.min(0, dx));
+    homeEl.style.transform = `translate3d(${d}px,0,0)`;
+    if (mainEl) mainEl.style.transform = `translate3d(${W + d}px,0,0)`;
   }, { passive: true });
   const _endHmSwipe = e => {
     if (!_hmDrag) return;
     _hmDrag = false;
+    const mainEl = document.querySelector('.main');
     homeEl.classList.remove('dragging');
+    if (mainEl) mainEl.classList.remove('dragging');
     if (!_hmLocked || window.innerWidth > 860) {
       homeEl.style.transform = '';
+      homeEl.style.transition = '';
       homeEl.style.opacity = '';
+      if (mainEl) { mainEl.style.transform = ''; mainEl.style.transition = ''; }
       return;
     }
+    const W = window.innerWidth;
     const dx = (e.changedTouches?.[0]?.clientX ?? _hmSx) - _hmSx;
+    const ease = 'transform .26s cubic-bezier(.22,1,.36,1)';
+    homeEl.style.transition = ease;
+    homeEl.style.opacity = '1';
+    if (mainEl) mainEl.style.transition = ease;
+    if (window._pmMobHomeTimer) { clearTimeout(window._pmMobHomeTimer); window._pmMobHomeTimer = 0; }
     if (dx < -55) {
-      if (typeof setMobTab === 'function') setMobTab('side');
-      else fecharInicio();
+      fecharInicio({ semAnimacao: true, manterTransform: true });
+      if (typeof setMobTab === 'function') setMobTab('side', { manterTransform: true });
+      homeEl.style.transform = `translate3d(${-W}px,0,0)`;
+      if (mainEl) mainEl.style.transform = 'translate3d(0,0,0)';
+      window._pmMobHomeTimer = setTimeout(() => {
+        window._pmMobHomeTimer = 0;
+        if (!homeAberta) homeEl.classList.add('hidden');
+        homeEl.style.transform = '';
+        homeEl.style.transition = '';
+        homeEl.style.opacity = '';
+        if (mainEl) { mainEl.style.transform = ''; mainEl.style.transition = ''; }
+      }, 270);
     } else {
-      homeEl.style.transform = '';
-      homeEl.style.opacity = '';
+      homeEl.style.transform = 'translate3d(0,0,0)';
+      if (mainEl) mainEl.style.transform = `translate3d(${W}px,0,0)`;
+      window._pmMobHomeTimer = setTimeout(() => {
+        window._pmMobHomeTimer = 0;
+        homeEl.style.transform = '';
+        homeEl.style.transition = '';
+        homeEl.style.opacity = '';
+        if (mainEl) { mainEl.style.transform = ''; mainEl.style.transition = ''; }
+      }, 270);
     }
   };
   homeEl?.addEventListener('touchend', _endHmSwipe, { passive: true });
@@ -17706,9 +17893,14 @@ window._pinmedBoot = function boot() {
   document.getElementById('btn-brand-home')?.addEventListener('click', mostrarInicio);
   if (typeof setMobTab === 'function') {
     const _origSetMobTab = setMobTab;
-    setMobTab = function (tab) {
-      if (homeAberta) fecharInicio();
-      return _origSetMobTab(tab);
+    setMobTab = function (tab, opts = {}) {
+      if (homeAberta && !opts.manterTransform) {
+        const eraSide = (document.getElementById('app')?.dataset.mob || 'side') === 'side';
+        const r = _origSetMobTab(tab, (eraSide || tab === 'side') ? { ...opts, manterTransform: true } : opts);
+        fecharInicio();
+        return r;
+      }
+      return _origSetMobTab(tab, opts);
     };
   }
   document.getElementById('btn-brand-home')?.addEventListener('keydown', e => {
