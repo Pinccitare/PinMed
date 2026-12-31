@@ -2021,7 +2021,7 @@ aside.ed.ed-pulse{animation:pm-ed-pulse .9s ease-out}
         <circle cx="24" cy="20.2" r="5.6" fill="var(--surface)" stroke="url(#pm-pin-t)" stroke-width="2.2"/>
         <path d="M24 17.4v5.6M21.2 20.2h5.6" stroke="#0b6fc7" stroke-width="2.2" stroke-linecap="round"/>
       </svg>
-      <span class="brand-wrap"><span class="brand-name">Pin<b>Med</b></span><small class="brand-ver" id="brand-ver">v0.98 beta</small></span>
+      <span class="brand-wrap"><span class="brand-name">Pin<b>Med</b></span><small class="brand-ver" id="brand-ver">v0.99 beta</small></span>
     </div>
 
     <button type="button" class="mob-pac-toggle mob-only" id="btn-mob-pac-toggle" aria-expanded="false" title="Mostrar ou ocultar dados do paciente"><span id="mob-pac-toggle-lbl">Paciente ▾</span></button>
@@ -4472,10 +4472,9 @@ const MODELOS_PADRAO = [
     { nome: 'Brometo de ipratrópio + Salbutamol (Combivent)', dose: '20 mcg + 100 mcg/dose spray', via: 'inalatorio', qtd: '1 frasco', posologia: 'Inalar 2 jatos de 6/6h se falta de ar ou chiado.' },
     { nome: 'Prednisona', dose: '20 mg', via: 'oral', qtd: '10 comprimidos', posologia: 'Tomar 2 comprimidos (40 mg) pela manhã por 5 dias.' }
   ]),
-  RX('mod-pdf-asma-leve-moderada', 'Respiratório', 'Asma leve a moderada — manutenção (CID J45)', [
-    { nome: 'Salbutamol (Aerolin)', dose: '100 mcg/dose spray', via: 'inalatorio', qtd: '1 frasco', posologia: 'Inalar 2 jatos de 6/6h se crise de falta de ar.' },
-    { nome: 'Beclometasona (Clenil HFA)', dose: '250 mcg/dose spray', via: 'inalatorio', qtd: '1 frasco', posologia: 'Inalar 1 a 2 jatos de 12/12h de uso contínuo (lavar a boca com água após o uso).' }
-  ], 'Enxaguar a boca com água após o uso da beclometasona. Procurar atendimento imediatamente se falta de ar progressiva, chiado intenso ou necessidade frequente da bombinha de alívio.'),
+  RX('mod-pdf-asma-leve-moderada', 'Respiratório', 'Asma leve a moderada — Budesonida + Formoterol (GINA) (CID J45)', [
+    { nome: 'Budesonida + fumarato de formoterol', dose: '200 mcg + 6 mcg pó para inalação', via: 'inalatorio', qtd: '1 dispositivo (60 doses)', posologia: 'Inalar 1 dose de 12/12 horas para manutenção e 1 dose adicional se falta de ar ou chiado (máximo de 12 doses/dia).' }
+  ], 'Enxaguar a boca com água após o uso para evitar irritação ou sapinho na boca. Procurar atendimento imediatamente se falta de ar progressiva, dificuldade para falar frases completas ou necessidade frequente de doses de alívio.'),
   RX('mod-pdf-covid', 'Respiratório', 'COVID-19 — sintomas leves (CID U07.1)', [
     { nome: 'Dipirona', dose: '500 mg', via: 'oral', qtd: '1 caixa', posologia: 'Tomar 1 a 2 comprimidos de 6/6h se dor ou febre.' },
     { nome: 'Cetoprofeno', dose: '100 mg', via: 'oral', qtd: '1 caixa', posologia: 'Tomar 1 comprimido de 12/12h por 5 dias se dor de garganta intensa.' },
@@ -4877,7 +4876,7 @@ const MODELOS_PADRAO = [
 
   /* Urgências e Emergências / Prescrições Hospitalares (PS / Enfermaria) */
   RX('mod-pdf-cetoacidose-diabetica', 'Doenças crônicas', '[Urgência / PS] Cetoacidose diabética (CAD) — conduta inicial (CID E10.1)', [
-    { nome: 'Cloreto de sódio 0,9% (SF 0,9%) EV', dose: '1000 mL', via: 'endovenoso', qtd: 'uso hospitalar', posologia: 'Fase rápida: infundir 1000 a 1500 mL (15–20 mL/kg) de SF 0,9% EV na 1ª hora; depois 250–500 mL/h conforme sódio corrigido.' },
+    { nome: 'Ringer Lactato EV (ou SF 0,9% como alternativa)', dose: '1000 mL', via: 'endovenoso', qtd: 'uso hospitalar', posologia: 'Fase rápida: infundir 1000 a 1500 mL (15–20 mL/kg) de Ringer Lactato (cristaloide balanceado preferencial) ou SF 0,9% EV na 1ª hora; depois 250–500 mL/h conforme sódio corrigido e estado volêmico.' },
     { nome: 'Cloreto de potássio (KCl) ampola 10 mL EV', dose: '19,1% (25 mEq/ampola)', via: 'endovenoso', qtd: 'uso hospitalar', posologia: 'Se K+ entre 3,3 e 5,2 mEq/L: repor 20–30 mEq (1 ampola de KCl 19,1% = 25 mEq) por litro de solução EV em BIC. Se K+ < 3,3 mEq/L: repor potássio ANTES de iniciar insulina. NUNCA fazer em bolus.' },
     { nome: 'Insulina humana regular EV', dose: '100 UI/mL (0,1 UI/kg/h)', via: 'endovenoso', qtd: 'uso hospitalar', posologia: 'Diluir 50 UI de Insulina Regular em 250 mL de SF 0,9% (0,2 UI/mL). Manter em BIC a 0,1 UI/kg/h (0,5 mL/kg/h).' }
   ], 'PROTOCOLO DE USO INTERNO / PRONTO-SOCORRO — não dispensar em farmácia comercial. Monitorar HGT de 1/1h, K+, Na+ e gasometria venosa de 2/2h. Quando HGT atingir 200 mg/dL, associar SG 5% e reduzir insulina para 0,02–0,05 UI/kg/h.'),
@@ -4889,12 +4888,12 @@ const MODELOS_PADRAO = [
     { nome: 'Diazepam', dose: '5 mg', via: 'oral', qtd: 'uso hospitalar (1 comprimido na unidade)', posologia: 'Administrar 1 comprimido (5 a 10 mg) por via oral na unidade sob observação e reavaliar em 30–60 minutos.' }
   ], 'PROTOCOLO DE USO INTERNO / PRONTO-SOCORRO — não dispensar em farmácia comercial. Acolhimento em ambiente calmo e orientação de respiração diafragmática lenta. Para dispensação ambulatorial de Diazepam exige Notificação B1 (Azul).'),
   RX('mod-pdf-dengue-alarme-ps', 'Dor e febre', '[Urgência / PS] Dengue Grupo C — com sinais de alarme (CID A90)', [
-    { nome: 'Cloreto de sódio 0,9% (SF 0,9%) EV', dose: '1000 mL (10 mL/kg/h)', via: 'endovenoso', qtd: 'uso hospitalar', posologia: 'Expansão volêmica imediata: 10 mL/kg de SF 0,9% EV na 1ª hora; reavaliar hematócrito e diurese (meta ≥ 1 mL/kg/h), podendo repetir até 3x.' },
+    { nome: 'Ringer Lactato EV', dose: '1000 mL (10 mL/kg/h)', via: 'endovenoso', qtd: 'uso hospitalar', posologia: 'Expansão volêmica imediata: 10 mL/kg de Ringer Lactato EV na 1ª hora; reavaliar hematócrito e diurese (meta ≥ 1 mL/kg/h), podendo repetir até 3x.' },
     { nome: 'Dipirona ampola 2 mL EV', dose: '500 mg/mL (1 g)', via: 'endovenoso', qtd: 'uso hospitalar', posologia: '1 ampola (1 g) + 8 mL de AD EV lento de 6/6h se dor ou febre.' },
     { nome: 'Ondansetrona ampola EV', dose: '4 mg/2 mL', via: 'endovenoso', qtd: 'uso hospitalar', posologia: '1 ampola (4 mg) EV lento de 8/8h se vômitos.' }
   ], 'PROTOCOLO DE USO INTERNO / PRONTO-SOCORRO — não dispensar em farmácia comercial. Internação em leito de observação/enfermaria por mínimo de 48h. Solicitar hemograma completo, albumina, transaminases e USG/RX conforme indicação.'),
   RX('mod-pdf-dengue-grave-ps', 'Dor e febre', '[Urgência / PS] Dengue Grupo D — choque / dengue grave (CID A91)', [
-    { nome: 'Cloreto de sódio 0,9% (SF 0,9%) EV', dose: '1000 mL (20 mL/kg)', via: 'endovenoso', qtd: 'uso hospitalar', posologia: 'Fase de expansão rápida: 20 mL/kg de SF 0,9% EV em até 20 minutos; reavaliar a cada 15–30 min e repetir até 3x se necessário.' }
+    { nome: 'Ringer Lactato EV', dose: '1000 mL (20 mL/kg)', via: 'endovenoso', qtd: 'uso hospitalar', posologia: 'Fase de expansão rápida: 20 mL/kg de Ringer Lactato EV em até 20 minutos; reavaliar a cada 15–30 min e repetir até 3x se necessário.' }
   ], 'PROTOCOLO DE USO INTERNO / PRONTO-SOCORRO — não dispensar em farmácia comercial. Transferência imediata para leito de UTI / Sala Vermelha. Checar hematócrito a cada 2h, coagulograma, tipagem sanguínea e avaliar hemotransfusão se queda do hematócrito sem melhora hemodinâmica.'),
   RX('mod-pdf-dpoc-ps', 'Respiratório', '[Urgência / PS] Exacerbação grave de DPOC no PS (CID J44.1)', [
     { nome: 'Fenoterol (Berotec) + Ipratrópio (Atrovent) nebulização', dose: '8 gotas + 40 gotas', via: 'inalatorio', qtd: 'uso hospitalar', posologia: 'Nebulizar 8 gotas de Berotec (5 mg/mL) + 40 gotas de Atrovent (0,25 mg/mL) + 5 mL de SF 0,9% a cada 20 min na 1ª hora; depois de 4/4h.' },
@@ -4904,10 +4903,9 @@ const MODELOS_PADRAO = [
   ], 'PROTOCOLO DE USO INTERNO / PRONTO-SOCORRO — não dispensar em farmácia comercial. Indicar antibiótico apenas se exacerbação com escarro purulento / critérios de Anthonisen ou necessidade de VNI/VM. Manter O2 suplementar titulado para SpO2 alvo entre 88% e 92%. Avaliar VNI precoce se acidose respiratória (pH < 7,35).'),
   RX('mod-pdf-eap', 'Doenças crônicas', '[Urgência / PS] Edema agudo de pulmão (EAP) hipertensivo (CID J81)', [
     { nome: 'Furosemida ampola EV', dose: '20 mg/2 mL (0,5 a 1 mg/kg)', via: 'endovenoso', qtd: 'uso hospitalar', posologia: 'Administrar 2 a 4 ampolas (40 a 80 mg) EV em bolus lento.' },
-    { nome: 'Morfina ampola EV', dose: '10 mg/mL (2 a 4 mg EV)', via: 'endovenoso', qtd: 'uso hospitalar', posologia: 'Diluir 1 ampola (10 mg/1 mL) em 9 mL de AD (1 mg/mL) e fazer 2 a 3 mL EV lento se dispneia intensa/ansiedade (evitar se hipotensão ou rebaixamento).' },
     { nome: 'Dinitrato de isossorbida (Isordil)', dose: '5 mg sublingual', via: 'sublingual', qtd: 'uso hospitalar', posologia: '1 comprimido sublingual a cada 5–10 min (máx. 3 doses) se PAS > 110 mmHg (ou Nitroglicerina/Tridil em BIC).' },
     { nome: 'Nitroprussiato de sódio (Nipride) ampola EV', dose: '50 mg (0,3 a 2 mcg/kg/min)', via: 'endovenoso', qtd: 'uso hospitalar', posologia: 'Diluir 1 ampola (50 mg) em 248 mL de SG 5% (200 mcg/mL) em equipo fotossensível e titular em BIC conforme PA.' }
-  ], 'PROTOCOLO DE USO INTERNO / PRONTO-SOCORRO — não dispensar em farmácia comercial. Cabeceira elevada a 45–90° (pernas pendentes), monitorização multiparamétrica e VNI (CPAP/BiPAP) precoce.'),
+  ], 'PROTOCOLO DE USO INTERNO / PRONTO-SOCORRO — não dispensar em farmácia comercial. Cabeceira elevada a 45–90° (pernas pendentes), monitorização multiparamétrica e VNI (CPAP/BiPAP) precoce. Evitar morfina de rotina pelo maior risco de depressão respiratória, IOT e mortalidade.'),
   RX('mod-pdf-emergencia-hipertensiva', 'Doenças crônicas', '[Urgência / PS] Emergência hipertensiva — Nipride / Tridil (CID I10)', [
     { nome: 'OPÇÃO 1: Nitroprussiato de sódio (Nipride) ampola EV', dose: '50 mg (0,25 a 10 mcg/kg/min)', via: 'endovenoso', qtd: 'uso hospitalar', posologia: 'OPÇÃO 1 (Emergência hipertensiva geral): diluir 1 ampola (50 mg/2 mL) em 248 mL de SG 5% (200 mcg/mL) em equipo fotossensível; iniciar a 5–10 mL/h em BIC e titular.' },
     { nome: 'OPÇÃO 2: Nitroglicerina (Tridil) ampola EV', dose: '50 mg/10 mL (5 a 100 mcg/min)', via: 'endovenoso', qtd: 'uso hospitalar', posologia: 'OPÇÃO 2 (Preferencial em SCA / EAP — não associar com Nipride): diluir 1 ampola (50 mg/10 mL) em 240 mL de SG 5% ou SF 0,9% (200 mcg/mL); iniciar a 3–5 mL/h em BIC.' }
@@ -4917,8 +4915,8 @@ const MODELOS_PADRAO = [
   ], 'PROTOCOLO DE USO INTERNO / PRONTO-SOCORRO — não dispensar em farmácia comercial. Repouso em ambiente calmo e ajuste das medicações anti-hipertensivas de uso contínuo.'),
   RX('mod-pdf-encefalopatia-hepatica', 'Gastrointestinal', '[Urgência / PS] Encefalopatia hepática (CID K72)', [
     { nome: 'Lactulose', dose: '667 mg/mL xarope', via: 'oral', qtd: 'uso hospitalar', posologia: 'Administrar 20 a 30 mL VO ou por SNG de 8/8h (ajustar para manter 2 a 3 evacuações pastosas/dia).' },
-    { nome: 'Metronidazol', dose: '250 mg', via: 'oral', qtd: 'uso hospitalar', posologia: 'Administrar 1 comprimido (250 mg) de 8/8h ou de 12/12h por 5 a 7 dias.' }
-  ], 'PROTOCOLO DE USO INTERNO / PRONTO-SOCORRO — não dispensar em farmácia comercial. Investigar e tratar fatores precipitantes (PBE, HDA, infecções, hipocalemia, constipação, uso de benzodiazepínicos).'),
+    { nome: 'Rifaximina (se disponível — adjuvante)', dose: '550 mg', via: 'oral', qtd: 'uso hospitalar', posologia: 'Em casos recorrentes ou refratários à lactulose: administrar 1 comprimido (550 mg) VO ou por SNG de 12/12h.' }
+  ], 'PROTOCOLO DE USO INTERNO / PRONTO-SOCORRO — não dispensar em farmácia comercial. Investigar e tratar fatores precipitantes (PBE, HDA, infecções, hipocalemia, constipação, uso de benzodiazepínicos). Evitar metronidazol de rotina pelo risco de neurotoxicidade.'),
   RX('mod-pdf-hdb', 'Gastrointestinal', '[Urgência / PS] Hemorragia digestiva alta (HDA) — conduta inicial (CID K92.2)', [
     { nome: 'Omeprazol frasco-ampola EV', dose: '40 mg (ataque 80 mg + 40 mg 12/12h)', via: 'endovenoso', qtd: 'uso hospitalar', posologia: 'Ataque de 80 mg (2 frascos) EV em bolus, seguido de 40 mg EV de 12/12h.' },
     { nome: 'Terlipressina frasco-ampola EV (se suspeita varicosa)', dose: '1 mg (2 mg EV 4/4h)', via: 'endovenoso', qtd: 'uso hospitalar', posologia: 'Se HDA varicosa: ataque de 2 mg EV em bolus, seguido de 1 a 2 mg EV de 4/4h.' },
@@ -4926,9 +4924,9 @@ const MODELOS_PADRAO = [
   ], 'PROTOCOLO DE USO INTERNO / PRONTO-SOCORRO — não dispensar em farmácia comercial. Dieta zero, 2 acessos venosos calibrosos, reposição cristaloide, reserva de concentrado de hemácias (transfundir se Hb < 7 g/dL) e EDA em até 12–24h.'),
   RX('mod-pdf-hipercalemia', 'Doenças crônicas', '[Urgência / PS] Hipercalemia aguda (K+ > 6,0 mEq/L ou alteração de ECG) (CID E87.5)', [
     { nome: 'Gluconato de cálcio 10% ampola EV', dose: '10 mL', via: 'endovenoso', qtd: 'uso hospitalar', posologia: '1º Estabilizar membrana (se alteração no ECG): 1 ampola (10 mL) de Gluconato de Cálcio 10% + 100 mL de SF 0,9% EV correr em 5 a 10 minutos sob monitorização cardíaca.' },
-    { nome: 'Insulina humana regular + Glicose 50% EV (Solução polarizante)', dose: '10 UI + 100 mL G50% (50 g glicose)', via: 'endovenoso', qtd: 'uso hospitalar', posologia: '2º Shift intracelular: 10 UI de Insulina Regular + 100 mL de Glicose 50% (ou 500 mL de SG 10%) EV correr em 30 minutos. Monitorar HGT seriado por 4 a 6 horas.' },
+    { nome: 'Insulina humana regular + Glicose 50% EV (Solução polarizante)', dose: '10 UI (ou 5 UI se DRC/baixo peso) + 100 mL G50%', via: 'endovenoso', qtd: 'uso hospitalar', posologia: '2º Shift intracelular: 10 UI de Insulina Regular (reduzir para 5 UI se DRC/TFGe < 30 mL/min ou baixo peso) + 100 mL de Glicose 50% (ou 500 mL de SG 10%) EV correr em 30 minutos. Monitorar HGT seriado por 4 a 6 horas.' },
     { nome: 'Salbutamol solução para nebulização (5 mg/mL)', dose: '10 a 20 mg nebulizado', via: 'inalatorio', qtd: 'uso hospitalar', posologia: 'Nebulizar 10 a 20 mg (2 a 4 mL da solução 5 mg/mL = 40 a 80 gotas) em 3 a 5 mL de SF 0,9% em 10–15 minutos.' },
-    { nome: 'Poliestirenossulfonato de cálcio (Sorcal) envelope', dose: '30 g', via: 'oral', qtd: 'uso hospitalar', posologia: '3º Eliminação: diluir 1 envelope (30 g) em 100 mL de Manitol 10% ou água VO de 8/8h + Furosemida 40 mg EV se hipervolemia.' }
+    { nome: 'Poliestirenossulfonato de cálcio (Sorcal) ou Ciclossilicato de zircônio sódico', dose: 'Sorcal 30 g | Ciclossilicato 10 g', via: 'oral', qtd: 'uso hospitalar', posologia: '3º Eliminação: preferir Ciclossilicato de zircônio sódico 10 g VO de 8/8h (se disponível); alternativa SUS: diluir 1 envelope de Sorcal (30 g) em 100 mL de água ou Manitol 10% VO de 8/8h + Furosemida 40 mg EV se hipervolemia.' }
   ], 'PROTOCOLO DE USO INTERNO / PRONTO-SOCORRO — não dispensar em farmácia comercial. OBRIGATÓRIO monitorar glicemia capilar (HGT) seriada a cada 30–60 min por 4 a 6 horas após solução polarizante (risco de hipoglicemia tardia, especialmente em DRC). Repetir ECG e dosagem de K+ sérico 1h após as medidas.'),
   RX('mod-pdf-hipocalemia', 'Doenças crônicas', '[Urgência / PS] Hipocalemia — reposição oral / EV (CID E87.6)', [
     { nome: 'OPÇÃO 1 (Leve VO): Cloreto de potássio (KCl) xarope', dose: '6% (0,8 mEq/mL)', via: 'oral', qtd: '1 frasco', posologia: 'Hipocalemia leve (K+ 3,0–3,5 mEq/L): tomar 15 a 30 mL por via oral de 8/8h após as refeições.' },
@@ -4969,10 +4967,10 @@ const MODELOS_PADRAO = [
     { nome: 'Dipirona ampola 2 mL EV', dose: '500 mg/mL (1 g)', via: 'endovenoso', qtd: 'uso hospitalar', posologia: '1 ampola + 8 mL AD EV de 6/6h se dor ou febre.' },
     { nome: 'Bromoprida ampola EV', dose: '10 mg/2 mL', via: 'endovenoso', qtd: 'uso hospitalar', posologia: '1 ampola + 18 mL AD EV lento de 8/8h se náuseas ou vômitos.' }
   ], 'PROTOCOLO DE USO INTERNO / PRONTO-SOCORRO — não dispensar em farmácia comercial. Coletar urocultura e hemoculturas antes da 1ª dose.'),
-  RX('mod-pdf-queimadura-grave-ps', 'Dor e febre', '[Urgência / PS] Grande queimado — reposição volêmica de Parkland (CID T31)', [
-    { nome: 'Ringer Lactato EV', dose: '1000 mL (2 a 4 mL × Peso × %SCQ)', via: 'endovenoso', qtd: 'uso hospitalar', posologia: 'Infundir metade do volume calculado nas primeiras 8 horas (contadas a partir do momento do trauma) e a outra metade nas 16 horas seguintes, titulando para diurese ≥ 0,5 mL/kg/h.' },
+  RX('mod-pdf-queimadura-grave-ps', 'Dor e febre', '[Urgência / PS] Grande queimado — reposição volêmica ATLS 11 / ABA (CID T31)', [
+    { nome: 'Ringer Lactato EV', dose: '1000 mL (2 mL/kg/%SCQ adulto | 3 mL/kg/%SCQ < 13 anos | 4 mL/kg/%SCQ elétrica)', via: 'endovenoso', qtd: 'uso hospitalar', posologia: 'ATLS 11 / ABA: ≥ 13 anos iniciar em mL/h = (2 × Peso × %SCQ) ÷ 16 (sem corrigir pelo atraso desde o trauma). < 13 anos: (3 × Peso × %SCQ) ÷ 16 mL/h (+ manutenção com dextrose se ≤ 30 kg). Queimadura elétrica: 4 mL/kg/%SCQ. Titular de hora em hora pela diurese (adulto: 0,5 mL/kg/h; criança: 1 mL/kg/h; elétrica: 1–1,5 mL/kg/h até clarear urina).' },
     { nome: 'Morfina ampola EV', dose: '10 mg/mL (2 a 4 mg EV)', via: 'endovenoso', qtd: 'uso hospitalar', posologia: 'Diluir 1 ampola em 9 mL AD (1 mg/mL) e fazer 2 a 4 mL EV lento para controle da dor.' }
-  ], 'PROTOCOLO DE USO INTERNO / PRONTO-SOCORRO — não dispensar em farmácia comercial. Avaliar precocemente via aérea (IOT se sinais de inalação de fumaça/rouquidão/vibrissas queimadas), sondagem vesical de demora e profilaxia antitetânica.'),
+  ], 'PROTOCOLO DE USO INTERNO / PRONTO-SOCORRO — não dispensar em farmácia comercial. Avaliar precocemente via aérea (IOT se sinais de inalação de fumaça/rouquidão/vibrissas queimadas; O2 100% se suspeita de CO), sondagem vesical de demora e profilaxia antitetânica. Prevenir excesso de volume (fluid creep); considerar albumina em grandes queimaduras ou ressuscitação refratária. Sem antibiótico profilático sistêmico de rotina.'),
   RX('mod-pdf-sindrome-nefritica', 'Doenças crônicas', '[Urgência / PS] Síndrome nefrítica / GNPE (CID N00)', [
     { nome: 'Furosemida ampola EV (ou 40 mg VO)', dose: '20 mg/2 mL (20 a 40 mg)', via: 'endovenoso', qtd: 'uso hospitalar', posologia: 'Administrar 1 a 2 ampolas EV de 8/8h ou 12/12h para controle do edema e da hipertensão.' },
     { nome: 'Benzilpenicilina benzatina (Benzetacil) IM', dose: '1.200.000 UI', via: 'intramuscular', qtd: 'uso hospitalar (1 frasco-ampola)', posologia: 'Aplicar 1.200.000 UI IM profundamente em dose única para erradicação estreptocócica.' }
@@ -5403,7 +5401,7 @@ const MODELOS_PADRAO = [
     { nome: 'Fenitoína sódica', dose: '50 mg/mL solução injetável (5 mL)', via: 'endovenoso', qtd: '1 ampola', posologia: 'Administrar 20 mg/kg EV diluído em SF 0,9% (máximo 50 mg/min).' }
   ], 'Se sem acesso venoso, usar midazolam 0,2 mg/kg IM. Checar glicemia capilar imediata.', { tipo: 'especial', duasVias: true }),
   RX('mod-gp-ped-dengue-alarme', 'Dor e febre', '[Pediatria] Dengue pediátrica Grupo C (Com sinais de alarme) (CID A90)', [
-    { nome: 'Cloreto de sódio 0,9%', dose: 'Solução injetável 500 mL', via: 'endovenoso', qtd: '2 frascos', posologia: 'Administrar 10 mL/kg EV na 1ª hora.' },
+    { nome: 'Ringer Lactato', dose: 'Solução injetável 500 mL', via: 'endovenoso', qtd: '2 frascos', posologia: 'Administrar 10 mL/kg EV na 1ª hora.' },
     { nome: 'Dipirona monoidratada', dose: '500 mg/mL solução oral (gotas)', via: 'oral', qtd: '1 frasco (10 mL)', posologia: 'Dar 1 gota para cada 2 kg de peso (máximo 40 gotas) de 6/6 horas, se febre ou dor.' }
   ], 'Proibido usar AAS ou AINEs. Internação hospitalar obrigatória por no mínimo 48 h com reavaliação de hematócrito.'),
   RX('mod-gp-ubs-aco', 'Saúde da mulher', 'Anticoncepção oral combinada (ACO) — Etinilestradiol + Levonorgestrel (CID Z30.0)', [
@@ -5629,7 +5627,7 @@ const LOCAIS_PADRAO = [
 
 /* ---------- Armazenamento ---------- */
 // cada conta tem os próprios dados neste aparelho; 'pinmed_v15' (antes das contas) vai para a primeira conta que entrar
-const LEGACY_STORE = 'pinmed_v15', STORE = window.PINMED_UID ? 'pinmed_v15_' + window.PINMED_UID : 'pinmed_v15_anon', OLD_STORE = 'pinmed_v14', SEED = 31;
+const LEGACY_STORE = 'pinmed_v15', STORE = window.PINMED_UID ? 'pinmed_v15_' + window.PINMED_UID : 'pinmed_v15_anon', OLD_STORE = 'pinmed_v14', SEED = 32;
 const RE_SAFE_LOGO = /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/;
 const safeLogo = v => (typeof v === 'string' && RE_SAFE_LOGO.test(v.trim())) ? v.trim() : '';
 const RECOVERABLE_IDS = new Set([
@@ -5700,7 +5698,8 @@ const RECYCLED_UPDATED_IDS = new Set([
   'mod-fv-trauma-testicular', 'mod-fv-oea-perf', 'mod-fv-conj-alergica', 'mod-fv-conj-lente',
   'mod-fv-eczema-face', 'mod-fv-eczema-palmas', 'mod-fv-odontalgia', 'mod-fv-odonto-atb',
   'mod-fv-contracepcao-emerg', 'mod-fv-panico-recorrente', 'mod-gp-pericardite', 'mod-gp-pep-hiv',
-  'mod-gp-ubs-puericultura'
+  'mod-gp-ubs-puericultura',
+  'mod-pdf-dengue-alarme-ps', 'mod-pdf-dengue-grave-ps', 'mod-gp-ped-dengue-alarme', 'mod-pdf-cetoacidose-diabetica'
 ]);
 let db;
 function hydrate(o = {}) {
