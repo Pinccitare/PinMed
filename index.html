@@ -2049,7 +2049,7 @@ html:not([data-theme=dark]) .tr-chip.warn{background:var(--warn-soft);color:var(
         <circle cx="24" cy="20.2" r="5.6" fill="var(--surface)" stroke="url(#pm-pin-t)" stroke-width="2.2"/>
         <path d="M24 17.4v5.6M21.2 20.2h5.6" stroke="#0b6fc7" stroke-width="2.2" stroke-linecap="round"/>
       </svg>
-      <span class="brand-wrap"><span class="brand-name">Pin<b>Med</b></span><small class="brand-ver" id="brand-ver">v0.124 beta</small></span>
+      <span class="brand-wrap"><span class="brand-name">Pin<b>Med</b></span><small class="brand-ver" id="brand-ver">v0.125 beta</small></span>
     </div>
 
     <button type="button" class="mob-pac-toggle mob-only" id="btn-mob-pac-toggle" aria-expanded="false" title="Mostrar ou ocultar dados do paciente"><span id="mob-pac-toggle-lbl">Paciente ▾</span></button>
@@ -8778,6 +8778,7 @@ function checarSegurancaImpressao(docs) {
 }
 window.checarSegurancaImpressao = checarSegurancaImpressao;
 async function imprimirAgora(keys) {
+  if (!Array.isArray(keys)) keys = S.fila.length ? [...S.fila] : (S.ativo ? [S.ativo] : []);
   const docs = keys.map(k => docDe(k)).filter(Boolean);
   if (!docs.length) { toast('Nada para imprimir', 'warn'); return; }
   const vazias = docs.filter(d => (d.tipo === 'receita' || d.tipo === 'especial') && !(d.itens || []).some(i => (i.nome || '').trim()));
@@ -12433,6 +12434,13 @@ window._pinmedBoot = function boot() {
     }
     if (doc.meiaFolha && ['receita', 'especial', 'exame', 'preop_exame'].includes(doc.tipo)) {
       return `<div class="page land" data-doc-title="${esc(doc.titulo)}"><div class="split">${meiaFolha(doc, c, 1)}<div class="half"></div><span class="cutlbl">✂ Recortar aqui</span></div></div>`;
+    }
+    // ===QUEBRA=== no texto abre uma nova folha (ex.: Termo de Recusa, 3 folhas)
+    const partes = (doc.tipo === 'livre' || doc.tipo === 'atestado')
+      ? String(doc.texto || '').split(/\n?[ \t]*===QUEBRA===[ \t]*\n?/i).filter(p => p.trim()) : [];
+    if (partes.length > 1) {
+      const semAss = doc.semAssinaturaRodape || (doc.modeloId || doc.id) === 'mod-liv-recusa-atendimento';
+      return partes.map((texto, i) => `<div class="page" data-doc-title="${esc(doc.titulo)} (folha ${i + 1} de ${partes.length})">${folhaInteira({ ...doc, texto, semAssinaturaRodape: semAss || i < partes.length - 1 }, c)}</div>`).join('');
     }
     return `<div class="page" data-doc-title="${esc(doc.titulo)}">${folhaInteira(doc, c)}</div>`;
   };
@@ -16677,7 +16685,8 @@ window._pinmedBoot = function boot() {
       column-gap: 7mm; align-items: start;
     }
     .half .pm-ex-cols2 { column-gap: 4mm; }
-    .pm-ex-cols2 .ex-list { margin: 0; }
+    .pm-ex-cols2 .ex-list { margin: 0; columns: 1; }
+    .ex-list li > span { min-width: 0; overflow-wrap: anywhere; }
     .mcfg-scope-bar {
       display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
       padding: 10px 12px; margin-bottom: 14px; border-radius: 12px;
@@ -17019,7 +17028,7 @@ window._pinmedBoot = function boot() {
       const mid = Math.ceil(ex.length / 2);
       return `<div class="pm-ex-cols2">
         <ol class="ex-list" start="1">${ex.slice(0, mid).map(x => `<li><span>${esc(x)}</span></li>`).join('')}</ol>
-        <ol class="ex-list" start="${mid + 1}">${ex.slice(mid).map(x => `<li><span>${esc(x)}</span></li>`).join('')}</ol>
+        <ol class="ex-list" start="${mid + 1}" style="counter-reset:ex ${mid}">${ex.slice(mid).map(x => `<li><span>${esc(x)}</span></li>`).join('')}</ol>
       </div>`;
     }
     return `<ol class="ex-list">${ex.map(x => `<li><span>${esc(x)}</span></li>`).join('')}</ol>`;
@@ -19696,8 +19705,5 @@ window._pinmedBoot = function boot() {
   setTimeout(syncSemDataUI, 700);
 })();
 </script>
-</body>
-</html>
-ript>
 </body>
 </html>
