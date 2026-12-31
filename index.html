@@ -2021,7 +2021,7 @@ aside.ed.ed-pulse{animation:pm-ed-pulse .9s ease-out}
         <circle cx="24" cy="20.2" r="5.6" fill="var(--surface)" stroke="url(#pm-pin-t)" stroke-width="2.2"/>
         <path d="M24 17.4v5.6M21.2 20.2h5.6" stroke="#0b6fc7" stroke-width="2.2" stroke-linecap="round"/>
       </svg>
-      <span class="brand-wrap"><span class="brand-name">Pin<b>Med</b></span><small class="brand-ver" id="brand-ver">v0.97 beta</small></span>
+      <span class="brand-wrap"><span class="brand-name">Pin<b>Med</b></span><small class="brand-ver" id="brand-ver">v0.98 beta</small></span>
     </div>
 
     <button type="button" class="mob-pac-toggle mob-only" id="btn-mob-pac-toggle" aria-expanded="false" title="Mostrar ou ocultar dados do paciente"><span id="mob-pac-toggle-lbl">Paciente ▾</span></button>
@@ -4375,7 +4375,7 @@ const MODELOS_PADRAO = [
   RX('mod-pdf-artrite-reumatoide', 'Dor e febre', 'Artrite reumatoide — exacerbação (CID M06.9)', [
     { nome: 'Prednisona', dose: '5 mg', via: 'oral', qtd: '14 comprimidos', posologia: 'Tomar 1 a 2 comprimidos pela manhã por 7 dias.' },
     { nome: 'Naproxeno', dose: '500 mg', via: 'oral', qtd: '14 comprimidos', posologia: 'Tomar 1 comprimido de 12/12h por 5 a 7 dias, após as refeições.' },
-    { nome: 'Omeprazol', dose: '20 mg', via: 'oral', qtd: '14 cápsulas', posologia: 'Tomar 1 cápsula em jejum pela manhã para gastroproteção enquanto usar corticoide e anti-inflamatório.' },
+    { nome: 'Omeprazol', dose: '20 mg', via: 'oral', qtd: '14 cápsulas', posologia: 'Tomar 1 cápsula em jejum pela manhã.' },
     { nome: 'Paracetamol', dose: '500 mg', via: 'oral', qtd: '20 comprimidos', posologia: 'Tomar 1 comprimido de 6/6h se dor.' }
   ], 'Retornar imediatamente se febre, piora intensa da dor ou inchaço articular, dor forte no estômago ou fezes escurecidas.'),
   RX('mod-pdf-cefaleia-tensional', 'Dor e febre', 'Cefaleia tensional — Dipirona + Ibuprofeno (CID G44.2)', [
@@ -5629,7 +5629,7 @@ const LOCAIS_PADRAO = [
 
 /* ---------- Armazenamento ---------- */
 // cada conta tem os próprios dados neste aparelho; 'pinmed_v15' (antes das contas) vai para a primeira conta que entrar
-const LEGACY_STORE = 'pinmed_v15', STORE = window.PINMED_UID ? 'pinmed_v15_' + window.PINMED_UID : 'pinmed_v15_anon', OLD_STORE = 'pinmed_v14', SEED = 30;
+const LEGACY_STORE = 'pinmed_v15', STORE = window.PINMED_UID ? 'pinmed_v15_' + window.PINMED_UID : 'pinmed_v15_anon', OLD_STORE = 'pinmed_v14', SEED = 31;
 const RE_SAFE_LOGO = /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/;
 const safeLogo = v => (typeof v === 'string' && RE_SAFE_LOGO.test(v.trim())) ? v.trim() : '';
 const RECOVERABLE_IDS = new Set([
