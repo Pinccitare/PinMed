@@ -2027,7 +2027,7 @@ aside.ed.ed-pulse{animation:pm-ed-pulse .9s ease-out}
         <circle cx="24" cy="20.2" r="5.6" fill="var(--surface)" stroke="url(#pm-pin-t)" stroke-width="2.2"/>
         <path d="M24 17.4v5.6M21.2 20.2h5.6" stroke="#0b6fc7" stroke-width="2.2" stroke-linecap="round"/>
       </svg>
-      <span class="brand-wrap"><span class="brand-name">Pin<b>Med</b></span><small class="brand-ver" id="brand-ver">v0.111 beta</small></span>
+      <span class="brand-wrap"><span class="brand-name">Pin<b>Med</b></span><small class="brand-ver" id="brand-ver">v0.112 beta</small></span>
     </div>
 
     <button type="button" class="mob-pac-toggle mob-only" id="btn-mob-pac-toggle" aria-expanded="false" title="Mostrar ou ocultar dados do paciente"><span id="mob-pac-toggle-lbl">Paciente ▾</span></button>
@@ -13979,6 +13979,7 @@ window._pinmedBoot = function boot() {
   let _evoUndoIA = null;
   let _evoIABusy = false;
   let _evoIANota = false;
+  let _evoPadraoIniciado = false;
 
   // ---------- Aba lateral: Evolução ----------
   window.renderTexto = function () {
@@ -13988,24 +13989,30 @@ window._pinmedBoot = function boot() {
     const modelos = getEvoModelos();
     const ativo = getEvoModeloAtivo();
     const podeIA = pvAllowed();
+    const temPadraoConfigurado = !!(db.prefs?.evolucaoModeloAtivoId || (Array.isArray(db.prefs?.evolucaoModelos) && db.prefs.evolucaoModelos.length));
+    if (!_evoPadraoIniciado && temPadraoConfigurado && !(S.textoRapido || '').trim() && (ativo?.corpo || '').trim()) {
+      S.textoRapido = ativo.corpo;
+      _evoPadraoIniciado = true;
+    }
     if (!$('#tr-box', lista)) {
       lista.innerHTML = `<div class="tr" id="tr-box">
         <div class="evo-meta">
           <select class="evo-sel" id="evo-modelo-sel" aria-label="Modelo de evolução"></select>
-          <button type="button" class="evo-cfg-lnk" data-act="evo-cfg" title="Gerenciar modelos de evolução em Configurações">Config.</button>
+          <button type="button" class="evo-cfg-lnk" data-act="evo-cfg" title="Configurar modelos de evolução" aria-label="Configurar modelos de evolução">${ic('gear')}</button>
         </div>
-        <textarea class="in tr-in" id="tr-txt" aria-label="Evolução do paciente" placeholder="Escreva ou cole a evolução do paciente (ex.: Maria Souza, 38a, F, PO 10d, sem queixas...). O texto fica apenas neste aparelho."></textarea>
+        <textarea class="in tr-in" id="tr-txt" aria-label="Evolução do paciente" placeholder="Escreva:"></textarea>
         <div class="tr-live hidden" id="tr-live" aria-live="polite"></div>
         <div id="evo-ia-note"></div>
         <div id="tr-conflict"></div>
         <div class="evo-acts-main">
-          <button type="button" class="btn btn-sm evo-btn-ai" id="btn-evo-ia" data-act="evo-ia"${podeIA ? '' : ' disabled'} title="${podeIA ? 'Reestruturar e refinar a evolução com IA (Gemini — beta)' : 'Integração PinVoice/IA em beta'}">${ic('sparkles')} Melhorar IA</button>
-          <button type="button" class="btn btn-secondary btn-sm" data-act="evo-copiar">${ic('copy')} Copiar</button>
+          <button type="button" class="btn btn-sm evo-btn-ai" id="btn-evo-ia" data-act="evo-ia"${podeIA ? '' : ' disabled'} title="${podeIA ? 'Reestruturar e refinar com IA (Gemini — beta)' : 'Integração PinVoice/IA em beta'}">${ic('sparkles')} Melhorar</button>
+          <button type="button" class="btn btn-secondary btn-sm evo-btn-copy" data-act="evo-copiar">${ic('copy')} Copiar</button>
+          <button type="button" class="evo-btn-clear" data-act="tr-limpar" title="Limpar evolução" aria-label="Limpar evolução">${ic('trash')}</button>
         </div>
-        <div class="btn-row"><button type="button" class="btn btn-primary btn-sm" data-act="tr-preencher">${ic('file')} Preencher doc.</button><button type="button" class="btn btn-ghost btn-sm" data-act="tr-limpar">Limpar</button></div>
         <button type="button" class="evo-btn-sug" data-act="evo-sug" disabled title="Sugestões automáticas via PinVoice serão ativadas na Fase 4">
           <span>Sugestões da consulta</span><span class="evo-sug-badge">Fase 4</span>
         </button>
+        <button type="button" class="btn btn-primary btn-sm evo-btn-preencher" data-act="tr-preencher">${ic('file')} Preencher doc.</button>
         <div class="tr-alvo" id="tr-alvo"></div>
         <div id="tr-res"></div></div>`;
       lista._h = null;
@@ -14013,7 +14020,7 @@ window._pinmedBoot = function boot() {
     }
     const sel = $('#evo-modelo-sel', lista);
     if (sel) {
-      sel.innerHTML = modelos.map(m => `<option value="${esc(m.id)}"${m.id === ativo.id ? ' selected' : ''}>Modelo: ${esc(m.nome)}</option>`).join('');
+      sel.innerHTML = modelos.map(m => `<option value="${esc(m.id)}"${m.id === ativo.id ? ' selected' : ''}>${esc(m.nome)}</option>`).join('');
     }
     const btnIA = $('#btn-evo-ia', lista);
     if (btnIA) {
@@ -14022,10 +14029,10 @@ window._pinmedBoot = function boot() {
       btnIA.classList.toggle('is-busy', _evoIABusy);
       btnIA.innerHTML = _evoIABusy
         ? `<span class="evo-spin" aria-hidden="true"></span> Melhorando…`
-        : `${ic('sparkles')} Melhorar IA`;
+        : `${ic('sparkles')} Melhorar`;
       btnIA.title = !podeIA
         ? 'Integração PinVoice/IA em beta'
-        : (pvGetKey() ? 'Reestruturar e refinar a evolução com IA (Gemini — beta)' : 'Clique para configurar sua Gemini API Key');
+        : (pvGetKey() ? 'Reestruturar e refinar com IA (Gemini — beta)' : 'Clique para configurar sua Gemini API Key');
     }
     const nBox = $('#evo-ia-note', lista);
     if (nBox) {
@@ -14094,30 +14101,44 @@ window._pinmedBoot = function boot() {
     }
   }
 
-  // CSS — caixa de escrita quase encostando nas bordas da coluna
+  // CSS — coluna lateral Evolução limpa e compacta
   document.head.insertAdjacentHTML('beforeend', `<style>
     .side.modo-texto .search{display:none}
-    .side.modo-texto #side-list{padding-left:4px!important;padding-right:4px!important}
+    .side.modo-texto #side-list{padding-left:8px!important;padding-right:8px!important;scrollbar-width:thin}
     .side-h .seg button{white-space:nowrap;padding:6px 4px;font-size:12px}
-    .tr{display:flex;flex-direction:column;gap:6px;padding:4px 0 8px;min-height:100%}
-    .evo-meta{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:0 2px}
-    .evo-sel{flex:1;min-width:0;height:28px;border-radius:7px;border:1px solid var(--line-strong);background:var(--surface-2);color:var(--text);padding:0 7px;font-size:11.6px;font-weight:550}
-    .evo-cfg-lnk{background:none;border:0;color:#7cbcff;font-size:11.6px;font-weight:600;cursor:pointer;padding:2px 4px;white-space:nowrap}
-    .evo-cfg-lnk:hover{text-decoration:underline}
-    .tr-in{width:100%;min-height:240px!important;height:calc(100vh - 410px)!important;max-height:520px;resize:vertical;font-size:12.8px;line-height:1.5;white-space:pre-wrap;padding:9px 9px;border-radius:8px}
-    .evo-acts-main{display:grid;grid-template-columns:1.25fr 1fr;gap:5px}
-    .evo-btn-ai{background:linear-gradient(135deg,#2563eb 0%,#4f46e5 55%,#7c3aed 100%);color:#fff;border:1px solid rgba(129,140,248,.45);opacity:.55;cursor:not-allowed;transition:filter .15s,opacity .15s}
+    .tr{display:flex;flex-direction:column;gap:8px;padding:4px 0 8px;min-height:100%}
+    .evo-meta{display:flex;align-items:center;gap:6px;padding:0}
+    .evo-sel{flex:1;min-width:0;height:29px;border-radius:8px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--text-2);padding:0 9px;font-size:11.6px;font-weight:500;cursor:pointer;transition:border-color .15s,background .15s,color .15s}
+    html:not([data-theme=dark]) .evo-sel{background:var(--surface-2)}
+    .evo-sel:hover,.evo-sel:focus{border-color:var(--line-strong);color:var(--text);outline:none}
+    .evo-cfg-lnk{flex:0 0 29px;width:29px;height:29px;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--text-3);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0;transition:background .15s,color .15s,border-color .15s}
+    .evo-cfg-lnk svg.i{width:14px;height:14px}
+    .evo-cfg-lnk:hover{background:var(--surface-2);color:var(--text);border-color:var(--line-strong)}
+    .tr-in{width:100%;min-height:230px!important;height:calc(100vh - 412px)!important;max-height:520px;resize:vertical;font-size:12.6px;line-height:1.5;white-space:pre-wrap;padding:10px 10px;border-radius:10px;border:1px solid var(--line)!important;background:var(--surface-2);box-shadow:none!important;transition:border-color .15s,background .15s}
+    .tr-in:focus{border-color:rgba(96,165,250,.55)!important;background:var(--surface);outline:none}
+    .tr-in::placeholder{color:var(--text-3);opacity:.72}
+    .evo-acts-main{display:flex;align-items:center;gap:6px}
+    .evo-btn-ai{flex:0 0 auto;height:32px;padding:0 11px;border-radius:8px;font-size:11.8px;font-weight:600;gap:5px;white-space:nowrap;background:linear-gradient(135deg,#2563eb 0%,#4f46e5 55%,#7c3aed 100%);color:#fff;border:1px solid rgba(129,140,248,.42);opacity:.55;cursor:not-allowed;transition:filter .15s,opacity .15s}
+    .evo-btn-ai svg.i{width:13.5px;height:13.5px}
     .evo-btn-ai.is-ready{opacity:1;cursor:pointer}
     .evo-btn-ai.is-ready:hover:not(:disabled){filter:brightness(1.08)}
     .evo-btn-ai.is-busy{opacity:.82;cursor:wait}
-    .evo-spin{display:inline-block;width:12px;height:12px;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;animation:evo-rot .7s linear infinite;vertical-align:-2px;margin-right:3px}
+    .evo-btn-copy{flex:1;height:32px;padding:0 10px;border-radius:8px;font-size:11.8px;font-weight:550;gap:5px}
+    .evo-btn-clear{flex:0 0 32px;width:32px;height:32px;padding:0;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;color:#f87171;background:rgba(239,68,68,.10);border:1px solid rgba(248,113,113,.30);cursor:pointer;transition:background .14s,border-color .14s,color .14s}
+    .evo-btn-clear svg.i{width:14px;height:14px}
+    .evo-btn-clear:hover{background:rgba(239,68,68,.18);border-color:rgba(248,113,113,.52);color:#fca5a5}
+    html:not([data-theme=dark]) .evo-btn-clear{color:#dc2626;background:rgba(220,38,38,.07);border-color:rgba(220,38,38,.26)}
+    html:not([data-theme=dark]) .evo-btn-clear:hover{background:rgba(220,38,38,.13);border-color:rgba(220,38,38,.42);color:#b91c1c}
+    .evo-spin{display:inline-block;width:11px;height:11px;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;animation:evo-rot .7s linear infinite;vertical-align:-2px;margin-right:2px}
     @keyframes evo-rot{to{transform:rotate(360deg)}}
     .evo-ia-note{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:10.8px;line-height:1.35;color:var(--text-3);background:var(--surface-2);border:1px solid var(--line);border-radius:7px;padding:5px 7px}
     .evo-ia-undo{background:none;border:0;color:var(--brand);font-size:10.8px;font-weight:700;cursor:pointer;white-space:nowrap;padding:0 2px}
     .evo-ia-undo:hover{text-decoration:underline}
-    .evo-btn-sug{width:100%;height:34px;border-radius:8px;border:1px solid var(--line-strong);background:var(--surface-2);color:var(--text-3);display:flex;align-items:center;justify-content:space-between;padding:0 10px;font-size:12px;font-weight:600;opacity:.68;cursor:not-allowed}
-    .evo-sug-badge{font-size:10px;padding:2px 7px;border-radius:999px;background:rgba(255,255,255,.1);color:var(--text-2);font-weight:650}
-    .tr-alvo{font-size:11.8px;color:var(--text-2);line-height:1.4;padding:2px 2px 0}
+    .evo-btn-sug{width:100%;height:33px;border-radius:8px;border:1px solid var(--line);background:var(--surface-2);color:var(--text-3);display:flex;align-items:center;justify-content:space-between;padding:0 10px;font-size:11.8px;font-weight:550;opacity:.75;cursor:not-allowed}
+    .evo-sug-badge{font-size:9.8px;padding:2px 7px;border-radius:999px;background:rgba(255,255,255,.08);color:var(--text-2);font-weight:650}
+    html:not([data-theme=dark]) .evo-sug-badge{background:rgba(15,23,42,.06)}
+    .evo-btn-preencher{width:100%;height:34px;border-radius:8px;font-size:12.2px;font-weight:600;justify-content:center}
+    .tr-alvo{font-size:11.5px;color:var(--text-3);line-height:1.4;padding:1px 2px 0}
     .tr-aviso{color:var(--text-3)}
     .tr-r{border:1px solid var(--line);border-radius:var(--r);padding:8px 10px;background:var(--surface-2);font-size:12px}
     .tr-h{font-size:10.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--text-3);margin:6px 0 4px}
