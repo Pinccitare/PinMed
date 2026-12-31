@@ -5882,7 +5882,18 @@ function hydrate(o = {}) {
     // Atualização: remove duplicatas recicladas, atualiza modelos padronizados e acrescenta modelos novos uma única vez
     modelos = modelos
       .filter(m => !RECYCLED_REMOVED_IDS.has(m.id))
-      .map(m => (padrao.has(m.id) && (RECYCLED_UPDATED_IDS.has(m.id) || ((m.id.startsWith('mod-pdf-') || m.id.startsWith('mod-fv-') || m.id.startsWith('mod-gp-')) && !m.atualizadoEm))) ? clone(padrao.get(m.id)) : m);
+      .flatMap(m => {
+        const ofi = padrao.get(m.id);
+        if (!ofi) return [m];
+        const editado = !!m.atualizadoEm && m.atualizadoEm !== ofi.atualizadoEm;
+        const extensao = /^mod-(pdf|fv|gp)-/.test(m.id);
+        if (!RECYCLED_UPDATED_IDS.has(m.id) && !(extensao && !editado)) return [m];
+        // O modelo oficial é atualizado, mas favorito e uso são mantidos.
+        const novo = Object.assign(clone(ofi), { fav: !!m.fav, usos: +m.usos || 0 });
+        // Se o médico tinha editado este modelo, a versão dele continua na biblioteca.
+        if (!editado || sig(m) === sig(ofi)) return [novo];
+        return [novo, { ...m, id: uid('mod'), titulo: /\(minha versão\)$/i.test(m.titulo || '') ? m.titulo : `${m.titulo || 'Modelo'} (minha versão)` }];
+      });
     modelos.forEach(m => { if (!m.grupo && padrao.has(m.id)) m.grupo = padrao.get(m.id).grupo; });
     const ids = new Set(modelos.map(m => m.id));
     modelos = modelos.concat(MODELOS_PADRAO.filter(m => !ids.has(m.id)).map(clone));
@@ -5991,9 +6002,16 @@ function idadeFormatada() {
 }
 const draft = () => S.drafts[S.ativo];
 const docDe = k => S.drafts[k]?.doc || getModelo(k);
-const sig = d => { const { id, usos, fav, atualizadoEm, ...r } = d; return JSON.stringify(r); };
+const sig = d => {
+  const { id, usos, fav, atualizadoEm, ...r } = d;
+  camposPacienteDe(d).forEach(k => { delete r[k]; });
+  return JSON.stringify(r);
+};
+// Documento novo em que ninguém mexeu ainda
+const intocado = k => { const d = S.drafts[k]; return !!d && !d.modeloId && !!d.ini && JSON.stringify(d.doc) === d.ini && !S.fila.includes(k); };
 function isDirty(k) {
   const d = S.drafts[k]; if (!d) return false;
+  if (!d.modeloId && intocado(k)) return false;
   if (!d.modeloId) return !d.brancoInicial || itensValidos(d.doc).length > 0 || !!(d.doc.orientacoes || '').trim() || !!(d.doc.titulo || '').trim();
   const m = getModelo(d.modeloId); if (!m) return true;
   if (d.autoPoc || d.autoSemusa) {
@@ -6002,8 +6020,33 @@ function isDirty(k) {
   }
   return sig(d.doc) !== sig(m);
 }
+const evolucaoPendente = () => {
+  const t = (S.textoRapido || '').trim();
+  return !!t && !(db.prefs?.evolucaoModelos || []).some(m => (m.corpo || '').trim() === t);
+};
+const consultaPendente = () => S.fila.length > 0 || evolucaoPendente() || Object.keys(S.drafts).some(k => isDirty(k) || temDadosPaciente(S.drafts[k].doc, getModelo(S.drafts[k].modeloId)));
 let isSplit = d => (d.tipo === 'especial' ? (d.duasVias !== false) : (['receita', 'exame', 'preop_exame'].includes(d.tipo) && !!d.duasVias));
 const itensValidos = d => (d.itens || []).filter(i => (i.nome || '').trim());
+/* Campos que identificam o paciente (ou são resultados dele). Valem só para a consulta aberta:
+   nunca entram em um modelo salvo, no backup nem na sincronização. */
+const CAMPOS_PACIENTE = {
+  '*': ['cns', 'mae', 'dn', 'dnPac', 'cpf', 'telefone', 'telPac', 'tel', 'ddd', 'endereco', 'endPac', 'cep', 'ibge', 'prontuario',
+    'registro', 'numRegistro', 'numSol', 'enf', 'leito', 'idade', 'idadePac', 'sexo', 'sexoPac', 'peso', 'aborh', 'raca', 'retNome', 'retRegOriginal'],
+  hemocomponente: ['chLab', 'chData', 'cpLab', 'cpData', 'pfcTap', 'pfcTtpa', 'pfcData', 'crioFib', 'crioData', 'outrosLab', 'outrosData',
+    'gestacoes', 'partos', 'abortos', 'progDia', 'horaSol', 'coletaData', 'coletaHora']
+};
+const camposPacienteDe = d => [...CAMPOS_PACIENTE['*'], ...(CAMPOS_PACIENTE[d?.tipo] || [])];
+const temDadosPaciente = (d, base = null) => !!d && camposPacienteDe(d).some(k => {
+  const v = String(d[k] ?? '').trim();
+  return v && v !== String(base?.[k] ?? '').trim();
+});
+function semDadosPaciente(doc, base = null) {
+  const m = clone(doc);
+  camposPacienteDe(m).forEach(k => { if (m[k] !== undefined) m[k] = base?.[k] ?? ''; });
+  const nome = (S.paciente.nome || '').trim();
+  if (nome.length >= 5 && typeof m.texto === 'string') m.texto = m.texto.split(nome).join('{paciente}');
+  return m;
+}
 
 /* =============================================================================
    FOLHA
@@ -8549,11 +8592,14 @@ function abrir(key, opts = {}) {
   }
 }
 function novoDocumento(tipo, itens, opts = {}) {
-  const key = uid('novo'), doc = novoDoc(tipo);
+  const doc = novoDoc(tipo);
   if (itens) doc.itens = itens;
   if (localEhPoc() && suportaLayoutPoc(doc) && !doc.layoutPreOpLab) doc.layoutPoc = true;
   else if (localEhSemusa() && suportaLayoutSemusa(doc)) doc.layoutSemusa = true;
-  S.drafts[key] = { doc, modeloId: null };
+  const ini = JSON.stringify(doc);
+  // Se já existe um documento igual em branco, usa ele em vez de empilhar "Sem título"
+  const key = (!itens && Object.keys(S.drafts).find(k => S.drafts[k].ini === ini && intocado(k))) || uid('novo');
+  S.drafts[key] = { doc, modeloId: null, ini };
   S.ativo = key; S.calcAberta = false;
   if (S.img) S.img.pend = null;
   if (typeof window.fecharInicio === 'function') window.fecharInicio();
@@ -8637,21 +8683,27 @@ async function salvar() {
   const idx = db.modelos.findIndex(m => m.id === d.modeloId);
   if (idx < 0) return salvarComoNovo();
   const prev = db.modelos[idx];
-  const atualizado = { ...clone(d.doc), id: prev.id, usos: prev.usos, fav: prev.fav, atualizadoEm: Date.now() };
+  const atualizado = { ...semDadosPaciente(d.doc, prev), id: prev.id, usos: prev.usos, fav: prev.fav, atualizadoEm: Date.now() };
   db.modelos[idx] = atualizado;
   if (!save()) { db.modelos[idx] = prev; return; }
-  d.doc = clone(atualizado);
+  d.doc = manterPacienteNaConsulta(atualizado, d.doc);
   d.autoPoc = false;
   d.autoSemusa = false;
   invalidarBusca(); fillDatalists(); renderAll(); flashSalvo();
 }
+// Depois de salvar o modelo, os dados do paciente continuam só no documento desta consulta
+function manterPacienteNaConsulta(modelo, docAberto) {
+  const doc = clone(modelo);
+  camposPacienteDe(docAberto).forEach(k => { if (docAberto[k] !== undefined) doc[k] = docAberto[k]; });
+  return doc;
+}
 async function salvarComoNovo() {
   const d = draft(); if (!d) return;
   const base = (d.doc.titulo || '').trim();
-  const nome = await ask({ title: d.modeloId ? 'Salvar como novo modelo' : 'Salvar na biblioteca', msg: 'O documento será guardado como modelo para as próximas consultas.', input: { label: 'Nome do modelo', value: d.modeloId ? `${base} (cópia)` : base, ph: 'Ex.: Sinusite aguda' }, ok: 'Salvar modelo' });
+  const nome = await ask({ title: d.modeloId ? 'Salvar como novo modelo' : 'Salvar na biblioteca', msg: 'O documento será guardado como modelo para as próximas consultas.' + (temDadosPaciente(d.doc) ? ' <b>Os dados do paciente não vão junto.</b>' : ''), input: { label: 'Nome do modelo', value: d.modeloId ? `${base} (cópia)` : base, ph: 'Ex.: Sinusite aguda' }, ok: 'Salvar modelo' });
   if (nome == null) return;
   if (!nome.trim()) { toast('Informe um nome para o modelo', 'warn'); return; }
-  const novo = { ...clone(d.doc), id: uid('mod'), titulo: nome.trim(), usos: 0, fav: false, atualizadoEm: Date.now() };
+  const novo = { ...semDadosPaciente(d.doc), id: uid('mod'), titulo: nome.trim(), usos: 0, fav: false, atualizadoEm: Date.now() };
   const prevRec = [...db.recentes];
   db.modelos.unshift(novo);
   registrarRecente(novo.id);
@@ -8661,7 +8713,7 @@ async function salvarComoNovo() {
   if (S.undo[velho]) { S.undo[novo.id] = S.undo[velho]; delete S.undo[velho]; }
   if (S.redo[velho]) { S.redo[novo.id] = S.redo[velho]; delete S.redo[velho]; }
   S.fila = S.fila.map(k => k === velho ? novo.id : k);
-  S.drafts[novo.id] = { doc: clone(novo), modeloId: novo.id };
+  S.drafts[novo.id] = { doc: manterPacienteNaConsulta(novo, d.doc), modeloId: novo.id };
   S.ativo = novo.id;
   invalidarBusca(); fillDatalists(); renderAll(); flashSalvo();
 }
@@ -8710,7 +8762,7 @@ function toggleFila(key) {
   renderSide(); renderFilaUI(); renderMobRxDock();
 }
 async function novaConsulta() {
-  const pend = S.fila.length || Object.keys(S.drafts).some(isDirty) || S.paciente.nome || S.paciente.alergias || S.paciente.peso || S.paciente.idade || S.paciente.gestante || S.paciente.lactante;
+  const pend = consultaPendente() || S.paciente.nome || S.paciente.alergias || S.paciente.peso || S.paciente.idade || S.paciente.gestante || S.paciente.lactante;
   if (pend && !await ask({ title: 'Iniciar nova consulta?', msg: 'Paciente, fila de impressão e edições não salvas desta consulta serão limpos. Seus modelos salvos não são afetados.', ok: 'Nova consulta' })) return;
   S.paciente = { nome: '', alergias: '', data: hojeISO(), gestante: false, lactante: false, peso: '', idade: '', idadeUn: 'anos' }; S.verAlergicos = false; S.verContraindicados = false;
   fecharTopPopovers(false);
@@ -9471,6 +9523,7 @@ function iniciarTutorial() {
     window.removeEventListener('keydown', onKey);
   };
   fechar();
+  document.addEventListener('pinmed:bloqueio', fechar, { once: true });
   const bg = document.createElement('div'); bg.id = 'tour-bg';
   const spot = document.createElement('div'); spot.id = 'tour-spot';
   const card = document.createElement('div'); card.id = 'tour-card'; card.setAttribute('role', 'dialog'); card.setAttribute('aria-modal', 'true');
@@ -10594,7 +10647,7 @@ function bind() {
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { if (db.prefs.tema === 'auto') applyTheme(); });
   window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installPrompt = e; });
   window.addEventListener('appinstalled', () => { installPrompt = null; toast('PinMed instalado como aplicativo'); });
-  window.addEventListener('beforeunload', e => { if (S.fila.length || Object.keys(S.drafts).some(isDirty)) { e.preventDefault(); e.returnValue = ''; } });
+  window.addEventListener('beforeunload', e => { if (consultaPendente()) { e.preventDefault(); e.returnValue = ''; } });
 }
 
 /* =============================================================================
@@ -13759,8 +13812,7 @@ window._pinmedBoot = function boot() {
     return lista.find(m => m.id === id) || lista[0];
   }
   function salvarEvoPrefs() {
-    try { salvarDB?.(); } catch (_) {}
-    try { window.agendarSyncUserData?.(); } catch (_) {}
+    save();
   }
 
   window.abrirModelosEvolucaoCfg = function () {
@@ -13808,8 +13860,8 @@ window._pinmedBoot = function boot() {
       }
       if (e.target.closest('[data-evom-reset]')) {
         db.prefs.evolucaoModelos = EVO_MODELOS_PADRAO.map(x => ({ ...x }));
-        db.prefs.evolucaoModeloAtivoId = 'soap';
-        selId = 'soap';
+        db.prefs.evolucaoModeloAtivoId = EVO_MODELOS_PADRAO[0].id;
+        selId = EVO_MODELOS_PADRAO[0].id;
         salvarEvoPrefs();
         if (S.aba === 'texto') renderTexto();
         toast('Modelos de evolução restaurados', 'ok');
@@ -17793,8 +17845,14 @@ window._pinmedBoot = function boot() {
     return ((p[0]?.[0] || '') + (p.length > 1 ? p[p.length - 1][0] : '')).toUpperCase() || '?';
   }
   function mostrarOverlay() {
+    // Fecha tudo o que ficaria por cima do bloqueio (janelas abertas, menus, tutorial) e tira o app do alcance do teclado
+    document.querySelectorAll('dialog[open]').forEach(d => d.close());
+    try { closeMenu(false); } catch (_) {}
+    try { fecharTopPopovers(false); toggleFilaPop(true); } catch (_) {}
+    document.dispatchEvent(new CustomEvent('pinmed:bloqueio'));
     document.body.classList.add('pm-locked');
     appEl?.setAttribute('aria-hidden', 'true');
+    if (appEl) appEl.inert = true;
     overlay.classList.remove('hidden', 'out');
   }
   function liberar(s) {
@@ -17806,6 +17864,7 @@ window._pinmedBoot = function boot() {
     preencherPrescritor(s);
     document.body.classList.remove('pm-locked');
     appEl?.removeAttribute('aria-hidden');
+    if (appEl) appEl.inert = false;
     overlay.classList.add('out');
     setTimeout(() => overlay.classList.add('hidden'), 220);
     resetIdle();
@@ -18129,6 +18188,150 @@ window._pinmedBoot = function boot() {
 
   window.addEventListener('hashchange', () => { tratarRetornoEmail(); });
 
+  /* ---------- Sincronização da biblioteca pela conta (tabela user_data — SEM dados de paciente) ----------
+     Só funciona se a tabela existir no servidor. Regras para nunca perder modelos:
+     1. só envia depois de ter lido a nuvem nesta sessão;
+     2. só grava por cima da versão da nuvem que este aparelho já conhece;
+     3. se os dois lados mudaram, junta as bibliotecas (vale a edição mais recente de cada modelo). */
+  const SYNC_TS_PREFIX = 'pinmed_sync_ts_', SYNC_PEND_PREFIX = 'pinmed_sync_pend_';
+  let _syncTimer = 0, _syncAtivo = true, _syncPronto = false, _syncOcupado = false;
+  const syncVisto = uid => Date.parse(ssLocal(SYNC_TS_PREFIX + uid) || '') || 0;
+  const ssLocal = k => { try { return localStorage.getItem(k); } catch (_) { return null; } };
+  const ssLocalSet = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (_) {} };
+
+  function montarPayloadSync() {
+    if (typeof db === 'undefined' || !db) return null;
+    // Allowlist estrita: NUNCA envia paciente, alergias, peso, idade, fila, rascunhos ou evolução.
+    return {
+      v: 2,
+      seed: db.seed || 0,
+      modelos: (Array.isArray(db.modelos) ? db.modelos : []).map(m => semDadosPaciente(m)),
+      favMeds: Array.isArray(db.favMeds) ? db.favMeds : [],
+      recMeds: Array.isArray(db.recMeds) ? db.recMeds : [],
+      recentes: Array.isArray(db.recentes) ? db.recentes : [],
+      locais: Array.isArray(db.locais) ? db.locais : [],
+      localAtivoId: db.localAtivoId || '',
+      prescritor: db.prescritor && typeof db.prescritor === 'object' ? db.prescritor : {},
+      prefs: db.prefs && typeof db.prefs === 'object' ? db.prefs : {}
+    };
+  }
+
+  // Junta listas por id. Quando o mesmo item existe nos dois lados, vale o editado por último.
+  function juntarPorId(nuvem, local, aceitaLocal = () => true) {
+    const out = new Map((nuvem || []).filter(x => x && x.id).map(x => [x.id, x]));
+    (local || []).forEach(m => {
+      const n = out.get(m.id);
+      if (!n) { if (aceitaLocal(m)) out.set(m.id, m); }
+      else if ((m.atualizadoEm || 0) > (n.atualizadoEm || 0)) out.set(m.id, m);
+    });
+    return [...out.values()];
+  }
+
+  function aplicarPayloadSync(p, { juntar = false } = {}) {
+    if (!p || typeof p !== 'object' || typeof db === 'undefined' || !db) return false;
+    const idsPadrao = new Set(MODELOS_PADRAO.map(m => m.id));
+    // Um modelo padrão que só existe aqui pode ter sido excluído no outro aparelho: só volta se foi editado ou é novo na biblioteca.
+    const modeloLocalVale = m => !idsPadrao.has(m.id) || !!m.atualizadoEm || (p.seed || 0) < SEED;
+    const o = { ...db, seed: p.seed || db.seed };
+    if (Array.isArray(p.modelos) && p.modelos.length) o.modelos = juntar ? juntarPorId(p.modelos, db.modelos, modeloLocalVale) : p.modelos;
+    if (Array.isArray(p.locais) && p.locais.length) o.locais = juntar ? juntarPorId(p.locais, db.locais) : p.locais;
+    ['favMeds', 'recMeds', 'recentes'].forEach(k => { if (Array.isArray(p[k])) o[k] = juntar ? [...new Set([...p[k], ...(db[k] || [])])] : p[k]; });
+    if (p.localAtivoId && (o.locais || []).some(l => l.id === p.localAtivoId)) o.localAtivoId = p.localAtivoId;
+    const preenchidos = x => Object.fromEntries(Object.entries(x || {}).filter(([, v]) => v !== '' && v != null));
+    o.prescritor = { ...db.prescritor, ...preenchidos(p.prescritor) };
+    // Tema, zoom e colunas são de cada tela; o resto das preferências acompanha a conta.
+    const { tema, zoom, zoomMode, paperDim, semBiblioteca, modoEstilo7, ...prefsConta } = p.prefs || {};
+    o.prefs = { ...db.prefs, ...prefsConta };
+    db = hydrate(o); // valida tudo o que veio do servidor, como em uma restauração de backup
+    invalidarBusca();
+    [window.sincronizarLocalPitra, window.sincronizarLocalAltaFloresta, fillDatalists, renderLocalSel, renderSide, window.renderDoc, renderPreview]
+      .forEach(fn => { try { fn?.(); } catch (_) {} });
+    if (window.isInicioAberto?.()) window.mostrarInicio();
+    return true;
+  }
+
+  async function apiSync(path, opts = {}, tentouRenovar = false) {
+    const s = getSess();
+    const r = await fetch(`${SB_URL}/rest/v1/user_data${path}`, {
+      ...opts,
+      headers: { apikey: SB_KEY, Authorization: 'Bearer ' + s.access_token, 'Content-Type': 'application/json', ...(opts.headers || {}) }
+    });
+    if (r.status === 401 && !tentouRenovar) { await validarSessao(); if (getSess()?.access_token) return apiSync(path, opts, true); }
+    if (r.status === 404) _syncAtivo = false; // tabela não existe: tudo continua só neste aparelho
+    return r;
+  }
+  const podeSincronizar = () => _syncAtivo && navigator.onLine && !!getSess()?.user?.id && !!getSess()?.access_token && window.PINMED_UID === getSess().user.id;
+
+  async function pushUserData(tentativa = 0) {
+    if (!podeSincronizar() || !_syncPronto || _syncOcupado) return false;
+    const uid = getSess().user.id, payload = montarPayloadSync();
+    if (!payload) return false;
+    _syncOcupado = true;
+    try {
+      const agora = new Date().toISOString(), visto = ssLocal(SYNC_TS_PREFIX + uid);
+      const corpo = JSON.stringify({ user_id: uid, payload, atualizado_em: agora });
+      const r = visto
+        ? await apiSync(`?user_id=eq.${uid}&atualizado_em=eq.${encodeURIComponent(visto)}&select=atualizado_em`, { method: 'PATCH', body: corpo, headers: { Prefer: 'return=representation' } })
+        : await apiSync('?select=atualizado_em', { method: 'POST', body: corpo, headers: { Prefer: 'return=representation' } });
+      const linhas = r.ok ? await r.json().catch(() => []) : [];
+      if (r.ok && linhas.length) {
+        ssLocalSet(SYNC_TS_PREFIX + uid, linhas[0].atualizado_em || agora);
+        ssLocalSet(SYNC_PEND_PREFIX + uid, null);
+        return true;
+      }
+      // 409 ou nenhuma linha: outro aparelho gravou antes. Lê, junta e tenta de novo.
+      if ((r.ok || r.status === 409) && tentativa < 2) { _syncOcupado = false; return pullUserData(tentativa + 1); }
+      return false;
+    } catch (_) { return false; } finally { _syncOcupado = false; }
+  }
+
+  async function pullUserData(tentativa = 0) {
+    if (!podeSincronizar() || _syncOcupado) return false;
+    const uid = getSess().user.id;
+    _syncOcupado = true;
+    let enviar = false;
+    try {
+      const r = await apiSync(`?user_id=eq.${uid}&select=payload,atualizado_em`, { method: 'GET' });
+      if (!r.ok) return false;
+      const row = (await r.json())?.[0] || null;
+      const visto = syncVisto(uid), nuvem = Date.parse(row?.atualizado_em || '') || 0;
+      const pend = ssLocal(SYNC_PEND_PREFIX + uid) === '1';
+      if (row?.payload && nuvem !== visto) {
+        // Primeira vez neste aparelho ou mudança feita em outro
+        const juntar = pend || !visto;
+        aplicarPayloadSync(row.payload, { juntar });
+        _saveOrigSync?.(false);
+        ssLocalSet(SYNC_TS_PREFIX + uid, row.atualizado_em);
+        enviar = juntar;
+      } else {
+        if (!row) ssLocalSet(SYNC_TS_PREFIX + uid, null);
+        enviar = !row || pend;
+      }
+      _syncPronto = true;
+    } catch (_) { return false; } finally { _syncOcupado = false; }
+    return enviar ? pushUserData(tentativa) : true;
+  }
+
+  const _saveOrigSync = typeof save === 'function' ? save : null;
+  if (_saveOrigSync) {
+    save = function (...args) {
+      const res = _saveOrigSync.apply(this, args);
+      if (res && _syncAtivo && getSess()?.user?.id) {
+        ssLocalSet(SYNC_PEND_PREFIX + getSess().user.id, '1');
+        clearTimeout(_syncTimer);
+        _syncTimer = setTimeout(() => pushUserData(), 2000);
+      }
+      return res;
+    };
+  }
+  window.pinmedCloudSync = { pull: pullUserData, push: pushUserData, montarPayloadSync, ativa: () => _syncAtivo && _syncPronto };
+  const _liberarOrigSync = liberar;
+  liberar = function (s) {
+    _liberarOrigSync(s);
+    setTimeout(() => { pullUserData(); }, 400);
+  };
+  window.addEventListener('online', () => { pullUserData(); });
+
   /* ---------- início ---------- */
   (async function iniciar() {
     lsSet('pinmed_auth_v1', null);
@@ -18145,129 +18348,6 @@ window._pinmedBoot = function boot() {
       erro('login', `Faz mais de ${OFFLINE_DIAS} dias sem conexão. Conecte-se à internet e entre de novo para continuar.`);
       return;
     }
-  /* ---------- Sincronização opcional na nuvem (user_data — SEM dados de paciente) ---------- */
-  const SYNC_TS_PREFIX = 'pinmed_sync_ts_';
-  let _syncTimer = 0, _syncAtivo = true, _syncPuxando = false;
-
-  function montarPayloadSync() {
-    if (typeof db === 'undefined' || !db) return null;
-    // Allowlist estrita: NUNCA envia paciente, alergias, peso, idade, fila, rascunhos ou texto rápido.
-    return {
-      v: 1,
-      modelos: Array.isArray(db.modelos) ? db.modelos : [],
-      favMeds: Array.isArray(db.favMeds) ? db.favMeds : [],
-      recMeds: Array.isArray(db.recMeds) ? db.recMeds : [],
-      recentes: Array.isArray(db.recentes) ? db.recentes : [],
-      locais: Array.isArray(db.locais) ? db.locais : [],
-      localAtivoId: db.localAtivoId || '',
-      prescritor: db.prescritor && typeof db.prescritor === 'object' ? db.prescritor : {},
-      prefs: db.prefs && typeof db.prefs === 'object' ? db.prefs : {}
-    };
-  }
-
-  function aplicarPayloadSync(p) {
-    if (!p || typeof p !== 'object' || typeof db === 'undefined' || !db) return false;
-    if (Array.isArray(p.modelos) && p.modelos.length) db.modelos = p.modelos;
-    if (Array.isArray(p.favMeds)) db.favMeds = p.favMeds;
-    if (Array.isArray(p.recMeds)) db.recMeds = p.recMeds;
-    if (Array.isArray(p.recentes)) db.recentes = p.recentes;
-    if (Array.isArray(p.locais) && p.locais.length) db.locais = p.locais;
-    if (p.localAtivoId && db.locais.some(l => l.id === p.localAtivoId)) db.localAtivoId = p.localAtivoId;
-    if (p.prescritor && typeof p.prescritor === 'object') db.prescritor = { ...db.prescritor, ...p.prescritor };
-    if (p.prefs && typeof p.prefs === 'object') db.prefs = { ...db.prefs, ...p.prefs };
-    try { if (typeof window.sincronizarLocalPitra === 'function') window.sincronizarLocalPitra(); } catch (_) {}
-    try { if (typeof window.sincronizarLocalAltaFloresta === 'function') window.sincronizarLocalAltaFloresta(); } catch (_) {}
-    try { if (typeof renderLocalSel === 'function') renderLocalSel(); } catch (_) {}
-    try { if (typeof renderSide === 'function') renderSide(); } catch (_) {}
-    try { if (typeof window.renderDoc === 'function') window.renderDoc(); } catch (_) {}
-    try { if (typeof renderPreview === 'function') renderPreview(); } catch (_) {}
-    return true;
-  }
-
-  async function pushUserData() {
-    if (!_syncAtivo || _syncPuxando || !navigator.onLine) return false;
-    const s = getSess();
-    if (!s?.user?.id || !s?.access_token) return false;
-    const payload = montarPayloadSync();
-    if (!payload) return false;
-    const agoraIso = new Date().toISOString();
-    try {
-      const r = await fetch(`${SB_URL}/rest/v1/user_data`, {
-        method: 'POST',
-        headers: {
-          apikey: SB_KEY,
-          Authorization: 'Bearer ' + s.access_token,
-          'Content-Type': 'application/json',
-          Prefer: 'resolution=merge-duplicates,return=minimal'
-        },
-        body: JSON.stringify({ user_id: s.user.id, payload, atualizado_em: agoraIso })
-      });
-      if (r.status === 404) { _syncAtivo = false; return false; }
-      if (!r.ok) return false;
-      try { localStorage.setItem(SYNC_TS_PREFIX + s.user.id, agoraIso); } catch (_) {}
-      return true;
-    } catch (_) {
-      return false;
-    }
-  }
-
-  async function pullUserData() {
-    if (!_syncAtivo || !navigator.onLine) return false;
-    const s = getSess();
-    if (!s?.user?.id || !s?.access_token) return false;
-    _syncPuxando = true;
-    try {
-      const r = await fetch(`${SB_URL}/rest/v1/user_data?user_id=eq.${s.user.id}&select=payload,atualizado_em`, {
-        method: 'GET',
-        headers: { apikey: SB_KEY, Authorization: 'Bearer ' + s.access_token }
-      });
-      if (r.status === 404) { _syncAtivo = false; return false; }
-      if (!r.ok) return false;
-      const rows = await r.json();
-      const row = Array.isArray(rows) ? rows[0] : null;
-      const localTs = Date.parse(localStorage.getItem(SYNC_TS_PREFIX + s.user.id) || '') || 0;
-      const cloudTs = row?.atualizado_em ? Date.parse(row.atualizado_em) : 0;
-      if (row?.payload && cloudTs > localTs) {
-        aplicarPayloadSync(row.payload);
-        try { localStorage.setItem(SYNC_TS_PREFIX + s.user.id, row.atualizado_em); } catch (_) {}
-        if (typeof _saveOrigSync === 'function') _saveOrigSync(false);
-        return true;
-      }
-      if (!row || localTs > cloudTs) {
-        _syncPuxando = false;
-        await pushUserData();
-      }
-      return true;
-    } catch (_) {
-      return false;
-    } finally {
-      _syncPuxando = false;
-    }
-  }
-
-  const _saveOrigSync = typeof save === 'function' ? save : null;
-  if (_saveOrigSync) {
-    save = function (...args) {
-      const res = _saveOrigSync.apply(this, args);
-      if (_syncAtivo && !_syncPuxando && navigator.onLine) {
-        const s = getSess();
-        if (s?.user?.id && s?.access_token) {
-          try { localStorage.setItem(SYNC_TS_PREFIX + s.user.id, new Date().toISOString()); } catch (_) {}
-          clearTimeout(_syncTimer);
-          _syncTimer = setTimeout(pushUserData, 2000);
-        }
-      }
-      return res;
-    };
-  }
-  window.pinmedCloudSync = { pull: pullUserData, push: pushUserData, montarPayloadSync };
-  const _liberarOrigSync = liberar;
-  liberar = function (s) {
-    _liberarOrigSync(s);
-    setTimeout(() => { pullUserData(); }, 400);
-  };
-  window.addEventListener('online', () => { pullUserData(); });
-
     if (ssGet(UNLOCK_KEY) === s.user.id && (window.PINMED_UID || '') === s.user.id) { liberar(s); }
     else travar();
     validarSessao();
