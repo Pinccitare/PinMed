@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://hhtsbyckqmhionkuamqb.supabase.co wss://hhtsbyckqmhionkuamqb.supabase.co https://sqiyhfwdkafbjjsrhghs.supabase.co wss://sqiyhfwdkafbjjsrhghs.supabase.co https://generativelanguage.googleapis.com; object-src 'none'; base-uri 'self'; form-action 'self';">
+<link rel="preconnect" href="https://generativelanguage.googleapis.com" crossorigin>
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#243b55">
 <meta name="description" content="Gerador offline de documentos médicos: receitas, controle especial, exames laboratoriais e de imagem, encaminhamentos, atestados, hemocomponentes, pré-operatório e APAC.">
@@ -2381,9 +2382,12 @@ dialog.dlg.drawer{height:100dvh;max-height:100dvh;border-radius:0;margin:0 0 0 a
 @media (max-width:860px){
   /* Cabeçalho nativo em linha única: dados do paciente abrem sob demanda em qualquer aba */
   .top{height:auto;min-height:52px;padding:6px 10px;gap:6px}
+  body.pm-home-open .mob-pac-toggle{display:none!important}
+  body.pm-home-open .app:not(.mob-pac-open) .pac{display:none!important}
   body:not(.pm-home-open) .app[data-mob="side"] .mob-pac-toggle{display:inline-flex;max-width:104px;padding:0 8px}
   body:not(.pm-home-open) .app[data-mob="side"] .top-r #btn-print{display:none!important}
   body:not(.pm-home-open) .app:not(.mob-pac-open) .pac{display:none}
+  #btn-mob-nova-top{display:inline-flex!important;align-items:center;justify-content:center;padding:0!important}
   .home-view{top:52px;padding:12px 12px calc(134px + env(safe-area-inset-bottom,0px))}
   body.pm-home-open .app.mob-pac-open .home-view{top:102px}
   .side-local #pv-slot{display:none!important}
@@ -2465,10 +2469,16 @@ dialog.dlg.drawer{height:100dvh;max-height:100dvh;border-radius:0;margin:0 0 0 a
   #tr-box .evo-sug-add{min-height:40px;padding:0 12px;font-size:12.5px}
   #tr-box .evo-sug-all{min-height:40px;padding:4px 10px;font-size:12.8px}
 }
-@media (max-width:360px){
+@media (max-width:420px){
+  .top{padding:5px 7px;gap:4px}
   .top>.brand{font-size:15px;gap:5px}
   .top>.brand svg{width:24px;height:24px}
-  .mob-pac-toggle{max-width:118px;padding:0 9px;font-size:12px}
+  .top-r{gap:3px}
+  .top-r .ib{width:36px;height:40px}
+  .top-r #btn-fila{padding:0 6px}
+  body.pm-home-open .top-r #btn-print{display:none!important}
+  body:not(.pm-home-open) .app[data-mob="side"] .mob-pac-toggle{max-width:86px;padding:0 7px;font-size:12px}
+  .mob-pac-toggle{max-width:108px;padding:0 8px;font-size:12px}
 }
 @media (max-width:380px),(max-height:700px) and (max-width:860px){
   #tour-card{padding:14px 14px 12px}
@@ -2587,7 +2597,7 @@ dialog.dlg.drawer{height:100dvh;max-height:100dvh;border-radius:0;margin:0 0 0 a
         <circle cx="24" cy="20.2" r="5.6" fill="var(--surface)" stroke="url(#pm-pin-t)" stroke-width="2.2"/>
         <path d="M24 17.4v5.6M21.2 20.2h5.6" stroke="#0b6fc7" stroke-width="2.2" stroke-linecap="round"/>
       </svg>
-      <span class="brand-wrap"><span class="brand-name">Pin<b>Med</b></span><small class="brand-ver" id="brand-ver">v0.134 beta</small></span>
+      <span class="brand-wrap"><span class="brand-name">Pin<b>Med</b></span><small class="brand-ver" id="brand-ver">v0.135 beta</small></span>
     </div>
 
     <button type="button" class="mob-pac-toggle mob-only" id="btn-mob-pac-toggle" aria-expanded="false" title="Mostrar ou ocultar dados do paciente"><span id="mob-pac-toggle-lbl">Paciente ▾</span></button>
@@ -2649,6 +2659,7 @@ dialog.dlg.drawer{height:100dvh;max-height:100dvh;border-radius:0;margin:0 0 0 a
 
     <div class="top-r">
       <button type="button" class="ib" id="btn-home" title="Tela inicial (Alt+H)" aria-label="Tela inicial"><svg class="i" aria-hidden="true"><use href="#i-home"/></svg></button>
+      <button type="button" class="ib mob-only" id="btn-mob-nova-top" title="Nova consulta" aria-label="Nova consulta"><svg class="i" aria-hidden="true"><use href="#i-refresh"/></svg></button>
       <button type="button" class="ib" id="btn-tema" aria-label="Alternar tema claro ou escuro"></button>
       <button type="button" class="ib" id="btn-cfg" title="Configurações e dados do médico" aria-label="Configurações" aria-haspopup="menu" aria-expanded="false"><svg class="i" aria-hidden="true"><use href="#i-gear"/></svg><span class="dot hidden" id="cfg-dot"></span></button>
       <span class="vsep" aria-hidden="true"></span>
@@ -10628,15 +10639,18 @@ function bind() {
       renderSide(); renderFilaUI();
     }
   });
-  // Swipe horizontal (carrossel mobile: Modelos <-> Editor <-> Prévia)
+  // Swipe horizontal (carrossel mobile: Início <-> Modelos <-> Editor <-> Prévia)
   const mainEl = $('.main');
   if (mainEl) {
     const mobOrdem = ['side', 'ed', 'center'];
-    let sx = 0, sy = 0, ativoSwipe = false, travado = false;
+    let sx = 0, sy = 0, ativoSwipe = false, travado = false, iniciouEmItem = false, modoHomeDrag = false;
     mainEl.addEventListener('touchstart', e => {
       if (window.innerWidth > 860 || e.touches.length !== 1) return;
       const t = e.target;
-      if (t.closest('input,textarea,select,.chips,.ctx-pills,.zoom,.pv-rec-pop,.pv-sug-bar,.evo-sug-list')) return;
+      if (t.tagName === 'TEXTAREA' && document.activeElement === t) return;
+      if (t.closest('input,select,.chips,.ctx-pills,.zoom,.pv-rec-pop,.pv-sug-bar,.evo-sug-list,.pv-sync-chips')) return;
+      iniciouEmItem = !!t.closest('.mi:not(.sel-item), .md-wrap');
+      modoHomeDrag = false;
       sx = e.touches[0].clientX; sy = e.touches[0].clientY;
       ativoSwipe = true; travado = false;
     }, { passive: true });
@@ -10644,7 +10658,29 @@ function bind() {
       if (!ativoSwipe || _swItemAtivo || window.innerWidth > 860) return;
       const dx = e.touches[0].clientX - sx, dy = e.touches[0].clientY - sy;
       const curMob = $('#app')?.dataset.mob || 'side';
-      if (curMob === 'side' && dx > 0) { ativoSwipe = false; return; }
+      if (curMob === 'side' && dx > 0) {
+        if (iniciouEmItem) { ativoSwipe = false; return; }
+        if (!travado) {
+          if (Math.abs(dx) < 12 && Math.abs(dy) < 12) return;
+          if (Math.abs(dy) > Math.abs(dx) * 1.15) { ativoSwipe = false; return; }
+          travado = true;
+          modoHomeDrag = true;
+          const hv = $('#home-view');
+          if (hv) {
+            hv.style.transition = '';
+            hv.classList.remove('hidden', 'pm-home-entering', 'pm-home-leaving');
+            hv.classList.add('dragging');
+          }
+        }
+        const hv = $('#home-view');
+        if (hv) {
+          const nx = Math.min(0, -window.innerWidth + dx);
+          hv.style.transform = `translate3d(${nx}px,0,0)`;
+          hv.style.opacity = String(Math.min(1, 0.4 + dx / window.innerWidth));
+        }
+        return;
+      }
+      if (modoHomeDrag) return;
       if (!travado) {
         if (Math.abs(dx) < 12 && Math.abs(dy) < 12) return;
         if (Math.abs(dy) > Math.abs(dx) * 1.15) { ativoSwipe = false; return; }
@@ -10660,8 +10696,32 @@ function bind() {
     const endSwipe = e => {
       if (!ativoSwipe) return;
       ativoSwipe = false;
+      const wasHomeDrag = modoHomeDrag;
+      modoHomeDrag = false;
       mainEl.classList.remove('dragging');
       mainEl.style.transform = '';
+      if (wasHomeDrag) {
+        const hv = $('#home-view');
+        const dx = (e.changedTouches?.[0]?.clientX ?? sx) - sx;
+        if (hv) hv.classList.remove('dragging');
+        if (dx > 55 && window.innerWidth <= 860) {
+          if (hv) { hv.style.transform = ''; hv.style.opacity = ''; hv.style.transition = ''; }
+          window.mostrarInicio?.({ semAnimacao: true });
+        } else if (hv) {
+          hv.style.transition = 'transform .18s ease, opacity .18s ease';
+          hv.style.transform = 'translate3d(-100vw,0,0)';
+          hv.style.opacity = '0.4';
+          setTimeout(() => {
+            if (!window.isInicioAberto?.()) {
+              hv.classList.add('hidden');
+              hv.style.transform = '';
+              hv.style.opacity = '';
+              hv.style.transition = '';
+            }
+          }, 190);
+        }
+        return;
+      }
       if (!travado || window.innerWidth > 860) return;
       const dx = (e.changedTouches?.[0]?.clientX ?? sx) - sx;
       const idx = Math.max(0, mobOrdem.indexOf($('#app')?.dataset.mob || 'side'));
@@ -10750,6 +10810,7 @@ function bind() {
   });
   $('#p-data').addEventListener('change', e => { if (!e.target.value) { S.paciente.data = hojeISO(); e.target.value = S.paciente.data; changed(); } });
   $('#btn-nova').onclick = novaConsulta;
+  $('#btn-mob-nova-top')?.addEventListener('click', () => { fecharTopPopovers(false); novaConsulta(); });
   $('#btn-local')?.addEventListener('click', () => {
     fecharTopPopovers(false); closeMenu(false);
     abrirLocais();
@@ -13913,14 +13974,17 @@ window._pinmedBoot = function boot() {
     r.nome = limpa(pega(new RegExp(`(?:^|\\n)\\s*(?:nome do paciente|nome completo|paciente|nome|pcte|pct)\\s*[:\\-]\\s*${ate}`)));
     if (/^\d|^(?:de |do |da |com |em )/i.test(r.nome) || r.nome.split(' ').length < 2) r.nome = '';
 
-    // 2) Fallback inteligente de Nome na 1ª linha sem rótulo (ex.: "Maria Souza, 38a, F, PO 10d..." ou "João Carlos Pereira - 58 anos")
+    // 2) Fallback inteligente de Nome na 1ª linha sem rótulo (ex.: "Maria Souza, 38a, F, PO 10d..." ou "Paciente Jorge de 27 anos")
     if (!r.nome) {
-      const primeiraLinha = (O.split(/\r?\n/).find(l => l.trim()) || '').trim().replace(/^(?:paciente|pcte\.?|pct\.?|pac\.?|sr\.?|sra\.?)\s+(?=[A-ZÀ-Ö])/i, '');
-      const mCab = /^([A-Za-zÀ-ÖØ-öø-ÿ][A-Za-zÀ-ÖØ-öø-ÿ']+(?:\s+(?:da|de|do|dos|das|e|[A-Za-zÀ-ÖØ-öø-ÿ][A-Za-zÀ-ÖØ-öø-ÿ']+)){1,5})\s*(?:[,;\-–(]\s*|\s+)(?=\d{1,3}\s*(?:a\b|anos?|m\b|meses)|\b(?:masc|fem|m\b|f\b|dn\b|cpf\b|cns\b|po\b|dpo\b|pront))/i.exec(primeiraLinha);
+      const linhaOrig = (O.split(/\r?\n/).find(l => l.trim()) || '').trim();
+      const tinhaRotulo = /^(?:paciente|pcte\.?|pct\.?|pac\.?|sr\.?|sra\.?)\s+(?=[A-ZÀ-Ö])/i.test(linhaOrig);
+      const primeiraLinha = linhaOrig.replace(/^(?:paciente|pcte\.?|pct\.?|pac\.?|sr\.?|sra\.?)\s+(?=[A-ZÀ-Ö])/i, '');
+      const mCab = new RegExp(`^([A-Za-zÀ-ÖØ-öø-ÿ][A-Za-zÀ-ÖØ-öø-ÿ']+(?:\\s+(?:da|de|do|dos|das|e|[A-Za-zÀ-ÖØ-öø-ÿ][A-Za-zÀ-ÖØ-öø-ÿ']+)){${tinhaRotulo ? '0' : '1'},5})\\s*(?:[,;\\-–(]\\s*|\\s+)(?=\\d{1,3}\\s*(?:a\\b|anos?|m\\b|meses)|\\b(?:masc|fem|m\\b|f\\b|dn\\b|cpf\\b|cns\\b|po\\b|dpo\\b|pront|de\\s+\\d))`, 'i').exec(primeiraLinha);
       if (mCab) {
-        const cand = limpa(mCab[1]);
+        const cand = limpa(mCab[1]).replace(/\s+(?:da|de|do|dos|das|e|com|em)$/i, '').trim();
         const dfCand = dobra(cand);
-        if (!NAO_NOME.test(dfCand) && cand.split(/\s+/).length >= 2 && cand.length <= 70) {
+        const minPals = tinhaRotulo ? 1 : 2;
+        if (cand && !NAO_NOME.test(dfCand) && cand.split(/\s+/).length >= minPals && cand.length <= 70) {
           r.nome = cand;
         }
       }
@@ -14685,17 +14749,57 @@ window._pinmedBoot = function boot() {
     const msg = String(err?.message || err || '').toLowerCase();
     return msg.includes('thinking') && /400|invalid|not support|unsupported|budget/.test(msg);
   }
-  function pvShouldThinkZero(model) { return !String(model || '').toLowerCase().includes('flash-lite'); }
+  const PV_GOOD_MODEL_LS = 'pinmed_pv_good_model_v1';
+  const _pvNoThinkModels = new Set();
+  let _pvEdgeDownUntil = 0;
+  function pvRememberGoodModel(m) {
+    try { localStorage.setItem(PV_GOOD_MODEL_LS, JSON.stringify({ id: m, ts: Date.now() })); } catch (_) {}
+  }
+  function pvGetGoodModel() {
+    try {
+      const j = JSON.parse(localStorage.getItem(PV_GOOD_MODEL_LS) || 'null');
+      if (j?.id && PV_FALLBACK_MODELS.includes(j.id) && (Date.now() - (j.ts || 0)) < 2 * 3600 * 1000) return j.id;
+    } catch (_) {}
+    return '';
+  }
+  function pvShouldThinkZero(model) { return !_pvNoThinkModels.has(String(model || '').trim()); }
   function pvBuildOrder(pref) {
     const clean = (pref || PV_FALLBACK_MODELS[0]).trim();
-    return [clean, ...PV_FALLBACK_MODELS.filter(m => m !== clean)];
+    const cached = clean === PV_FALLBACK_MODELS[0] ? pvGetGoodModel() : '';
+    const base = cached ? [cached, clean, ...PV_FALLBACK_MODELS] : [clean, ...PV_FALLBACK_MODELS];
+    return [...new Set(base)];
   }
-  async function pvFetchGemini(modelId, payload, stream, localKey) {
+  function pvMakeNeedKeyErr(msg) {
+    const e = new Error(msg || 'Chave Gemini não configurada neste aparelho. Configure em Configurações → PinVoice / IA (beta) e ative a sincronização na conta.');
+    e.pvNeedKey = true;
+    return e;
+  }
+  function pvFriendlyNetErr(err) {
+    if (err?.pvNeedKey) return err;
+    const msg = String(err?.message || err || '');
+    if (/failed to fetch|networkerror|load failed/i.test(msg)) {
+      return new Error('Sem resposta do Gemini (verifique sua internet ou sua chave em Configurações → PinVoice / IA).');
+    }
+    return err instanceof Error ? err : new Error(msg);
+  }
+  async function pvFetchGemini(modelId, payload, stream, localKey, retriedJwt = false) {
+    const key = (localKey || '').trim();
+    // Com chave (sincronizada na conta ou local), vai DIRETO ao Gemini — mais rápido e sem depender da Edge Function
+    if (key) {
+      const url = stream
+        ? `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelId)}:streamGenerateContent?alt=sse&key=${encodeURIComponent(key)}`
+        : `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelId)}:generateContent?key=${encodeURIComponent(key)}`;
+      return fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+    }
+    // Sem chave local: tenta Edge Function apenas se não estiver em cooldown
     const sbUrl = (window.pinmedSbUrl || '').replace(/\/+$/, '');
     const sbKey = window.pinmedSbKey || '';
-    const jwt = typeof window.pinmedSupabaseToken === 'function' ? window.pinmedSupabaseToken() : '';
-    const key = (localKey || '').trim();
-    if (sbUrl && jwt) {
+    let jwt = typeof window.pinmedSupabaseToken === 'function' ? window.pinmedSupabaseToken() : '';
+    if (sbUrl && jwt && Date.now() >= _pvEdgeDownUntil) {
       try {
         const edgeResp = await fetch(`${sbUrl}/functions/v1/pinvoice-gemini`, {
           method: 'POST',
@@ -14706,30 +14810,27 @@ window._pinmedBoot = function boot() {
           },
           body: JSON.stringify({ model: modelId, stream: !!stream, payload })
         });
-        // Se a Edge Function ainda não foi publicada (404) ou não tem secret (500) e há chave local, usa fallback local
-        if ((edgeResp.status === 404 || edgeResp.status === 500) && key) {
-          // cai para o fallback local abaixo
-        } else {
-          return edgeResp;
+        if (edgeResp.status === 401 && !retriedJwt && typeof window.pinmedRenovarSessao === 'function') {
+          jwt = await window.pinmedRenovarSessao();
+          if (jwt) return pvFetchGemini(modelId, payload, stream, localKey, true);
         }
+        if ([401, 403, 404, 500, 502, 503].includes(edgeResp.status)) {
+          _pvEdgeDownUntil = Date.now() + 600000;
+          throw pvMakeNeedKeyErr();
+        }
+        return edgeResp;
       } catch (e) {
-        if (!key) throw e;
+        if (e?.pvNeedKey) throw e;
+        _pvEdgeDownUntil = Date.now() + 600000;
+        throw pvMakeNeedKeyErr('Servidor de IA indisponível neste momento. Configure sua chave Gemini em Configurações → PinVoice / IA (beta) para usar direto e sincronizar na conta.');
       }
     }
-    if (!key) throw new Error('Edge Function pinvoice-gemini indisponível e nenhuma chave local configurada em Configurações → PinVoice / IA (beta).');
-    const url = stream
-      ? `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelId)}:streamGenerateContent?alt=sse&key=${encodeURIComponent(key)}`
-      : `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelId)}:generateContent?key=${encodeURIComponent(key)}`;
-    return fetch(url, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload)
-    });
+    throw pvMakeNeedKeyErr();
   }
   async function pvCallGemini({ apiKey, model, systemInstruction, temperature, contents, responseSchema }) {
     const key = (apiKey || '').trim();
-    const hasEdge = !!(window.pinmedSbUrl && typeof window.pinmedSupabaseToken === 'function' && window.pinmedSupabaseToken());
-    if (!key && !hasEdge) throw new Error('Entre na sua conta ou configure sua Gemini API Key em Configurações → PinVoice / IA (beta).');
+    const hasEdge = !!(window.pinmedSbUrl && typeof window.pinmedSupabaseToken === 'function' && window.pinmedSupabaseToken() && Date.now() >= _pvEdgeDownUntil);
+    if (!key && !hasEdge) throw pvMakeNeedKeyErr();
     if (!navigator.onLine) throw new Error('Sem conexão com a internet. O Melhorar IA precisa estar online.');
     const order = pvBuildOrder(model);
     let lastErr = null;
@@ -14757,11 +14858,13 @@ window._pinmedBoot = function boot() {
           const data = await resp.json();
           const txt = data?.candidates?.[0]?.content?.parts?.map(p => p?.text || '').join('').trim() || '';
           if (!txt) throw new Error('A API do Gemini retornou uma resposta vazia.');
+          pvRememberGoodModel(cand);
           return { text: txt, modelUsed: cand };
         } catch (err) {
-          lastErr = err;
-          if (useZero && pvIsThinkingUnsupported(err)) continue;
-          if (!pvIsRetryable(err)) throw err;
+          if (err?.pvNeedKey) throw err;
+          lastErr = pvFriendlyNetErr(err);
+          if (useZero && pvIsThinkingUnsupported(err)) { _pvNoThinkModels.add(cand); continue; }
+          if (!pvIsRetryable(err)) throw lastErr;
           break;
         }
       }
@@ -14827,21 +14930,18 @@ window._pinmedBoot = function boot() {
     });
     return { text: out.join('\n\n'), patientLabel: (parsed?.patientLabel || '').trim(), raw: parsed };
   }
-  async function pvReformatEvolution(currentText, modelo) {
+  async function pvReformatEvolution(currentText, modelo, onPreview) {
     const tpl = evoModeloParaTemplate(modelo);
     const sys = pvBuildSystemInstruction(tpl);
-    const res = await pvCallGemini({
-      apiKey: pvGetKey(),
-      model: pvGetModel(),
-      systemInstruction: sys,
-      temperature: 0.1,
-      contents: [{
-        role: 'user',
-        parts: [{
-          text: `Reestruture e refine a redação médica do texto abaixo para os blocos do template "${tpl.name}" (PT-BR técnico, conciso e sem repetições), preservando 100% dos fatos clínicos sem inventar nada e OMITINDO blocos sem informação:\n\n${currentText}`
-        }]
+    const contents = [{
+      role: 'user',
+      parts: [{
+        text: `Reestruture e refine a redação médica do texto abaixo para os blocos do template "${tpl.name}" (PT-BR técnico, conciso e sem repetições), preservando 100% dos fatos clínicos sem inventar nada e OMITINDO blocos sem informação:\n\n${currentText}`
       }]
-    });
+    }];
+    const res = onPreview
+      ? await pvCallGeminiStream({ apiKey: pvGetKey(), model: pvGetModel(), systemInstruction: sys, temperature: 0.1, contents, onPreview, tpl })
+      : await pvCallGemini({ apiKey: pvGetKey(), model: pvGetModel(), systemInstruction: sys, temperature: 0.1, contents });
     return { ...pvFormatBlocks(res.text, tpl), modelUsed: res.modelUsed };
   }
   async function pvGerarSugestoesSeparado(evolucaoTexto) {
@@ -14935,7 +15035,7 @@ window._pinmedBoot = function boot() {
           }, 200);
         }
         const preferredMime = pvPickMime();
-        const opts = { audioBitsPerSecond: 16000 };
+        const opts = { audioBitsPerSecond: 12000 };
         if (preferredMime) opts.mimeType = preferredMime;
         this.mediaRecorder = new MediaRecorder(this.stream, opts);
         this.activeMimeType = this.mediaRecorder.mimeType || preferredMime || 'audio/webm';
@@ -15032,8 +15132,8 @@ window._pinmedBoot = function boot() {
   }
   async function pvCallGeminiStream({ apiKey, model, systemInstruction, temperature, contents, onPreview, tpl }) {
     const key = (apiKey || '').trim();
-    const hasEdge = !!(window.pinmedSbUrl && typeof window.pinmedSupabaseToken === 'function' && window.pinmedSupabaseToken());
-    if (!key && !hasEdge) throw new Error('Entre na sua conta ou configure sua Gemini API Key em Configurações → PinVoice / IA (beta).');
+    const hasEdge = !!(window.pinmedSbUrl && typeof window.pinmedSupabaseToken === 'function' && window.pinmedSupabaseToken() && Date.now() >= _pvEdgeDownUntil);
+    if (!key && !hasEdge) throw pvMakeNeedKeyErr();
     if (!navigator.onLine) throw new Error('Sem conexão com a internet. O PinVoice precisa estar online.');
     const order = pvBuildOrder(model);
     let lastErr = null;
@@ -15089,11 +15189,13 @@ window._pinmedBoot = function boot() {
             }
           }
           if (!acc.trim()) throw new Error('A API do Gemini retornou uma resposta vazia.');
+          pvRememberGoodModel(cand);
           return { text: acc.trim(), modelUsed: cand };
         } catch (err) {
-          lastErr = err;
-          if (useZero && pvIsThinkingUnsupported(err)) continue;
-          if (!pvIsRetryable(err)) throw err;
+          if (err?.pvNeedKey) throw err;
+          lastErr = pvFriendlyNetErr(err);
+          if (useZero && pvIsThinkingUnsupported(err)) { _pvNoThinkModels.add(cand); continue; }
+          if (!pvIsRetryable(err)) throw lastErr;
           break;
         }
       }
@@ -15676,7 +15778,9 @@ window._pinmedBoot = function boot() {
       toast(res.ehComplemento ? 'Evolução complementada por voz!' : `Evolução pronta (${modelo.nome})!`, 'ok');
     } catch (err) {
       if (ta && existingText) { ta.value = existingText; S.textoRapido = existingText; autoSizeEvoTa(ta); }
-      toast(String(err?.message || 'Erro ao transcrever com Gemini'), 'warn');
+      const friendly = pvFriendlyNetErr(err);
+      toast(String(friendly?.message || 'Erro ao transcrever com Gemini'), 'warn');
+      if (err?.pvNeedKey) setTimeout(() => window.abrirPinVoiceCfg?.(), 260);
     } finally {
       _pvDockState = 'idle';
       pvRenderDock();
@@ -16029,18 +16133,23 @@ window._pinmedBoot = function boot() {
       };
     } catch (_) {}
   }
+  let _pvSyncLastPollAt = 0;
   function pvSyncStart() {
     if (!pvAllowed() || !pvSyncEnabled() || document.body.classList.contains('pm-locked')) { pvSyncStop(); return; }
     if (_pvSyncStarted) return;
     _pvSyncStarted = true;
+    _pvSyncLastPollAt = Date.now();
     pvSyncPull({ fromInit: true });
     pvSyncConnectWs();
     clearInterval(_pvSyncPoll);
     _pvSyncPoll = setInterval(() => {
-      if (!document.hidden && navigator.onLine && !document.body.classList.contains('pm-locked')) {
+      if (document.hidden || !navigator.onLine || document.body.classList.contains('pm-locked')) return;
+      const gap = _pvSyncState === 'live' ? 20000 : 4000;
+      if (Date.now() - _pvSyncLastPollAt >= gap) {
+        _pvSyncLastPollAt = Date.now();
         pvSyncPull({ fromInit: false });
       }
-    }, 8000);
+    }, 2000);
   }
   function pvSyncStop() {
     _pvSyncStarted = false;
@@ -16506,7 +16615,10 @@ window._pinmedBoot = function boot() {
     renderTexto();
     try {
       carregarMedsBase?.();
-      const res = await pvReformatEvolution(atual, modelo);
+      const res = await pvReformatEvolution(atual, modelo, prev => {
+        const tEl = $('#tr-txt', $('#side-list'));
+        if (tEl && prev) { tEl.value = prev; S.textoRapido = prev; autoSizeEvoTa(tEl); }
+      });
       if (!res.text) {
         toast('Não foi identificado conteúdo clínico suficiente para reestruturar', 'info');
         return;
@@ -16519,9 +16631,23 @@ window._pinmedBoot = function boot() {
       autoAplicarDadosEvolucao(res.patientLabel);
       renderChipsAoVivo(res.text);
       pvDispararSugestoesBg(res.text);
+      window.PinVoiceSync?.pushEvolution?.({
+        templateId: modelo?.id || 'clinica',
+        templateName: modelo?.nome || 'Clínica',
+        selectionMode: 'auto',
+        patientLabel: res.patientLabel || S.paciente?.nome || '',
+        renderedText: res.text
+      });
       toast(`Evolução estruturada (${modelo.nome})`, 'ok');
     } catch (err) {
-      toast(String(err?.message || 'Erro ao chamar o Gemini'), 'warn');
+      if (atual && (S.textoRapido || '').trim() !== atual) {
+        S.textoRapido = atual;
+        const tEl = $('#tr-txt', $('#side-list'));
+        if (tEl) { tEl.value = atual; autoSizeEvoTa(tEl); }
+      }
+      const friendly = pvFriendlyNetErr(err);
+      toast(String(friendly?.message || 'Erro ao chamar o Gemini'), 'warn');
+      if (err?.pvNeedKey) setTimeout(() => window.abrirPinVoiceCfg?.(), 260);
     } finally {
       _evoIABusy = false;
       renderTexto();
@@ -17365,7 +17491,7 @@ window._pinmedBoot = function boot() {
   });
 
   let _homeExitTimer = 0;
-  function mostrarInicio() {
+  function mostrarInicio(opts = {}) {
     if (!homeEl) return;
     clearTimeout(_homeExitTimer);
     homeAberta = true;
@@ -17374,8 +17500,10 @@ window._pinmedBoot = function boot() {
     renderInicio();
     homeEl.style.transform = '';
     homeEl.style.opacity = '';
-    homeEl.classList.remove('hidden', 'pm-home-leaving');
-    homeEl.classList.add('pm-home-entering');
+    homeEl.style.transition = '';
+    homeEl.classList.remove('hidden', 'pm-home-leaving', 'dragging');
+    if (opts.semAnimacao) homeEl.classList.remove('pm-home-entering');
+    else homeEl.classList.add('pm-home-entering');
     document.getElementById('btn-home')?.classList.add('on');
     document.getElementById('btn-home')?.setAttribute('aria-pressed', 'true');
     window.atualizarVisibilidadePinVoiceDock?.();
@@ -21256,6 +21384,7 @@ window._pinmedBoot = function boot() {
   });
   document.getElementById('btn-nova')?.addEventListener('click', () => setTimeout(syncSemDataUI, 120));
   document.getElementById('btn-mob-nova')?.addEventListener('click', () => setTimeout(syncSemDataUI, 120));
+  document.getElementById('btn-mob-nova-top')?.addEventListener('click', () => setTimeout(syncSemDataUI, 120));
   ensurePop();
   window.syncSemDataUI = syncSemDataUI;
   setTimeout(syncSemDataUI, 180);
