@@ -1855,7 +1855,7 @@ aside.ed.ed-pulse{animation:pm-ed-pulse .9s ease-out}
 
 /* Texto Rápido v2 — chips ao vivo e banner de conflito não-bloqueante */
 .tr-live{display:flex;flex-wrap:wrap;gap:4px;padding:1px 0;background:transparent;border:0}
-.tr-chip{display:inline-flex;align-items:center;gap:3px;padding:2px 7px;border-radius:6px;font-size:10.5px;font-weight:550;background:rgba(148,184,228,.12);color:var(--text-2);border:1px solid rgba(148,184,228,.18);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tr-chip{display:inline-flex;align-items:center;gap:3px;padding:2px 7px;border-radius:6px;font-size:10.5px;font-weight:550;line-height:1.3;background:rgba(148,184,228,.12);color:var(--text-2);border:1px solid rgba(148,184,228,.18);max-width:100%;white-space:normal;word-break:break-word;box-sizing:border-box}
 html:not([data-theme=dark]) .tr-chip{background:rgba(15,23,42,.05);color:var(--text-2);border-color:rgba(15,23,42,.10)}
 .tr-chip.ok{background:rgba(16,185,129,.11);color:#34d399;border-color:rgba(16,185,129,.22)}
 html:not([data-theme=dark]) .tr-chip.ok{background:rgba(14,122,70,.08);color:var(--ok);border-color:rgba(14,122,70,.20)}
@@ -2030,7 +2030,7 @@ html:not([data-theme=dark]) .tr-chip.warn{background:var(--warn-soft);color:var(
         <circle cx="24" cy="20.2" r="5.6" fill="var(--surface)" stroke="url(#pm-pin-t)" stroke-width="2.2"/>
         <path d="M24 17.4v5.6M21.2 20.2h5.6" stroke="#0b6fc7" stroke-width="2.2" stroke-linecap="round"/>
       </svg>
-      <span class="brand-wrap"><span class="brand-name">Pin<b>Med</b></span><small class="brand-ver" id="brand-ver">v0.113 beta</small></span>
+      <span class="brand-wrap"><span class="brand-name">Pin<b>Med</b></span><small class="brand-ver" id="brand-ver">v0.114 beta</small></span>
     </div>
 
     <button type="button" class="mob-pac-toggle mob-only" id="btn-mob-pac-toggle" aria-expanded="false" title="Mostrar ou ocultar dados do paciente"><span id="mob-pac-toggle-lbl">Paciente ▾</span></button>
@@ -13581,24 +13581,31 @@ window._pinmedBoot = function boot() {
     }
   }
 
+  function resumirBadge(txt, max = 26) {
+    const s = String(txt || '').trim().replace(/\s+/g, ' ');
+    if (s.length <= max) return s;
+    const corte = s.slice(0, max);
+    const esp = corte.lastIndexOf(' ');
+    return (esp > 10 ? corte.slice(0, esp) : corte).replace(/[,;:.\-–]+$/, '') + '…';
+  }
   function renderChipsAoVivo(txt) {
     const box = $('#tr-live');
     if (!box) return;
     if (!txt || !txt.trim()) { box.innerHTML = ''; box.classList.add('hidden'); return; }
     const x = extrair(txt);
     const chips = [];
-    if (x.nome) chips.push(`<span class="tr-chip ok" title="${esc(x.nome)}">${esc(x.nome)}</span>`);
+    if (x.nome) chips.push(`<span class="tr-chip ok" title="${esc(x.nome)}">${esc(resumirBadge(x.nome, 24))}</span>`);
     if (x.idade) chips.push(`<span class="tr-chip">${esc(x.idade)} anos</span>`);
     if (x.sexo) chips.push(`<span class="tr-chip">${x.sexo === 'M' ? 'Masc' : 'Fem'}</span>`);
     if (x.peso) chips.push(`<span class="tr-chip">${esc(x.peso)}</span>`);
-    if (x.po) chips.push(`<span class="tr-chip ok" title="${esc(x.po)}">${esc(x.po)}</span>`);
-    else if (x.procedimento) chips.push(`<span class="tr-chip ok" title="${esc(x.procedimento)}">${esc(x.procedimento)}</span>`);
-    if (x.hd && x.hd !== x.po && x.hd !== x.procedimento) chips.push(`<span class="tr-chip" title="${esc(x.hd)}">HD: ${esc(x.hd)}</span>`);
+    if (x.po) chips.push(`<span class="tr-chip ok" title="${esc(x.po)}">${esc(resumirBadge(x.po, 26))}</span>`);
+    else if (x.procedimento) chips.push(`<span class="tr-chip ok" title="${esc(x.procedimento)}">${esc(resumirBadge(x.procedimento, 26))}</span>`);
+    if (x.hd && x.hd !== x.po && x.hd !== x.procedimento) chips.push(`<span class="tr-chip" title="${esc(x.hd)}">${esc(resumirBadge(x.hd, 26))}</span>`);
     if (x.cid) chips.push(`<span class="tr-chip">CID ${esc(x.cid)}</span>`);
     if (x.secoes?.ef) chips.push(`<span class="tr-chip">EF</span>`);
     if (x.hb || x.ht || x.plaq || x.inr) chips.push(`<span class="tr-chip">Labs</span>`);
     if (x.examesSolicitados?.length) chips.push(`<span class="tr-chip ok">${x.examesSolicitados.length} exame(s)</span>`);
-    if (x.alergias) chips.push(`<span class="tr-chip warn" title="${esc(x.alergias)}">${esc(x.alergias)}</span>`);
+    if (x.alergias) chips.push(`<span class="tr-chip warn" title="${esc(x.alergias)}">${esc(resumirBadge(x.alergias, 24))}</span>`);
     if (!chips.length) { box.innerHTML = ''; box.classList.add('hidden'); return; }
     box.innerHTML = chips.join('');
     box.classList.remove('hidden');
@@ -13828,8 +13835,9 @@ window._pinmedBoot = function boot() {
         : `4. EF padrão (apenas se houver bloco de EF/Objetivo com dados): Geral: BEG, corado, hidratado, acianótico, anictérico, afebril | Neuro: Glasgow 15, pupilas iso, s/ déficits | ACV: RCR 2T, BNF, s/ sopros | AR: MV+ bilat s/ RA | Abd: plano, flácido, RHA+, indolor | Ext: aquecidas, TEC < 3 s, s/ edema, panturrilhas livres. ${PV_EF_COHERENCE_RULE}`,
       '5. TEXTO ÚNICO: medicações, doses, dias ATB, alertas e exames em Condutas/Plano/CD.',
       '6. OMISSÃO ESTRITA DE BLOCOS VAZIOS: só inclua em blocks o que tiver dado clínico real. Proibido "Sem antecedentes", "Não informado", "N/A".',
-      '7. SEGURANÇA PRESCRITIVA: nunca invente dose/via/intervalo; não repita título/fatos; use \\n entre linhas/itens; siglas padrão.',
-      '8. CAIXA E ORTOGRAFIA (PT-BR): NÃO escreva frases inteiras em CAIXA ALTA. Siga as regras normais do português (inicial maiúscula apenas no começo da frase/item e nomes próprios), mantendo em maiúsculas SOMENTE siglas médicas consagradas (ex.: BEG, RCR, BNF, MV, SRA, RHA, TEC, ECG, TC, RM, USG, RX, HAS, DM, DRC, DPOC, ICC, IAM, AVC, TEA, GECA, ITU, IVAS, PS, UTI, APS, MUC, HDA, HPP, QP, HD, CD, VO, EV, IV, IM, SC, SL, SF, ATB, AINE, PO, DIH, FO, PA, FC, FR, HGT).',
+      '7. SEGURANÇA PRESCRITIVA: nunca invente dose/via/intervalo; não repita título/fatos; siglas padrão.',
+      '8. FORMATAÇÃO DE LINHAS (OBRIGATÓRIO): em TODOS os blocos — EXCETO Subjetivo / S / HDA (prosa contínua) — cada item/linha deve começar com "- " (hífen + espaço). No Objetivo / O / Exame físico, CADA segmento do exame físico deve ocupar sua própria linha iniciando com "- " (ex.: "- Geral: ...\\n- Neuro: ...\\n- ACV: ...\\n- AR: ...\\n- Abd: ...\\n- Ext: ...").',
+      '9. CAIXA E ORTOGRAFIA (PT-BR): NÃO escreva frases inteiras em CAIXA ALTA. Siga as regras normais do português (inicial maiúscula apenas no começo da frase/item e nomes próprios), mantendo em maiúsculas SOMENTE siglas médicas consagradas (ex.: BEG, RCR, BNF, MV, SRA, RHA, TEC, ECG, TC, RM, USG, RX, HAS, DM, DRC, DPOC, ICC, IAM, AVC, TEA, GECA, ITU, IVAS, PS, UTI, APS, MUC, HDA, HPP, QP, HD, CD, VO, EV, IV, IM, SC, SL, SF, ATB, AINE, PO, DIH, FO, PA, FC, FR, HGT).',
       `TEMPLATE:${JSON.stringify(tpl)}`
     ];
     return lines.join('\n');
@@ -13913,6 +13921,29 @@ window._pinmedBoot = function boot() {
     }
     throw lastErr || new Error('Todos os modelos Gemini estão temporariamente indisponíveis.');
   }
+  function pvEhBlocoSubjetivo(id, title) {
+    const k = norm(`${id || ''} ${title || ''}`);
+    return /\b(s|subjetivo|hda|historia\s+da\s+doenca\s+atual|evolucao\s+desde|queixa\s+principal|qp)\b/.test(k) && !/\b(objetivo|exame\s+fisico|avaliacao|plano|conduta|hipotese|hd|cd)\b/.test(k);
+  }
+  function pvEhBlocoObjetivo(id, title) {
+    const k = norm(`${id || ''} ${title || ''}`);
+    return /\b(o|objetivo|exame\s+fisico|ex\.?\s*fisico|sinais\s+vitais)\b/.test(k);
+  }
+  function pvNormalizarLinhas(content, id, title) {
+    const txt = String(content || '').trim();
+    if (!txt) return '';
+    if (pvEhBlocoSubjetivo(id, title)) return txt;
+    let raw = txt;
+    // Se vier tudo em uma linha separado por " | " ou "; " no Objetivo, quebra por segmento do EF
+    if (pvEhBlocoObjetivo(id, title)) {
+      raw = raw.replace(/\s*\|\s*(?=(?:Geral|Neuro|ACV|AR|Abd|ABD|Ext|EXT|Oroscopia|Otoscopia|Pele|SSVV|Cabeça|Pescoço)\s*:)/g, '\n');
+    }
+    return raw.split('\n')
+      .map(l => l.trim())
+      .filter(Boolean)
+      .map(l => (/^([-•*–]|\d+[.)]|[a-z]\))\s+/i.test(l) ? l.replace(/^[•*–]\s+/, '- ') : `- ${l}`))
+      .join('\n');
+  }
   function pvFormatBlocks(rawText, tpl) {
     const cleaned = String(rawText || '').trim().replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
     const parsed = JSON.parse(cleaned);
@@ -13928,12 +13959,12 @@ window._pinmedBoot = function boot() {
     const used = new Set();
     tpl.blocks.forEach(b => {
       if (byId[b.id]) {
-        out.push(`${b.title}:\n${byId[b.id]}`);
+        out.push(`${b.title}:\n${pvNormalizarLinhas(byId[b.id], b.id, b.title)}`);
         used.add(b.id);
       }
     });
     Object.entries(byId).forEach(([id, c]) => {
-      if (!used.has(id)) out.push(`${id.toUpperCase()}:\n${c}`);
+      if (!used.has(id)) out.push(`${id.toUpperCase()}:\n${pvNormalizarLinhas(c, id, id)}`);
     });
     return { text: out.join('\n\n'), patientLabel: (parsed?.patientLabel || '').trim(), raw: parsed };
   }
@@ -14156,20 +14187,20 @@ window._pinmedBoot = function boot() {
   // CSS — coluna lateral Evolução limpa e compacta
   document.head.insertAdjacentHTML('beforeend', `<style>
     .side.modo-texto .search{display:none}
-    .side.modo-texto #side-list{padding-left:8px!important;padding-right:8px!important;scrollbar-width:thin}
+    .side.modo-texto #side-list{padding-left:8px!important;padding-right:8px!important;scrollbar-width:thin;overflow-y:auto!important;min-height:0!important}
     .side-h .seg button{white-space:nowrap;padding:6px 4px;font-size:12px}
-    .tr{display:flex;flex-direction:column;gap:8px;padding:4px 0 8px;min-height:100%}
-    .evo-meta{display:flex;align-items:center;gap:6px;padding:0}
+    .tr{display:flex;flex-direction:column;gap:8px;padding:4px 0 12px;height:auto;min-height:0}
+    .evo-meta{display:flex;align-items:center;gap:6px;padding:0;flex:0 0 auto}
     .evo-sel{flex:1;min-width:0;height:29px;border-radius:8px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--text-2);padding:0 9px;font-size:11.6px;font-weight:500;cursor:pointer;transition:border-color .15s,background .15s,color .15s}
     html:not([data-theme=dark]) .evo-sel{background:var(--surface-2)}
     .evo-sel:hover,.evo-sel:focus{border-color:var(--line-strong);color:var(--text);outline:none}
     .evo-cfg-lnk{flex:0 0 29px;width:29px;height:29px;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--text-3);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0;transition:background .15s,color .15s,border-color .15s}
     .evo-cfg-lnk svg.i{width:14px;height:14px}
     .evo-cfg-lnk:hover{background:var(--surface-2);color:var(--text);border-color:var(--line-strong)}
-    .tr-in{width:100%;min-height:180px!important;height:auto!important;max-height:none!important;overflow-y:hidden!important;resize:none!important;font-size:12.6px;line-height:1.5;white-space:pre-wrap;padding:10px 10px;border-radius:10px;border:1px solid var(--line)!important;background:var(--surface-2);box-shadow:none!important;transition:border-color .15s,background .15s}
+    .tr-in{flex:0 0 auto!important;width:100%;box-sizing:border-box!important;min-height:160px!important;height:auto;max-height:none!important;overflow-y:hidden!important;resize:none!important;font-size:12.6px;line-height:1.5;white-space:pre-wrap;padding:10px 10px;border-radius:10px;border:1px solid var(--line)!important;background:var(--surface-2);box-shadow:none!important;transition:border-color .15s,background .15s}
     .tr-in:focus{border-color:rgba(96,165,250,.55)!important;background:var(--surface);outline:none}
     .tr-in::placeholder{color:var(--text-3);opacity:.72}
-    .evo-acts-main{display:flex;align-items:center;gap:6px}
+    .evo-acts-main{display:flex;align-items:center;gap:6px;flex:0 0 auto}
     .evo-btn-ai{flex:0 0 auto;height:32px;padding:0 11px;border-radius:8px;font-size:11.8px;font-weight:600;gap:5px;white-space:nowrap;background:linear-gradient(135deg,#2563eb 0%,#4f46e5 55%,#7c3aed 100%);color:#fff;border:1px solid rgba(129,140,248,.42);opacity:.55;cursor:not-allowed;transition:filter .15s,opacity .15s}
     .evo-btn-ai svg.i{width:13.5px;height:13.5px}
     .evo-btn-ai.is-ready{opacity:1;cursor:pointer}
@@ -14183,10 +14214,10 @@ window._pinmedBoot = function boot() {
     html:not([data-theme=dark]) .evo-btn-clear:hover{background:rgba(220,38,38,.13);border-color:rgba(220,38,38,.42);color:#b91c1c}
     .evo-spin{display:inline-block;width:11px;height:11px;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;animation:evo-rot .7s linear infinite;vertical-align:-2px;margin-right:2px}
     @keyframes evo-rot{to{transform:rotate(360deg)}}
-    .evo-ia-note{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:10.8px;line-height:1.35;color:var(--text-3);background:var(--surface-2);border:1px solid var(--line);border-radius:7px;padding:5px 7px}
+    .evo-ia-note{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:10.8px;line-height:1.35;color:var(--text-3);background:var(--surface-2);border:1px solid var(--line);border-radius:7px;padding:5px 7px;flex:0 0 auto}
     .evo-ia-undo{background:none;border:0;color:var(--brand);font-size:10.8px;font-weight:700;cursor:pointer;white-space:nowrap;padding:0 2px}
     .evo-ia-undo:hover{text-decoration:underline}
-    .evo-btn-sug{width:100%;height:33px;border-radius:8px;border:1px solid var(--line);background:var(--surface-2);color:var(--text-3);display:flex;align-items:center;justify-content:space-between;padding:0 10px;font-size:11.8px;font-weight:550;opacity:.75;cursor:not-allowed}
+    .evo-btn-sug{width:100%;height:33px;flex:0 0 auto;border-radius:8px;border:1px solid var(--line);background:var(--surface-2);color:var(--text-3);display:flex;align-items:center;justify-content:space-between;padding:0 10px;font-size:11.8px;font-weight:550;opacity:.75;cursor:not-allowed}
     .evo-sug-badge{font-size:9.8px;padding:2px 7px;border-radius:999px;background:rgba(255,255,255,.08);color:var(--text-2);font-weight:650}
     html:not([data-theme=dark]) .evo-sug-badge{background:rgba(15,23,42,.06)}
     .tr-r{border:1px solid var(--line);border-radius:var(--r);padding:8px 10px;background:var(--surface-2);font-size:12px}
@@ -14208,6 +14239,7 @@ window._pinmedBoot = function boot() {
     if (aba !== 'texto') autoAplicarDadosEvolucao();
     $('.side').classList.toggle('modo-texto', aba === 'texto');
     _trocar(aba);
+    if (aba === 'texto') requestAnimationFrame(() => autoSizeEvoTa($('#tr-txt')));
   };
 
   // Dispara preenchimento silencioso ao clicar em modelos, medicamentos, novo doc ou selecionáveis
