@@ -2021,7 +2021,7 @@ aside.ed.ed-pulse{animation:pm-ed-pulse .9s ease-out}
         <circle cx="24" cy="20.2" r="5.6" fill="var(--surface)" stroke="url(#pm-pin-t)" stroke-width="2.2"/>
         <path d="M24 17.4v5.6M21.2 20.2h5.6" stroke="#0b6fc7" stroke-width="2.2" stroke-linecap="round"/>
       </svg>
-      <span class="brand-wrap"><span class="brand-name">Pin<b>Med</b></span><small class="brand-ver" id="brand-ver">v0.99 beta</small></span>
+      <span class="brand-wrap"><span class="brand-name">Pin<b>Med</b></span><small class="brand-ver" id="brand-ver">v0.100 beta</small></span>
     </div>
 
     <button type="button" class="mob-pac-toggle mob-only" id="btn-mob-pac-toggle" aria-expanded="false" title="Mostrar ou ocultar dados do paciente"><span id="mob-pac-toggle-lbl">Paciente ▾</span></button>
@@ -5627,7 +5627,7 @@ const LOCAIS_PADRAO = [
 
 /* ---------- Armazenamento ---------- */
 // cada conta tem os próprios dados neste aparelho; 'pinmed_v15' (antes das contas) vai para a primeira conta que entrar
-const LEGACY_STORE = 'pinmed_v15', STORE = window.PINMED_UID ? 'pinmed_v15_' + window.PINMED_UID : 'pinmed_v15_anon', OLD_STORE = 'pinmed_v14', SEED = 32;
+const LEGACY_STORE = 'pinmed_v15', STORE = window.PINMED_UID ? 'pinmed_v15_' + window.PINMED_UID : 'pinmed_v15_anon', OLD_STORE = 'pinmed_v14', SEED = 33;
 const RE_SAFE_LOGO = /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/;
 const safeLogo = v => (typeof v === 'string' && RE_SAFE_LOGO.test(v.trim())) ? v.trim() : '';
 const RECOVERABLE_IDS = new Set([
@@ -7081,15 +7081,17 @@ function temPlaceholders(doc) {
   if ((doc.itens || []).some(i => RE_PLACEHOLDER.test(i.posologia || '') || RE_PLACEHOLDER.test(i.qtd || '') || RE_PLACEHOLDER.test(i.obs || '') || RE_PLACEHOLDER.test(i.apresentacao || ''))) return true;
   return RE_PLACEHOLDER.test(doc.orientacoes || '');
 }
-// Helper puro: resolve placeholders e regras peso-dependentes pediátricas com tetos clínicos
-function aplicarPesoPediatrico(doc, pesoKg) {
+// Helper puro: resolve placeholders e regras peso-dependentes (pediátricas, adulto e PS) com tetos clínicos
+function aplicarPesoPediatrico(doc, pesoKg, idadeAnos = null) {
   const nd = clone(doc);
   const peso = num(pesoKg);
-  if (!(peso > 0) || peso > 150 || !nd || !Array.isArray(nd.itens)) return nd;
+  if (!(peso > 0) || peso > 250 || !nd || !Array.isArray(nd.itens)) return nd;
+  const idVal = (idadeAnos !== null && idadeAnos !== undefined && idadeAnos > 0) ? idadeAnos : null;
   nd.itens = nd.itens.map(it => {
     const out = { ...it };
-    const n = norm(out.nome + ' ' + (out.apresentacao || ''));
+    const n = norm((out.nome || '') + ' ' + (out.apresentacao || ''));
     let pos = out.posologia || '';
+    // --- Regras pediátricas clássicas ---
     if (/\[peso\s*[÷\/]\s*3\]/i.test(pos)) {
       const clav = /clavulanat/.test(n);
       const maxMl = clav ? 11 : 10;
@@ -7116,7 +7118,7 @@ function aplicarPesoPediatrico(doc, pesoKg) {
       const gotas = Math.max(1, Math.min(Math.round(peso), teto));
       pos = pos.replace(/1\s*gota(?:\s+por\s+kg(?:\s+de\s+peso)?|\/kg)/gi, `${gotas} gota${gotas > 1 ? 's' : ''}`);
     }
-    if (/0[.,]5\s*mL\/kg/i.test(pos)) {
+    if (/0[.,]5\s*mL\/kg/i.test(pos) && !/mL\/kg\/h/i.test(pos)) {
       const ml = Math.min(_arredMl(peso * 0.5), 13);
       pos = pos.replace(/0[.,]5\s*mL\/kg/gi, `${fmtN(ml, 1)} mL`);
     }
@@ -7132,6 +7134,101 @@ function aplicarPesoPediatrico(doc, pesoKg) {
       const ml = Math.max(1, Math.min(Math.round(peso), 60));
       pos = pos.replace(/1\s*mL\/kg\/dia/gi, `${fmtN(ml, 1)} mL/dia`);
     }
+    // --- Grande queimado (ATLS 11 / ABA) — peso (+ idade quando informada) ---
+    if (/ringer/.test(n) && /%\s*SCQ/i.test(pos)) {
+      const taxa = (coef) => fmtN((coef * peso) / 16, 1);
+      const diur = (f) => fmtN(peso * f, 1).replace(/,0$/, '');
+      if (idVal !== null && idVal < 13) {
+        const dext = peso <= 30 ? ' (+ fluido de manutenção com dextrose)' : '';
+        pos = `ATLS 11 / ABA (< 13 anos, ${fmtN(peso, 1).replace(/,0$/, '')} kg): iniciar em ${taxa(3)} × %SCQ mL/h${dext}. Queimadura elétrica: ${taxa(4)} × %SCQ mL/h. Titular de hora em hora pela diurese: ${diur(1)} mL/h (elétrica: ${diur(1)}–${diur(1.5)} mL/h até clarear urina).`;
+      } else if (idVal !== null && idVal >= 13) {
+        pos = `ATLS 11 / ABA (≥ 13 anos, ${fmtN(peso, 1).replace(/,0$/, '')} kg): iniciar em ${taxa(2)} × %SCQ mL/h (sem corrigir pelo atraso desde o trauma). Queimadura elétrica: ${taxa(4)} × %SCQ mL/h. Titular de hora em hora pela diurese: ${diur(0.5)} mL/h (elétrica: ${diur(1)}–${diur(1.5)} mL/h até clarear urina).`;
+      } else {
+        pos = `ATLS 11 / ABA (${fmtN(peso, 1).replace(/,0$/, '')} kg): ≥ 13 anos iniciar em ${taxa(2)} × %SCQ mL/h; < 13 anos em ${taxa(3)} × %SCQ mL/h${peso <= 30 ? ' (+ manutenção com dextrose)' : ''}. Queimadura elétrica: ${taxa(4)} × %SCQ mL/h. Diurese-alvo: ${diur(0.5)} mL/h (adulto), ${diur(1)} mL/h (criança) ou ${diur(1)}–${diur(1.5)} mL/h (elétrica).`;
+      }
+    }
+    // --- Síndrome coronariana aguda / IAM: Enoxaparina (peso + idade >= 75) ---
+    if (/enoxaparina/.test(n) && /mg\/kg/i.test(pos)) {
+      if (idVal !== null && idVal >= 75) {
+        pos = `Administrar ${fmtN(peso * 0.75, 1)} mg SC (0,75 mg/kg para ${fmtN(peso, 1).replace(/,0$/, '')} kg, ≥ 75 anos) de 12/12h (se ClCr < 30 mL/min: ${fmtN(peso, 0)} mg 1x/dia).`;
+      } else {
+        pos = `Administrar ${fmtN(peso, 1).replace(/,0$/, '')} mg SC (1 mg/kg para ${fmtN(peso, 1).replace(/,0$/, '')} kg) de 12/12h (ajustar se ≥ 75 anos para ${fmtN(peso * 0.75, 1)} mg ou ClCr < 30 mL/min para ${fmtN(peso, 0)} mg 1x/dia).`;
+      }
+    }
+    // --- Dengue / Sepse / Pancreatite / CAD (cristaloides por peso) ---
+    if (/60\s*mL\/kg\/dia/i.test(pos)) {
+      pos = pos.replace(/60\s*mL\/kg\/dia/gi, `${fmtN(peso * 60, 0)} mL/dia (60 mL/kg/dia)`);
+    }
+    if (/15[–-]20\s*mL\/kg/i.test(pos)) {
+      pos = pos.replace(/1000 a 1500 mL\s*\(15[–-]20\s*mL\/kg\)/gi, `${fmtN(peso * 15, 0)} a ${fmtN(peso * 20, 0)} mL (15–20 mL/kg)`);
+    } else if (/30\s*mL\/kg/i.test(pos)) {
+      pos = pos.replace(/30\s*mL\/kg/gi, `${fmtN(peso * 30, 0)} mL (30 mL/kg)`);
+    } else if (/20\s*mL\/kg/i.test(pos)) {
+      pos = pos.replace(/20\s*mL\/kg/gi, `${fmtN(peso * 20, 0)} mL (20 mL/kg)`);
+    } else if (/10\s*mL\/kg/i.test(pos)) {
+      pos = pos.replace(/10\s*mL\/kg/gi, `${fmtN(peso * 10, 0)} mL (10 mL/kg)`);
+    }
+    if (/1[.,]5\s*mL\/kg\/h/i.test(pos)) {
+      pos = pos.replace(/1[.,]5\s*mL\/kg\/h/gi, `${fmtN(peso * 1.5, 0)} mL/h (1,5 mL/kg/h)`);
+    }
+    // --- Insulina regular EV na CAD ---
+    if (/0[.,]1\s*UI\/kg\/h/i.test(pos)) {
+      pos = pos.replace(/0[.,]1\s*UI\/kg\/h\s*\(0[.,]5\s*mL\/kg\/h\)/gi, `${fmtN(peso * 0.1, 1)} UI/h (${fmtN(peso * 0.5, 1)} mL/h)`);
+    }
+    // --- Fenitoína ataque (20 mg/kg) ---
+    if (/fenitoina/.test(n) && /20\s*mg\/kg/i.test(pos)) {
+      pos = pos.replace(/20\s*mg\/kg/gi, `${fmtN(Math.min(peso * 20, 1500), 0)} mg (20 mg/kg)`);
+    }
+    // --- Diazepam pediátrico (0,2 mg/kg, máx 10 mg) ---
+    if (/diazepam/.test(n) && /0[.,]2\s*mg\/kg/i.test(pos)) {
+      pos = pos.replace(/0[.,]2\s*mg\/kg/gi, `${fmtN(Math.min(peso * 0.2, 10), 1)} mg (0,2 mg/kg)`);
+    }
+    // --- Anafilaxia pediátrica (adrenalina 0,01 mg/kg máx 0,3 mL; hidrocortisona 4 mg/kg máx 100 mg) ---
+    if (/epinefrina|adrenalina/.test(n) && /0[.,]01\s*mg\/kg/i.test(pos)) {
+      const ml = Math.min(peso * 0.01, 0.3);
+      pos = pos.replace(/0[.,]01\s*mg\/kg/gi, `${fmtN(ml, 2)} mL (0,01 mg/kg)`);
+    }
+    if (/hidrocortisona/.test(n) && /4\s*mg\/kg/i.test(pos)) {
+      const mg = Math.min(peso * 4, 100);
+      pos = pos.replace(/4\s*mg\/kg/gi, `${fmtN(mg, 0)} mg (4 mg/kg)`);
+    }
+    // --- Carvão ativado (1 g/kg, máx 50 g) ---
+    if (/carvao/.test(n) && /1\s*g\/kg/i.test(pos)) {
+      const g = Math.min(peso, 50);
+      pos = pos.replace(/50 g\s*\(ou\s*1\s*g\/kg\)/gi, `${fmtN(g, 0)} g (1 g/kg, máx. 50 g)`);
+    }
+    // --- PBE Albumina (1,5 g/kg D1 máx 100 g; 1,0 g/kg D3) ---
+    if (/albumina/.test(n) && /1[.,]5\s*g\/kg/i.test(pos)) {
+      const d1 = Math.min(peso * 1.5, 100), d3 = Math.min(peso * 1.0, 100);
+      pos = pos.replace(/1[.,]5\s*g\/kg\s*EV\s*no\s*1º\s*dia\s*\(máx\.\s*100\s*g\)\s*e\s*1[.,]0\s*g\/kg\s*EV\s*no\s*3º\s*dia/gi, `${fmtN(d1, 0)} g (1,5 g/kg, máx. 100 g) EV no 1º dia e ${fmtN(d3, 0)} g (1,0 g/kg) EV no 3º dia`);
+    }
+    // --- AVCi Alteplase (0,9 mg/kg, máx 90 mg) ---
+    if (/alteplase/.test(n) && /0[.,]9\s*mg\/kg/i.test(pos)) {
+      const tot = Math.min(peso * 0.9, 90);
+      const bol = tot * 0.1, inf = tot * 0.9;
+      pos = pos.replace(/0[.,]9\s*mg\/kg\s*EV\s*\(10%\s*em\s*bolus\s*em\s*1\s*minuto\s*e\s*90%\s*em\s*BIC\s*por\s*60\s*minutos\)/gi, `${fmtN(tot, 1)} mg EV total (${fmtN(bol, 1)} mg em bolus em 1 min + ${fmtN(inf, 1)} mg em BIC por 60 min; máx. 90 mg)`);
+    }
+    // --- Raiva SAR (40 UI/kg) ---
+    if (/soro antirrabico|sar/.test(n) && /40\s*UI\/kg/i.test(pos)) {
+      pos = pos.replace(/40\s*UI\/kg/gi, `${fmtN(peso * 40, 0)} UI (40 UI/kg)`);
+    }
+    // --- CCP 4 fatores (25 UI/kg) ---
+    if (/complexo protrombinico|ccp/.test(n) && /25\s*UI\/kg/i.test(pos)) {
+      pos = pos.replace(/25\s*UI\/kg/gi, `${fmtN(peso * 25, 0)} UI (25 UI/kg)`);
+    }
+    // --- Ivermectina (200 mcg/kg -> comprimidos de 6 mg) ---
+    if (/ivermectina/.test(n) && /200\s*mcg\/kg/i.test(pos)) {
+      const mg = peso * 0.2;
+      const cps = Math.max(0.5, Math.round((mg / 6) * 2) / 2);
+      const cpTxt = `${fmtN(cps, cps % 1 ? 1 : 0)} comprimido${cps > 1 ? 's' : ''}`;
+      pos = pos.replace(/2 comprimidos\s*\(200\s*mcg\/kg\)/gi, `${cpTxt} (${fmtN(mg, 1)} mg — 200 mcg/kg)`);
+      out.qtd = `${Math.ceil(cps * 2)} comprimidos`;
+    }
+    // --- Sulfato ferroso puericultura (1 mg Fe/kg/dia) ---
+    if (/sulfato ferroso/.test(n) && /1\s*mg\s*de\s*ferro\s*elementar\/kg\/dia/i.test(pos)) {
+      const gotas = Math.max(1, Math.round((peso * 1) / 1.25));
+      pos = pos.replace(/1\s*mg\s*de\s*ferro\s*elementar\/kg\/dia/gi, `${fmtN(peso, 1).replace(/,0$/, '')} mg de Fe/dia (≈ ${gotas} gota${gotas > 1 ? 's' : ''}/dia)`);
+    }
     out.posologia = pos;
     return out;
   });
@@ -7139,9 +7236,14 @@ function aplicarPesoPediatrico(doc, pesoKg) {
 }
 window.aplicarPesoPediatrico = aplicarPesoPediatrico;
 window.temPlaceholders = temPlaceholders;
-const pesoAtualKg = () => { const v = num(S.paciente.peso); return (v > 0 && v <= 150) ? v : 0; };
-const docAceitaPesoPed = doc => !!doc && (doc.tipo === 'receita' || doc.tipo === 'especial') && (temPlaceholders(doc) || (ehDocPediatrico(doc) && (doc.itens || []).some(i => /\[peso|kg\b/i.test(i.posologia || ''))));
-const docAceitaIdade = doc => !!doc && (doc.tipo === 'receita' || doc.tipo === 'especial') && (doc.itens || []).some(i => /6 a 11 meses|menores de 6 meses|<\s*1 ano|total 2 mL em lactentes|em menores de 2 anos|até 12 meses|>\s*75 anos|idoso/i.test((i.posologia || '') + ' ' + (i.obs || '')));
+const pesoAtualKg = () => { const v = num(S.paciente.peso); return (v > 0 && v <= 250) ? v : 0; };
+const docAceitaPesoPed = doc => !!doc && (doc.tipo === 'receita' || doc.tipo === 'especial') && (
+  temPlaceholders(doc) ||
+  (doc.itens || []).some(i => /\b(?:mL|mg|UI|mcg|g)\s*\/\s*kg\b|×\s*peso|\[peso|para cada 2 kg|1\s*gota\/kg|%\s*SCQ/i.test(i.posologia || ''))
+);
+const docAceitaIdade = doc => !!doc && (doc.tipo === 'receita' || doc.tipo === 'especial') && (
+  doc.itens || []
+).some(i => /6 a 11 meses|menores de 6 meses|<\s*1 ano|total 2 mL em lactentes|em menores de 2 anos|até 12 meses|<\s*13 anos|≥\s*13 anos|>=\s*13 anos|[>≥]\s*75 anos|idoso/i.test((i.posologia || '') + ' ' + (i.obs || '')));
 function aplicarIdadeNaReceita(doc, idadeAnos) {
   const nd = clone(doc);
   if (!(idadeAnos > 0) || !nd || !Array.isArray(nd.itens)) return nd;
@@ -7187,8 +7289,20 @@ function aplicarIdadeNaReceita(doc, idadeAnos) {
         ? 'Dar 2 gotas (400 UI) via oral 1 vez ao dia, uso contínuo.'
         : 'Dar 3 gotas (600 UI) via oral 1 vez ao dia, uso contínuo.';
     }
-    // IAM: Enoxaparina e Atorvastatina em >= 75 anos
-    if (/enoxaparina/.test(n) && />\s*75 anos/i.test(p) && idadeAnos >= 75) {
+    // Grande queimado (quando apenas idade foi informada, sem peso)
+    if (/ringer/.test(n) && /%\s*SCQ/i.test(p) && /ATLS 11 \/ ABA:\s*≥\s*13 anos/i.test(p)) {
+      if (idadeAnos < 13) {
+        out.posologia = 'ATLS 11 / ABA (< 13 anos): iniciar em mL/h = (3 × Peso × %SCQ) ÷ 16 (+ fluido de manutenção com dextrose se ≤ 30 kg). Queimadura elétrica: 4 mL/kg/%SCQ. Titular de hora em hora pela diurese (1 mL/kg/h; elétrica: 1–1,5 mL/kg/h até clarear urina).';
+      } else {
+        out.posologia = 'ATLS 11 / ABA (≥ 13 anos): iniciar em mL/h = (2 × Peso × %SCQ) ÷ 16 (sem corrigir pelo atraso desde o trauma). Queimadura elétrica: 4 mL/kg/%SCQ. Titular de hora em hora pela diurese (0,5 mL/kg/h; elétrica: 1–1,5 mL/kg/h até clarear urina).';
+      }
+    }
+    // IAM: Clopidogrel, Enoxaparina e Atorvastatina em > / >= 75 anos
+    if (/clopidogrel/.test(n) && />\s*75 anos/i.test(p) && idadeAnos > 75) {
+      out.posologia = 'Tomar 1 comprimido (75 mg) via oral na admissão (sem dose de ataque em paciente > 75 anos em trombólise; se angioplastia primária, avaliar ataque de 600 mg).';
+      out.qtd = '1 comprimido (uso hospitalar)';
+    }
+    if (/enoxaparina/.test(n) && />\s*75 anos/i.test(p) && idadeAnos >= 75 && !/para\s+\d/.test(p)) {
       out.posologia = 'Administrar 0,75 mg/kg SC de 12/12h (dose ajustada para idade >= 75 anos; se ClCr < 30 mL/min: 1 mg/kg 1x/dia).';
     }
     if (/atorvastatina/.test(n) && /80\s*mg/i.test(p) && idadeAnos >= 75) {
@@ -7203,13 +7317,13 @@ function aplicarPesoNoDraft(d, pesoVal, idadeAnos = idadeAtualAnos()) {
   if (!d || !d.doc || !['receita', 'especial'].includes(d.doc.tipo)) return false;
   if (!d._pesoTpl && !docAceitaPesoPed(d.doc) && !docAceitaIdade(d.doc)) return false;
   const peso = num(pesoVal);
-  const temPeso = peso > 0 && peso <= 150;
+  const temPeso = peso > 0 && peso <= 250;
   const temIdade = idadeAnos !== null && idadeAnos > 0;
   const antes = JSON.stringify(d.doc.itens);
   if (temPeso || temIdade) {
     if (!d._pesoTpl) d._pesoTpl = clone(d.doc.itens);
     let calc = { ...d.doc, itens: clone(d._pesoTpl) };
-    if (temPeso) calc = aplicarPesoPediatrico(calc, peso);
+    if (temPeso) calc = aplicarPesoPediatrico(calc, peso, temIdade ? idadeAnos : null);
     if (temIdade) calc = aplicarIdadeNaReceita(calc, idadeAnos);
     d.doc.itens = calc.itens;
   } else if (d._pesoTpl) {
