@@ -25,4 +25,6 @@ description: Convenções de receitas, cálculos e validação do projeto PinMed
 - Ajustes visuais ficam em `<style id="refino-interface">`, no começo do `<body>`, fora dos estilos de impressão.
 - No modo de movimento reduzido, `transition-duration` tem de ser `0s`: outro valor atrasa a letra e a folha é cortada.
 - Documento de várias folhas: separar com `===QUEBRA===` no `texto`.
-- Texto abaixo de 12px só em etiquetas; botão com pelo menos 24px (40px no celular).
+- Texto abaixo de 12px só em etiquetas e na tipografia compacta da coluna da direita (`.ed`) no computador; botão com pelo menos 24px (40px no celular).
+- **Coluna da direita (`.ed`) — tipografia compacta travada (não aumentar):** no computador, preservar o bloco `Coluna da direita (.ed) — tipografia compacta travada` em `<style id="refino-interface">` (`in-title: 12.6px`, `.in: 11.8px`, `.lbl: 11.5px`, `.grp-h/.fmt-h: 10.5px`, `.card-sum-tx: 12px/10.8px`, `.acc-sum-tx: 10.8px`, `.ed-foot .btn: 11.8px`).
+- **Larguras das colunas laterais no computador:** manter `420px / 350px` acima de `1400px` (`385/334` até `1400px`, `352/321` até `1280px`, `321/306` até `1120px`), reduzindo apenas em meia tela estreita (`<=1024px`: `284/280px`, `<=980px`: `268/266px`) para preservar a prévia A4.

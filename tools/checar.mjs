@@ -66,7 +66,14 @@ conferir(!faltam.length, `Ícone usado e não definido: ${faltam.join(', ')}`);
 const semAlt = (html.match(/<img(?![^>]*\balt=)[^>]*>/g) || []).filter(t => t.length < 400);
 conferir(!semAlt.length, `${semAlt.length} imagem(ns) sem alt: ${semAlt[0]?.slice(0, 90)}`);
 
-// 7. Medicamentos
+// 7. Tipografia compacta travada da coluna da direita (.ed) no computador
+conferir(
+  html.includes('.ed textarea.in-title{font-size:12.6px') &&
+  html.includes('.ed .in:not(.in-title),.ed .card-det-body .in{font-size:11.8px'),
+  'A tipografia compacta travada da coluna da direita (.ed) foi alterada ou removida.'
+);
+
+// 8. Medicamentos
 const meds = spawnSync(process.execPath, [path.join(RAIZ, 'tools/validar-meds.mjs')], { encoding: 'utf8' });
 const resumo = meds.stdout.match(/Resumo:.*/)?.[0] || 'sem resumo';
 conferir(meds.status === 0 && /0 erro\(s\), 0 aviso\(s\)/.test(resumo), `validar-meds: ${resumo}`);

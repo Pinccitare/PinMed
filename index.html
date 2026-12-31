@@ -2212,6 +2212,25 @@ kbd{font-size:11.2px}
 #tour-card .tour-skip{font-size:13px;min-height:30px}
 .tour-demo-tx small{font-size:11.6px}
 
+/* Coluna da direita (.ed) — tipografia compacta travada (não aumentar) */
+@media (min-width:861px){
+  .ed textarea.in-title{font-size:12.6px;min-height:29px;padding:5px 7px;line-height:1.3}
+  .ed .in-grp{font-size:11px;height:24px}
+  .ed .in:not(.in-title),.ed .card-det-body .in{font-size:11.8px;padding:5px 7px;min-height:29px}
+  .ed .lbl,.ed .fld>span{font-size:11.5px}
+  .ed .lbl small,.ed .img-sg,.ed .tokens{font-size:11px}
+  .ed .grp-h,.ed .fmt-h{font-size:10.5px;letter-spacing:.07em}
+  .ed .grp-h small,.ed .grp-h .n{font-size:11px!important}
+  .ed .card-sum-tx b{font-size:12px}
+  .ed .card-sum-tx small,.ed .acc-sum-tx b,.ed .acc-sum-tx small{font-size:10.8px}
+  .ed .btn-sm,.ed .ed-foot .btn{font-size:11.8px}
+  .ed .tok{font-size:11px}
+  .ed .seg button{font-size:11.5px}
+  .ed .switch b{font-size:12px}
+  .ed .switch small{font-size:11px}
+  .ed .note,.ed .note p{font-size:11.8px}
+}
+
 /* Etiquetas da biblioteca no tema claro: mesmas cores, sem os blocos escuros */
 html:not([data-theme=dark]) .mb-ps{background:#fdeaec;color:#a8101c;border-color:#f6c6cb}
 html:not([data-theme=dark]) .mb-ped{background:#ddf4f1;color:#005a54;border-color:#b0e0da}
@@ -2312,7 +2331,7 @@ dialog.dlg.drawer{height:100dvh;max-height:100dvh;border-radius:0;margin:0 0 0 a
   .top>.brand{width:auto;padding-left:10px;padding-right:4px}
   .ed-foot .lbl-full{display:none}
   .ed-foot .lbl-short{display:inline}
-  .ed-foot .btn{font-size:12.5px;padding:0 8px}
+  .ed .ed-foot .btn{font-size:11.5px;padding:0 8px}
   .app .side-local.is-pv-rec .loc-btn{max-width:36px;padding:0;justify-content:center}
   .app .side-local.is-pv-rec .loc-btn-tx{display:none}
 }
@@ -2497,7 +2516,7 @@ dialog.dlg.drawer{height:100dvh;max-height:100dvh;border-radius:0;margin:0 0 0 a
         <circle cx="24" cy="20.2" r="5.6" fill="var(--surface)" stroke="url(#pm-pin-t)" stroke-width="2.2"/>
         <path d="M24 17.4v5.6M21.2 20.2h5.6" stroke="#0b6fc7" stroke-width="2.2" stroke-linecap="round"/>
       </svg>
-      <span class="brand-wrap"><span class="brand-name">Pin<b>Med</b></span><small class="brand-ver" id="brand-ver">v0.128 beta</small></span>
+      <span class="brand-wrap"><span class="brand-name">Pin<b>Med</b></span><small class="brand-ver" id="brand-ver">v0.129 beta</small></span>
     </div>
 
     <button type="button" class="mob-pac-toggle mob-only" id="btn-mob-pac-toggle" aria-expanded="false" title="Mostrar ou ocultar dados do paciente"><span id="mob-pac-toggle-lbl">Paciente ▾</span></button>
