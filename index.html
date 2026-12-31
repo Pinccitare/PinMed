@@ -2032,7 +2032,7 @@ html:not([data-theme=dark]) .tr-chip.warn{background:var(--warn-soft);color:var(
         <circle cx="24" cy="20.2" r="5.6" fill="var(--surface)" stroke="url(#pm-pin-t)" stroke-width="2.2"/>
         <path d="M24 17.4v5.6M21.2 20.2h5.6" stroke="#0b6fc7" stroke-width="2.2" stroke-linecap="round"/>
       </svg>
-      <span class="brand-wrap"><span class="brand-name">Pin<b>Med</b></span><small class="brand-ver" id="brand-ver">v0.117 beta</small></span>
+      <span class="brand-wrap"><span class="brand-name">Pin<b>Med</b></span><small class="brand-ver" id="brand-ver">v0.118 beta</small></span>
     </div>
 
     <button type="button" class="mob-pac-toggle mob-only" id="btn-mob-pac-toggle" aria-expanded="false" title="Mostrar ou ocultar dados do paciente"><span id="mob-pac-toggle-lbl">Paciente ▾</span></button>
@@ -13624,18 +13624,32 @@ window._pinmedBoot = function boot() {
     box.classList.remove('hidden');
   }
 
-  function autoAplicarDadosEvolucao() {
+  function autoAplicarDadosEvolucao(patientLabel) {
     const txt = (S.textoRapido || '').trim();
-    if (!txt) return false;
-    const x = extrair(txt);
+    const x = txt ? extrair(txt) : {};
+    let nomeLbl = '', idadeLbl = '';
+    if (patientLabel && typeof patientLabel === 'string') {
+      const limpo = patientLabel.trim();
+      const mId = /\b(\d{1,3})\s*(?:a|anos?|m|meses?)\b/i.exec(limpo);
+      if (mId) idadeLbl = mId[1];
+      nomeLbl = limpo
+        .replace(/\b(?:leito|enf\.?|enfermaria|quarto|box|paciente|pac\.?)\s*[:#-]?\s*[a-z0-9-]*/gi, ' ')
+        .replace(/\b\d{1,3}\s*(?:a|anos?|m|meses?)\b/gi, ' ')
+        .replace(/\b(?:masc(?:ulino)?|fem(?:inino)?|[MF])\b/g, ' ')
+        .replace(/[,;|/\-–()]+/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+    const nomeFinal = nomeLbl || x.nome || '';
+    const idadeFinal = x.idade || idadeLbl || '';
     let mudou = false;
     let mudouPesoOuIdade = false;
-    if (x.nome && !(S.paciente.nome || '').trim()) {
-      S.paciente.nome = x.nome;
+    if (nomeFinal && !(S.paciente.nome || '').trim()) {
+      S.paciente.nome = nomeFinal;
       mudou = true;
     }
-    if (x.idade && !(S.paciente.idade || '').trim()) {
-      S.paciente.idade = String(x.idade).trim();
+    if (idadeFinal && !(S.paciente.idade || '').trim()) {
+      S.paciente.idade = String(idadeFinal).trim();
       S.paciente.idadeUn = 'anos';
       mudou = true;
       mudouPesoOuIdade = true;
@@ -14319,48 +14333,56 @@ window._pinmedBoot = function boot() {
     .pv-mic-btn.is-paused{background:linear-gradient(135deg,#d97706 0%,#f59e0b 100%);animation:none}
     .pv-mic-btn.is-busy{background:linear-gradient(135deg,#2563eb 0%,#4f46e5 100%);animation:none;cursor:wait}
     @keyframes pv-pulse{0%,100%{box-shadow:0 0 0 0 rgba(239,68,68,.55)}50%{box-shadow:0 0 0 6px rgba(239,68,68,0)}}
-    .pv-rec-pop{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 5px 0 9px;border-radius:999px;background:rgba(16,24,40,.92);border:1px solid rgba(248,113,113,.48);box-shadow:0 6px 18px -8px rgba(0,0,0,.55);color:#f1f5f9;white-space:nowrap;flex:none}
-    html:not([data-theme=dark]) .pv-rec-pop{background:rgba(255,244,244,.98);border-color:rgba(220,38,38,.36);color:#0f172a;box-shadow:0 6px 18px -8px rgba(15,23,42,.2)}
-    .pv-rec-pop.is-paused{border-color:rgba(245,158,11,.55)}
-    .pv-rec-dot{width:7px;height:7px;border-radius:50%;background:#ef4444;flex:none;animation:pv-pulse 1.2s ease-in-out infinite}
-    .pv-rec-pop.is-paused .pv-rec-dot{background:#f59e0b;animation:none}
+    .pv-rec-pop{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 5px 0 10px;border-radius:999px;background:rgba(11,24,44,.94);border:1px solid rgba(56,189,248,.34);box-shadow:0 8px 22px -10px rgba(2,132,199,.42),inset 0 1px 0 rgba(224,242,254,.10);color:#e0f2fe;white-space:nowrap;flex:none}
+    html:not([data-theme=dark]) .pv-rec-pop{background:rgba(240,247,255,.96);border-color:rgba(2,132,199,.32);color:#0f172a;box-shadow:0 8px 20px -10px rgba(2,132,199,.25),inset 0 1px 0 rgba(255,255,255,.95)}
+    .pv-rec-pop.is-paused{border-color:rgba(245,158,11,.48)}
+    .pv-rec-dot{width:7px;height:7px;border-radius:50%;background:#38bdf8;flex:none;box-shadow:0 0 0 0 rgba(56,189,248,.65);animation:pv-wave-dot 1.2s ease-in-out infinite}
+    @keyframes pv-wave-dot{0%,100%{box-shadow:0 0 0 0 rgba(56,189,248,.6)}50%{box-shadow:0 0 0 5px rgba(56,189,248,0)}}
+    .pv-rec-pop.is-paused .pv-rec-dot{background:#f59e0b;animation:none;box-shadow:none}
     .pv-rec-time{font-variant-numeric:tabular-nums;font-size:11.5px;font-weight:700;min-width:34px}
-    .pv-wave{display:inline-flex;align-items:center;gap:1.5px;height:16px}
-    .pv-wave i{display:block;width:2px;height:4px;border-radius:99px;background:#f87171;transition:height .08s ease}
-    .pv-rec-pop.is-paused .pv-wave i{background:#fbbf24;height:4px!important}
-    .pv-ic-btn{width:24px;height:24px;border-radius:50%;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.09);color:inherit;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0;transition:background .12s,transform .1s,filter .12s}
-    .pv-ic-btn:hover{background:rgba(255,255,255,.18);transform:scale(1.05)}
+    .pv-wave{display:inline-flex;align-items:center;gap:2px;height:16px}
+    .pv-wave i{display:block;width:2.5px;height:4px;border-radius:99px;background:linear-gradient(180deg,#e0f2fe 0%,#38bdf8 42%,#0284c7 85%,#1e3a8a 100%);transition:height .08s ease;box-shadow:0 0 6px rgba(56,189,248,.35)}
+    html:not([data-theme=dark]) .pv-wave i{background:linear-gradient(180deg,#38bdf8 0%,#0284c7 55%,#1e3a8a 100%);box-shadow:none}
+    .pv-rec-pop.is-paused .pv-wave i{background:linear-gradient(180deg,#fde68a 0%,#f59e0b 100%);box-shadow:none;height:4px!important}
+    .pv-ic-btn{width:24px;height:24px;border-radius:50%;border:1px solid rgba(148,184,228,.22);background:rgba(255,255,255,.08);color:inherit;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0;transition:background .12s,transform .1s,filter .12s}
+    .pv-ic-btn:hover{background:rgba(255,255,255,.16);transform:scale(1.05)}
     .pv-ic-btn svg.i{width:12px;height:12px}
     .pv-ic-btn.pause{color:#fde68a;border-color:rgba(245,158,11,.36);background:rgba(245,158,11,.14)}
     html:not([data-theme=dark]) .pv-ic-btn.pause{color:#b45309;background:rgba(245,158,11,.12)}
     .pv-ic-btn.stop{color:#fff;border-color:rgba(16,185,129,.45);background:linear-gradient(135deg,#059669 0%,#10b981 100%)}
     .pv-ic-btn.cancel{color:#fca5a5;border-color:rgba(248,113,113,.34);background:rgba(239,68,68,.14)}
     html:not([data-theme=dark]) .pv-ic-btn.cancel{color:#dc2626;background:rgba(220,38,38,.09)}
-    /* Fase 4: Fileira de Vidro Fosco — Sugestões da consulta (sem prefixos, some em 5s) */
-    .pv-sug-bar{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:830;max-width:min(760px,calc(100vw - 440px));display:flex;align-items:center;gap:6px;padding:7px 9px;border-radius:16px;background:rgba(13,23,40,.80);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid rgba(148,184,228,.24);box-shadow:0 18px 40px -16px rgba(0,0,0,.68),inset 0 1px 0 rgba(255,255,255,.10);overflow-x:auto;scrollbar-width:none;opacity:1;transition:opacity .45s ease,transform .45s ease}
+    /* Fase 4: Fileira de Vidro Fosco — pausa no hover, some 5s após retirar o mouse */
+    .pv-sug-bar{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:830;max-width:min(760px,calc(100vw - 440px));display:flex;align-items:center;gap:6px;padding:7px 9px;border-radius:16px;background:rgba(13,23,40,.80);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid rgba(56,189,248,.24);box-shadow:0 18px 40px -16px rgba(0,0,0,.68),inset 0 1px 0 rgba(255,255,255,.10);overflow-x:auto;scrollbar-width:none;opacity:1;transition:opacity .45s ease,transform .45s ease}
     .pv-sug-bar::-webkit-scrollbar{display:none}
-    html:not([data-theme=dark]) .pv-sug-bar{background:rgba(255,255,255,.88);border-color:rgba(15,40,80,.16);box-shadow:0 16px 36px -16px rgba(10,28,56,.28),inset 0 1px 0 rgba(255,255,255,.9)}
+    html:not([data-theme=dark]) .pv-sug-bar{background:rgba(255,255,255,.88);border-color:rgba(2,132,199,.22);box-shadow:0 16px 36px -16px rgba(10,28,56,.28),inset 0 1px 0 rgba(255,255,255,.9)}
     .pv-sug-bar.fading{opacity:0;transform:translateX(-50%) translateY(8px);pointer-events:none}
     .pv-sug-bar.hidden{display:none!important}
+    .pv-sug-lbl{font-size:11.2px;font-weight:700;color:#7dd3fc;padding:0 3px 0 4px;white-space:nowrap;flex:none}
+    html:not([data-theme=dark]) .pv-sug-lbl{color:#0284c7}
     .pv-sug-chip{flex:none;display:inline-flex;align-items:center;gap:5px;height:30px;padding:0 11px;border-radius:10px;border:1px solid rgba(148,184,228,.22);background:rgba(255,255,255,.07);color:#e2ecfa;font-size:11.6px;font-weight:580;cursor:pointer;white-space:nowrap;transition:background .12s,border-color .12s,transform .1s}
     html:not([data-theme=dark]) .pv-sug-chip{background:rgba(15,23,42,.04);border-color:rgba(15,23,42,.12);color:#0f172a}
-    .pv-sug-chip:hover{background:rgba(96,165,250,.18);border-color:rgba(96,165,250,.45);transform:translateY(-1px)}
+    .pv-sug-chip:hover{background:rgba(56,189,248,.18);border-color:rgba(56,189,248,.48);transform:translateY(-1px)}
     .pv-sug-chip.is-alerg{border-color:rgba(248,113,113,.65)!important;background:rgba(239,68,68,.16)!important;color:#fecaca!important}
     html:not([data-theme=dark]) .pv-sug-chip.is-alerg{color:#b91c1c!important;background:rgba(220,38,38,.09)!important}
     .pv-sug-x{flex:none;width:26px;height:26px;border-radius:8px;border:0;background:transparent;color:var(--text-3);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0;margin-left:2px}
     .pv-sug-x:hover{background:rgba(255,255,255,.1);color:var(--text)}
-    /* Lista fixa de sugestões no fim da aba Evolução */
-    .evo-sug-list{display:flex;flex-direction:column;gap:5px;padding:7px;border-radius:10px;border:1px solid var(--line);background:var(--surface-2);flex:0 0 auto}
-    .evo-sug-list-h{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:0 2px 3px;border-bottom:1px solid var(--line)}
+    /* Lista fixa de sugestões no fim da aba Evolução — estilo de cards da biblioteca */
+    .evo-sug-list{display:flex;flex-direction:column;gap:6px;flex:0 0 auto;padding-top:2px}
+    .evo-sug-list-h{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:0 2px}
     .evo-sug-list-h span{font-size:10.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--text-3)}
-    .evo-sug-all{background:none;border:0;color:var(--brand);font-size:11px;font-weight:650;cursor:pointer;padding:2px 4px;border-radius:5px}
+    .evo-sug-all{background:none;border:0;color:var(--brand);font-size:11.2px;font-weight:650;cursor:pointer;padding:2px 6px;border-radius:6px}
     .evo-sug-all:hover{background:rgba(59,130,246,.12)}
-    .evo-sug-row{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:4px 4px;border-radius:7px;font-size:11.8px;color:var(--text)}
-    .evo-sug-row:hover{background:rgba(255,255,255,.04)}
-    .evo-sug-row-nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-    .evo-sug-row.is-alerg .evo-sug-row-nm{color:#f87171}
-    .evo-sug-add{flex:0 0 auto;height:24px;padding:0 8px;border-radius:6px;border:1px solid var(--line-strong);background:var(--surface);color:var(--text-2);font-size:10.8px;font-weight:600;cursor:pointer;white-space:nowrap}
-    .evo-sug-add:hover{border-color:var(--brand);color:var(--brand)}
+    .evo-sug-card{display:flex;align-items:center;gap:9px;padding:8px 9px;border-radius:11px;border:1px solid var(--line);background:var(--surface);cursor:pointer;transition:background .13s,border-color .13s,transform .08s}
+    .evo-sug-card:hover{background:var(--surface-2);border-color:var(--line-strong)}
+    .evo-sug-card.is-alerg{border-color:rgba(248,113,113,.55)!important;background:rgba(239,68,68,.08)!important}
+    .evo-sug-ic{flex:0 0 32px;width:32px;height:32px;border-radius:9px;display:inline-flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--tc,var(--brand)) 14%,transparent);color:var(--tc,var(--brand))}
+    .evo-sug-ic svg.i{width:15px;height:15px}
+    .evo-sug-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+    .evo-sug-tx b{font-size:12.4px;font-weight:620;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .evo-sug-tx small{font-size:10.8px;color:var(--text-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .evo-sug-add{flex:0 0 auto;height:26px;padding:0 9px;border-radius:7px;border:1px solid var(--line-strong);background:var(--surface-2);color:var(--text-2);font-size:11px;font-weight:600;cursor:pointer;white-space:nowrap;transition:border-color .12s,color .12s,background .12s}
+    .evo-sug-add:hover{border-color:var(--brand);color:var(--brand);background:var(--brand-soft)}
     .evo-btn-ai.is-done{background:linear-gradient(135deg,#059669 0%,#10b981 100%)!important;border-color:rgba(16,185,129,.48)!important;color:#fff!important}
     .evo-btn-sug.is-active{opacity:1!important;cursor:pointer!important;color:var(--text)!important;border-color:rgba(96,165,250,.42)!important;background:rgba(59,130,246,.12)!important}
     .evo-btn-sug.is-active:hover{background:rgba(59,130,246,.18)!important}
@@ -14624,13 +14646,17 @@ window._pinmedBoot = function boot() {
     pvRenderSugBar();
     toast(n ? `${n} sugestão(ões) adicionada(s) (exames reunidos no mesmo pedido)` : 'Nada novo para adicionar', 'ok');
   }
+  let _pvSugHover = false;
   function pvAgendarFadeSugBar(bar) {
     clearTimeout(_pvSugFadeTimer);
     clearTimeout(_pvSugHideTimer);
     bar.classList.remove('fading');
+    if (_pvSugHover) return;
     _pvSugFadeTimer = setTimeout(() => {
+      if (_pvSugHover) return;
       bar.classList.add('fading');
       _pvSugHideTimer = setTimeout(() => {
+        if (_pvSugHover) { bar.classList.remove('fading'); return; }
         _pvSugBarOpen = false;
         bar.classList.add('hidden');
         bar.classList.remove('fading');
@@ -14644,9 +14670,20 @@ window._pinmedBoot = function boot() {
       bar.id = 'pv-sug-bar';
       bar.className = 'pv-sug-bar hidden';
       document.body.appendChild(bar);
+      bar.addEventListener('mouseenter', () => {
+        _pvSugHover = true;
+        clearTimeout(_pvSugFadeTimer);
+        clearTimeout(_pvSugHideTimer);
+        bar.classList.remove('fading');
+      });
+      bar.addEventListener('mouseleave', () => {
+        _pvSugHover = false;
+        if (_pvSugBarOpen && !bar.classList.contains('hidden')) pvAgendarFadeSugBar(bar);
+      });
       bar.addEventListener('click', e => {
         if (S.aba !== 'texto') return;
         if (e.target.closest('[data-sug-close]')) {
+          _pvSugHover = false;
           clearTimeout(_pvSugFadeTimer); clearTimeout(_pvSugHideTimer);
           _pvSugBarOpen = false; bar.classList.add('hidden'); bar.classList.remove('fading');
           return;
@@ -14664,7 +14701,8 @@ window._pinmedBoot = function boot() {
       return;
     }
     bar.classList.remove('hidden');
-    bar.innerHTML = _pvSugestoes.map((sg, i) => `<button type="button" class="pv-sug-chip${sg.alergia ? ' is-alerg' : ''}" data-sug-i="${i}" title="${esc([sg.reason, sg.alergia ? 'ATENÇÃO: possível alergia do paciente' : ''].filter(Boolean).join(' · ') || sg.nome)}">${esc(sg.nome)}${sg.alergia ? ' ⚠' : ''}</button>`).join('') +
+    bar.innerHTML = `<span class="pv-sug-lbl">Sugestão:</span>` +
+      _pvSugestoes.map((sg, i) => `<button type="button" class="pv-sug-chip${sg.alergia ? ' is-alerg' : ''}" data-sug-i="${i}" title="${esc([sg.reason, sg.alergia ? 'ATENÇÃO: possível alergia do paciente' : ''].filter(Boolean).join(' · ') || sg.nome)}">${esc(sg.nome)}${sg.alergia ? ' ⚠' : ''}</button>`).join('') +
       `<button type="button" class="pv-sug-x" data-sug-close title="Fechar sugestões" aria-label="Fechar sugestões">${ic('x')}</button>`;
     pvAgendarFadeSugBar(bar);
   }
@@ -14711,7 +14749,7 @@ window._pinmedBoot = function boot() {
       _evoMelhorado = true;
       S.textoRapido = res.text;
       if (ta) { ta.value = res.text; autoSizeEvoTa(ta); }
-      autoAplicarDadosEvolucao();
+      autoAplicarDadosEvolucao(res.patientLabel);
       renderChipsAoVivo(res.text);
       _pvSugestoes = pvValidarSugestoes(res.raw?.suggestions);
       if (_pvSugestoes.length) _pvSugBarOpen = true;
@@ -14880,6 +14918,7 @@ window._pinmedBoot = function boot() {
     const badgeSug = $('#evo-sug-badge', lista);
     if (btnSug && badgeSug) {
       const temSug = _pvSugestoes.length > 0;
+      btnSug.classList.toggle('hidden', temSug);
       btnSug.disabled = !temSug;
       btnSug.classList.toggle('is-active', temSug);
       badgeSug.textContent = temSug ? `${_pvSugestoes.length} ${_pvSugestoes.length === 1 ? 'item' : 'itens'}` : 'Vazio';
@@ -14887,13 +14926,27 @@ window._pinmedBoot = function boot() {
     }
     const sugBox = $('#evo-sug-list', lista);
     if (sugBox) {
+      const metaSug = sg => {
+        if (sg.tipo === 'med') return { ic: 'pill', tc: 'var(--t-receita, #3b82f6)', sub: sg.dose || sg.reason || 'Medicamento' };
+        if (sg.tipo === 'exame') {
+          const ehImg = typeof RE_IMAGEM !== 'undefined' && RE_IMAGEM.test(norm(sg.nome));
+          return { ic: ehImg ? 'image' : 'flask', tc: ehImg ? 'var(--t-exame_imagem, #8b5cf6)' : 'var(--t-exame, #0ea5e9)', sub: sg.reason || (ehImg ? 'Exame de imagem' : 'Exame complementar') };
+        }
+        const tv = sg.ref ? (typeof tipoVisual === 'function' ? tipoVisual(sg.ref) : sg.ref.tipo) : 'receita';
+        const info = (typeof TIPOS !== 'undefined' && TIPOS[tv]) || { icon: 'file', label: 'Modelo' };
+        return { ic: info.icon || 'file', tc: `var(--t-${tv}, var(--brand))`, sub: sg.ref?.grupo || sg.reason || info.label };
+      };
       sugBox.innerHTML = _pvSugestoes.length
         ? `<div class="evo-sug-list">
             <div class="evo-sug-list-h"><span>Sugestões (${_pvSugestoes.length})</span><button type="button" class="evo-sug-all" data-evo-sug-all>Adicionar todas</button></div>
-            ${_pvSugestoes.map((sg, i) => `<div class="evo-sug-row${sg.alergia ? ' is-alerg' : ''}">
-              <span class="evo-sug-row-nm" title="${esc([sg.reason, sg.alergia ? 'ATENÇÃO: possível alergia' : ''].filter(Boolean).join(' · ') || sg.nome)}">${esc(sg.nome)}${sg.alergia ? ' ⚠' : ''}</span>
-              <button type="button" class="evo-sug-add" data-evo-sug-i="${i}">+ Fila</button>
-            </div>`).join('')}
+            ${_pvSugestoes.map((sg, i) => {
+              const mt = metaSug(sg);
+              return `<div class="evo-sug-card${sg.alergia ? ' is-alerg' : ''}" role="button" tabindex="0" data-evo-sug-card="${i}" style="--tc:${mt.tc}" title="${esc([sg.reason, sg.alergia ? 'ATENÇÃO: possível alergia' : ''].filter(Boolean).join(' · ') || sg.nome)}">
+                <span class="evo-sug-ic" aria-hidden="true">${ic(mt.ic)}</span>
+                <span class="evo-sug-tx"><b>${esc(sg.nome)}${sg.alergia ? ' ⚠' : ''}</b><small>${esc(mt.sub)}</small></span>
+                <button type="button" class="evo-sug-add" data-evo-sug-i="${i}">+ Fila</button>
+              </div>`;
+            }).join('')}
           </div>`
         : '';
     }
@@ -14948,7 +15001,7 @@ window._pinmedBoot = function boot() {
       _evoMelhorado = true;
       S.textoRapido = res.text;
       if (ta) { ta.value = res.text; autoSizeEvoTa(ta); }
-      autoAplicarDadosEvolucao();
+      autoAplicarDadosEvolucao(res.patientLabel);
       renderChipsAoVivo(res.text);
       _pvSugestoes = pvValidarSugestoes(res.raw?.suggestions);
       if (_pvSugestoes.length) _pvSugBarOpen = true;
@@ -15068,8 +15121,18 @@ window._pinmedBoot = function boot() {
     if (bSugAll) { pvAdicionarTodasSugestoes(); return; }
     const bSugI = e.target.closest('[data-evo-sug-i]');
     if (bSugI) {
+      e.stopPropagation();
       const sg = _pvSugestoes[+bSugI.dataset.evoSugI];
       if (sg) pvAplicarSugestao(sg);
+      return;
+    }
+    const bSugCard = e.target.closest('[data-evo-sug-card]');
+    if (bSugCard) {
+      const sg = _pvSugestoes[+bSugCard.dataset.evoSugCard];
+      if (sg) {
+        pvAplicarSugestao(sg);
+        if (typeof renderPreview === 'function') renderPreview();
+      }
       return;
     }
     if (e.target.closest('[data-act="evo-cfg"]')) window.abrirModelosEvolucaoCfg?.();
