@@ -2397,12 +2397,10 @@ const VIAS = {
   nasal: 'Uso nasal', inalatorio: 'Uso inalatório', retal: 'Uso retal', vaginal: 'Uso vaginal',
   intramuscular: 'Uso intramuscular', subcutaneo: 'Uso subcutâneo', endovenoso: 'Uso endovenoso', outro: 'Outras vias'
 };
-function viasCompativeis(nome, ap) {
-  const tAp = norm(ap || ''), tNome = norm(nome || '');
-  const src = tAp || tNome;
+function _detectarVias(src, permitirGotasGen = true) {
   if (!src) return null;
-  // 1) Inalatório (checar antes de cápsula/pó pois há cápsula para inalação)
-  if (/\b(inalatori\w*|inalac\w*|aerossol|spray\s+inalat\w*|nebulizac\w*|po\s+(?:p\/|para)\s+inalac\w*|caps\w*\s+(?:com\s+)?po\s+p(?:\/|ara)\s+inalac\w*|sol\w*\s+(?:p\/|para)\s+inalac\w*|susp?\w*\s+(?:p\/|para)\s+inalac\w*|sol\s+inal|sus\s+inal|po\s+inal|turbohaler|diskus|ellipta|respimat|breezhaler|handihaler|evohaler|aerolizer)\b/.test(src)) return ['inalatorio'];
+  // 1) Inalatório (antes de cápsula/pó/gotas pois há cápsula p/ inalação e gotas p/ nebulização)
+  if (/\b(inalatori\w*|inalac\w*|aerossol|spray\s+inalat\w*|nebulizac\w*|nebuliz\w*|po\s+(?:p\/|para)\s+inalac\w*|caps\w*\s+(?:com\s+)?po\s+p(?:\/|ara)\s+inalac\w*|sol\w*\s+(?:p\/|para)\s+inalac\w*|susp?\w*\s+(?:p\/|para)\s+inalac\w*|sol\s+inal|sus\s+inal|po\s+inal|turbohaler|diskus|ellipta|respimat|breezhaler|handihaler|evohaler|aerolizer)\b/.test(src)) return ['inalatorio'];
   // 2) Vaginal (antes de creme/comprimido/gel)
   if (/\b(vaginal|vag\b|ovulo\w*|ducha\s+vaginal|anel\s+vaginal|cr\s+vag|gel\s+vag)\b/.test(src)) return ['vaginal'];
   // 3) Retal (antes de pomada/creme/gel)
@@ -2412,36 +2410,59 @@ function viasCompativeis(nome, ap) {
   // 5) Otológico
   if (/\b(otologic\w*|otol\b|auricular\w*|otic[ao]s?)\b/.test(src)) return ['otologico'];
   // 6) Nasal
-  if (/\b(nasal|nasais|intranasal|\bnas\b|spr\s+nas)\b/.test(src)) return ['nasal'];
-  // 7) Injetável / parenteral / infusão
-  if (/\b(injetav\w*|\binj\b|\binfus\b|parenteral|ampola\w*|frasco-?ampola|seringa\s+preenchida|caneta\s+injet\w*|caneta\s+aplicadora|po\s+liof\w*|liofilizad\w*|depot\b|sol\s+dil\s+infus|sol\s+dil\s+inj)\b/.test(src)) {
+  if (/\b(nasal|nasais|intranasal|\bnas\b|spr\s+nas|jatos?\s+nasais?)\b/.test(src)) return ['nasal'];
+  // 7) Uso tópico explícito (ex.: "comprimido para uso tópico" como permanganato de potássio)
+  if (/\b(uso\s+topic[ao]|p\/\s*uso\s+topic[ao]|para\s+uso\s+topic[ao])\b/.test(src)) return ['topico'];
+  // 8) Sublingual explícito (antes de comprimido)
+  if (/\b(sublingu\w*|\bsl\b|sob\s+a\s+lingua)\b/.test(src)) return ['sublingual'];
+  // 9) Solução/suspensão oral explícita (antes de ampola p/ casos como "solução oral (diluída da ampola)" e menções secundárias a EV)
+  if (/\b(solucao\s+oral|suspensao\s+oral|emulsao\s+oral|gotas\s+orais|reidratacao\s+oral|uso\s+oral|via\s+oral|\bvo\b)\b/.test(src)) return ['oral'];
+  // 10) Injetável / parenteral / infusão
+  if (/\b(injetav\w*|\binj\b|\binfus\b|\bev\b|\biv\b|\bim\b|\bsc\b|endovenos\w*|intravenos\w*|intramuscular\w*|subcutan\w*|parenteral|ampola\w*|frasco-?ampola|seringa\s+preenchida|caneta\s+injet\w*|caneta\s+aplicadora|po\s+liof\w*|liofilizad\w*|depot\b|sol\s+dil\s+infus|sol\s+dil\s+inj)\b/.test(src)) {
     const out = [];
     if (/\b(iv|ev|endovenos\w*|intravenos\w*|infus\w*)\b/.test(src)) out.push('endovenoso');
     if (/\b(im|intramuscular\w*)\b/.test(src)) out.push('intramuscular');
     if (/\b(sc|subcutan\w*)\b/.test(src)) out.push('subcutaneo');
     return out.length ? out : ['endovenoso', 'intramuscular', 'subcutaneo', 'outro'];
   }
-  // 8) Sublingual / orodispersível / bucal
-  if (/\b(sublingu\w*|\bsl\b)\b/.test(src)) return ['sublingual'];
+  // 11) Orodispersível / bucal / orabase
   if (/\b(orodispersiv\w*|desintegracao\s+oral|liofilizado\s+oral|filme\s+oral)\b/.test(src)) return ['oral', 'sublingual'];
-  if (/\b(enxaguatori\w*|bochecho|colutori\w*|spray\s+(?:oral|bucal)|gel\s+(?:oral|bucal)|solucao\s+bucal|elixir\s+bucal)\b/.test(src)) return ['oral', 'topico'];
-  // 9) Formas orais inequívocas (sem \bcom\b para não confundir com preposição "com")
-  if (/\b(comprimid\w*|comp\.?|capsul\w*|\bcap\b|dragea\w*|\bdrg\b|xarope\w*|\bxpe\b|elixir\w*|pastilh\w*|sache\w*|granulad\w*|suspensao\s+oral|solucao\s+oral|emulsao\s+oral|gotas\s+orais|po\s+oral|po\s+p(?:\/|ara)\s+(?:suspensao|solucao)\s+oral|sus\s+or\b|sol\s+or\b|susp?\.\s*oral|sol\.\s*oral|tablete\w*|mastigav\w*|efervescent\w*|flaconete\w*|goma\w*)\b/.test(src)) return ['oral'];
-  // 10) Gotas genéricas (sem qualificador)
-  if (/\bgotas\b/.test(src)) return ['oral', 'oftalmico', 'otologico', 'nasal'];
-  // 11) Tópico / dermatológico
-  if (/\b(creme\w*|\bcr\b|pomada\w*|\bpom\b|gel\b|locao|\bloc\b|espuma|xampu|shampoo|sabonete|esmalte|adesivo\s+transdermic\w*|\bades\b|\bstt\b|patch|transdermic\w*|dermatologic\w*|\bderm\b|topic[ao]s?|\btop\b|pasta\b|oleo\b|spray\s+dermatologic\w*|spray\s+topic\w*|solucao\s+capilar|tonico\s+capilar|emulsao\s+dermatologic\w*|po\s+topic\w*|curativo)\b/.test(src)) return ['topico'];
+  if (/\b(orabase|enxaguatori\w*|bochecho|colutori\w*|spray\s+(?:oral|bucal)|gel\s+(?:oral|bucal)|solucao\s+bucal|elixir\s+bucal)\b/.test(src)) return ['oral', 'topico'];
+  // 12) Formas orais inequívocas (sem \bcom\b para não confundir com preposição "com")
+  if (/\b(comprimid\w*|comp\.?|capsul\w*|\bcap\b|dragea\w*|\bdrg\b|xarope\w*|\bxpe\b|elixir\w*|pastilh\w*|sache\w*|envelope\w*|granulad\w*|po\s+oral|po\s+p(?:\/|ara)\s+(?:suspensao|solucao)\s+oral|sus\s+or\b|sol\s+or\b|susp?\.\s*oral|sol\.\s*oral|tablete\w*|mastigav\w*|efervescent\w*|flaconete\w*|goma\w*)\b/.test(src)) return ['oral'];
+  // 13) Gotas genéricas (sem qualificador)
+  if (permitirGotasGen && /\bgotas\b/.test(src)) return ['oral', 'oftalmico', 'otologico', 'nasal'];
+  // 14) Tópico / dermatológico (sem \boleo\b genérico para não confundir óleo mineral oral)
+  if (/\b(creme\w*|\bcr\b|pomada\w*|\bpom\b|gel\b|locao|\bloc\b|espuma|xampu|shampoo|sabonete|esmalte|adesivo\s+transdermic\w*|\bades\b|\bstt\b|patch|transdermic\w*|dermatologic\w*|\bderm\b|topic[ao]s?|\btop\b|pasta\b|oleo\s+(?:dermatologic\w*|corporal|capilar|de\s+banho)|spray\s+dermatologic\w*|spray\s+topic\w*|solucao\s+capilar|tonico\s+capilar|emulsao\s+dermatologic\w*|po\s+topic\w*|curativo)\b/.test(src)) return ['topico'];
   return null;
 }
+function viasCompativeis(itemOuNome, ap, qtd, pos) {
+  const isObj = itemOuNome && typeof itemOuNome === 'object';
+  const nome = norm(isObj ? itemOuNome.nome : itemOuNome);
+  const tAp = norm(isObj ? itemOuNome.apresentacao : ap);
+  const tQtd = norm(isObj ? itemOuNome.qtd : qtd);
+  const tPos = norm(isObj ? itemOuNome.posologia : pos);
+  if (!nome && !tAp && !tQtd && !tPos) return null;
+  const specNomeAp = _detectarVias([tAp, nome].filter(Boolean).join(' '), false);
+  const porCampo = _detectarVias(tAp, false) || _detectarVias(nome, false) || _detectarVias(tQtd, false) || _detectarVias(tPos, false);
+  if (porCampo) {
+    // Se apresentação for genérica (ex.: pomada) mas nome/apresentação apontar via específica (retal/nasal/oftálmico/inalatório), respeita a específica
+    if (porCampo.length === 1 && porCampo[0] === 'topico' && specNomeAp && !specNomeAp.includes('topico')) return specNomeAp;
+    // Se posologia/nome indicar sublingual para comprimido (ex.: ondansetrona 8 mg)
+    if (porCampo.length === 1 && porCampo[0] === 'oral' && /\b(sublingu\w*|\bsl\b|sob\s+a\s+lingua)\b/.test([tAp, nome, tPos].join(' '))) return ['sublingual', 'oral'];
+    return porCampo;
+  }
+  return _detectarVias(tAp, true) || _detectarVias(nome, true) || _detectarVias(tQtd, true) || _detectarVias(tPos, true) || null;
+}
 function opcoesViaHTML(item) {
-  const comp = viasCompativeis(item?.nome, item?.apresentacao);
+  const comp = viasCompativeis(item);
   const lista = comp || Object.keys(VIAS);
   const atual = (comp && !comp.includes(item?.via)) ? comp[0] : (item?.via || 'oral');
   return lista.map(k => `<option value="${k}"${atual === k ? ' selected' : ''}>${VIAS[k] || k}</option>`).join('');
 }
 function sincronizarViaItem(card, item) {
   if (!item) return false;
-  const comp = viasCompativeis(item.nome, item.apresentacao);
+  const comp = viasCompativeis(item);
   let mudou = false;
   if (comp && !comp.includes(item.via)) { item.via = comp[0]; mudou = true; }
   const sel = card?.querySelector('[data-f="via"]');
@@ -7027,7 +7048,7 @@ function tokenBar(alvo, comDias) {
 function cardItem(it, i, n) {
   const numOrd = i + 1;
   const aberto = S.edAbertos.has('item-' + i);
-  const compVias = viasCompativeis(it.nome, it.apresentacao);
+  const compVias = viasCompativeis(it);
   if (compVias && !compVias.includes(it.via)) it.via = compVias[0];
   const viaUnica = !!(compVias && compVias.length === 1);
   const titResumo = (it.nome || '').trim() || `Medicamento ${numOrd} (em branco)`;
@@ -10256,6 +10277,7 @@ function bind() {
       pushUndo(S.ativo, el.tagName === 'SELECT');
       item[el.dataset.f] = v;
       if (d._pesoTpl && ['nome', 'apresentacao', 'qtd', 'posologia'].includes(el.dataset.f)) delete d._pesoTpl;
+      if (['apresentacao', 'nome', 'qtd', 'posologia'].includes(el.dataset.f)) sincronizarViaItem(card, item);
       const sumB = card?.querySelector('.card-sum-tx b'), sumS = card?.querySelector('.card-sum-tx small');
       if (sumB) sumB.textContent = (item.nome || '').trim() || `Medicamento ${idx + 1} (em branco)`;
       if (sumS) sumS.textContent = [item.apresentacao, item.qtd].filter(Boolean).join(' · ') || VIAS[item.via] || 'Clique para editar';
@@ -18156,5 +18178,8 @@ window._pinmedBoot = function boot() {
   setTimeout(syncSemDataUI, 700);
 })();
 </script>
+</body>
+</html>
+ript>
 </body>
 </html>
