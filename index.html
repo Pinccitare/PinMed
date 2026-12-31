@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://hhtsbyckqmhionkuamqb.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self';">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://hhtsbyckqmhionkuamqb.supabase.co https://generativelanguage.googleapis.com; object-src 'none'; base-uri 'self'; form-action 'self';">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#243b55">
 <meta name="description" content="Gerador offline de documentos médicos: receitas, controle especial, exames laboratoriais e de imagem, encaminhamentos, atestados, hemocomponentes, pré-operatório e APAC.">
@@ -2027,7 +2027,7 @@ aside.ed.ed-pulse{animation:pm-ed-pulse .9s ease-out}
         <circle cx="24" cy="20.2" r="5.6" fill="var(--surface)" stroke="url(#pm-pin-t)" stroke-width="2.2"/>
         <path d="M24 17.4v5.6M21.2 20.2h5.6" stroke="#0b6fc7" stroke-width="2.2" stroke-linecap="round"/>
       </svg>
-      <span class="brand-wrap"><span class="brand-name">Pin<b>Med</b></span><small class="brand-ver" id="brand-ver">v0.109 beta</small></span>
+      <span class="brand-wrap"><span class="brand-name">Pin<b>Med</b></span><small class="brand-ver" id="brand-ver">v0.111 beta</small></span>
     </div>
 
     <button type="button" class="mob-pac-toggle mob-only" id="btn-mob-pac-toggle" aria-expanded="false" title="Mostrar ou ocultar dados do paciente"><span id="mob-pac-toggle-lbl">Paciente ▾</span></button>
@@ -9197,6 +9197,7 @@ function menuCfg(anchor) {
   const itens = [
     { icon: 'layout', label: 'Modelos de receituário e blocos', run: () => window.abrirModelosCfg?.() },
     { icon: 'file', label: 'Modelos de evolução', run: () => window.abrirModelosEvolucaoCfg?.() },
+    ...(usuarioEhLucasPinccitare() ? [{ icon: 'sparkles', label: 'PinVoice / IA (beta)', run: () => window.abrirPinVoiceCfg?.() }] : []),
     { icon: 'building', label: 'Locais e cabeçalhos', run: abrirLocais },
     { icon: 'doctor', label: 'Dados do prescritor', run: abrirPresc, dot: false },
     { icon: 'db', label: 'Backup e restauração', run: abrirBackup, dot: backupPendente() },
@@ -13712,6 +13713,273 @@ window._pinmedBoot = function boot() {
     });
   };
 
+  // ---------- PinVoice / Gemini IA (Fase 2 — chave salva SOMENTE neste aparelho) ----------
+  const PV_KEY_LS = 'pinmed_gemini_key_local';
+  const PV_MODEL_LS = 'pinmed_gemini_model_local';
+  const PV_MODELS = [
+    { id: 'gemini-3.5-flash-lite', label: 'Gemini 3.5 Flash-Lite (padrão · mais rápido)' },
+    { id: 'gemini-flash-lite-latest', label: 'Gemini Flash-Lite Latest' },
+    { id: 'gemini-3.6-flash', label: 'Gemini 3.6 Flash' },
+    { id: 'gemini-3.5-flash', label: 'Gemini 3.5 Flash' }
+  ];
+  const PV_FALLBACK_MODELS = PV_MODELS.map(m => m.id);
+  const PV_PS_EF_DEFAULT =
+    '- GERAL: BEG, EUPNEICO, ANICTÉRICO, ACIANÓTICO, AFEBRIL, NORMOCORADO, HIDRATADO;\n' +
+    '- NEURO: GLASGOW 15;\n' +
+    '- ACV: RCR, BULHAS NORMOFONÉTICAS, S/SOPROS;\n' +
+    '- AR: MV PRESENTES, SRA, SEM SINAIS DE ESFORÇO RESPIRATÓRIO;\n' +
+    '- ABD: PLANO, FLÁCIDO, RHA (+), INOCENTE, SEM SINAIS DE IRRITAÇÃO PERITONEAL;\n' +
+    '- EXT: SEM EDEMAS, PANTURRILHAS LIVRES, TEC <3S, EXTREMIDADES NORMOTÉRMICAS;';
+  const PV_EF_COHERENCE_RULE =
+    'COERÊNCIA DO EF (CRÍTICO): nunca mantenha termo normal que contradiga QP/HDA/evolução; altere/omita só o item discordante (sem mexer nos demais nem inventar achados): dor abdominal->sem "INOCENTE"/"indolor"; dispneia->troque "EUPNEICO" por "DISPNEICO" (AR só se citado); febre->"FEBRIL"; edema/icterícia/cianose/palidez/desidratação/neuro->só o item afetado; queixa ativa/cefaleia->nunca "sem queixas".';
+
+  function pvGetKey() { try { return (localStorage.getItem(PV_KEY_LS) || '').trim(); } catch (_) { return ''; } }
+  function pvSetKey(k) { try { const v = (k || '').trim(); if (v) localStorage.setItem(PV_KEY_LS, v); else localStorage.removeItem(PV_KEY_LS); } catch (_) {} }
+  function pvGetModel() { try { return (localStorage.getItem(PV_MODEL_LS) || '').trim() || PV_FALLBACK_MODELS[0]; } catch (_) { return PV_FALLBACK_MODELS[0]; } }
+  function pvSetModel(m) { try { localStorage.setItem(PV_MODEL_LS, (m || '').trim() || PV_FALLBACK_MODELS[0]); } catch (_) {} }
+  function pvAllowed() { return typeof usuarioEhLucasPinccitare === 'function' && usuarioEhLucasPinccitare(); }
+
+  function pvSlug(s) {
+    return norm(s || 'bloco').replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '') || 'bloco';
+  }
+  function evoModeloParaTemplate(modelo) {
+    const m = modelo || getEvoModeloAtivo();
+    const linhas = String(m.corpo || '').split('\n').map(l => l.trim()).filter(Boolean);
+    const blocks = [];
+    const seen = new Set();
+    linhas.forEach((l, i) => {
+      const limpo = l.replace(/:\s*$/, '').trim();
+      if (!limpo || limpo.length > 68) return;
+      let id = pvSlug(limpo);
+      if (seen.has(id)) id = `${id}_${i}`;
+      seen.add(id);
+      blocks.push({ id, title: limpo, hint: `Conteúdo técnico objetivo referente ao bloco "${limpo}".` });
+    });
+    if (!blocks.length) blocks.push({ id: 'evolucao', title: m.nome || 'Evolução', hint: 'Texto clínico estruturado em PT-BR técnico.' });
+    return { id: m.id || 'modelo', name: m.nome || 'Evolução', blocks };
+  }
+  function pvStyleRule(tplId) {
+    if (tplId === 'ps') return 'ESTILO PS: direto (QP, HDA, HPP, HÁBITOS/MUC, EX. FÍSICO padrão PS em 6 linhas com hífen em CAIXA ALTA, HD e CD).';
+    if (tplId === 'soap') return 'ESTILO SOAP: método SOAP completo + EF completo fisiológico padrão nos sistemas não citados.';
+    if (tplId === 'ped') return 'ESTILO PEDIÁTRICO: objetivo, destacando peso/idade quando citados, estado geral/hidratação, hipótese, conduta e sinais de alarme.';
+    if (tplId === 'ret') return 'ESTILO RETORNO: evolução desde a última consulta, adesão/efeitos adversos, exames trazidos, EF dirigido e conduta.';
+    return 'ESTILO AMBULATORIAL/CLÍNICO: cronológico, técnico, conciso e direto.';
+  }
+  function pvBuildSystemInstruction(tpl) {
+    const lines = [
+      'Motor clínico PinVoice: redator médico sênior (PT-BR técnico, sem Markdown/saudações/placeholders).',
+      '1. ANTI-ALUCINAÇÃO e FILTRO DE PERTINÊNCIA CLÍNICA: só fatos clínicos presentes no texto. Nunca invente queixas, nomes, exames ou EF. Se não houver conteúdo clínico claro->blocks:[]. Descarte amenidades, hesitações e repetições.',
+      '2. REDAÇÃO MÉDICA: prosa impessoal em 3ª pessoa ("Refere","Nega","Em uso de"); autocorreções->só versão final.',
+      `3. TRAVA MANUAL: "${tpl.id}" (selectionMode="manual"). ${pvStyleRule(tpl.id)}`,
+      tpl.id === 'ps'
+        ? `4. EF PS (6 linhas):\n${PV_PS_EF_DEFAULT}\n${PV_EF_COHERENCE_RULE}`
+        : `4. EF padrão (apenas se houver bloco de EF/Objetivo com dados): Geral: BEG, corado, hidratado, acianótico, anictérico, afebril | Neuro: Glasgow 15, pupilas iso, s/ déficits | ACV: RCR 2T, BNF, s/ sopros | AR: MV+ bilat s/ RA | ABD: Plano, flácido, RHA+, indolor | EXT: Aquecidas, TEC<3s, s/ edema, panturrilhas livres. ${PV_EF_COHERENCE_RULE}`,
+      '5. TEXTO ÚNICO: medicações, doses, dias ATB, alertas (CAIXA ALTA) e exames em CONDUTAS/PLANO/CD.',
+      '6. OMISSÃO ESTRITA DE BLOCOS VAZIOS: só inclua em blocks o que tiver dado clínico real. Proibido "Sem antecedentes", "Não informado", "N/A".',
+      '7. SEGURANÇA PRESCRITIVA: nunca invente dose/via/intervalo; não repita título/fatos; use \\n entre linhas/itens; siglas padrão.',
+      `TEMPLATE:${JSON.stringify(tpl)}`
+    ];
+    return lines.join('\n');
+  }
+  const PV_RESPONSE_SCHEMA = {
+    type: 'OBJECT',
+    properties: {
+      selectedTemplateId: { type: 'STRING' },
+      selectionMode: { type: 'STRING', enum: ['manual', 'voice', 'auto'] },
+      patientLabel: { type: 'STRING' },
+      blocks: {
+        type: 'ARRAY',
+        items: {
+          type: 'OBJECT',
+          properties: {
+            blockId: { type: 'STRING' },
+            content: { type: 'STRING' }
+          },
+          required: ['blockId', 'content']
+        }
+      }
+    },
+    required: ['selectedTemplateId', 'selectionMode', 'patientLabel', 'blocks']
+  };
+  function pvIsRetryable(err) {
+    const msg = String(err?.message || err || '');
+    return /503|UNAVAILABLE|high demand|429|404|NOT_FOUND/i.test(msg);
+  }
+  function pvIsThinkingUnsupported(err) {
+    const msg = String(err?.message || err || '').toLowerCase();
+    return msg.includes('thinking') && /400|invalid|not support|unsupported|budget/.test(msg);
+  }
+  function pvShouldThinkZero(model) { return !String(model || '').toLowerCase().includes('flash-lite'); }
+  function pvBuildOrder(pref) {
+    const clean = (pref || PV_FALLBACK_MODELS[0]).trim();
+    return [clean, ...PV_FALLBACK_MODELS.filter(m => m !== clean)];
+  }
+  async function pvCallGemini({ apiKey, model, systemInstruction, temperature, contents }) {
+    const key = (apiKey || '').trim();
+    if (!key) throw new Error('Configure sua Gemini API Key em Configurações → PinVoice / IA (beta).');
+    if (!navigator.onLine) throw new Error('Sem conexão com a internet. O Melhorar IA precisa estar online.');
+    const order = pvBuildOrder(model);
+    let lastErr = null;
+    for (const cand of order) {
+      const thinkModes = pvShouldThinkZero(cand) ? [true, false] : [false];
+      for (const useZero of thinkModes) {
+        try {
+          const generationConfig = {
+            temperature,
+            responseMimeType: 'application/json',
+            responseSchema: PV_RESPONSE_SCHEMA,
+            ...(useZero ? { thinkingConfig: { thinkingBudget: 0 } } : {})
+          };
+          const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(cand)}:generateContent?key=${encodeURIComponent(key)}`;
+          const resp = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              systemInstruction: { parts: [{ text: systemInstruction }] },
+              contents,
+              generationConfig
+            })
+          });
+          if (!resp.ok) {
+            const errTxt = await resp.text().catch(() => '');
+            let errMsg = `Erro HTTP ${resp.status}`;
+            try { const ej = JSON.parse(errTxt); if (ej?.error?.message) errMsg = `${resp.status}: ${ej.error.message}`; } catch (_) { if (errTxt) errMsg = `${resp.status}: ${errTxt.slice(0, 180)}`; }
+            throw new Error(errMsg);
+          }
+          const data = await resp.json();
+          const txt = data?.candidates?.[0]?.content?.parts?.map(p => p?.text || '').join('').trim() || '';
+          if (!txt) throw new Error('A API do Gemini retornou uma resposta vazia.');
+          return { text: txt, modelUsed: cand };
+        } catch (err) {
+          lastErr = err;
+          if (useZero && pvIsThinkingUnsupported(err)) continue;
+          if (!pvIsRetryable(err)) throw err;
+          break;
+        }
+      }
+    }
+    throw lastErr || new Error('Todos os modelos Gemini estão temporariamente indisponíveis.');
+  }
+  function pvFormatBlocks(rawText, tpl) {
+    const cleaned = String(rawText || '').trim().replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
+    const parsed = JSON.parse(cleaned);
+    const arr = Array.isArray(parsed?.blocks) ? parsed.blocks : [];
+    const byId = {};
+    arr.forEach(b => {
+      if (b?.blockId && typeof b.content === 'string') {
+        const c = b.content.trim();
+        if (c && !/^(n\/a|nao informado|não informado|sem dados|sem alteracoes|sem alterações)$/i.test(c)) byId[b.blockId] = c;
+      }
+    });
+    const out = [];
+    const used = new Set();
+    tpl.blocks.forEach(b => {
+      if (byId[b.id]) {
+        out.push(`${b.title}:\n${byId[b.id]}`);
+        used.add(b.id);
+      }
+    });
+    Object.entries(byId).forEach(([id, c]) => {
+      if (!used.has(id)) out.push(`${id.toUpperCase()}:\n${c}`);
+    });
+    return { text: out.join('\n\n'), patientLabel: (parsed?.patientLabel || '').trim(), raw: parsed };
+  }
+  async function pvReformatEvolution(currentText, modelo) {
+    const tpl = evoModeloParaTemplate(modelo);
+    const sys = pvBuildSystemInstruction(tpl);
+    const res = await pvCallGemini({
+      apiKey: pvGetKey(),
+      model: pvGetModel(),
+      systemInstruction: sys,
+      temperature: 0.1,
+      contents: [{
+        role: 'user',
+        parts: [{
+          text: `Reestruture e refine a redação médica do texto abaixo para os blocos do template "${tpl.name}" (PT-BR técnico, conciso e sem repetições), preservando 100% dos fatos clínicos sem inventar nada e OMITINDO blocos sem informação:\n\n${currentText}`
+        }]
+      }]
+    });
+    return { ...pvFormatBlocks(res.text, tpl), modelUsed: res.modelUsed };
+  }
+  window.PinVoiceAI = {
+    getKey: pvGetKey, setKey: pvSetKey,
+    getModel: pvGetModel, setModel: pvSetModel,
+    reformatEvolutionToTemplate: pvReformatEvolution,
+    evoModeloParaTemplate, buildSystemInstruction: pvBuildSystemInstruction,
+    callGemini: pvCallGemini, formatBlocks: pvFormatBlocks,
+    MODELS: PV_MODELS
+  };
+
+  window.abrirPinVoiceCfg = function () {
+    if (!pvAllowed()) { toast('Recurso em beta restrito.', 'info'); return; }
+    let dlg = $('#dlg-pinvoice-cfg');
+    if (dlg) dlg.remove();
+    dlg = document.createElement('dialog');
+    dlg.id = 'dlg-pinvoice-cfg';
+    dlg.className = 'dlg';
+    dlg.style.width = 'min(520px, 95vw)';
+    const curKey = pvGetKey();
+    const curModel = pvGetModel();
+    dlg.innerHTML = `${dlgHead('PinVoice / IA (beta)', 'Chave Gemini salva somente neste aparelho — nunca sincroniza na nuvem.')}
+      <div class="dlg-b" style="display:flex;flex-direction:column;gap:12px">
+        <div style="font-size:12px;line-height:1.45;padding:9px 11px;border-radius:9px;background:var(--surface-2);border:1px solid var(--line);color:var(--text-2)">
+          <b>Privacidade:</b> sua chave fica apenas no <code>localStorage</code> deste navegador e não vai para o Supabase nem para o GitHub. As evoluções só são enviadas ao Gemini quando você clicar em <b>Melhorar IA</b>.
+        </div>
+        <label class="fld"><span>Gemini API Key</span>
+          <div style="display:flex;gap:6px">
+            <input type="password" class="in" id="pv-api-key" value="${esc(curKey)}" placeholder="AIza..." autocomplete="off" style="flex:1">
+            <button type="button" class="btn btn-secondary btn-sm" id="pv-key-tog" title="Mostrar ou ocultar chave">Mostrar</button>
+          </div>
+        </label>
+        <label class="fld"><span>Modelo Gemini preferido</span>
+          <select class="in" id="pv-model-sel">${PV_MODELS.map(m => `<option value="${esc(m.id)}"${m.id === curModel ? ' selected' : ''}>${esc(m.label)}</option>`).join('')}</select>
+        </label>
+        <div style="font-size:11.5px;color:var(--text-3)">Se o modelo preferido estiver indisponível (429/503/404), o PinMed tenta automaticamente os demais modelos na ordem do PinVoice.</div>
+        <div id="pv-cfg-status" style="font-size:12px;color:var(--text-2)">${curKey ? 'Status: <b>chave configurada neste aparelho</b>.' : 'Status: nenhuma chave configurada ainda.'}</div>
+      </div>
+      <div class="dlg-f" style="display:flex;justify-content:space-between;gap:8px">
+        <button type="button" class="btn btn-ghost btn-sm" id="pv-key-clear" style="color:var(--danger)"${curKey ? '' : ' disabled'}>Remover chave</button>
+        <div style="display:flex;gap:6px">
+          <button type="button" class="btn btn-secondary" data-pv-close>Fechar</button>
+          <button type="button" class="btn btn-primary" id="pv-key-save">Salvar localmente</button>
+        </div>
+      </div>`;
+    document.body.appendChild(dlg);
+    dlg.showModal();
+    dlg.addEventListener('click', e => {
+      if (e.target.closest('[data-pv-close]') || e.target.closest('[data-close]')) { dlg.close(); return; }
+      if (e.target.id === 'pv-key-tog') {
+        const inp = $('#pv-api-key', dlg);
+        const show = inp.type === 'password';
+        inp.type = show ? 'text' : 'password';
+        e.target.textContent = show ? 'Ocultar' : 'Mostrar';
+        return;
+      }
+      if (e.target.id === 'pv-key-clear') {
+        pvSetKey('');
+        $('#pv-api-key', dlg).value = '';
+        $('#pv-cfg-status', dlg).innerHTML = 'Status: chave removida deste aparelho.';
+        e.target.disabled = true;
+        toast('Chave Gemini removida deste aparelho', 'info');
+        if (S.aba === 'texto') renderTexto();
+        return;
+      }
+      if (e.target.id === 'pv-key-save') {
+        const k = ($('#pv-api-key', dlg).value || '').trim();
+        const m = ($('#pv-model-sel', dlg).value || '').trim();
+        pvSetKey(k);
+        pvSetModel(m);
+        toast(k ? 'Chave Gemini salva neste aparelho!' : 'Preferência de modelo salva', 'ok');
+        dlg.close();
+        if (S.aba === 'texto') renderTexto();
+      }
+    });
+  };
+
+  let _evoUndoIA = null;
+  let _evoIABusy = false;
+  let _evoIANota = false;
+
   // ---------- Aba lateral: Evolução ----------
   window.renderTexto = function () {
     $('#chips').classList.add('hidden');
@@ -13719,6 +13987,7 @@ window._pinmedBoot = function boot() {
     const lista = $('#side-list'), d = draft();
     const modelos = getEvoModelos();
     const ativo = getEvoModeloAtivo();
+    const podeIA = pvAllowed();
     if (!$('#tr-box', lista)) {
       lista.innerHTML = `<div class="tr" id="tr-box">
         <div class="evo-meta">
@@ -13727,14 +13996,15 @@ window._pinmedBoot = function boot() {
         </div>
         <textarea class="in tr-in" id="tr-txt" aria-label="Evolução do paciente" placeholder="Escreva ou cole a evolução do paciente (ex.: Maria Souza, 38a, F, PO 10d, sem queixas...). O texto fica apenas neste aparelho."></textarea>
         <div class="tr-live hidden" id="tr-live" aria-live="polite"></div>
+        <div id="evo-ia-note"></div>
         <div id="tr-conflict"></div>
         <div class="evo-acts-main">
-          <button type="button" class="btn btn-sm evo-btn-ai" data-act="evo-ia" disabled title="Integração PinVoice/IA será ativada na próxima fase">${ic('sparkles')} Melhorar IA</button>
+          <button type="button" class="btn btn-sm evo-btn-ai" id="btn-evo-ia" data-act="evo-ia"${podeIA ? '' : ' disabled'} title="${podeIA ? 'Reestruturar e refinar a evolução com IA (Gemini — beta)' : 'Integração PinVoice/IA em beta'}">${ic('sparkles')} Melhorar IA</button>
           <button type="button" class="btn btn-secondary btn-sm" data-act="evo-copiar">${ic('copy')} Copiar</button>
         </div>
         <div class="btn-row"><button type="button" class="btn btn-primary btn-sm" data-act="tr-preencher">${ic('file')} Preencher doc.</button><button type="button" class="btn btn-ghost btn-sm" data-act="tr-limpar">Limpar</button></div>
         <button type="button" class="evo-btn-sug" data-act="evo-sug" disabled title="Sugestões automáticas via PinVoice serão ativadas na Fase 4">
-          <span>Sugestões da consulta</span><span class="evo-sug-badge">Em breve</span>
+          <span>Sugestões da consulta</span><span class="evo-sug-badge">Fase 4</span>
         </button>
         <div class="tr-alvo" id="tr-alvo"></div>
         <div id="tr-res"></div></div>`;
@@ -13744,6 +14014,24 @@ window._pinmedBoot = function boot() {
     const sel = $('#evo-modelo-sel', lista);
     if (sel) {
       sel.innerHTML = modelos.map(m => `<option value="${esc(m.id)}"${m.id === ativo.id ? ' selected' : ''}>Modelo: ${esc(m.nome)}</option>`).join('');
+    }
+    const btnIA = $('#btn-evo-ia', lista);
+    if (btnIA) {
+      btnIA.disabled = !podeIA || _evoIABusy;
+      btnIA.classList.toggle('is-ready', podeIA);
+      btnIA.classList.toggle('is-busy', _evoIABusy);
+      btnIA.innerHTML = _evoIABusy
+        ? `<span class="evo-spin" aria-hidden="true"></span> Melhorando…`
+        : `${ic('sparkles')} Melhorar IA`;
+      btnIA.title = !podeIA
+        ? 'Integração PinVoice/IA em beta'
+        : (pvGetKey() ? 'Reestruturar e refinar a evolução com IA (Gemini — beta)' : 'Clique para configurar sua Gemini API Key');
+    }
+    const nBox = $('#evo-ia-note', lista);
+    if (nBox) {
+      nBox.innerHTML = _evoIANota
+        ? `<div class="evo-ia-note"><span>Revise antes de copiar — gerado com auxílio de IA.</span>${_evoUndoIA !== null ? `<button type="button" class="evo-ia-undo" data-act="evo-ia-undo">Desfazer IA</button>` : ''}</div>`
+        : '';
     }
     renderChipsAoVivo(S.textoRapido || '');
     const cBox = $('#tr-conflict', lista);
@@ -13772,6 +14060,40 @@ window._pinmedBoot = function boot() {
       </div>` : '';
   };
 
+  async function executarMelhorarIA() {
+    if (!pvAllowed() || _evoIABusy) return;
+    if (!navigator.onLine) { toast('Sem internet — Melhorar IA indisponível offline', 'warn'); return; }
+    if (!pvGetKey()) {
+      toast('Configure sua Gemini API Key para usar o Melhorar IA', 'info');
+      window.abrirPinVoiceCfg?.();
+      return;
+    }
+    const ta = $('#tr-txt', $('#side-list'));
+    const atual = (ta?.value ?? S.textoRapido ?? '').trim();
+    if (!atual) { toast('Escreva ou cole a evolução antes de usar o Melhorar IA', 'info'); return; }
+    const modelo = getEvoModeloAtivo();
+    _evoIABusy = true;
+    renderTexto();
+    try {
+      const res = await pvReformatEvolution(atual, modelo);
+      if (!res.text) {
+        toast('Não foi identificado conteúdo clínico suficiente para reestruturar', 'info');
+        return;
+      }
+      _evoUndoIA = atual;
+      _evoIANota = true;
+      S.textoRapido = res.text;
+      if (ta) ta.value = res.text;
+      renderChipsAoVivo(res.text);
+      toast(`Evolução estruturada (${modelo.nome})`, 'ok');
+    } catch (err) {
+      toast(String(err?.message || 'Erro ao chamar o Gemini'), 'warn');
+    } finally {
+      _evoIABusy = false;
+      renderTexto();
+    }
+  }
+
   // CSS — caixa de escrita quase encostando nas bordas da coluna
   document.head.insertAdjacentHTML('beforeend', `<style>
     .side.modo-texto .search{display:none}
@@ -13784,7 +14106,15 @@ window._pinmedBoot = function boot() {
     .evo-cfg-lnk:hover{text-decoration:underline}
     .tr-in{width:100%;min-height:240px!important;height:calc(100vh - 410px)!important;max-height:520px;resize:vertical;font-size:12.8px;line-height:1.5;white-space:pre-wrap;padding:9px 9px;border-radius:8px}
     .evo-acts-main{display:grid;grid-template-columns:1.25fr 1fr;gap:5px}
-    .evo-btn-ai{background:linear-gradient(135deg,#2563eb 0%,#4f46e5 55%,#7c3aed 100%);color:#fff;border:1px solid rgba(129,140,248,.45);opacity:.55;cursor:not-allowed}
+    .evo-btn-ai{background:linear-gradient(135deg,#2563eb 0%,#4f46e5 55%,#7c3aed 100%);color:#fff;border:1px solid rgba(129,140,248,.45);opacity:.55;cursor:not-allowed;transition:filter .15s,opacity .15s}
+    .evo-btn-ai.is-ready{opacity:1;cursor:pointer}
+    .evo-btn-ai.is-ready:hover:not(:disabled){filter:brightness(1.08)}
+    .evo-btn-ai.is-busy{opacity:.82;cursor:wait}
+    .evo-spin{display:inline-block;width:12px;height:12px;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;animation:evo-rot .7s linear infinite;vertical-align:-2px;margin-right:3px}
+    @keyframes evo-rot{to{transform:rotate(360deg)}}
+    .evo-ia-note{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:10.8px;line-height:1.35;color:var(--text-3);background:var(--surface-2);border:1px solid var(--line);border-radius:7px;padding:5px 7px}
+    .evo-ia-undo{background:none;border:0;color:var(--brand);font-size:10.8px;font-weight:700;cursor:pointer;white-space:nowrap;padding:0 2px}
+    .evo-ia-undo:hover{text-decoration:underline}
     .evo-btn-sug{width:100%;height:34px;border-radius:8px;border:1px solid var(--line-strong);background:var(--surface-2);color:var(--text-3);display:flex;align-items:center;justify-content:space-between;padding:0 10px;font-size:12px;font-weight:600;opacity:.68;cursor:not-allowed}
     .evo-sug-badge{font-size:10px;padding:2px 7px;border-radius:999px;background:rgba(255,255,255,.1);color:var(--text-2);font-weight:650}
     .tr-alvo{font-size:11.8px;color:var(--text-2);line-height:1.4;padding:2px 2px 0}
@@ -13838,6 +14168,16 @@ window._pinmedBoot = function boot() {
       return;
     }
     if (e.target.closest('[data-act="evo-cfg"]')) window.abrirModelosEvolucaoCfg?.();
+    else if (e.target.closest('[data-act="evo-ia"]')) executarMelhorarIA();
+    else if (e.target.closest('[data-act="evo-ia-undo"]')) {
+      if (_evoUndoIA !== null) {
+        S.textoRapido = _evoUndoIA;
+        const ta = $('#tr-txt', lista); if (ta) ta.value = _evoUndoIA;
+        _evoUndoIA = null; _evoIANota = false;
+        renderTexto();
+        toast('Texto anterior restaurado', 'info');
+      }
+    }
     else if (e.target.closest('[data-act="evo-copiar"]')) {
       const txt = (S.textoRapido || '').trim();
       if (!txt) { toast('Nada para copiar ainda', 'info'); return; }
@@ -13849,7 +14189,7 @@ window._pinmedBoot = function boot() {
     else if (e.target.closest('[data-act="tr-trocar-pac"]')) preencher({ forcarTroca: true });
     else if (e.target.closest('[data-act="tr-manter-pac"]')) { _conflitoPac = null; renderTexto(); }
     else if (e.target.closest('[data-act="tr-limpar"]')) {
-      S.textoRapido = ''; S.trResultado = null; _conflitoPac = null;
+      S.textoRapido = ''; S.trResultado = null; _conflitoPac = null; _evoUndoIA = null; _evoIANota = false;
       const ta = $('#tr-txt'); if (ta) { ta.value = ''; ta.focus(); }
       renderTexto();
     }
