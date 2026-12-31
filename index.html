@@ -2020,7 +2020,7 @@ aside.ed.ed-pulse{animation:pm-ed-pulse .9s ease-out}
         <circle cx="24" cy="20.2" r="5.6" fill="var(--surface)" stroke="url(#pm-pin-t)" stroke-width="2.2"/>
         <path d="M24 17.4v5.6M21.2 20.2h5.6" stroke="#0b6fc7" stroke-width="2.2" stroke-linecap="round"/>
       </svg>
-      <span class="brand-wrap"><span class="brand-name">Pin<b>Med</b></span><small class="brand-ver" id="brand-ver">v0.94 beta</small></span>
+      <span class="brand-wrap"><span class="brand-name">Pin<b>Med</b></span><small class="brand-ver" id="brand-ver">v0.95 beta</small></span>
     </div>
 
     <button type="button" class="mob-pac-toggle mob-only" id="btn-mob-pac-toggle" aria-expanded="false" title="Mostrar ou ocultar dados do paciente"><span id="mob-pac-toggle-lbl">Paciente ▾</span></button>
@@ -7153,6 +7153,28 @@ window.aplicarPesoPediatrico = aplicarPesoPediatrico;
 window.temPlaceholders = temPlaceholders;
 const pesoAtualKg = () => { const v = num(S.paciente.peso); return (v > 0 && v <= 150) ? v : 0; };
 const docAceitaPesoPed = doc => !!doc && (doc.tipo === 'receita' || doc.tipo === 'especial') && (temPlaceholders(doc) || (ehDocPediatrico(doc) && (doc.itens || []).some(i => /\[peso|kg\b/i.test(i.posologia || ''))));
+function aplicarPesoNoDraft(d, pesoVal) {
+  if (!d || !d.doc || !['receita', 'especial'].includes(d.doc.tipo)) return false;
+  if (!d._pesoTpl && !docAceitaPesoPed(d.doc)) return false;
+  const peso = num(pesoVal);
+  const antes = JSON.stringify(d.doc.itens);
+  if (peso > 0 && peso <= 150) {
+    if (!d._pesoTpl) d._pesoTpl = clone(d.doc.itens);
+    const calc = aplicarPesoPediatrico({ ...d.doc, itens: clone(d._pesoTpl) }, peso);
+    d.doc.itens = calc.itens;
+  } else if (d._pesoTpl) {
+    d.doc.itens = clone(d._pesoTpl);
+    delete d._pesoTpl;
+  }
+  return JSON.stringify(d.doc.itens) !== antes;
+}
+function sincronizarPesoNosDrafts(pesoVal) {
+  let ativoMudou = false;
+  Object.entries(S.drafts).forEach(([k, d]) => {
+    if (aplicarPesoNoDraft(d, pesoVal) && k === S.ativo) ativoMudou = true;
+  });
+  return ativoMudou;
+}
 function corpoEditor(doc) {
   const t = doc.tipo;
   let h = '';
@@ -8196,6 +8218,7 @@ function abrir(key, opts = {}) {
       autoSemusa = true;
     }
     S.drafts[key] = { doc: docClone, modeloId: m.id, autoPoc, autoSemusa };
+    if (pesoAtualKg() > 0) aplicarPesoNoDraft(S.drafts[key], S.paciente.peso);
   }
   S.ativo = key; S.calcAberta = false;
   S.edAbertos.clear();
@@ -9385,7 +9408,9 @@ function bind() {
       S.calc.peso = el.value.replace(/\s*kg\s*$/i, '').trim();
       const cp = $('#calc-peso');
       if (cp) { cp.value = S.calc.peso; updateCalcRes(); }
+      const mudou = sincronizarPesoNosDrafts(el.value);
       renderTopCond();
+      if (mudou) renderEditor();
       renderAlerts(); renderPreview();
     } else if (k === 'idade' || k === 'idadeUn') {
       renderTopCond();
@@ -10004,6 +10029,7 @@ function bind() {
       if (!item) return;
       pushUndo(S.ativo, el.tagName === 'SELECT');
       item[el.dataset.f] = v;
+      if (d._pesoTpl && ['nome', 'apresentacao', 'qtd', 'posologia'].includes(el.dataset.f)) delete d._pesoTpl;
       const sumB = card?.querySelector('.card-sum-tx b'), sumS = card?.querySelector('.card-sum-tx small');
       if (sumB) sumB.textContent = (item.nome || '').trim() || `Medicamento ${idx + 1} (em branco)`;
       if (sumS) sumS.textContent = [item.apresentacao, item.qtd].filter(Boolean).join(' · ') || VIAS[item.via] || 'Clique para editar';
