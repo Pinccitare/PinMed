@@ -2516,7 +2516,7 @@ dialog.dlg.drawer{height:100dvh;max-height:100dvh;border-radius:0;margin:0 0 0 a
         <circle cx="24" cy="20.2" r="5.6" fill="var(--surface)" stroke="url(#pm-pin-t)" stroke-width="2.2"/>
         <path d="M24 17.4v5.6M21.2 20.2h5.6" stroke="#0b6fc7" stroke-width="2.2" stroke-linecap="round"/>
       </svg>
-      <span class="brand-wrap"><span class="brand-name">Pin<b>Med</b></span><small class="brand-ver" id="brand-ver">v0.129 beta</small></span>
+      <span class="brand-wrap"><span class="brand-name">Pin<b>Med</b></span><small class="brand-ver" id="brand-ver">v0.130 beta</small></span>
     </div>
 
     <button type="button" class="mob-pac-toggle mob-only" id="btn-mob-pac-toggle" aria-expanded="false" title="Mostrar ou ocultar dados do paciente"><span id="mob-pac-toggle-lbl">Paciente ▾</span></button>
@@ -15014,8 +15014,10 @@ window._pinmedBoot = function boot() {
     .pv-ic-btn.pause{color:#fde68a;border-color:rgba(245,158,11,.36);background:rgba(245,158,11,.14)}
     html:not([data-theme=dark]) .pv-ic-btn.pause{color:#b45309;background:rgba(245,158,11,.12)}
     .pv-ic-btn.stop{color:#fff;border-color:rgba(16,185,129,.45);background:linear-gradient(135deg,#059669 0%,#10b981 100%)}
-    .pv-ic-btn.cancel{color:#fca5a5;border-color:rgba(248,113,113,.34);background:rgba(239,68,68,.14)}
-    html:not([data-theme=dark]) .pv-ic-btn.cancel{color:#dc2626;background:rgba(220,38,38,.09)}
+    .pv-ic-btn.cancel{color:#f87171;border-color:transparent;background:transparent}
+    .pv-ic-btn.cancel:hover{background:rgba(239,68,68,.12);color:#fca5a5}
+    html:not([data-theme=dark]) .pv-ic-btn.cancel{color:#dc2626;border-color:transparent;background:transparent}
+    html:not([data-theme=dark]) .pv-ic-btn.cancel:hover{background:rgba(220,38,38,.08);color:#b91c1c}
     /* Fase 4: Fileira de Vidro Fosco — pausa no hover, some 5s após retirar o mouse */
     .pv-sug-bar{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:830;max-width:min(760px,calc(100vw - 440px));display:flex;align-items:center;gap:6px;padding:7px 9px;border-radius:16px;background:rgba(13,23,40,.80);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid rgba(56,189,248,.24);box-shadow:0 18px 40px -16px rgba(0,0,0,.68),inset 0 1px 0 rgba(255,255,255,.10);overflow-x:auto;scrollbar-width:none;opacity:1;transition:opacity .45s ease,transform .45s ease}
     .pv-sug-bar::-webkit-scrollbar{display:none}
@@ -15811,11 +15813,11 @@ window._pinmedBoot = function boot() {
     .evo-btn-ai.is-ready:hover:not(:disabled){filter:brightness(1.08)}
     .evo-btn-ai.is-busy{opacity:.82;cursor:wait}
     .evo-btn-copy{flex:1;height:32px;padding:0 10px;border-radius:8px;font-size:11.8px;font-weight:550;gap:5px}
-    .evo-btn-clear{flex:0 0 32px;width:32px;height:32px;padding:0;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;color:#f87171;background:rgba(239,68,68,.10);border:1px solid rgba(248,113,113,.30);cursor:pointer;transition:background .14s,border-color .14s,color .14s}
+    .evo-btn-clear{flex:0 0 32px;width:32px;height:32px;padding:0;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;color:#f87171;background:transparent;border:1px solid transparent;cursor:pointer;transition:background .14s,border-color .14s,color .14s}
     .evo-btn-clear svg.i{width:14px;height:14px}
-    .evo-btn-clear:hover{background:rgba(239,68,68,.18);border-color:rgba(248,113,113,.52);color:#fca5a5}
-    html:not([data-theme=dark]) .evo-btn-clear{color:#dc2626;background:rgba(220,38,38,.07);border-color:rgba(220,38,38,.26)}
-    html:not([data-theme=dark]) .evo-btn-clear:hover{background:rgba(220,38,38,.13);border-color:rgba(220,38,38,.42);color:#b91c1c}
+    .evo-btn-clear:hover{background:rgba(239,68,68,.12);border-color:transparent;color:#fca5a5}
+    html:not([data-theme=dark]) .evo-btn-clear{color:#dc2626;background:transparent;border-color:transparent}
+    html:not([data-theme=dark]) .evo-btn-clear:hover{background:rgba(220,38,38,.08);border-color:transparent;color:#b91c1c}
     .evo-spin{display:inline-block;width:11px;height:11px;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;animation:evo-rot .7s linear infinite;vertical-align:-2px;margin-right:2px}
     @keyframes evo-rot{to{transform:rotate(360deg)}}
     .evo-ia-note{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:10.8px;line-height:1.35;color:var(--text-3);background:var(--surface-2);border:1px solid var(--line);border-radius:7px;padding:5px 7px;flex:0 0 auto}
