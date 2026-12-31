@@ -644,13 +644,13 @@ body{font-size:13.3px;letter-spacing:-.006em;font-feature-settings:"cv11","ss01"
 ::selection{background:color-mix(in srgb,var(--brand) 22%,transparent)}
 
 /* ---------- Estrutura: 3 colunas interativas (aside.side, section.center, aside.ed) ---------- */
-.app{grid-template-columns:382px minmax(0,1fr) 318px;grid-template-rows:54px minmax(0,1fr);grid-template-areas:"top top top" "side center ed"}
+.app{grid-template-columns:420px minmax(0,1fr) 350px;grid-template-rows:54px minmax(0,1fr);grid-template-areas:"top top top" "side center ed"}
 .main{display:contents}
 .top{grid-area:top} .side{grid-area:side} .center{grid-area:center} .ed{grid-area:ed}
-.app.no-side{grid-template-columns:minmax(0,1fr) 318px;grid-template-areas:"top top" "center ed"}
-@media (max-width:1400px){.app{grid-template-columns:350px minmax(0,1fr) 304px}.app.no-side{grid-template-columns:minmax(0,1fr) 304px}}
-@media (max-width:1280px){.app{grid-template-columns:320px minmax(0,1fr) 292px}.app.no-side{grid-template-columns:minmax(0,1fr) 292px}}
-@media (max-width:1120px){.app{grid-template-columns:292px minmax(0,1fr) 278px}.app.no-side{grid-template-columns:minmax(0,1fr) 278px}}
+.app.no-side{grid-template-columns:minmax(0,1fr) 350px;grid-template-areas:"top top" "center ed"}
+@media (max-width:1400px){.app{grid-template-columns:385px minmax(0,1fr) 334px}.app.no-side{grid-template-columns:minmax(0,1fr) 334px}}
+@media (max-width:1280px){.app{grid-template-columns:352px minmax(0,1fr) 321px}.app.no-side{grid-template-columns:minmax(0,1fr) 321px}}
+@media (max-width:1120px){.app{grid-template-columns:321px minmax(0,1fr) 306px}.app.no-side{grid-template-columns:minmax(0,1fr) 306px}}
 
 /* ---------- Barra lateral azul-marinho (20% mais clara no modo claro) ---------- */
 .side{
@@ -2030,7 +2030,7 @@ html:not([data-theme=dark]) .tr-chip.warn{background:var(--warn-soft);color:var(
         <circle cx="24" cy="20.2" r="5.6" fill="var(--surface)" stroke="url(#pm-pin-t)" stroke-width="2.2"/>
         <path d="M24 17.4v5.6M21.2 20.2h5.6" stroke="#0b6fc7" stroke-width="2.2" stroke-linecap="round"/>
       </svg>
-      <span class="brand-wrap"><span class="brand-name">Pin<b>Med</b></span><small class="brand-ver" id="brand-ver">v0.115 beta</small></span>
+      <span class="brand-wrap"><span class="brand-name">Pin<b>Med</b></span><small class="brand-ver" id="brand-ver">v0.116 beta</small></span>
     </div>
 
     <button type="button" class="mob-pac-toggle mob-only" id="btn-mob-pac-toggle" aria-expanded="false" title="Mostrar ou ocultar dados do paciente"><span id="mob-pac-toggle-lbl">Paciente ▾</span></button>
@@ -2117,6 +2117,7 @@ html:not([data-theme=dark]) .tr-chip.warn{background:var(--warn-soft);color:var(
             <button type="button" class="btn btn-secondary btn-sm" id="btn-local-mgr">Gerenciar lista</button>
           </div>
         </div>
+        <div id="pv-slot" class="pv-slot"></div>
         <button type="button" class="ib" id="btn-side" title="Recolher biblioteca (Ctrl+B)" aria-label="Recolher biblioteca" aria-expanded="true"><svg class="i" aria-hidden="true"><use href="#i-panel"/></svg></button>
       </div>
       <div class="side-h">
@@ -13838,6 +13839,8 @@ window._pinmedBoot = function boot() {
       '7. SEGURANÇA PRESCRITIVA: nunca invente dose/via/intervalo; não repita título/fatos; siglas padrão.',
       '8. FORMATAÇÃO DE LINHAS (OBRIGATÓRIO): em TODOS os blocos — EXCETO Subjetivo / S / HDA (prosa contínua) — cada item/linha deve começar com "- " (hífen + espaço). No Objetivo / O / Exame físico, CADA segmento do exame físico deve ocupar sua própria linha iniciando com "- " (ex.: "- Geral: ...\\n- Neuro: ...\\n- ACV: ...\\n- AR: ...\\n- Abd: ...\\n- Ext: ...").',
       '9. CAIXA E ORTOGRAFIA (PT-BR): NÃO escreva frases inteiras em CAIXA ALTA. Siga as regras normais do português (inicial maiúscula apenas no começo da frase/item e nomes próprios), mantendo em maiúsculas SOMENTE siglas médicas consagradas (ex.: BEG, RCR, BNF, MV, SRA, RHA, TEC, ECG, TC, RM, USG, RX, HAS, DM, DRC, DPOC, ICC, IAM, AVC, TEA, GECA, ITU, IVAS, PS, UTI, APS, MUC, HDA, HPP, QP, HD, CD, VO, EV, IV, IM, SC, SL, SF, ATB, AINE, PO, DIH, FO, PA, FC, FR, HGT).',
+      '10. PRIMEIRA PESSOA NO PLANO / P / CONDUTAS / CD (OBRIGATÓRIO): todo texto do bloco P / Plano / Condutas / CD deve ser escrito em 1ª pessoa do singular como conduta assumida diretamente pelo médico (ex.: "Prescrevo...", "Solicito...", "Oriento retorno se...", "Mantenho...", "Encaminho para...", "Reavalio em..."). NUNCA use frases impessoais ou ambíguas como "orientação médica", "solicitação de exames", "sugere-se", "foi orientado", "realizar prescrição".',
+      '11. SUGESTÕES (campo suggestions): extraia em suggestions apenas medicações (name + dose se citada + reason curta), exames (name + reason curta) e modelos/documentos sugeridos (title + reason curta) que tenham relação direta com o caso clínico. Se não houver, retorne arrays vazios.',
       `TEMPLATE:${JSON.stringify(tpl)}`
     ];
     return lines.join('\n');
@@ -13857,6 +13860,35 @@ window._pinmedBoot = function boot() {
             content: { type: 'STRING' }
           },
           required: ['blockId', 'content']
+        }
+      },
+      suggestions: {
+        type: 'OBJECT',
+        properties: {
+          medications: {
+            type: 'ARRAY',
+            items: {
+              type: 'OBJECT',
+              properties: { name: { type: 'STRING' }, dose: { type: 'STRING' }, reason: { type: 'STRING' } },
+              required: ['name']
+            }
+          },
+          exams: {
+            type: 'ARRAY',
+            items: {
+              type: 'OBJECT',
+              properties: { name: { type: 'STRING' }, reason: { type: 'STRING' } },
+              required: ['name']
+            }
+          },
+          models: {
+            type: 'ARRAY',
+            items: {
+              type: 'OBJECT',
+              properties: { title: { type: 'STRING' }, reason: { type: 'STRING' } },
+              required: ['title']
+            }
+          }
         }
       }
     },
@@ -14251,67 +14283,76 @@ window._pinmedBoot = function boot() {
     MODELS: PV_MODELS
   };
 
-  // ---------- Pop-up flutuante arrastável PinVoice (#pv-dock) ----------
+  // ---------- Botão fixo PinVoice (#pv-slot ao lado de #btn-side) + Fase 4 Fileira de Vidro ----------
   document.head.insertAdjacentHTML('beforeend', `<style>
-    .pv-dock{position:fixed;z-index:840;top:66px;left:50%;transform:translateX(-50%);display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 12px 0 8px;border-radius:999px;background:rgba(12,24,42,.78);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid rgba(148,184,228,.28);box-shadow:0 14px 34px -14px rgba(0,0,0,.62),inset 0 1px 0 rgba(255,255,255,.10);color:#eef4ff;font-family:var(--font);font-size:12.2px;font-weight:600;user-select:none;touch-action:none;cursor:grab;transition:box-shadow .18s,border-color .18s,background .18s,width .18s}
-    html:not([data-theme=dark]) .pv-dock{background:rgba(255,255,255,.86);border-color:rgba(15,40,80,.16);color:#0b1626;box-shadow:0 12px 30px -14px rgba(10,28,56,.28),inset 0 1px 0 rgba(255,255,255,.9)}
-    .pv-dock.dragging{cursor:grabbing;transition:none!important}
-    .pv-dock.has-pos{transform:none!important}
-    .pv-dock.is-rec{border-color:rgba(248,113,113,.55);background:rgba(28,14,22,.86);padding-right:8px}
-    html:not([data-theme=dark]) .pv-dock.is-rec{background:rgba(255,244,244,.94);border-color:rgba(220,38,38,.42)}
-    .pv-dock.is-busy{border-color:rgba(96,165,250,.55);padding-right:13px}
-    .pv-dock.hidden{display:none!important}
-    .pv-mic-btn{flex:0 0 28px;width:28px;height:28px;border-radius:50%;border:0;background:linear-gradient(135deg,#0062fe 0%,#4f46e5 100%);color:#fff;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0;box-shadow:0 4px 12px -4px rgba(0,98,254,.75);transition:transform .12s,filter .12s}
+    .pv-slot{display:inline-flex;align-items:center;position:relative;flex:none;margin-right:2px}
+    .pv-slot.hidden{display:none!important}
+    .pv-mic-btn{width:32px;height:32px;border-radius:50%;border:0;background:linear-gradient(135deg,#0062fe 0%,#4f46e5 100%);color:#fff;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0;box-shadow:0 4px 12px -4px rgba(0,98,254,.72);transition:transform .12s,filter .12s,background .18s}
     .pv-mic-btn:hover{filter:brightness(1.08);transform:scale(1.04)}
-    .pv-mic-btn svg.i{width:14px;height:14px}
-    .pv-dock-lbl{white-space:nowrap;letter-spacing:-.01em;cursor:pointer}
-    .pv-rec-dot{width:8px;height:8px;border-radius:50%;background:#ef4444;flex:none;box-shadow:0 0 0 0 rgba(239,68,68,.7);animation:pv-pulse 1.2s ease-in-out infinite}
-    @keyframes pv-pulse{0%,100%{box-shadow:0 0 0 0 rgba(239,68,68,.65)}50%{box-shadow:0 0 0 6px rgba(239,68,68,0)}}
+    .pv-mic-btn svg.i{width:15px;height:15px}
+    .pv-mic-btn.is-rec{background:linear-gradient(135deg,#dc2626 0%,#ef4444 100%);box-shadow:0 0 0 0 rgba(239,68,68,.55);animation:pv-pulse 1.2s ease-in-out infinite}
+    .pv-mic-btn.is-paused{background:linear-gradient(135deg,#d97706 0%,#f59e0b 100%);animation:none}
+    .pv-mic-btn.is-busy{background:linear-gradient(135deg,#2563eb 0%,#4f46e5 100%);animation:none;cursor:wait}
+    @keyframes pv-pulse{0%,100%{box-shadow:0 0 0 0 rgba(239,68,68,.55)}50%{box-shadow:0 0 0 6px rgba(239,68,68,0)}}
+    .pv-rec-pop{position:absolute;top:calc(100% + 8px);right:-32px;z-index:860;display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 8px 0 11px;border-radius:999px;background:rgba(16,24,40,.90);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid rgba(248,113,113,.42);box-shadow:0 16px 36px -14px rgba(0,0,0,.68),inset 0 1px 0 rgba(255,255,255,.08);color:#f1f5f9;white-space:nowrap}
+    html:not([data-theme=dark]) .pv-rec-pop{background:rgba(255,248,248,.96);border-color:rgba(220,38,38,.36);color:#0f172a;box-shadow:0 14px 32px -14px rgba(15,23,42,.28)}
+    .pv-rec-pop.is-paused{border-color:rgba(245,158,11,.50)}
+    .pv-rec-dot{width:8px;height:8px;border-radius:50%;background:#ef4444;flex:none}
+    .pv-rec-pop.is-paused .pv-rec-dot{background:#f59e0b}
     .pv-rec-time{font-variant-numeric:tabular-nums;font-size:12px;font-weight:700;min-width:36px}
     .pv-wave{display:inline-flex;align-items:center;gap:2px;height:18px}
-    .pv-wave i{display:block;width:2.5px;height:4px;border-radius:99px;background:#60a5fa;transition:height .08s ease}
-    .pv-dock.is-rec .pv-wave i{background:#f87171}
-    .pv-dock-btn{height:26px;padding:0 10px;border-radius:999px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.08);color:inherit;font-size:11.2px;font-weight:650;cursor:pointer;display:inline-flex;align-items:center;gap:4px;transition:background .12s,filter .12s}
-    .pv-dock-btn:hover{background:rgba(255,255,255,.16)}
-    .pv-dock-btn.stop{background:linear-gradient(135deg,#059669 0%,#10b981 100%);border-color:rgba(16,185,129,.45);color:#fff}
-    .pv-dock-btn.stop:hover{filter:brightness(1.07)}
-    .pv-dock-btn.cancel{width:26px;padding:0;justify-content:center;color:#fca5a5}
-    html:not([data-theme=dark]) .pv-dock-btn.cancel{color:#dc2626;border-color:rgba(220,38,38,.25);background:rgba(220,38,38,.08)}
-    .pv-dock-btn svg.i{width:12.5px;height:12.5px}
+    .pv-wave i{display:block;width:2.5px;height:4px;border-radius:99px;background:#f87171;transition:height .08s ease}
+    .pv-rec-pop.is-paused .pv-wave i{background:#fbbf24;height:4px!important}
+    .pv-ic-btn{width:28px;height:28px;border-radius:50%;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.09);color:inherit;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0;transition:background .12s,transform .1s,filter .12s}
+    .pv-ic-btn:hover{background:rgba(255,255,255,.18);transform:scale(1.04)}
+    .pv-ic-btn svg.i{width:13.5px;height:13.5px}
+    .pv-ic-btn.pause{color:#fde68a;border-color:rgba(245,158,11,.36);background:rgba(245,158,11,.14)}
+    html:not([data-theme=dark]) .pv-ic-btn.pause{color:#b45309;background:rgba(245,158,11,.12)}
+    .pv-ic-btn.stop{color:#fff;border-color:rgba(16,185,129,.45);background:linear-gradient(135deg,#059669 0%,#10b981 100%)}
+    .pv-ic-btn.cancel{color:#fca5a5;border-color:rgba(248,113,113,.34);background:rgba(239,68,68,.14)}
+    html:not([data-theme=dark]) .pv-ic-btn.cancel{color:#dc2626;background:rgba(220,38,38,.09)}
+    /* Fase 4: Fileira de Vidro Fosco — Sugestões da consulta */
+    .pv-sug-bar{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:830;max-width:min(760px,calc(100vw - 440px));display:flex;align-items:center;gap:6px;padding:7px 9px;border-radius:16px;background:rgba(13,23,40,.78);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid rgba(148,184,228,.24);box-shadow:0 18px 40px -16px rgba(0,0,0,.68),inset 0 1px 0 rgba(255,255,255,.10);overflow-x:auto;scrollbar-width:none}
+    .pv-sug-bar::-webkit-scrollbar{display:none}
+    html:not([data-theme=dark]) .pv-sug-bar{background:rgba(255,255,255,.86);border-color:rgba(15,40,80,.16);box-shadow:0 16px 36px -16px rgba(10,28,56,.28),inset 0 1px 0 rgba(255,255,255,.9)}
+    .pv-sug-bar.hidden{display:none!important}
+    .pv-sug-lbl{font-size:10.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--text-3);padding:0 4px 0 3px;white-space:nowrap;flex:none}
+    .pv-sug-chip{flex:none;display:inline-flex;align-items:center;gap:5px;height:30px;padding:0 10px;border-radius:10px;border:1px solid rgba(148,184,228,.22);background:rgba(255,255,255,.07);color:#e2ecfa;font-size:11.6px;font-weight:580;cursor:pointer;white-space:nowrap;transition:background .12s,border-color .12s,transform .1s}
+    html:not([data-theme=dark]) .pv-sug-chip{background:rgba(15,23,42,.04);border-color:rgba(15,23,42,.12);color:#0f172a}
+    .pv-sug-chip:hover{background:rgba(96,165,250,.18);border-color:rgba(96,165,250,.45);transform:translateY(-1px)}
+    .pv-sug-chip.is-alerg{border-color:rgba(248,113,113,.65)!important;background:rgba(239,68,68,.16)!important;color:#fecaca!important}
+    html:not([data-theme=dark]) .pv-sug-chip.is-alerg{color:#b91c1c!important;background:rgba(220,38,38,.09)!important}
+    .pv-sug-chip .sug-k{font-size:9.5px;opacity:.75;font-weight:700;text-transform:uppercase}
+    .pv-sug-x{flex:none;width:26px;height:26px;border-radius:8px;border:0;background:transparent;color:var(--text-3);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0;margin-left:2px}
+    .pv-sug-x:hover{background:rgba(255,255,255,.1);color:var(--text)}
+    .evo-btn-ai.is-done{background:linear-gradient(135deg,#059669 0%,#10b981 100%)!important;border-color:rgba(16,185,129,.48)!important;color:#fff!important}
+    .evo-btn-sug.is-active{opacity:1!important;cursor:pointer!important;color:var(--text)!important;border-color:rgba(96,165,250,.42)!important;background:rgba(59,130,246,.12)!important}
+    .evo-btn-sug.is-active:hover{background:rgba(59,130,246,.18)!important}
+    .evo-btn-sug.is-active .evo-sug-badge{background:rgba(59,130,246,.28)!important;color:#dbeafe!important}
+    html:not([data-theme=dark]) .evo-btn-sug.is-active .evo-sug-badge{background:rgba(0,98,254,.14)!important;color:#0052d4!important}
     @media (max-width:860px){
-      .pv-dock{top:auto!important;left:auto!important;right:14px;bottom:74px;transform:none!important;height:46px;padding:0 9px}
-      .pv-dock:not(.is-rec):not(.is-busy){width:46px;justify-content:center;padding:0}
-      .pv-dock:not(.is-rec):not(.is-busy) .pv-dock-lbl{display:none}
-      .pv-mic-btn{width:34px;height:34px;flex-basis:34px}
-      .pv-mic-btn svg.i{width:17px;height:17px}
+      .pv-rec-pop{right:-42px}
+      .pv-sug-bar{max-width:calc(100vw - 24px);bottom:74px}
     }
   </style>`);
 
   const _pvRec = new EphemeralAudioRecorder();
-  let _pvDockState = 'idle'; // 'idle' | 'recording' | 'processing'
+  let _pvDockState = 'idle'; // 'idle' | 'recording' | 'paused' | 'processing'
   let _pvTimer = null;
-  let _pvRecStart = 0;
+  let _pvElapsedMs = 0;
+  let _pvLastTick = 0;
   let _pvWaveRaf = 0;
+  let _pvSugestoes = []; // [{ tipo: 'med'|'exame'|'modelo', nome, dose, reason, alergia, ref }]
+  let _pvSugBarOpen = false;
+  let _evoMelhorado = false;
+
+  const _pvIcoMic = '<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>';
+  const _pvIcoPause = '<svg class="i" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>';
+  const _pvIcoPlay = '<svg class="i" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg>';
 
   function pvFmtTempo(ms) {
     const s = Math.max(0, Math.floor(ms / 1000));
-    const m = Math.floor(s / 60);
-    return `${String(m).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
-  }
-  function pvApplyDockPos(el) {
-    if (!el || window.innerWidth <= 860) return;
-    const p = db?.prefs?.pinvoicePos;
-    if (p && typeof p.x === 'number' && typeof p.y === 'number') {
-      const maxX = Math.max(12, window.innerWidth - 180);
-      const maxY = Math.max(58, window.innerHeight - 54);
-      el.style.left = Math.min(maxX, Math.max(8, p.x)) + 'px';
-      el.style.top = Math.min(maxY, Math.max(58, p.y)) + 'px';
-      el.classList.add('has-pos');
-    } else {
-      el.classList.remove('has-pos');
-      el.style.left = '50%';
-      el.style.top = '66px';
-    }
+    return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
   }
   function pvStopWaveLoop() {
     if (_pvWaveRaf) { cancelAnimationFrame(_pvWaveRaf); _pvWaveRaf = 0; }
@@ -14323,12 +14364,18 @@ window._pinmedBoot = function boot() {
     const tEl = el.querySelector('.pv-rec-time');
     const analyser = _pvRec.getAnalyser();
     const data = analyser ? new Uint8Array(analyser.frequencyBinCount) : null;
+    _pvLastTick = Date.now();
     _pvTimer = setInterval(() => {
-      if (tEl) tEl.textContent = pvFmtTempo(Date.now() - _pvRecStart);
+      if (_pvDockState === 'recording') {
+        const now = Date.now();
+        _pvElapsedMs += now - _pvLastTick;
+        _pvLastTick = now;
+      }
+      if (tEl) tEl.textContent = pvFmtTempo(_pvElapsedMs);
     }, 250);
     const tick = () => {
-      if (_pvDockState !== 'recording') return;
-      if (analyser && data) {
+      if (_pvDockState !== 'recording' && _pvDockState !== 'paused') return;
+      if (_pvDockState === 'recording' && analyser && data) {
         analyser.getByteFrequencyData(data);
         for (let i = 0; i < bars.length; i++) {
           const val = data[Math.min(data.length - 1, i * 2)] || 0;
@@ -14340,26 +14387,27 @@ window._pinmedBoot = function boot() {
     _pvWaveRaf = requestAnimationFrame(tick);
   }
   function pvRenderDock() {
-    const el = $('#pv-dock');
-    if (!el) return;
-    const vis = pvAllowed() && !$('body')?.classList.contains('home-mode');
-    el.classList.toggle('hidden', !vis);
-    el.classList.toggle('is-rec', _pvDockState === 'recording');
-    el.classList.toggle('is-busy', _pvDockState === 'processing');
+    const slot = $('#pv-slot');
+    if (!slot) return;
+    const vis = pvAllowed();
+    slot.classList.toggle('hidden', !vis);
     if (!vis) return;
-    if (_pvDockState === 'idle') {
-      el.innerHTML = `<button type="button" class="pv-mic-btn" data-pv-act="start" title="Gravar evolução por voz (PinVoice — beta)" aria-label="Gravar evolução com PinVoice"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg></button><span class="pv-dock-lbl" data-pv-act="start">PinVoice</span>`;
-    } else if (_pvDockState === 'recording') {
-      el.innerHTML = `<span class="pv-rec-dot" aria-hidden="true"></span>
-        <span class="pv-rec-time">00:00</span>
-        <span class="pv-wave" aria-hidden="true">${'<i></i>'.repeat(9)}</span>
-        <button type="button" class="pv-dock-btn cancel" data-pv-act="cancel" title="Descartar gravação" aria-label="Cancelar gravação">${ic('x')}</button>
-        <button type="button" class="pv-dock-btn stop" data-pv-act="stop" title="Finalizar e estruturar na aba Evolução">${ic('check')} Concluir</button>`;
-      pvStartWaveLoop(el);
-    } else {
-      el.innerHTML = `<span class="evo-spin" aria-hidden="true" style="margin-right:0"></span><span class="pv-dock-lbl">Transcrevendo…</span>`;
-    }
-    pvApplyDockPos(el);
+    const isRec = _pvDockState === 'recording';
+    const isPaused = _pvDockState === 'paused';
+    const isBusy = _pvDockState === 'processing';
+    const btnCls = isRec ? 'is-rec' : isPaused ? 'is-paused' : isBusy ? 'is-busy' : '';
+    const act = (isRec || isPaused) ? 'stop' : 'start';
+    const mainIcon = isBusy ? '<span class="evo-spin" aria-hidden="true" style="margin-right:0"></span>' : _pvIcoMic;
+    slot.innerHTML = `<button type="button" class="pv-mic-btn ${btnCls}" data-pv-act="${act}" title="${isBusy ? 'Transcrevendo…' : (isRec || isPaused ? 'Encerrar e transcrever' : 'Ditar evolução (PinVoice)')}" aria-label="${isRec || isPaused ? 'Encerrar gravação' : 'Ditar evolução'}">${mainIcon}</button>` +
+      ((isRec || isPaused) ? `<div class="pv-rec-pop${isPaused ? ' is-paused' : ''}" role="status" aria-live="polite">
+        <span class="pv-rec-dot" aria-hidden="true"></span>
+        <span class="pv-rec-time">${pvFmtTempo(_pvElapsedMs)}</span>
+        <span class="pv-wave" aria-hidden="true">${'<i></i>'.repeat(7)}</span>
+        <button type="button" class="pv-ic-btn pause" data-pv-act="pause" title="${isPaused ? 'Retomar gravação' : 'Pausar gravação'}" aria-label="${isPaused ? 'Retomar' : 'Pausar'}">${isPaused ? _pvIcoPlay : _pvIcoPause}</button>
+        <button type="button" class="pv-ic-btn stop" data-pv-act="stop" title="Encerrar e estruturar" aria-label="Encerrar gravação">${ic('check')}</button>
+        <button type="button" class="pv-ic-btn cancel" data-pv-act="cancel" title="Excluir gravação" aria-label="Excluir gravação">${ic('trash')}</button>
+      </div>` : '');
+    if (isRec || isPaused) pvStartWaveLoop(slot);
   }
   async function pvIniciarGravacao() {
     if (!pvAllowed() || _pvDockState !== 'idle') return;
@@ -14371,7 +14419,8 @@ window._pinmedBoot = function boot() {
     }
     try {
       await _pvRec.start();
-      _pvRecStart = Date.now();
+      _pvElapsedMs = 0;
+      _pvLastTick = Date.now();
       _pvDockState = 'recording';
       pvRenderDock();
     } catch (err) {
@@ -14380,18 +14429,152 @@ window._pinmedBoot = function boot() {
       toast('Não foi possível acessar o microfone: ' + String(err?.message || err), 'warn');
     }
   }
+  function pvAlternarPausa() {
+    const rec = _pvRec.mediaRecorder;
+    if (!rec) return;
+    try {
+      if (_pvDockState === 'recording' && rec.state === 'recording') {
+        _pvElapsedMs += Date.now() - _pvLastTick;
+        if (typeof rec.pause === 'function') rec.pause();
+        _pvDockState = 'paused';
+      } else if (_pvDockState === 'paused') {
+        if (typeof rec.resume === 'function') rec.resume();
+        _pvLastTick = Date.now();
+        _pvDockState = 'recording';
+      }
+      pvRenderDock();
+    } catch (_) {}
+  }
   function pvCancelarGravacao() {
     pvStopWaveLoop();
     _pvRec.cancel();
+    _pvElapsedMs = 0;
     _pvDockState = 'idle';
     pvRenderDock();
-    toast('Gravação descartada da memória', 'info');
+    toast('Gravação excluída da memória', 'info');
+  }
+  // ---------- Fase 4: Validação local de sugestões + Fileira de Vidro Fosco ----------
+  function pvChecarAlergiaNome(nome) {
+    const al = norm(S.paciente?.alergias || '');
+    if (!al) return false;
+    const nm = norm(nome || '');
+    return al.split(/[,;/]+/).map(x => x.trim()).filter(x => x.length >= 3).some(t => nm.includes(t) || t.includes(nm.split(' ')[0]));
+  }
+  function pvValidarSugestoes(rawSug) {
+    const out = [];
+    const seen = new Set();
+    const s = rawSug || {};
+    const meds = Array.isArray(s.medications) ? s.medications : [];
+    const cat = typeof CATALOGO !== 'undefined' && Array.isArray(CATALOGO) ? CATALOGO : [];
+    const base = typeof MEDS_BASE !== 'undefined' && Array.isArray(MEDS_BASE) ? MEDS_BASE : [];
+    meds.forEach(m => {
+      const q = norm(m?.name || '');
+      if (!q || q.length < 3) return;
+      const first = q.split(' ')[0];
+      const matchCat = cat.find(c => norm(c.n).includes(first) || q.includes(norm(c.n).split(' ')[0]));
+      const matchBase = !matchCat ? base.find(b => norm(b.n).includes(first)) : null;
+      if (!matchCat && !matchBase) return; // só vira botão se existir na base local
+      const nomeReal = matchCat ? matchCat.n : matchBase.n;
+      const key = 'med:' + norm(nomeReal);
+      if (seen.has(key)) return;
+      seen.add(key);
+      out.push({
+        tipo: 'med',
+        nome: nomeReal,
+        dose: (m.dose || (matchCat ? matchCat.a : matchBase.a) || '').trim(),
+        reason: (m.reason || '').trim(),
+        alergia: pvChecarAlergiaNome(nomeReal),
+        ref: matchCat || matchBase
+      });
+    });
+    const exams = Array.isArray(s.exams) ? s.exams : [];
+    exams.forEach(ex => {
+      const nm = String(ex?.name || '').trim();
+      const key = 'ex:' + norm(nm);
+      if (!nm || seen.has(key)) return;
+      seen.add(key);
+      out.push({ tipo: 'exame', nome: nm, reason: (ex.reason || '').trim() });
+    });
+    const mods = Array.isArray(s.models) ? s.models : [];
+    const allMods = Array.isArray(db?.modelos) ? db.modelos : [];
+    mods.forEach(md => {
+      const q = norm(md?.title || '');
+      if (!q || q.length < 3) return;
+      const tok = q.split(' ').filter(x => x.length >= 4)[0] || q;
+      const found = allMods.find(x => norm(x.titulo).includes(tok));
+      if (!found) return;
+      const key = 'mod:' + found.id;
+      if (seen.has(key)) return;
+      seen.add(key);
+      out.push({ tipo: 'modelo', nome: found.titulo, reason: (md.reason || '').trim(), ref: found });
+    });
+    return out.slice(0, 10);
+  }
+  function pvRenderSugBar() {
+    let bar = $('#pv-sug-bar');
+    if (!bar) {
+      bar = document.createElement('div');
+      bar.id = 'pv-sug-bar';
+      bar.className = 'pv-sug-bar hidden';
+      document.body.appendChild(bar);
+      bar.addEventListener('click', e => {
+        if (e.target.closest('[data-sug-close]')) { _pvSugBarOpen = false; pvRenderSugBar(); return; }
+        const chip = e.target.closest('[data-sug-i]');
+        if (!chip) return;
+        const sg = _pvSugestoes[+chip.dataset.sugI];
+        if (!sg) return;
+        autoAplicarDadosEvolucao();
+        if (sg.tipo === 'med') {
+          const r = sg.ref || {};
+          if (!draft() || !['receita', 'especial'].includes(draft().doc.tipo)) {
+            novoDocumento(r.t === 'C1' || r.t === 'A' || r.t === 'B' ? 'especial' : 'receita');
+          }
+          const d = draft();
+          if (d) {
+            pushUndo(S.ativo, true);
+            const item = novoItem({
+              nome: r.n || sg.nome,
+              apresentacao: sg.dose || r.a || '',
+              qtd: r.q || '',
+              posologia: r.p || '',
+              obs: r.o || '',
+              via: r.v || 'oral'
+            });
+            d.doc.itens.push(item);
+            S.edAbertos.add('item-' + (d.doc.itens.length - 1));
+            renderEditor(); changed({ forcarSide: true });
+            toast(`${sg.nome} aberto na coluna da direita${sg.alergia ? ' — ATENÇÃO: possível alergia!' : ''}`, sg.alergia ? 'warn' : 'ok');
+          }
+        } else if (sg.tipo === 'exame') {
+          if (!draft() || draft().doc.tipo !== 'exame') novoDocumento('exame');
+          const d = draft();
+          if (d) {
+            pushUndo(S.ativo, true);
+            if (!Array.isArray(d.doc.exames)) d.doc.exames = [];
+            if (!d.doc.exames.some(x => norm(x) === norm(sg.nome))) d.doc.exames.push(sg.nome);
+            renderEditor(); changed({ forcarSide: true });
+            toast(`Exame "${sg.nome}" adicionado`, 'ok');
+          }
+        } else if (sg.tipo === 'modelo' && sg.ref) {
+          abrirModelo?.(sg.ref.id);
+          toast(`Modelo "${sg.nome}" aberto`, 'ok');
+        }
+      });
+    }
+    const vis = _pvSugBarOpen && _pvSugestoes.length > 0 && !$('body')?.classList.contains('home-mode');
+    bar.classList.toggle('hidden', !vis);
+    if (!vis) return;
+    const lblK = { med: 'Med', exame: 'Exame', modelo: 'Modelo' };
+    bar.innerHTML = `<span class="pv-sug-lbl">Sugestões</span>` +
+      _pvSugestoes.map((sg, i) => `<button type="button" class="pv-sug-chip${sg.alergia ? ' is-alerg' : ''}" data-sug-i="${i}" title="${esc([sg.reason, sg.alergia ? 'ATENÇÃO: possível alergia do paciente' : ''].filter(Boolean).join(' · ') || sg.nome)}"><span class="sug-k">${lblK[sg.tipo] || sg.tipo}</span>${esc(sg.nome)}${sg.alergia ? ' ⚠' : ''}</button>`).join('') +
+      `<button type="button" class="pv-sug-x" data-sug-close title="Fechar sugestões" aria-label="Fechar sugestões">${ic('x')}</button>`;
   }
   async function pvFinalizarGravacao() {
-    if (_pvDockState !== 'recording') return;
+    if (_pvDockState !== 'recording' && _pvDockState !== 'paused') return;
     pvStopWaveLoop();
     let rec;
     try { rec = await _pvRec.stop(); } catch (err) { _pvDockState = 'idle'; pvRenderDock(); toast(String(err?.message || err), 'warn'); return; }
+    _pvElapsedMs = 0;
     if (rec.durationMs < PV_MIN_REC_MS) {
       _pvDockState = 'idle'; pvRenderDock();
       toast('Áudio muito curto (< 3,5 s). Fale um pouco mais e tente novamente.', 'info');
@@ -14409,13 +14592,11 @@ window._pinmedBoot = function boot() {
     const ta = $('#tr-txt', $('#side-list'));
     const existingText = (ta?.value ?? S.textoRapido ?? '').trim();
     try {
+      carregarMedsBase?.();
       const audioBase64 = await pvBlobToBase64(rec.blob);
-      rec.blob = null; // libera referência imediatamente
+      rec.blob = null;
       const res = await pvProcessClinicalAudio({
-        audioBase64,
-        mimeType: rec.mimeType,
-        existingText,
-        modelo,
+        audioBase64, mimeType: rec.mimeType, existingText, modelo,
         onPreview: prev => {
           const tEl = $('#tr-txt', $('#side-list'));
           if (tEl) { tEl.value = prev; S.textoRapido = prev; autoSizeEvoTa(tEl); }
@@ -14428,10 +14609,14 @@ window._pinmedBoot = function boot() {
       }
       _evoUndoIA = existingText || '';
       _evoIANota = true;
+      _evoMelhorado = true;
       S.textoRapido = res.text;
       if (ta) { ta.value = res.text; autoSizeEvoTa(ta); }
       autoAplicarDadosEvolucao();
       renderChipsAoVivo(res.text);
+      _pvSugestoes = pvValidarSugestoes(res.raw?.suggestions);
+      if (_pvSugestoes.length) _pvSugBarOpen = true;
+      pvRenderSugBar();
       toast(res.ehComplemento ? 'Evolução complementada por voz!' : `Evolução pronta (${modelo.nome})!`, 'ok');
     } catch (err) {
       if (ta && existingText) { ta.value = existingText; S.textoRapido = existingText; autoSizeEvoTa(ta); }
@@ -14443,54 +14628,21 @@ window._pinmedBoot = function boot() {
     }
   }
   function pvMontarDock() {
-    if ($('#pv-dock')) return;
-    const el = document.createElement('div');
-    el.id = 'pv-dock';
-    el.className = 'pv-dock hidden';
-    document.body.appendChild(el);
-    let dragging = false, moved = false, startX = 0, startY = 0, origL = 0, origT = 0;
-    el.addEventListener('pointerdown', e => {
-      if (window.innerWidth <= 860 || e.target.closest('button')) return;
-      dragging = true; moved = false;
-      const r = el.getBoundingClientRect();
-      startX = e.clientX; startY = e.clientY; origL = r.left; origT = r.top;
-      el.classList.add('dragging', 'has-pos');
-      el.setPointerCapture?.(e.pointerId);
-    });
-    el.addEventListener('pointermove', e => {
-      if (!dragging) return;
-      const dx = e.clientX - startX, dy = e.clientY - startY;
-      if (Math.abs(dx) > 4 || Math.abs(dy) > 4) moved = true;
-      const x = Math.min(Math.max(8, window.innerWidth - el.offsetWidth - 8), Math.max(8, origL + dx));
-      const y = Math.min(Math.max(58, window.innerHeight - el.offsetHeight - 8), Math.max(58, origT + dy));
-      el.style.left = x + 'px'; el.style.top = y + 'px';
-    });
-    const endDrag = () => {
-      if (!dragging) return;
-      dragging = false;
-      el.classList.remove('dragging');
-      if (moved) {
-        if (!db.prefs) db.prefs = {};
-        db.prefs.pinvoicePos = { x: parseInt(el.style.left, 10) || 0, y: parseInt(el.style.top, 10) || 66 };
-        salvarEvoPrefs();
-      }
-    };
-    el.addEventListener('pointerup', endDrag);
-    el.addEventListener('pointercancel', endDrag);
-    el.addEventListener('click', e => {
-      if (moved) { moved = false; return; }
+    const slot = $('#pv-slot');
+    if (!slot || slot._pvWired) return;
+    slot._pvWired = true;
+    slot.addEventListener('click', e => {
       const act = e.target.closest('[data-pv-act]')?.dataset.pvAct;
       if (act === 'start') pvIniciarGravacao();
+      else if (act === 'pause') pvAlternarPausa();
       else if (act === 'cancel') pvCancelarGravacao();
       else if (act === 'stop') pvFinalizarGravacao();
     });
-    window.addEventListener('resize', () => pvApplyDockPos(el));
-    // Observa saída/entrada na home-mode para ocultar o pop-up na Tela Inicial
-    const mo = new MutationObserver(() => pvRenderDock());
+    const mo = new MutationObserver(() => { pvRenderDock(); pvRenderSugBar(); });
     mo.observe(document.body, { attributes: true, attributeFilter: ['class'] });
     pvRenderDock();
   }
-  window.atualizarVisibilidadePinVoiceDock = pvRenderDock;
+  window.atualizarVisibilidadePinVoiceDock = () => { pvRenderDock(); pvRenderSugBar(); };
   setTimeout(pvMontarDock, 150);
 
   window.abrirPinVoiceCfg = function () {
@@ -14598,8 +14750,8 @@ window._pinmedBoot = function boot() {
           <button type="button" class="evo-btn-clear" data-act="tr-limpar" title="Limpar evolução" aria-label="Limpar evolução">${ic('trash')}</button>
         </div>
         <div id="evo-ia-note"></div>
-        <button type="button" class="evo-btn-sug" data-act="evo-sug" disabled title="Sugestões automáticas via PinVoice serão ativadas na Fase 4">
-          <span>Sugestões da consulta</span><span class="evo-sug-badge">Fase 4</span>
+        <button type="button" class="evo-btn-sug" id="btn-evo-sug" data-act="evo-sug" disabled title="As sugestões aparecem após Melhorar ou ditar com PinVoice">
+          <span>Sugestões da consulta</span><span class="evo-sug-badge" id="evo-sug-badge">0</span>
         </button>
         <div id="tr-res"></div></div>`;
       lista._h = null;
@@ -14616,12 +14768,22 @@ window._pinmedBoot = function boot() {
       btnIA.disabled = !podeIA || _evoIABusy;
       btnIA.classList.toggle('is-ready', podeIA);
       btnIA.classList.toggle('is-busy', _evoIABusy);
+      btnIA.classList.toggle('is-done', _evoMelhorado && !_evoIABusy);
       btnIA.innerHTML = _evoIABusy
         ? `<span class="evo-spin" aria-hidden="true"></span> Melhorando…`
-        : `${ic('sparkles')} Melhorar`;
+        : (_evoMelhorado ? `${ic('check')} Melhorado` : `${ic('sparkles')} Melhorar`);
       btnIA.title = !podeIA
         ? 'Integração PinVoice/IA em beta'
-        : (pvGetKey() ? 'Reestruturar e refinar com IA (Gemini — beta)' : 'Clique para configurar sua Gemini API Key');
+        : (_evoMelhorado ? 'Evolução já melhorada por IA/voz (clique para reestruturar novamente)' : (pvGetKey() ? 'Reestruturar e refinar com IA (Gemini — beta)' : 'Clique para configurar sua Gemini API Key'));
+    }
+    const btnSug = $('#btn-evo-sug', lista);
+    const badgeSug = $('#evo-sug-badge', lista);
+    if (btnSug && badgeSug) {
+      const temSug = _pvSugestoes.length > 0;
+      btnSug.disabled = !temSug;
+      btnSug.classList.toggle('is-active', temSug);
+      badgeSug.textContent = temSug ? `${_pvSugestoes.length} ${_pvSugestoes.length === 1 ? 'item' : 'itens'}` : 'Vazio';
+      btnSug.title = temSug ? 'Abrir/fechar fileira de sugestões da consulta' : 'As sugestões aparecem após Melhorar ou ditar com PinVoice';
     }
     const nBox = $('#evo-ia-note', lista);
     if (nBox) {
@@ -14663,6 +14825,7 @@ window._pinmedBoot = function boot() {
     _evoIABusy = true;
     renderTexto();
     try {
+      carregarMedsBase?.();
       const res = await pvReformatEvolution(atual, modelo);
       if (!res.text) {
         toast('Não foi identificado conteúdo clínico suficiente para reestruturar', 'info');
@@ -14670,10 +14833,14 @@ window._pinmedBoot = function boot() {
       }
       _evoUndoIA = atual;
       _evoIANota = true;
+      _evoMelhorado = true;
       S.textoRapido = res.text;
       if (ta) { ta.value = res.text; autoSizeEvoTa(ta); }
       autoAplicarDadosEvolucao();
       renderChipsAoVivo(res.text);
+      _pvSugestoes = pvValidarSugestoes(res.raw?.suggestions);
+      if (_pvSugestoes.length) _pvSugBarOpen = true;
+      pvRenderSugBar();
       toast(`Evolução estruturada (${modelo.nome})`, 'ok');
     } catch (err) {
       toast(String(err?.message || 'Erro ao chamar o Gemini'), 'warn');
@@ -14749,12 +14916,20 @@ window._pinmedBoot = function boot() {
     }
   }, true);
 
+  let _evoAutoFillTimer = null;
   const lista = $('#side-list');
   lista.addEventListener('input', e => {
     if (e.target.id === 'tr-txt') {
       S.textoRapido = e.target.value;
       autoSizeEvoTa(e.target);
       renderChipsAoVivo(S.textoRapido);
+      if (_evoMelhorado) {
+        _evoMelhorado = false;
+        const b = $('#btn-evo-ia', lista);
+        if (b && !_evoIABusy) { b.classList.remove('is-done'); b.innerHTML = `${ic('sparkles')} Melhorar`; }
+      }
+      clearTimeout(_evoAutoFillTimer);
+      _evoAutoFillTimer = setTimeout(() => autoAplicarDadosEvolucao(), 600);
     }
   });
   lista.addEventListener('change', e => {
@@ -14778,12 +14953,15 @@ window._pinmedBoot = function boot() {
   lista.addEventListener('click', e => {
     if (e.target.closest('[data-act="evo-cfg"]')) window.abrirModelosEvolucaoCfg?.();
     else if (e.target.closest('[data-act="evo-ia"]')) executarMelhorarIA();
-    else if (e.target.closest('[data-act="evo-sug"]')) autoAplicarDadosEvolucao();
+    else if (e.target.closest('[data-act="evo-sug"]')) {
+      autoAplicarDadosEvolucao();
+      if (_pvSugestoes.length) { _pvSugBarOpen = !_pvSugBarOpen; pvRenderSugBar(); }
+    }
     else if (e.target.closest('[data-act="evo-ia-undo"]')) {
       if (_evoUndoIA !== null) {
         S.textoRapido = _evoUndoIA;
         const ta = $('#tr-txt', lista); if (ta) { ta.value = _evoUndoIA; autoSizeEvoTa(ta); }
-        _evoUndoIA = null; _evoIANota = false;
+        _evoUndoIA = null; _evoIANota = false; _evoMelhorado = false;
         renderTexto();
         toast('Texto anterior restaurado', 'info');
       }
@@ -14798,7 +14976,8 @@ window._pinmedBoot = function boot() {
     else if (e.target.closest('[data-act="tr-trocar-pac"]')) preencher({ forcarTroca: true });
     else if (e.target.closest('[data-act="tr-manter-pac"]')) { _conflitoPac = null; renderTexto(); }
     else if (e.target.closest('[data-act="tr-limpar"]')) {
-      S.textoRapido = ''; S.trResultado = null; _conflitoPac = null; _evoUndoIA = null; _evoIANota = false;
+      S.textoRapido = ''; S.trResultado = null; _conflitoPac = null; _evoUndoIA = null; _evoIANota = false; _evoMelhorado = false;
+      _pvSugestoes = []; _pvSugBarOpen = false; pvRenderSugBar();
       const ta = $('#tr-txt'); if (ta) { ta.value = ''; autoSizeEvoTa(ta); ta.focus(); }
       renderTexto();
     }
@@ -15321,7 +15500,8 @@ window._pinmedBoot = function boot() {
           </div>
         </div>
         <div class="home-hero-r">
-          <button type="button" class="home-hero-btn primary" data-home-novo="livre">${ic('edit')}<span>Documento em branco</span></button>
+          <button type="button" class="home-hero-btn primary" data-home-act="ir-tr">${ic('mic')}<span>Evolução</span></button>
+          <button type="button" class="home-hero-btn ghost" data-home-novo="livre">${ic('edit')}<span>Documento em branco</span></button>
           <button type="button" class="home-hero-btn ghost" data-home-act="biblioteca">${ic('book')}<span>Abrir biblioteca</span></button>
         </div>
       </div>
@@ -15349,19 +15529,18 @@ window._pinmedBoot = function boot() {
 
       <div class="home-tr-box">
         <div class="home-sec-h" style="margin-bottom:0">
-          <h3>${ic('sparkles')} Evolução clínica (100% offline)</h3>
-          <span class="muted" style="font-size:11.8px">Aceita evolução sucinta, SOAP ou completa</span>
+          <h3>${ic('sparkles')} Evolução</h3>
+          <span class="muted" style="font-size:11.4px">Salvo apenas neste aparelho</span>
         </div>
-        <textarea id="home-tr-txt" placeholder="Cole ou escreva aqui a evolução do paciente (ex.: Maria Souza, 38a, F, PO 10d abdominoplastia, FO limpa e seca, sem queixas. Solicito USG parede abdominal.) e clique no documento abaixo...">${esc(S.textoRapido || '')}</textarea>
+        <textarea id="home-tr-txt" placeholder="Escreva ou cole a evolução:">${esc(S.textoRapido || '')}</textarea>
         <div class="home-tr-foot">
-          <span class="muted" style="font-size:12px">Gerar já preenchido:</span>
+          <button type="button" class="btn btn-primary btn-sm" data-home-act="ir-tr">${ic('mic')} Abrir Evolução</button>
           <div class="home-tr-btns">
-            <button type="button" class="btn btn-primary btn-sm" data-home-tr="encaminhamento">Encaminhamento</button>
+            <button type="button" class="btn btn-secondary btn-sm" data-home-tr="encaminhamento">Encaminhamento</button>
             <button type="button" class="btn btn-secondary btn-sm" data-home-tr="exame">Exames</button>
             <button type="button" class="btn btn-secondary btn-sm" data-home-tr="exame_imagem">Imagem</button>
             <button type="button" class="btn btn-secondary btn-sm" data-home-tr="atestado">Atestado</button>
             <button type="button" class="btn btn-secondary btn-sm" data-home-tr="livre">Doc. livre</button>
-            <button type="button" class="btn btn-ghost btn-sm" data-home-act="ir-tr">Abrir aba Evolução</button>
           </div>
         </div>
       </div>
