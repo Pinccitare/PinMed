@@ -1120,12 +1120,14 @@ dialog.dlg::backdrop{background:rgba(8,20,40,.45);backdrop-filter:blur(4px)}
 .side-local .ib{width:34px;height:34px;flex:none;color:#c7d6e6;border-radius:9px}
 .side-local .ib:hover{background:rgba(255,255,255,.12);color:#fff}
 .side .ctx-pills,.side .chips,.side .grp-t .n,.side .sec-t .n{display:none!important}
-.loc-btn{flex:1;min-width:0;height:36px;display:flex;align-items:center;gap:8px;cursor:pointer;text-align:left;justify-content:flex-start;padding:0 10px;border:0;border-radius:9px;background:transparent;box-shadow:none;transition:background .16s ease,color .16s ease}
+.loc-btn{flex:0 1 auto;max-width:190px;margin-right:auto;min-width:0;height:36px;display:flex;align-items:center;gap:8px;cursor:pointer;text-align:left;justify-content:flex-start;padding:0 10px;border:0;border-radius:9px;background:transparent;box-shadow:none;transition:background .16s ease,color .16s ease}
 .loc-btn>svg.i{flex:none;color:#8fc7ff}
 .loc-btn:hover{background:rgba(255,255,255,.10)}
 .loc-btn:focus-visible{outline:none;box-shadow:var(--focus)}
 .loc-btn-tx{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13.5px;font-weight:650;color:#e6eef8;transition:color .16s ease}
 .loc-btn:hover .loc-btn-tx{color:#ffffff}
+.side .side-f{transition:max-height .28s cubic-bezier(.16,1,.3,1),opacity .22s ease,padding .28s ease,transform .28s cubic-bezier(.16,1,.3,1);max-height:84px;overflow:hidden}
+.side.modo-texto .side-f{max-height:0!important;opacity:0!important;padding-top:0!important;padding-bottom:0!important;border-top-color:transparent!important;transform:translateY(14px);pointer-events:none}
 .pop-local-side{position:fixed;top:64px;left:14px;width:min(360px,calc(100vw - 24px));max-height:min(72dvh,520px);z-index:260;color:var(--text);color-scheme:light dark;--surface:#ffffff;--surface-2:#f6f8fb;--line:#e2e8f0;--line-strong:#cbd5e1;--text:#0f1c2e;--text-2:#46556a;--text-3:#5b6b80;--brand-soft:#e8f2fc;--info:#0b6fc7;--info-soft:#e8f2fc;--info-line:#b6d4f4;box-shadow:0 20px 50px rgba(8,20,38,.28),0 0 0 1px var(--line-strong)}
 [data-theme=dark] .pop-local-side{--surface:#0f1d2e;--surface-2:#132438;--line:#1f3249;--line-strong:#2b4360;--text:#e8eef6;--text-2:#a9b8cb;--text-3:#8ca1ba;--brand-soft:#11294a;--info:#4ea3f5;--info-soft:#11294a;--info-line:#1f4c7d}
 .pop-local-side .in{background:var(--surface-2);border-color:var(--line-strong);color:var(--text)}
@@ -2030,7 +2032,7 @@ html:not([data-theme=dark]) .tr-chip.warn{background:var(--warn-soft);color:var(
         <circle cx="24" cy="20.2" r="5.6" fill="var(--surface)" stroke="url(#pm-pin-t)" stroke-width="2.2"/>
         <path d="M24 17.4v5.6M21.2 20.2h5.6" stroke="#0b6fc7" stroke-width="2.2" stroke-linecap="round"/>
       </svg>
-      <span class="brand-wrap"><span class="brand-name">Pin<b>Med</b></span><small class="brand-ver" id="brand-ver">v0.116 beta</small></span>
+      <span class="brand-wrap"><span class="brand-name">Pin<b>Med</b></span><small class="brand-ver" id="brand-ver">v0.117 beta</small></span>
     </div>
 
     <button type="button" class="mob-pac-toggle mob-only" id="btn-mob-pac-toggle" aria-expanded="false" title="Mostrar ou ocultar dados do paciente"><span id="mob-pac-toggle-lbl">Paciente ▾</span></button>
@@ -2404,7 +2406,7 @@ const VIAS = {
 function _detectarVias(src, permitirGotasGen = true) {
   if (!src) return null;
   // 1) Inalatório (antes de cápsula/pó/gotas pois há cápsula p/ inalação e gotas p/ nebulização)
-  if (/\b(inalatori\w*|inalac\w*|aerossol|spray\s+inalat\w*|nebulizac\w*|nebuliz\w*|po\s+(?:p\/|para)\s+inalac\w*|caps\w*\s+(?:com\s+)?po\s+p(?:\/|ara)\s+inalac\w*|sol\w*\s+(?:p\/|para)\s+inalac\w*|susp?\w*\s+(?:p\/|para)\s+inalac\w*|sol\s+inal|sus\s+inal|po\s+inal|turbohaler|diskus|ellipta|respimat|breezhaler|handihaler|evohaler|aerolizer)\b/.test(src)) return ['inalatorio'];
+  if (/\b(inalatori\w*|inalac\w*|aerossol|spray\s+inalat\w*|mcg\/dose\s+spray|nebulizac\w*|nebuliz\w*|aerolin|combivent|berotec|atrovent|po\s+(?:p\/|para)\s+inalac\w*|caps\w*\s+(?:com\s+)?po\s+p(?:\/|ara)\s+inalac\w*|sol\w*\s+(?:p\/|para)\s+inalac\w*|susp?\w*\s+(?:p\/|para)\s+inalac\w*|sol\s+inal|sus\s+inal|po\s+inal|turbohaler|diskus|ellipta|respimat|breezhaler|handihaler|evohaler|aerolizer)\b/.test(src)) return ['inalatorio'];
   // 2) Vaginal (antes de creme/comprimido/gel)
   if (/\b(vaginal|vag\b|ovulo\w*|ducha\s+vaginal|anel\s+vaginal|cr\s+vag|gel\s+vag)\b/.test(src)) return ['vaginal'];
   // 3) Retal (antes de pomada/creme/gel)
@@ -2420,7 +2422,7 @@ function _detectarVias(src, permitirGotasGen = true) {
   // 8) Sublingual explícito (antes de comprimido)
   if (/\b(sublingu\w*|\bsl\b|sob\s+a\s+lingua)\b/.test(src)) return ['sublingual'];
   // 9) Solução/suspensão oral explícita (antes de ampola p/ casos como "solução oral (diluída da ampola)")
-  if (/\b(solucao\s+oral|suspensao\s+oral|emulsao\s+oral|gotas\s+orais|reidratacao\s+oral|uso\s+oral)\b/.test(src)) return ['oral'];
+  if (/\b(solucao\s+oral|suspensao\s+oral|emulsao\s+oral|gotas\s+orais|reidratacao\s+oral|uso\s+oral|oleo\s+mineral|mylanta)\b/.test(src)) return ['oral'];
   // 10) Injetável / parenteral / infusão
   if (/\b(injetav\w*|\binj\b|\binfus\b|\bev\b|\biv\b|\bim\b|\bsc\b|endovenos\w*|intravenos\w*|intramuscular\w*|subcutan\w*|parenteral|ampola\w*|frasco-?ampola|seringa\s+preenchida|caneta\s+injet\w*|caneta\s+aplicadora|po\s+liof\w*|liofilizad\w*|depot\b|sol\s+dil\s+infus|sol\s+dil\s+inj)\b/.test(src)) {
     const out = [];
@@ -2436,7 +2438,7 @@ function _detectarVias(src, permitirGotasGen = true) {
   if (/\b(orodispersiv\w*|desintegracao\s+oral|liofilizado\s+oral|filme\s+oral)\b/.test(src)) return ['oral', 'sublingual'];
   if (/\b(orabase|enxaguatori\w*|bochecho|colutori\w*|spray\s+(?:oral|bucal)|gel\s+(?:oral|bucal)|solucao\s+bucal|elixir\s+bucal)\b/.test(src)) return ['oral', 'topico'];
   // 12) Formas orais inequívocas (sem \bcom\b para não confundir com preposição "com")
-  if (/\b(comprimid\w*|comp\.?|capsul\w*|\bcap\b|dragea\w*|\bdrg\b|xarope\w*|\bxpe\b|elixir\w*|pastilh\w*|sache\w*|envelope\w*|granulad\w*|po\s+oral|po\s+p(?:\/|ara)\s+(?:suspensao|solucao)\s+oral|sus\s+or\b|sol\s+or\b|susp?\.\s*oral|sol\.\s*oral|tablete\w*|mastigav\w*|efervescent\w*|flaconete\w*|goma\w*)\b/.test(src)) return ['oral'];
+  if (/\b(comprimid\w*|comp\.?|capsul\w*|\bcap\b|dragea\w*|\bdrg\b|xarope\w*|\bxpe\b|elixir\w*|pastilh\w*|sache\w*|envelope\w*|granulad\w*|po\s+oral|po\s+p(?:\/|ara)\s+(?:suspensao|solucao)\s+oral|sus\s+or\b|sol\s+or\b|susp?\.\s*oral|sol\.\s*oral|suspensao|tablete\w*|mastigav\w*|efervescent\w*|flaconete\w*|goma\w*)\b/.test(src)) return ['oral'];
   // 13) Gotas genéricas (sem qualificador)
   if (permitirGotasGen && /\bgotas\b/.test(src)) return ['oral', 'oftalmico', 'otologico', 'nasal'];
   // 14) Tópico / dermatológico (sem \boleo\b genérico para não confundir óleo mineral oral)
@@ -2453,13 +2455,24 @@ function viasCompativeis(itemOuNome, ap, qtd, pos) {
   const specNomeAp = _detectarVias([tAp, nome].filter(Boolean).join(' '), false);
   const porCampo = _detectarVias(tAp, false) || _detectarVias(nome, false) || _detectarVias(tQtd, false) || _detectarVias(tPos, false);
   if (porCampo) {
+    // Se apresentação for genérica (ex.: ampola/injetável sem via), tenta refinar por nome/posologia
+    if (porCampo.length === 4 && porCampo.includes('endovenoso') && porCampo.includes('outro')) {
+      const refNome = _detectarVias(nome, false);
+      if (refNome && refNome.length < 4) return refNome;
+      const refPos = _detectarVias(tPos, false);
+      if (refPos && refPos.length < 4 && !refPos.includes('oral')) return refPos;
+    }
     // Se apresentação for genérica (ex.: pomada) mas nome/apresentação apontar via específica (retal/nasal/oftálmico/inalatório), respeita a específica
     if (porCampo.length === 1 && porCampo[0] === 'topico' && specNomeAp && !specNomeAp.includes('topico')) return specNomeAp;
     // Se posologia/nome indicar sublingual para comprimido (ex.: ondansetrona 8 mg)
     if (porCampo.length === 1 && porCampo[0] === 'oral' && /\b(sublingu\w*|\bsl\b|sob\s+a\s+lingua)\b/.test([tAp, nome, tPos].join(' '))) return ['sublingual', 'oral'];
     return porCampo;
   }
-  return _detectarVias(tAp, true) || _detectarVias(nome, true) || _detectarVias(tQtd, true) || _detectarVias(tPos, true) || null;
+  const gotas = _detectarVias(tAp, true) || _detectarVias(nome, true) || _detectarVias(tQtd, true) || _detectarVias(tPos, true);
+  if (gotas && gotas.length === 4 && gotas.includes('oftalmico') && /\b(tomar|administrar|vo|via\s+oral|frasco|sulfato\s+ferroso|simeticona|dipirona|paracetamol)\b/.test([nome, tPos].join(' '))) {
+    return ['oral'];
+  }
+  return gotas || null;
 }
 function opcoesViaHTML(item) {
   const comp = viasCompativeis(item);
@@ -7495,8 +7508,7 @@ function renderEditor() {
   ed.innerHTML = `
     <div class="ed-h-wrap"><div class="ed-h">
       <div class="ed-top">
-        <select class="in in-sm" data-act="tipo" title="Tipo de documento" aria-label="Tipo de documento">${Object.entries(TIPOS).map(([k, v]) => `<option value="${k}"${tv === k ? ' selected' : ''}>${v.label}</option>`).join('')}</select>
-        <span class="sp"></span><span id="ed-status" style="display:flex;align-items:center;gap:4px"></span>
+        <span id="ed-status" style="display:flex;align-items:center;gap:5px;width:100%"></span>
       </div>
       <input class="in in-title" data-b="titulo" value="${esc(doc.titulo)}" placeholder="Nome do modelo (ex.: Sinusite aguda)" aria-label="Nome do modelo">
       <input class="in in-grp" data-b="grupo" list="dl-grupos" value="${esc(doc.grupo)}" placeholder="+ Grupo na biblioteca (ex.: Respiratório)" aria-label="Grupo na biblioteca">
@@ -7544,13 +7556,13 @@ function renderStatus() {
   const histBtns = `<button type="button" class="ib ib-sm" data-act="undo" title="Desfazer (Ctrl+Z)" aria-label="Desfazer"${temUndo ? '' : ' disabled'}>${ic('undo')}</button><button type="button" class="ib ib-sm" data-act="redo" title="Refazer (Ctrl+Shift+Z)" aria-label="Refazer"${temRedo ? '' : ' disabled'}>${ic('redo')}</button>`;
   let h, hint = '';
   if (!d.modeloId) {
-    h = `${histBtns}<span class="st new"><i></i>Novo</span><button type="button" class="btn btn-primary btn-sm" data-act="save">${ic('save')} Salvar modelo</button><button type="button" class="ib ib-sm danger" data-act="discard" title="Descartar documento" aria-label="Descartar documento">${ic('trash')}</button>`;
+    h = `${histBtns}<span class="st new"><i></i>Novo</span><span class="sp"></span><button type="button" class="btn btn-secondary btn-sm" data-act="save" style="height:28px;font-size:11.5px;padding:0 9px;font-weight:550">${ic('save')} Salvar modelo</button><button type="button" class="evo-btn-clear" data-act="discard" title="Descartar documento" aria-label="Descartar documento" style="width:28px;height:28px;flex-basis:28px">${ic('trash')}</button>`;
     hint = 'Documento desta consulta. Salve para reutilizar depois.';
   } else if (isDirty(S.ativo)) {
-    h = `${histBtns}<span class="st dirty"><i></i>Editado</span><button type="button" class="ib ib-sm" data-act="discard" title="Voltar ao modelo salvo" aria-label="Descartar alterações">${ic('refresh')}</button><button type="button" class="ib ib-sm" data-act="save-new" title="Salvar como novo modelo" aria-label="Salvar como novo modelo">${ic('copy')}</button><button type="button" class="btn btn-primary btn-sm" data-act="save" title="Salvar no modelo (Ctrl+S)">${ic('save')} Salvar</button>`;
+    h = `${histBtns}<span class="st dirty"><i></i>Editado</span><span class="sp"></span><button type="button" class="ib ib-sm" data-act="discard" title="Voltar ao modelo salvo" aria-label="Descartar alterações">${ic('refresh')}</button><button type="button" class="ib ib-sm" data-act="save-new" title="Salvar como novo modelo" aria-label="Salvar como novo modelo">${ic('copy')}</button><button type="button" class="btn btn-secondary btn-sm" data-act="save" title="Salvar no modelo (Ctrl+S)" style="height:28px;font-size:11.5px;padding:0 9px;font-weight:550">${ic('save')} Salvar</button>`;
     hint = 'As edições valem para esta consulta. Salve para atualizar o modelo.';
   } else {
-    h = `${histBtns}<span class="st"><i></i>Salvo</span><button type="button" class="ib ib-sm${m?.fav ? ' fav-on' : ''}" data-act="fav" title="${m?.fav ? 'Remover dos favoritos' : 'Favoritar'}" aria-label="${m?.fav ? 'Remover dos favoritos' : 'Favoritar modelo'}" aria-pressed="${m?.fav ? 'true' : 'false'}">${ic(m?.fav ? 'star-f' : 'star')}</button><button type="button" class="ib ib-sm" data-act="save-new" title="Duplicar como novo modelo" aria-label="Duplicar como novo modelo">${ic('copy')}</button><button type="button" class="ib ib-sm danger" data-act="del" title="Excluir modelo" aria-label="Excluir modelo">${ic('trash')}</button>`;
+    h = `${histBtns}<span class="st"><i></i>Salvo</span><span class="sp"></span><button type="button" class="ib ib-sm${m?.fav ? ' fav-on' : ''}" data-act="fav" title="${m?.fav ? 'Remover dos favoritos' : 'Favoritar'}" aria-label="${m?.fav ? 'Remover dos favoritos' : 'Favoritar modelo'}" aria-pressed="${m?.fav ? 'true' : 'false'}">${ic(m?.fav ? 'star-f' : 'star')}</button><button type="button" class="ib ib-sm" data-act="save-new" title="Duplicar como novo modelo" aria-label="Duplicar como novo modelo">${ic('copy')}</button><button type="button" class="evo-btn-clear" data-act="del" title="Excluir modelo" aria-label="Excluir modelo" style="width:28px;height:28px;flex-basis:28px">${ic('trash')}</button>`;
   }
   setHTML(el, h);
   const hi = $('#ed-hint'); hi.textContent = hint; hi.classList.toggle('hidden', !hint);
@@ -13839,7 +13851,8 @@ window._pinmedBoot = function boot() {
       '7. SEGURANÇA PRESCRITIVA: nunca invente dose/via/intervalo; não repita título/fatos; siglas padrão.',
       '8. FORMATAÇÃO DE LINHAS (OBRIGATÓRIO): em TODOS os blocos — EXCETO Subjetivo / S / HDA (prosa contínua) — cada item/linha deve começar com "- " (hífen + espaço). No Objetivo / O / Exame físico, CADA segmento do exame físico deve ocupar sua própria linha iniciando com "- " (ex.: "- Geral: ...\\n- Neuro: ...\\n- ACV: ...\\n- AR: ...\\n- Abd: ...\\n- Ext: ...").',
       '9. CAIXA E ORTOGRAFIA (PT-BR): NÃO escreva frases inteiras em CAIXA ALTA. Siga as regras normais do português (inicial maiúscula apenas no começo da frase/item e nomes próprios), mantendo em maiúsculas SOMENTE siglas médicas consagradas (ex.: BEG, RCR, BNF, MV, SRA, RHA, TEC, ECG, TC, RM, USG, RX, HAS, DM, DRC, DPOC, ICC, IAM, AVC, TEA, GECA, ITU, IVAS, PS, UTI, APS, MUC, HDA, HPP, QP, HD, CD, VO, EV, IV, IM, SC, SL, SF, ATB, AINE, PO, DIH, FO, PA, FC, FR, HGT).',
-      '10. PRIMEIRA PESSOA NO PLANO / P / CONDUTAS / CD (OBRIGATÓRIO): todo texto do bloco P / Plano / Condutas / CD deve ser escrito em 1ª pessoa do singular como conduta assumida diretamente pelo médico (ex.: "Prescrevo...", "Solicito...", "Oriento retorno se...", "Mantenho...", "Encaminho para...", "Reavalio em..."). NUNCA use frases impessoais ou ambíguas como "orientação médica", "solicitação de exames", "sugere-se", "foi orientado", "realizar prescrição".',
+      '10. PRIMEIRA PESSOA E 1 COMANDO POR LINHA NO PLANO / P / CONDUTAS / CD (OBRIGATÓRIO): todo texto do bloco P / Plano / Condutas / CD deve ser escrito em 1ª pessoa do singular como conduta assumida diretamente pelo médico (ex.: "Prescrevo...", "Solicito...", "Oriento retorno se...", "Mantenho...", "Encaminho para...", "Reavalio em..."), com CADA COMANDO em sua própria linha começando com "- ". NUNCA escreva o P em texto corrido nem use frases impessoais como "orientação médica", "solicitação de exames", "sugere-se", "foi orientado".',
+      '10b. AVALIAÇÃO / A / HIPÓTESES / HD: cada quadro/hipótese em sua própria linha começando com "- ". Quando for quadro sugestivo ou hipótese a esclarecer, finalize com "?" (ex.: "- Infecção de trato urinário?").',
       '11. SUGESTÕES (campo suggestions): extraia em suggestions apenas medicações (name + dose se citada + reason curta), exames (name + reason curta) e modelos/documentos sugeridos (title + reason curta) que tenham relação direta com o caso clínico. Se não houver, retorne arrays vazios.',
       `TEMPLATE:${JSON.stringify(tpl)}`
     ];
@@ -13961,14 +13974,26 @@ window._pinmedBoot = function boot() {
     const k = norm(`${id || ''} ${title || ''}`);
     return /\b(o|objetivo|exame\s+fisico|ex\.?\s*fisico|sinais\s+vitais)\b/.test(k);
   }
+  function pvEhBlocoPlano(id, title) {
+    const k = norm(`${id || ''} ${title || ''}`);
+    return /\b(p|plano|conduta\w*|cd|programacao)\b/.test(k);
+  }
+  function pvEhBlocoAvaliacao(id, title) {
+    const k = norm(`${id || ''} ${title || ''}`);
+    return /\b(a|avaliacao|hipotese\w*|hd|diagnostico\w*)\b/.test(k);
+  }
   function pvNormalizarLinhas(content, id, title) {
     const txt = String(content || '').trim();
     if (!txt) return '';
     if (pvEhBlocoSubjetivo(id, title)) return txt;
     let raw = txt;
-    // Se vier tudo em uma linha separado por " | " ou "; " no Objetivo, quebra por segmento do EF
     if (pvEhBlocoObjetivo(id, title)) {
       raw = raw.replace(/\s*\|\s*(?=(?:Geral|Neuro|ACV|AR|Abd|ABD|Ext|EXT|Oroscopia|Otoscopia|Pele|SSVV|Cabeça|Pescoço)\s*:)/g, '\n');
+    } else if (pvEhBlocoPlano(id, title)) {
+      // Se vier em texto corrido, quebra cada comando em uma nova linha
+      raw = raw.replace(/([.;])\s+(?=(?:Prescrev|Solicit|Orient|Mantenh|Encaminh|Reavali|Suspend|Inici|Ajust|Reforc|Reforç|Liber|Intern|Alta|Acompanh|Retorn|Agend|Notific|Realiz)\w*\b)/gi, '$1\n');
+    } else if (pvEhBlocoAvaliacao(id, title)) {
+      raw = raw.replace(/;\s+/g, '\n');
     }
     return raw.split('\n')
       .map(l => l.trim())
@@ -14294,44 +14319,54 @@ window._pinmedBoot = function boot() {
     .pv-mic-btn.is-paused{background:linear-gradient(135deg,#d97706 0%,#f59e0b 100%);animation:none}
     .pv-mic-btn.is-busy{background:linear-gradient(135deg,#2563eb 0%,#4f46e5 100%);animation:none;cursor:wait}
     @keyframes pv-pulse{0%,100%{box-shadow:0 0 0 0 rgba(239,68,68,.55)}50%{box-shadow:0 0 0 6px rgba(239,68,68,0)}}
-    .pv-rec-pop{position:absolute;top:calc(100% + 8px);right:-32px;z-index:860;display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 8px 0 11px;border-radius:999px;background:rgba(16,24,40,.90);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid rgba(248,113,113,.42);box-shadow:0 16px 36px -14px rgba(0,0,0,.68),inset 0 1px 0 rgba(255,255,255,.08);color:#f1f5f9;white-space:nowrap}
-    html:not([data-theme=dark]) .pv-rec-pop{background:rgba(255,248,248,.96);border-color:rgba(220,38,38,.36);color:#0f172a;box-shadow:0 14px 32px -14px rgba(15,23,42,.28)}
-    .pv-rec-pop.is-paused{border-color:rgba(245,158,11,.50)}
-    .pv-rec-dot{width:8px;height:8px;border-radius:50%;background:#ef4444;flex:none}
-    .pv-rec-pop.is-paused .pv-rec-dot{background:#f59e0b}
-    .pv-rec-time{font-variant-numeric:tabular-nums;font-size:12px;font-weight:700;min-width:36px}
-    .pv-wave{display:inline-flex;align-items:center;gap:2px;height:18px}
-    .pv-wave i{display:block;width:2.5px;height:4px;border-radius:99px;background:#f87171;transition:height .08s ease}
+    .pv-rec-pop{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 5px 0 9px;border-radius:999px;background:rgba(16,24,40,.92);border:1px solid rgba(248,113,113,.48);box-shadow:0 6px 18px -8px rgba(0,0,0,.55);color:#f1f5f9;white-space:nowrap;flex:none}
+    html:not([data-theme=dark]) .pv-rec-pop{background:rgba(255,244,244,.98);border-color:rgba(220,38,38,.36);color:#0f172a;box-shadow:0 6px 18px -8px rgba(15,23,42,.2)}
+    .pv-rec-pop.is-paused{border-color:rgba(245,158,11,.55)}
+    .pv-rec-dot{width:7px;height:7px;border-radius:50%;background:#ef4444;flex:none;animation:pv-pulse 1.2s ease-in-out infinite}
+    .pv-rec-pop.is-paused .pv-rec-dot{background:#f59e0b;animation:none}
+    .pv-rec-time{font-variant-numeric:tabular-nums;font-size:11.5px;font-weight:700;min-width:34px}
+    .pv-wave{display:inline-flex;align-items:center;gap:1.5px;height:16px}
+    .pv-wave i{display:block;width:2px;height:4px;border-radius:99px;background:#f87171;transition:height .08s ease}
     .pv-rec-pop.is-paused .pv-wave i{background:#fbbf24;height:4px!important}
-    .pv-ic-btn{width:28px;height:28px;border-radius:50%;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.09);color:inherit;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0;transition:background .12s,transform .1s,filter .12s}
-    .pv-ic-btn:hover{background:rgba(255,255,255,.18);transform:scale(1.04)}
-    .pv-ic-btn svg.i{width:13.5px;height:13.5px}
+    .pv-ic-btn{width:24px;height:24px;border-radius:50%;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.09);color:inherit;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0;transition:background .12s,transform .1s,filter .12s}
+    .pv-ic-btn:hover{background:rgba(255,255,255,.18);transform:scale(1.05)}
+    .pv-ic-btn svg.i{width:12px;height:12px}
     .pv-ic-btn.pause{color:#fde68a;border-color:rgba(245,158,11,.36);background:rgba(245,158,11,.14)}
     html:not([data-theme=dark]) .pv-ic-btn.pause{color:#b45309;background:rgba(245,158,11,.12)}
     .pv-ic-btn.stop{color:#fff;border-color:rgba(16,185,129,.45);background:linear-gradient(135deg,#059669 0%,#10b981 100%)}
     .pv-ic-btn.cancel{color:#fca5a5;border-color:rgba(248,113,113,.34);background:rgba(239,68,68,.14)}
     html:not([data-theme=dark]) .pv-ic-btn.cancel{color:#dc2626;background:rgba(220,38,38,.09)}
-    /* Fase 4: Fileira de Vidro Fosco — Sugestões da consulta */
-    .pv-sug-bar{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:830;max-width:min(760px,calc(100vw - 440px));display:flex;align-items:center;gap:6px;padding:7px 9px;border-radius:16px;background:rgba(13,23,40,.78);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid rgba(148,184,228,.24);box-shadow:0 18px 40px -16px rgba(0,0,0,.68),inset 0 1px 0 rgba(255,255,255,.10);overflow-x:auto;scrollbar-width:none}
+    /* Fase 4: Fileira de Vidro Fosco — Sugestões da consulta (sem prefixos, some em 5s) */
+    .pv-sug-bar{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:830;max-width:min(760px,calc(100vw - 440px));display:flex;align-items:center;gap:6px;padding:7px 9px;border-radius:16px;background:rgba(13,23,40,.80);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid rgba(148,184,228,.24);box-shadow:0 18px 40px -16px rgba(0,0,0,.68),inset 0 1px 0 rgba(255,255,255,.10);overflow-x:auto;scrollbar-width:none;opacity:1;transition:opacity .45s ease,transform .45s ease}
     .pv-sug-bar::-webkit-scrollbar{display:none}
-    html:not([data-theme=dark]) .pv-sug-bar{background:rgba(255,255,255,.86);border-color:rgba(15,40,80,.16);box-shadow:0 16px 36px -16px rgba(10,28,56,.28),inset 0 1px 0 rgba(255,255,255,.9)}
+    html:not([data-theme=dark]) .pv-sug-bar{background:rgba(255,255,255,.88);border-color:rgba(15,40,80,.16);box-shadow:0 16px 36px -16px rgba(10,28,56,.28),inset 0 1px 0 rgba(255,255,255,.9)}
+    .pv-sug-bar.fading{opacity:0;transform:translateX(-50%) translateY(8px);pointer-events:none}
     .pv-sug-bar.hidden{display:none!important}
-    .pv-sug-lbl{font-size:10.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--text-3);padding:0 4px 0 3px;white-space:nowrap;flex:none}
-    .pv-sug-chip{flex:none;display:inline-flex;align-items:center;gap:5px;height:30px;padding:0 10px;border-radius:10px;border:1px solid rgba(148,184,228,.22);background:rgba(255,255,255,.07);color:#e2ecfa;font-size:11.6px;font-weight:580;cursor:pointer;white-space:nowrap;transition:background .12s,border-color .12s,transform .1s}
+    .pv-sug-chip{flex:none;display:inline-flex;align-items:center;gap:5px;height:30px;padding:0 11px;border-radius:10px;border:1px solid rgba(148,184,228,.22);background:rgba(255,255,255,.07);color:#e2ecfa;font-size:11.6px;font-weight:580;cursor:pointer;white-space:nowrap;transition:background .12s,border-color .12s,transform .1s}
     html:not([data-theme=dark]) .pv-sug-chip{background:rgba(15,23,42,.04);border-color:rgba(15,23,42,.12);color:#0f172a}
     .pv-sug-chip:hover{background:rgba(96,165,250,.18);border-color:rgba(96,165,250,.45);transform:translateY(-1px)}
     .pv-sug-chip.is-alerg{border-color:rgba(248,113,113,.65)!important;background:rgba(239,68,68,.16)!important;color:#fecaca!important}
     html:not([data-theme=dark]) .pv-sug-chip.is-alerg{color:#b91c1c!important;background:rgba(220,38,38,.09)!important}
-    .pv-sug-chip .sug-k{font-size:9.5px;opacity:.75;font-weight:700;text-transform:uppercase}
     .pv-sug-x{flex:none;width:26px;height:26px;border-radius:8px;border:0;background:transparent;color:var(--text-3);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0;margin-left:2px}
     .pv-sug-x:hover{background:rgba(255,255,255,.1);color:var(--text)}
+    /* Lista fixa de sugestões no fim da aba Evolução */
+    .evo-sug-list{display:flex;flex-direction:column;gap:5px;padding:7px;border-radius:10px;border:1px solid var(--line);background:var(--surface-2);flex:0 0 auto}
+    .evo-sug-list-h{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:0 2px 3px;border-bottom:1px solid var(--line)}
+    .evo-sug-list-h span{font-size:10.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--text-3)}
+    .evo-sug-all{background:none;border:0;color:var(--brand);font-size:11px;font-weight:650;cursor:pointer;padding:2px 4px;border-radius:5px}
+    .evo-sug-all:hover{background:rgba(59,130,246,.12)}
+    .evo-sug-row{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:4px 4px;border-radius:7px;font-size:11.8px;color:var(--text)}
+    .evo-sug-row:hover{background:rgba(255,255,255,.04)}
+    .evo-sug-row-nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .evo-sug-row.is-alerg .evo-sug-row-nm{color:#f87171}
+    .evo-sug-add{flex:0 0 auto;height:24px;padding:0 8px;border-radius:6px;border:1px solid var(--line-strong);background:var(--surface);color:var(--text-2);font-size:10.8px;font-weight:600;cursor:pointer;white-space:nowrap}
+    .evo-sug-add:hover{border-color:var(--brand);color:var(--brand)}
     .evo-btn-ai.is-done{background:linear-gradient(135deg,#059669 0%,#10b981 100%)!important;border-color:rgba(16,185,129,.48)!important;color:#fff!important}
     .evo-btn-sug.is-active{opacity:1!important;cursor:pointer!important;color:var(--text)!important;border-color:rgba(96,165,250,.42)!important;background:rgba(59,130,246,.12)!important}
     .evo-btn-sug.is-active:hover{background:rgba(59,130,246,.18)!important}
     .evo-btn-sug.is-active .evo-sug-badge{background:rgba(59,130,246,.28)!important;color:#dbeafe!important}
     html:not([data-theme=dark]) .evo-btn-sug.is-active .evo-sug-badge{background:rgba(0,98,254,.14)!important;color:#0052d4!important}
     @media (max-width:860px){
-      .pv-rec-pop{right:-42px}
       .pv-sug-bar{max-width:calc(100vw - 24px);bottom:74px}
     }
   </style>`);
@@ -14396,18 +14431,20 @@ window._pinmedBoot = function boot() {
     const isPaused = _pvDockState === 'paused';
     const isBusy = _pvDockState === 'processing';
     const btnCls = isRec ? 'is-rec' : isPaused ? 'is-paused' : isBusy ? 'is-busy' : '';
-    const act = (isRec || isPaused) ? 'stop' : 'start';
-    const mainIcon = isBusy ? '<span class="evo-spin" aria-hidden="true" style="margin-right:0"></span>' : _pvIcoMic;
-    slot.innerHTML = `<button type="button" class="pv-mic-btn ${btnCls}" data-pv-act="${act}" title="${isBusy ? 'Transcrevendo…' : (isRec || isPaused ? 'Encerrar e transcrever' : 'Ditar evolução (PinVoice)')}" aria-label="${isRec || isPaused ? 'Encerrar gravação' : 'Ditar evolução'}">${mainIcon}</button>` +
-      ((isRec || isPaused) ? `<div class="pv-rec-pop${isPaused ? ' is-paused' : ''}" role="status" aria-live="polite">
+    if (isRec || isPaused) {
+      slot.innerHTML = `<div class="pv-rec-pop${isPaused ? ' is-paused' : ''}" role="status" aria-live="polite">
         <span class="pv-rec-dot" aria-hidden="true"></span>
         <span class="pv-rec-time">${pvFmtTempo(_pvElapsedMs)}</span>
         <span class="pv-wave" aria-hidden="true">${'<i></i>'.repeat(7)}</span>
         <button type="button" class="pv-ic-btn pause" data-pv-act="pause" title="${isPaused ? 'Retomar gravação' : 'Pausar gravação'}" aria-label="${isPaused ? 'Retomar' : 'Pausar'}">${isPaused ? _pvIcoPlay : _pvIcoPause}</button>
         <button type="button" class="pv-ic-btn stop" data-pv-act="stop" title="Encerrar e estruturar" aria-label="Encerrar gravação">${ic('check')}</button>
         <button type="button" class="pv-ic-btn cancel" data-pv-act="cancel" title="Excluir gravação" aria-label="Excluir gravação">${ic('trash')}</button>
-      </div>` : '');
-    if (isRec || isPaused) pvStartWaveLoop(slot);
+      </div>`;
+      pvStartWaveLoop(slot);
+    } else {
+      const mainIcon = isBusy ? '<span class="evo-spin" aria-hidden="true" style="margin-right:0"></span>' : _pvIcoMic;
+      slot.innerHTML = `<button type="button" class="pv-mic-btn ${btnCls}" data-pv-act="start" title="${isBusy ? 'Transcrevendo…' : 'Ditar evolução (PinVoice)'}" aria-label="Ditar evolução">${mainIcon}</button>`;
+    }
   }
   async function pvIniciarGravacao() {
     if (!pvAllowed() || _pvDockState !== 'idle') return;
@@ -14510,6 +14547,96 @@ window._pinmedBoot = function boot() {
     });
     return out.slice(0, 10);
   }
+  let _pvSugFadeTimer = null;
+  let _pvSugHideTimer = null;
+
+  function pvAcharOuCriarDocTipo(tipo) {
+    // Reaproveita rascunho ativo ou existente do mesmo tipo (ex.: juntar todos os exames no mesmo pedido)
+    const dAtivo = draft();
+    if (dAtivo && (tipo === 'receita' ? ['receita', 'especial'].includes(dAtivo.doc.tipo) : dAtivo.doc.tipo === tipo)) {
+      return dAtivo;
+    }
+    const chaveEx = Object.keys(S.drafts || {}).find(k => {
+      const dr = S.drafts[k];
+      return dr?.doc && (tipo === 'receita' ? ['receita', 'especial'].includes(dr.doc.tipo) : dr.doc.tipo === tipo);
+    });
+    if (chaveEx) {
+      S.ativo = chaveEx;
+      return S.drafts[chaveEx];
+    }
+    novoDocumento(tipo);
+    return draft();
+  }
+  function pvAplicarSugestao(sg, opts = {}) {
+    if (!sg) return false;
+    autoAplicarDadosEvolucao();
+    if (sg.tipo === 'med') {
+      const r = sg.ref || {};
+      const tipoAlvo = (r.t === 'C1' || r.t === 'A' || r.t === 'B') ? 'especial' : 'receita';
+      const d = pvAcharOuCriarDocTipo(tipoAlvo);
+      if (!d) return false;
+      pushUndo(S.ativo, true);
+      if (!Array.isArray(d.doc.itens)) d.doc.itens = [];
+      const jaTem = d.doc.itens.some(x => norm(x.nome) === norm(r.n || sg.nome));
+      if (!jaTem) {
+        const item = novoItem({
+          nome: r.n || sg.nome,
+          apresentacao: sg.dose || r.a || '',
+          qtd: r.q || '',
+          posologia: r.p || '',
+          obs: r.o || '',
+          via: r.v || 'oral'
+        });
+        d.doc.itens.push(item);
+        S.edAbertos.add('item-' + (d.doc.itens.length - 1));
+      }
+      if (!opts.lote) {
+        renderEditor(); changed({ forcarSide: true });
+        toast(`${sg.nome} aberto na coluna da direita${sg.alergia ? ' — ATENÇÃO: possível alergia!' : ''}`, sg.alergia ? 'warn' : 'ok');
+      }
+      return true;
+    }
+    if (sg.tipo === 'exame') {
+      const d = pvAcharOuCriarDocTipo('exame');
+      if (!d) return false;
+      pushUndo(S.ativo, true);
+      if (!Array.isArray(d.doc.exames)) d.doc.exames = [];
+      if (!d.doc.exames.some(x => norm(x) === norm(sg.nome))) d.doc.exames.push(sg.nome);
+      if (!opts.lote) {
+        renderEditor(); changed({ forcarSide: true });
+        toast(`Exame "${sg.nome}" adicionado ao pedido`, 'ok');
+      }
+      return true;
+    }
+    if (sg.tipo === 'modelo' && sg.ref) {
+      abrirModelo?.(sg.ref.id);
+      if (!opts.lote) toast(`Modelo "${sg.nome}" aberto`, 'ok');
+      return true;
+    }
+    return false;
+  }
+  function pvAdicionarTodasSugestoes() {
+    if (!_pvSugestoes.length) return;
+    let n = 0;
+    _pvSugestoes.forEach(sg => { if (pvAplicarSugestao(sg, { lote: true })) n++; });
+    renderEditor(); changed({ forcarSide: true });
+    _pvSugBarOpen = false;
+    pvRenderSugBar();
+    toast(n ? `${n} sugestão(ões) adicionada(s) (exames reunidos no mesmo pedido)` : 'Nada novo para adicionar', 'ok');
+  }
+  function pvAgendarFadeSugBar(bar) {
+    clearTimeout(_pvSugFadeTimer);
+    clearTimeout(_pvSugHideTimer);
+    bar.classList.remove('fading');
+    _pvSugFadeTimer = setTimeout(() => {
+      bar.classList.add('fading');
+      _pvSugHideTimer = setTimeout(() => {
+        _pvSugBarOpen = false;
+        bar.classList.add('hidden');
+        bar.classList.remove('fading');
+      }, 480);
+    }, 5000);
+  }
   function pvRenderSugBar() {
     let bar = $('#pv-sug-bar');
     if (!bar) {
@@ -14518,56 +14645,28 @@ window._pinmedBoot = function boot() {
       bar.className = 'pv-sug-bar hidden';
       document.body.appendChild(bar);
       bar.addEventListener('click', e => {
-        if (e.target.closest('[data-sug-close]')) { _pvSugBarOpen = false; pvRenderSugBar(); return; }
+        if (S.aba !== 'texto') return;
+        if (e.target.closest('[data-sug-close]')) {
+          clearTimeout(_pvSugFadeTimer); clearTimeout(_pvSugHideTimer);
+          _pvSugBarOpen = false; bar.classList.add('hidden'); bar.classList.remove('fading');
+          return;
+        }
         const chip = e.target.closest('[data-sug-i]');
         if (!chip) return;
         const sg = _pvSugestoes[+chip.dataset.sugI];
-        if (!sg) return;
-        autoAplicarDadosEvolucao();
-        if (sg.tipo === 'med') {
-          const r = sg.ref || {};
-          if (!draft() || !['receita', 'especial'].includes(draft().doc.tipo)) {
-            novoDocumento(r.t === 'C1' || r.t === 'A' || r.t === 'B' ? 'especial' : 'receita');
-          }
-          const d = draft();
-          if (d) {
-            pushUndo(S.ativo, true);
-            const item = novoItem({
-              nome: r.n || sg.nome,
-              apresentacao: sg.dose || r.a || '',
-              qtd: r.q || '',
-              posologia: r.p || '',
-              obs: r.o || '',
-              via: r.v || 'oral'
-            });
-            d.doc.itens.push(item);
-            S.edAbertos.add('item-' + (d.doc.itens.length - 1));
-            renderEditor(); changed({ forcarSide: true });
-            toast(`${sg.nome} aberto na coluna da direita${sg.alergia ? ' — ATENÇÃO: possível alergia!' : ''}`, sg.alergia ? 'warn' : 'ok');
-          }
-        } else if (sg.tipo === 'exame') {
-          if (!draft() || draft().doc.tipo !== 'exame') novoDocumento('exame');
-          const d = draft();
-          if (d) {
-            pushUndo(S.ativo, true);
-            if (!Array.isArray(d.doc.exames)) d.doc.exames = [];
-            if (!d.doc.exames.some(x => norm(x) === norm(sg.nome))) d.doc.exames.push(sg.nome);
-            renderEditor(); changed({ forcarSide: true });
-            toast(`Exame "${sg.nome}" adicionado`, 'ok');
-          }
-        } else if (sg.tipo === 'modelo' && sg.ref) {
-          abrirModelo?.(sg.ref.id);
-          toast(`Modelo "${sg.nome}" aberto`, 'ok');
-        }
+        if (sg) pvAplicarSugestao(sg);
       });
     }
-    const vis = _pvSugBarOpen && _pvSugestoes.length > 0 && !$('body')?.classList.contains('home-mode');
-    bar.classList.toggle('hidden', !vis);
-    if (!vis) return;
-    const lblK = { med: 'Med', exame: 'Exame', modelo: 'Modelo' };
-    bar.innerHTML = `<span class="pv-sug-lbl">Sugestões</span>` +
-      _pvSugestoes.map((sg, i) => `<button type="button" class="pv-sug-chip${sg.alergia ? ' is-alerg' : ''}" data-sug-i="${i}" title="${esc([sg.reason, sg.alergia ? 'ATENÇÃO: possível alergia do paciente' : ''].filter(Boolean).join(' · ') || sg.nome)}"><span class="sug-k">${lblK[sg.tipo] || sg.tipo}</span>${esc(sg.nome)}${sg.alergia ? ' ⚠' : ''}</button>`).join('') +
+    const vis = _pvSugBarOpen && _pvSugestoes.length > 0 && S.aba === 'texto' && !$('body')?.classList.contains('home-mode');
+    if (!vis) {
+      clearTimeout(_pvSugFadeTimer); clearTimeout(_pvSugHideTimer);
+      bar.classList.add('hidden'); bar.classList.remove('fading');
+      return;
+    }
+    bar.classList.remove('hidden');
+    bar.innerHTML = _pvSugestoes.map((sg, i) => `<button type="button" class="pv-sug-chip${sg.alergia ? ' is-alerg' : ''}" data-sug-i="${i}" title="${esc([sg.reason, sg.alergia ? 'ATENÇÃO: possível alergia do paciente' : ''].filter(Boolean).join(' · ') || sg.nome)}">${esc(sg.nome)}${sg.alergia ? ' ⚠' : ''}</button>`).join('') +
       `<button type="button" class="pv-sug-x" data-sug-close title="Fechar sugestões" aria-label="Fechar sugestões">${ic('x')}</button>`;
+    pvAgendarFadeSugBar(bar);
   }
   async function pvFinalizarGravacao() {
     if (_pvDockState !== 'recording' && _pvDockState !== 'paused') return;
@@ -14753,7 +14852,8 @@ window._pinmedBoot = function boot() {
         <button type="button" class="evo-btn-sug" id="btn-evo-sug" data-act="evo-sug" disabled title="As sugestões aparecem após Melhorar ou ditar com PinVoice">
           <span>Sugestões da consulta</span><span class="evo-sug-badge" id="evo-sug-badge">0</span>
         </button>
-        <div id="tr-res"></div></div>`;
+        <div id="tr-res"></div>
+        <div id="evo-sug-list"></div></div>`;
       lista._h = null;
       $('#tr-txt', lista).value = S.textoRapido || '';
     }
@@ -14783,7 +14883,19 @@ window._pinmedBoot = function boot() {
       btnSug.disabled = !temSug;
       btnSug.classList.toggle('is-active', temSug);
       badgeSug.textContent = temSug ? `${_pvSugestoes.length} ${_pvSugestoes.length === 1 ? 'item' : 'itens'}` : 'Vazio';
-      btnSug.title = temSug ? 'Abrir/fechar fileira de sugestões da consulta' : 'As sugestões aparecem após Melhorar ou ditar com PinVoice';
+      btnSug.title = temSug ? 'Mostrar barra de vidro com sugestões' : 'As sugestões aparecem após Melhorar ou ditar com PinVoice';
+    }
+    const sugBox = $('#evo-sug-list', lista);
+    if (sugBox) {
+      sugBox.innerHTML = _pvSugestoes.length
+        ? `<div class="evo-sug-list">
+            <div class="evo-sug-list-h"><span>Sugestões (${_pvSugestoes.length})</span><button type="button" class="evo-sug-all" data-evo-sug-all>Adicionar todas</button></div>
+            ${_pvSugestoes.map((sg, i) => `<div class="evo-sug-row${sg.alergia ? ' is-alerg' : ''}">
+              <span class="evo-sug-row-nm" title="${esc([sg.reason, sg.alergia ? 'ATENÇÃO: possível alergia' : ''].filter(Boolean).join(' · ') || sg.nome)}">${esc(sg.nome)}${sg.alergia ? ' ⚠' : ''}</span>
+              <button type="button" class="evo-sug-add" data-evo-sug-i="${i}">+ Fila</button>
+            </div>`).join('')}
+          </div>`
+        : '';
     }
     const nBox = $('#evo-ia-note', lista);
     if (nBox) {
@@ -14902,9 +15014,10 @@ window._pinmedBoot = function boot() {
   seg.firstElementChild.onclick = () => trocarAba('texto');
   const _trocar = trocarAba;
   trocarAba = function (aba) {
-    if (aba !== 'texto') autoAplicarDadosEvolucao();
+    if (aba !== 'texto') { autoAplicarDadosEvolucao(); _pvSugBarOpen = false; }
     $('.side').classList.toggle('modo-texto', aba === 'texto');
     _trocar(aba);
+    pvRenderSugBar();
     if (aba === 'texto') requestAnimationFrame(() => autoSizeEvoTa($('#tr-txt')));
   };
 
@@ -14951,11 +15064,19 @@ window._pinmedBoot = function boot() {
     }
   });
   lista.addEventListener('click', e => {
+    const bSugAll = e.target.closest('[data-evo-sug-all]');
+    if (bSugAll) { pvAdicionarTodasSugestoes(); return; }
+    const bSugI = e.target.closest('[data-evo-sug-i]');
+    if (bSugI) {
+      const sg = _pvSugestoes[+bSugI.dataset.evoSugI];
+      if (sg) pvAplicarSugestao(sg);
+      return;
+    }
     if (e.target.closest('[data-act="evo-cfg"]')) window.abrirModelosEvolucaoCfg?.();
     else if (e.target.closest('[data-act="evo-ia"]')) executarMelhorarIA();
     else if (e.target.closest('[data-act="evo-sug"]')) {
       autoAplicarDadosEvolucao();
-      if (_pvSugestoes.length) { _pvSugBarOpen = !_pvSugBarOpen; pvRenderSugBar(); }
+      if (_pvSugestoes.length) { _pvSugBarOpen = true; pvRenderSugBar(); }
     }
     else if (e.target.closest('[data-act="evo-ia-undo"]')) {
       if (_evoUndoIA !== null) {
