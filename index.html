@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://hhtsbyckqmhionkuamqb.supabase.co https://generativelanguage.googleapis.com; object-src 'none'; base-uri 'self'; form-action 'self';">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://hhtsbyckqmhionkuamqb.supabase.co wss://hhtsbyckqmhionkuamqb.supabase.co https://sqiyhfwdkafbjjsrhghs.supabase.co wss://sqiyhfwdkafbjjsrhghs.supabase.co https://generativelanguage.googleapis.com; object-src 'none'; base-uri 'self'; form-action 'self';">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#243b55">
 <meta name="description" content="Gerador offline de documentos médicos: receitas, controle especial, exames laboratoriais e de imagem, encaminhamentos, atestados, hemocomponentes, pré-operatório e APAC.">
@@ -2375,44 +2375,95 @@ dialog.dlg.drawer{height:100dvh;max-height:100dvh;border-radius:0;margin:0 0 0 a
   #btn-print span{display:none}
   #btn-print{padding:0 9px}
 }
+@media (min-width:861px){
+  #pv-mob-dock{display:none!important}
+}
 @media (max-width:860px){
-  /* PinVoice mobile */
-  #pv-slot .pv-mic-btn{width:40px;height:40px}
-  #pv-slot .pv-mic-btn svg.i{width:18px;height:18px}
-  .app .side-local.is-pv-rec .loc-btn{max-width:40px;padding:0;justify-content:center}
-  .app .side-local.is-pv-rec .loc-btn-tx{display:none}
-  .app .side-local.is-pv-rec #pv-slot{flex:1;justify-content:flex-end;margin-right:0}
-  #pv-slot .pv-rec-pop{height:42px;padding:0 6px 0 12px;gap:8px;width:100%;justify-content:space-between}
-  #pv-slot .pv-ic-btn{width:34px;height:34px}
-  #pv-slot .pv-ic-btn svg.i{width:15px;height:15px}
-  #pv-slot .pv-rec-time{font-size:12.5px}
+  /* Cabeçalho nativo em linha única: dados do paciente abrem sob demanda em qualquer aba */
+  .top{height:auto;min-height:52px;padding:6px 10px;gap:6px}
+  body:not(.pm-home-open) .app[data-mob="side"] .mob-pac-toggle{display:inline-flex;max-width:104px;padding:0 8px}
+  body:not(.pm-home-open) .app[data-mob="side"] .top-r #btn-print{display:none!important}
+  body:not(.pm-home-open) .app:not(.mob-pac-open) .pac{display:none}
+  .home-view{top:52px;padding:12px 12px calc(134px + env(safe-area-inset-bottom,0px))}
+  body.pm-home-open .app.mob-pac-open .home-view{top:102px}
+  .side-local #pv-slot{display:none!important}
+  .side-list{padding-bottom:calc(146px + env(safe-area-inset-bottom,0px))}
+  .side.modo-texto #side-list{padding-bottom:calc(152px + env(safe-area-inset-bottom,0px))!important}
+  .ed-body{padding-bottom:calc(190px + env(safe-area-inset-bottom,0px))}
+  .pv-scroll{padding:12px 8px calc(210px + env(safe-area-inset-bottom,0px))}
+
+  /* Carrossel fixo estilo Instagram na base (5 colunas iguais com + no centro) */
+  .mob-bottom-stack{left:0;right:0;bottom:0;padding:0;gap:0;align-items:stretch;z-index:88}
+  .mob-rx-dock{align-self:center;margin-bottom:6px;max-width:calc(100vw - 20px)}
+  .mob-act-bar{width:100%;max-width:none;border-radius:0;border:0;border-top:1px solid var(--line);padding:6px 10px;gap:6px;background:rgba(13,22,38,.94);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);box-shadow:none}
+  .mob-act-bar .btn{height:40px;border-radius:11px}
+  html:not([data-theme=dark]) .mob-act-bar{background:rgba(247,250,255,.96);border-top-color:#d5e2f0;box-shadow:none}
+  .mob-nav{width:100%;max-width:none;height:calc(58px + env(safe-area-inset-bottom,0px));padding:4px 4px env(safe-area-inset-bottom,0px);border-radius:0;border:0;border-top:1px solid rgba(148,184,228,.16);background:rgba(10,18,32,.92);-webkit-backdrop-filter:blur(20px) saturate(160%);backdrop-filter:blur(20px) saturate(160%);display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr));align-items:center;justify-items:center;gap:0;overflow:visible!important;box-shadow:0 -6px 24px -10px rgba(4,12,24,.38)}
+  html:not([data-theme=dark]) .mob-nav{background:rgba(255,255,255,.94);border-top:1px solid #d5e2f0;box-shadow:0 -4px 18px -8px rgba(14,34,59,.14)}
+  .mob-sep{display:none!important}
+  .mob-nav .mob-tab,.mob-nav .mob-home-btn{position:relative;width:100%;min-width:0;height:48px;padding:6px 2px 3px;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;background:transparent!important;box-shadow:none!important;color:rgba(203,221,244,.72)}
+  html:not([data-theme=dark]) .mob-nav .mob-tab,html:not([data-theme=dark]) .mob-nav .mob-home-btn{color:#5b718c}
+  .mob-nav .mob-tab svg.i,.mob-nav .mob-home-btn svg.i{display:block!important;width:22px;height:22px;stroke-width:1.9}
+  .mob-nav .mob-tab span,.mob-nav .mob-home-btn span{display:block;font-size:10.5px;font-weight:600;line-height:1;letter-spacing:.01em;white-space:nowrap}
+  body:not(.pm-home-open) .mob-nav .mob-tab.on,body.pm-home-open .mob-nav .mob-home-btn{color:#60a5fa!important}
+  html:not([data-theme=dark]) body:not(.pm-home-open) .mob-nav .mob-tab.on,html:not([data-theme=dark]) body.pm-home-open .mob-nav .mob-home-btn{color:#0062fe!important}
+  body:not(.pm-home-open) .mob-nav .mob-tab.on svg.i,body.pm-home-open .mob-nav .mob-home-btn svg.i{stroke-width:2.35}
+  body:not(.pm-home-open) .mob-nav .mob-tab.on::before,body.pm-home-open .mob-nav .mob-home-btn::before{content:"";position:absolute;top:-4px;left:50%;transform:translateX(-50%);width:24px;height:2.5px;border-radius:99px;background:currentColor}
+  .mob-nav .mob-new{width:46px;height:40px;border-radius:13px;background:linear-gradient(135deg,#2080ff 0%,#0058e6 100%);color:#fff;border:0;box-shadow:0 4px 14px -4px rgba(0,98,254,.65)}
+  html:not([data-theme=dark]) .mob-nav .mob-new{background:linear-gradient(135deg,#1d7eff 0%,#0058e6 100%);box-shadow:0 4px 14px -4px rgba(0,98,254,.45)}
+  .mob-nav .mob-new svg.i{width:22px;height:22px;stroke-width:2.4}
+
+  /* Microfone PinVoice na zona do polegar */
+  .pv-mob-dock{display:flex;justify-content:flex-end;width:100%;padding:0 14px 10px;pointer-events:none}
+  .pv-mob-dock.is-active{justify-content:center;padding:0 10px 8px}
+  .pv-mob-dock.hidden{display:none!important}
+  body.pm-locked .pv-mob-dock{display:none!important}
+  .pv-mob-fab{position:relative;pointer-events:auto;width:52px;height:52px;border-radius:50%;border:0;background:linear-gradient(135deg,#0062fe 0%,#4f46e5 100%);color:#fff;display:inline-flex;align-items:center;justify-content:center;padding:0;box-shadow:0 10px 24px -6px rgba(0,98,254,.72),0 2px 6px rgba(0,0,0,.28);cursor:pointer;transition:transform .12s ease,filter .14s ease}
+  .pv-mob-fab:active{transform:scale(.94)}
+  .pv-mob-fab svg.i{width:22px;height:22px}
+  .pv-mob-fab .pv-sync-dot{position:absolute;top:2px;right:2px;width:11px;height:11px;border-radius:50%;background:#10b981;border:2px solid #0a1220;box-shadow:0 0 0 1px rgba(16,185,129,.45)}
+  html:not([data-theme=dark]) .pv-mob-fab .pv-sync-dot{border-color:#ffffff}
+  .pv-mob-recbar{pointer-events:auto;width:100%;min-height:58px;padding:7px 8px 7px 14px;border-radius:18px;display:flex;align-items:center;gap:10px;background:rgba(11,22,42,.95);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border:1px solid rgba(56,189,248,.38);box-shadow:0 14px 32px -10px rgba(0,0,0,.62),inset 0 1px 0 rgba(255,255,255,.10);color:#e0f2fe}
+  html:not([data-theme=dark]) .pv-mob-recbar{background:rgba(255,255,255,.97);border-color:rgba(2,132,199,.32);color:#0b1626;box-shadow:0 12px 28px -10px rgba(10,28,56,.28)}
+  .pv-mob-recbar.is-paused{border-color:rgba(245,158,11,.55)}
+  .pv-mob-rec-info{display:flex;align-items:center;gap:8px;flex:1;min-width:0}
+  .pv-mob-recbar .pv-rec-time{font-size:13.5px;min-width:40px}
+  .pv-mob-recbar .pv-wave{flex:1;height:20px;gap:2.5px;max-width:96px}
+  .pv-mob-rec-acts{display:inline-flex;align-items:center;gap:6px;flex:none}
+  .pv-mob-recbar .pv-ic-btn{width:44px;height:44px;border-radius:13px}
+  .pv-mob-recbar .pv-ic-btn svg.i{width:19px;height:19px}
+  .pv-mob-busy{pointer-events:auto;display:inline-flex;align-items:center;gap:9px;height:44px;padding:0 16px;border-radius:999px;background:rgba(11,22,42,.94);border:1px solid rgba(96,165,250,.38);color:#e2ecfa;font-size:13px;font-weight:600;box-shadow:0 10px 24px -8px rgba(0,0,0,.55)}
+  html:not([data-theme=dark]) .pv-mob-busy{background:rgba(255,255,255,.97);color:#0b1626;border-color:rgba(0,98,254,.28);box-shadow:0 10px 24px -8px rgba(10,28,56,.25)}
+
+  /* Controles de prévia, sugestões e avisos acima da barra inferior + FAB */
+  .pv-zoom-float{left:10px;right:auto;bottom:calc(122px + env(safe-area-inset-bottom,0px))}
+  .fila-pop{left:10px;right:10px;bottom:calc(124px + env(safe-area-inset-bottom,0px))}
+  .toast{bottom:calc(126px + env(safe-area-inset-bottom,0px))}
+  body:not(.pm-home-open) .app[data-mob="ed"] ~ .toast,
+  body:not(.pm-home-open) .app[data-mob="center"] ~ .toast{bottom:calc(178px + env(safe-area-inset-bottom,0px))}
+  body.pm-home-open .toast{bottom:calc(126px + env(safe-area-inset-bottom,0px))}
+  .sw-upd{bottom:calc(126px + env(safe-area-inset-bottom,0px))}
+  body:not(.pm-home-open) .app[data-mob="ed"] ~ .sw-upd,
+  body:not(.pm-home-open) .app[data-mob="center"] ~ .sw-upd{bottom:calc(178px + env(safe-area-inset-bottom,0px))}
+  #pv-sug-bar{left:12px;right:12px;transform:none;max-width:none;bottom:calc(124px + env(safe-area-inset-bottom,0px));padding:7px 10px}
+  #pv-sug-bar.fading{transform:translateY(8px)}
+  #pv-sug-bar .pv-sug-chip{height:40px;font-size:13px;padding:0 12px}
+  #pv-sug-bar .pv-sug-x{width:40px;height:40px}
+  .side #tr-box .evo-btn-sug:disabled{display:none}
+
   /* Evolução e sugestões mobile */
-  .side.modo-texto #side-list{padding-bottom:calc(112px + env(safe-area-inset-bottom,0px))!important}
   #tr-box .evo-sel{min-height:42px;font-size:14px}
   #tr-box .evo-cfg-lnk{flex:0 0 42px;width:42px;height:42px}
   #tr-box .evo-btn-ai,#tr-box .evo-btn-copy{min-height:42px;font-size:13.5px}
   #tr-box .evo-btn-clear{flex:0 0 42px;width:42px;height:42px}
   #tr-box .evo-btn-sug{min-height:42px;font-size:13px}
   #tr-box .evo-ia-note{font-size:12px;padding:7px 9px}
-  #tr-box .evo-ia-undo{font-size:12.5px;min-height:32px;padding:4px 6px}
+  #tr-box .evo-ia-undo{font-size:12.5px;min-height:36px;padding:4px 8px}
   #tr-box .evo-sug-card{min-height:54px;padding:10px 11px}
   #tr-box .evo-sug-tx b{font-size:13.8px}
   #tr-box .evo-sug-tx small{font-size:12.4px}
-  #tr-box .evo-sug-add{min-height:38px;padding:0 12px;font-size:12.5px}
-  #tr-box .evo-sug-all{min-height:36px;padding:4px 8px;font-size:12.8px}
-  #pv-sug-bar{left:12px;right:12px;transform:none;max-width:none;bottom:calc(74px + env(safe-area-inset-bottom,0px));padding:7px 10px}
-  #pv-sug-bar.fading{transform:translateY(8px)}
-  #pv-sug-bar .pv-sug-chip{height:36px;font-size:13px;padding:0 12px}
-  #pv-sug-bar .pv-sug-x{width:34px;height:34px}
-}
-@media (max-width:390px){
-  .mob-nav{gap:2px;padding:4px 5px}
-  .mob-tab,.mob-home-btn{min-width:0;padding:0 9px;gap:4px;font-size:12px}
-  .mob-new{width:38px;height:38px}
-}
-@media (max-width:365px){
-  .mob-tab,.mob-home-btn{padding:0 7.5px}
-  .mob-nav .mob-tab svg.i,.mob-nav .mob-home-btn svg.i{width:14px;height:14px}
+  #tr-box .evo-sug-add{min-height:40px;padding:0 12px;font-size:12.5px}
+  #tr-box .evo-sug-all{min-height:40px;padding:4px 10px;font-size:12.8px}
 }
 @media (max-width:360px){
   .top>.brand{font-size:15px;gap:5px}
@@ -2428,17 +2479,17 @@ dialog.dlg.drawer{height:100dvh;max-height:100dvh;border-radius:0;margin:0 0 0 a
   #tour-card .tour-foot{margin-top:10px;padding-top:9px}
 }
 @media (max-width:860px) and (max-height:500px){
-  body:not(.pm-home-open) .app[data-mob="side"]:not(.mob-pac-open) .pac{display:none}
-  body:not(.pm-home-open) .app[data-mob="side"] .mob-pac-toggle{display:inline-flex}
-  .mob-nav{height:44px;padding:3px 5px}
-  .mob-tab,.mob-home-btn{height:36px}
-  .mob-new{width:36px;height:36px}
-  .mob-act-bar{padding:3px}
-  .mob-act-bar .btn{height:36px}
-  .mob-bottom-stack{bottom:6px;gap:5px}
+  .mob-nav{height:calc(46px + env(safe-area-inset-bottom,0px));padding:2px 4px env(safe-area-inset-bottom,0px)}
+  .mob-nav .mob-tab,.mob-nav .mob-home-btn{height:40px;padding:2px}
+  .mob-nav .mob-tab span,.mob-nav .mob-home-btn span{display:none}
+  .mob-nav .mob-new{width:42px;height:36px}
+  .mob-act-bar{padding:4px 8px}
+  .mob-act-bar .btn{height:38px}
+  .pv-mob-dock{padding:0 12px 6px}
+  .pv-mob-fab{width:46px;height:46px}
   .pv-zoom-float{bottom:calc(104px + env(safe-area-inset-bottom,0px))}
   .pv-scroll{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
-  .ed-body{padding-bottom:calc(112px + env(safe-area-inset-bottom,0px))}
+  .ed-body{padding-bottom:calc(132px + env(safe-area-inset-bottom,0px))}
 }
 
 /* ---------- Acessibilidade ---------- */
@@ -2536,7 +2587,7 @@ dialog.dlg.drawer{height:100dvh;max-height:100dvh;border-radius:0;margin:0 0 0 a
         <circle cx="24" cy="20.2" r="5.6" fill="var(--surface)" stroke="url(#pm-pin-t)" stroke-width="2.2"/>
         <path d="M24 17.4v5.6M21.2 20.2h5.6" stroke="#0b6fc7" stroke-width="2.2" stroke-linecap="round"/>
       </svg>
-      <span class="brand-wrap"><span class="brand-name">Pin<b>Med</b></span><small class="brand-ver" id="brand-ver">v0.133 beta</small></span>
+      <span class="brand-wrap"><span class="brand-name">Pin<b>Med</b></span><small class="brand-ver" id="brand-ver">v0.134 beta</small></span>
     </div>
 
     <button type="button" class="mob-pac-toggle mob-only" id="btn-mob-pac-toggle" aria-expanded="false" title="Mostrar ou ocultar dados do paciente"><span id="mob-pac-toggle-lbl">Paciente ▾</span></button>
@@ -2665,13 +2716,13 @@ dialog.dlg.drawer{height:100dvh;max-height:100dvh;border-radius:0;margin:0 0 0 a
     <aside class="ed" id="ed" aria-label="Editor"></aside>
   </div>
   <div class="mob-bottom-stack" id="mob-bottom-stack">
+    <div class="pv-mob-dock hidden" id="pv-mob-dock" aria-label="Gravação de voz PinVoice"></div>
     <div class="mob-rx-dock hidden" id="mob-rx-dock" role="region" aria-label="Receitas montadas por swipe"></div>
     <div class="mob-act-bar" id="mob-act-bar" role="region" aria-label="Ações do documento"></div>
     <nav class="mob-nav" id="mob-nav" aria-label="Navegação mobile">
-      <button type="button" class="mob-new" id="btn-mob-novo" title="Novo documento" aria-label="Novo documento" aria-haspopup="menu" aria-expanded="false"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg></button>
-      <span class="mob-sep" aria-hidden="true"></span>
       <button type="button" class="mob-home-btn" id="btn-mob-home" title="Tela inicial" aria-label="Tela inicial"><svg class="i" aria-hidden="true"><use href="#i-home"/></svg><span>Início</span></button>
       <button type="button" class="mob-tab on" data-mob="side" aria-pressed="true"><svg class="i" aria-hidden="true"><use href="#i-book"/></svg><span>Modelos</span></button>
+      <button type="button" class="mob-new" id="btn-mob-novo" title="Novo documento" aria-label="Novo documento" aria-haspopup="menu" aria-expanded="false"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg></button>
       <button type="button" class="mob-tab" data-mob="ed" aria-pressed="false"><svg class="i" aria-hidden="true"><use href="#i-clip"/></svg><span>Editor</span></button>
       <button type="button" class="mob-tab" data-mob="center" aria-pressed="false"><svg class="i" aria-hidden="true"><use href="#i-file"/></svg><span>Prévia</span></button>
     </nav>
@@ -6425,6 +6476,10 @@ function hydrate(o = {}) {
         evolucaoModelos: prefs.evolucaoModelos.filter(m => m && typeof m === 'object' && m.id).slice(0, 60).map(m => ({ id: String(m.id), nome: String(m.nome || 'Modelo'), corpo: String(m.corpo || '') }))
       } : {}),
       evolucaoModeloAtivoId: String(prefs.evolucaoModeloAtivoId || ''),
+      pinvoiceModel: String(prefs.pinvoiceModel || ''),
+      pinvoiceSyncKey: prefs.pinvoiceSyncKey !== false,
+      pinvoiceSyncEnabled: prefs.pinvoiceSyncEnabled !== false,
+      pinvoiceSyncBackend: prefs.pinvoiceSyncBackend === 'pinmed' ? 'pinmed' : 'pinvoice',
       primeirosPassos: String(prefs.primeirosPassos || ''), tutorialVisto: !!prefs.tutorialVisto },
     ultimoBackup: o.ultimoBackup || null, alteradoEm: o.alteradoEm || null
   };
@@ -14444,12 +14499,84 @@ window._pinmedBoot = function boot() {
   const PV_EF_COHERENCE_RULE =
     'COERÊNCIA DO EF (CRÍTICO): nunca mantenha termo normal que contradiga QP/HDA/evolução; altere/omita só o item discordante (sem mexer nos demais nem inventar achados): dor abdominal->sem "inocente"/"indolor"; dispneia->troque "eupneico" por "dispneico" (AR só se citado); febre->"febril"; edema/icterícia/cianose/palidez/desidratação/neuro->só o item afetado; queixa ativa/cefaleia->nunca "sem queixas".';
 
-  function pvGetKey() { try { return (localStorage.getItem(PV_KEY_LS) || '').trim(); } catch (_) { return ''; } }
+  function pvKeyStorageName() { return window.PINMED_UID ? 'pinmed_gemini_key_' + window.PINMED_UID : PV_KEY_LS; }
+  function pvKeyTsStorageName() { return window.PINMED_UID ? 'pinmed_gemini_key_ts_' + window.PINMED_UID : 'pinmed_gemini_key_ts_local'; }
+  function pvSyncKeyEnabled() { return db?.prefs?.pinvoiceSyncKey !== false; }
+  function pvGetKey() {
+    try {
+      const scoped = pvKeyStorageName();
+      let v = (localStorage.getItem(scoped) || '').trim();
+      if (!v && scoped !== PV_KEY_LS && pvAllowed()) {
+        const legacy = (localStorage.getItem(PV_KEY_LS) || '').trim();
+        if (legacy) {
+          localStorage.setItem(scoped, legacy);
+          if (!localStorage.getItem(pvKeyTsStorageName())) localStorage.setItem(pvKeyTsStorageName(), String(Date.now()));
+          v = legacy;
+        }
+      }
+      return v;
+    } catch (_) { return ''; }
+  }
+  function pvGetKeyTs() { try { return Number(localStorage.getItem(pvKeyTsStorageName()) || 0) || 0; } catch (_) { return 0; } }
   function pvHasEdgeAuth() { return !!(window.pinmedSbUrl && typeof window.pinmedSupabaseToken === 'function' && window.pinmedSupabaseToken()); }
   function pvHasAuth() { return !!pvGetKey() || pvHasEdgeAuth(); }
-  function pvSetKey(k) { try { const v = (k || '').trim(); if (v) localStorage.setItem(PV_KEY_LS, v); else localStorage.removeItem(PV_KEY_LS); } catch (_) {} }
-  function pvGetModel() { try { return (localStorage.getItem(PV_MODEL_LS) || '').trim() || PV_FALLBACK_MODELS[0]; } catch (_) { return PV_FALLBACK_MODELS[0]; } }
-  function pvSetModel(m) { try { localStorage.setItem(PV_MODEL_LS, (m || '').trim() || PV_FALLBACK_MODELS[0]); } catch (_) {} }
+  function pvSetKey(k, opts = {}) {
+    try {
+      const v = (k || '').trim();
+      const scoped = pvKeyStorageName();
+      if (v) localStorage.setItem(scoped, v);
+      else localStorage.removeItem(scoped);
+      if (opts.ts) localStorage.setItem(pvKeyTsStorageName(), String(opts.ts));
+      else if (opts.sync !== false) localStorage.setItem(pvKeyTsStorageName(), String(Date.now()));
+    } catch (_) {}
+    if (opts.sync !== false && db?.prefs && pvSyncKeyEnabled() && typeof save === 'function') {
+      db.prefs.pinvoiceModel = pvGetModel();
+      save(false);
+      if (window.pinmedCloudSync?.ativa?.()) window.pinmedCloudSync.push?.();
+      else window.pinmedCloudSync?.pull?.();
+    }
+  }
+  function pvGetModel() {
+    try {
+      return (localStorage.getItem(PV_MODEL_LS) || db?.prefs?.pinvoiceModel || '').trim() || PV_FALLBACK_MODELS[0];
+    } catch (_) { return PV_FALLBACK_MODELS[0]; }
+  }
+  function pvSetModel(m, opts = {}) {
+    const clean = (m || '').trim() || PV_FALLBACK_MODELS[0];
+    try { localStorage.setItem(PV_MODEL_LS, clean); } catch (_) {}
+    if (db?.prefs) {
+      db.prefs.pinvoiceModel = clean;
+      if (opts.sync !== false && typeof save === 'function') save(false);
+    }
+  }
+  function pvGetSyncCfg() {
+    if (!pvAllowed()) return null;
+    const syncKey = pvSyncKeyEnabled();
+    return {
+      model: pvGetModel(),
+      syncKey,
+      key: syncKey ? pvGetKey() : '',
+      updatedAt: pvGetKeyTs() || 0
+    };
+  }
+  function pvApplySyncedCfg(cfg) {
+    if (!pvAllowed() || !cfg || typeof cfg !== 'object') return false;
+    let mudou = false;
+    if (cfg.model && PV_FALLBACK_MODELS.includes(String(cfg.model))) {
+      pvSetModel(String(cfg.model), { sync: false });
+      mudou = true;
+    }
+    if (cfg.syncKey !== false && typeof cfg.key === 'string' && cfg.key.trim()) {
+      const localKey = pvGetKey();
+      const localTs = pvGetKeyTs();
+      const cloudTs = Number(cfg.updatedAt || 0) || 0;
+      if (!localKey || cloudTs >= localTs) {
+        pvSetKey(cfg.key.trim(), { sync: false, ts: cloudTs || Date.now() });
+        mudou = true;
+      }
+    }
+    return mudou;
+  }
   function pvAllowed() { return typeof usuarioEhLucasPinccitare === 'function' && usuarioEhLucasPinccitare(); }
 
   function pvSlug(s) {
@@ -14999,6 +15126,7 @@ window._pinmedBoot = function boot() {
     permitida: pvAllowed,
     getKey: pvGetKey, setKey: pvSetKey,
     getModel: pvGetModel, setModel: pvSetModel,
+    getSyncCfg: pvGetSyncCfg, applySyncedCfg: pvApplySyncedCfg,
     reformatEvolutionToTemplate: pvReformatEvolution,
     processClinicalAudio: pvProcessClinicalAudio,
     evoModeloParaTemplate, buildSystemInstruction: pvBuildSystemInstruction,
@@ -15134,28 +15262,68 @@ window._pinmedBoot = function boot() {
   }
   function pvRenderDock() {
     const slot = $('#pv-slot');
-    if (!slot) return;
+    const mobDock = $('#pv-mob-dock');
     const vis = pvAllowed();
-    slot.classList.toggle('hidden', !vis);
-    if (!vis) return;
     const isRec = _pvDockState === 'recording';
     const isPaused = _pvDockState === 'paused';
     const isBusy = _pvDockState === 'processing';
-    slot.closest('.side-local')?.classList.toggle('is-pv-rec', isRec || isPaused);
     const btnCls = isRec ? 'is-rec' : isPaused ? 'is-paused' : isBusy ? 'is-busy' : '';
+    const isMob = window.innerWidth <= 860;
+    const syncOn = !!window.PinVoiceSync?.isConnected?.();
+
+    if (slot) {
+      slot.classList.toggle('hidden', !vis);
+      if (vis) {
+        slot.closest('.side-local')?.classList.toggle('is-pv-rec', isRec || isPaused);
+        if (isRec || isPaused) {
+          slot.innerHTML = `<div class="pv-rec-pop${isPaused ? ' is-paused' : ''}" role="status" aria-live="polite">
+            <span class="pv-rec-dot" aria-hidden="true"></span>
+            <span class="pv-rec-time">${pvFmtTempo(_pvElapsedMs)}</span>
+            <span class="pv-wave" aria-hidden="true">${'<i></i>'.repeat(7)}</span>
+            <button type="button" class="pv-ic-btn pause" data-pv-act="pause" title="${isPaused ? 'Retomar gravação' : 'Pausar gravação'}" aria-label="${isPaused ? 'Retomar' : 'Pausar'}">${isPaused ? _pvIcoPlay : _pvIcoPause}</button>
+            <button type="button" class="pv-ic-btn stop" data-pv-act="stop" title="Encerrar e estruturar" aria-label="Encerrar gravação">${ic('check')}</button>
+            <button type="button" class="pv-ic-btn cancel" data-pv-act="cancel" title="Excluir gravação" aria-label="Excluir gravação">${ic('trash')}</button>
+          </div>`;
+        } else {
+          const mainIcon = isBusy ? '<span class="evo-spin" aria-hidden="true" style="margin-right:0"></span>' : _pvIcoMic;
+          slot.innerHTML = `<button type="button" class="pv-mic-btn ${btnCls}" data-pv-act="start" title="${isBusy ? 'Transcrevendo…' : 'Ditar evolução (PinVoice)'}" aria-label="Ditar evolução">${mainIcon}</button>`;
+        }
+      }
+    }
+
+    if (mobDock) {
+      const mobVis = vis && !document.body.classList.contains('pm-locked');
+      mobDock.classList.toggle('hidden', !mobVis);
+      mobDock.classList.toggle('is-active', isRec || isPaused || isBusy);
+      if (mobVis) {
+        if (isRec || isPaused) {
+          mobDock.innerHTML = `<div class="pv-mob-recbar${isPaused ? ' is-paused' : ''}" role="status" aria-live="polite">
+            <div class="pv-mob-rec-info">
+              <span class="pv-rec-dot" aria-hidden="true"></span>
+              <span class="pv-rec-time">${pvFmtTempo(_pvElapsedMs)}</span>
+              <span class="pv-wave" aria-hidden="true">${'<i></i>'.repeat(9)}</span>
+            </div>
+            <div class="pv-mob-rec-acts">
+              <button type="button" class="pv-ic-btn pause" data-pv-act="pause" title="${isPaused ? 'Retomar gravação' : 'Pausar gravação'}" aria-label="${isPaused ? 'Retomar gravação' : 'Pausar gravação'}">${isPaused ? _pvIcoPlay : _pvIcoPause}</button>
+              <button type="button" class="pv-ic-btn cancel" data-pv-act="cancel" title="Excluir gravação" aria-label="Excluir gravação">${ic('trash')}</button>
+              <button type="button" class="pv-ic-btn stop" data-pv-act="stop" title="Finalizar e estruturar" aria-label="Finalizar gravação">${ic('check')}</button>
+            </div>
+          </div>`;
+        } else if (isBusy) {
+          mobDock.innerHTML = `<div class="pv-mob-busy" role="status" aria-live="polite"><span class="evo-spin" aria-hidden="true"></span><span>Transcrevendo evolução…</span></div>`;
+        } else {
+          mobDock.innerHTML = `<button type="button" class="pv-mob-fab" data-pv-act="start" title="Ditar evolução (PinVoice)" aria-label="Ditar evolução">${_pvIcoMic}${syncOn ? '<span class="pv-sync-dot" aria-hidden="true" title="Celular e relógio sincronizados"></span>' : ''}</button>`;
+        }
+      } else {
+        mobDock.innerHTML = '';
+      }
+    }
+
     if (isRec || isPaused) {
-      slot.innerHTML = `<div class="pv-rec-pop${isPaused ? ' is-paused' : ''}" role="status" aria-live="polite">
-        <span class="pv-rec-dot" aria-hidden="true"></span>
-        <span class="pv-rec-time">${pvFmtTempo(_pvElapsedMs)}</span>
-        <span class="pv-wave" aria-hidden="true">${'<i></i>'.repeat(7)}</span>
-        <button type="button" class="pv-ic-btn pause" data-pv-act="pause" title="${isPaused ? 'Retomar gravação' : 'Pausar gravação'}" aria-label="${isPaused ? 'Retomar' : 'Pausar'}">${isPaused ? _pvIcoPlay : _pvIcoPause}</button>
-        <button type="button" class="pv-ic-btn stop" data-pv-act="stop" title="Encerrar e estruturar" aria-label="Encerrar gravação">${ic('check')}</button>
-        <button type="button" class="pv-ic-btn cancel" data-pv-act="cancel" title="Excluir gravação" aria-label="Excluir gravação">${ic('trash')}</button>
-      </div>`;
-      pvStartWaveLoop(slot);
+      const target = isMob && mobDock ? mobDock : slot;
+      if (target) pvStartWaveLoop(target);
     } else {
-      const mainIcon = isBusy ? '<span class="evo-spin" aria-hidden="true" style="margin-right:0"></span>' : _pvIcoMic;
-      slot.innerHTML = `<button type="button" class="pv-mic-btn ${btnCls}" data-pv-act="start" title="${isBusy ? 'Transcrevendo…' : 'Ditar evolução (PinVoice)'}" aria-label="Ditar evolução">${mainIcon}</button>`;
+      pvStopWaveLoop();
     }
   }
   async function pvIniciarGravacao() {
@@ -15498,6 +15666,13 @@ window._pinmedBoot = function boot() {
       autoAplicarDadosEvolucao(res.patientLabel);
       renderChipsAoVivo(res.text);
       pvDispararSugestoesBg(res.text);
+      window.PinVoiceSync?.pushEvolution?.({
+        templateId: modelo?.id || 'clinica',
+        templateName: modelo?.nome || 'Clínica',
+        selectionMode: 'voice',
+        patientLabel: res.patientLabel || S.paciente?.nome || '',
+        renderedText: res.text
+      });
       toast(res.ehComplemento ? 'Evolução complementada por voz!' : `Evolução pronta (${modelo.nome})!`, 'ok');
     } catch (err) {
       if (ta && existingText) { ta.value = existingText; S.textoRapido = existingText; autoSizeEvoTa(ta); }
@@ -15510,32 +15685,483 @@ window._pinmedBoot = function boot() {
       setTimeout(() => autoSizeEvoTa($('#tr-txt')), 80);
     }
   }
-  function pvMontarDock() {
-    const slot = $('#pv-slot');
-    if (!slot || slot._pvWired) return;
-    slot._pvWired = true;
-    slot.addEventListener('click', e => {
+
+  // ---------- Sincronização em tempo real Celular + Relógio + PC (somente texto, zero áudio) ----------
+  const PV_SYNC_DEFAULT_URL = 'https://sqiyhfwdkafbjjsrhghs.supabase.co';
+  const PV_SYNC_DEFAULT_KEY = 'sb_publishable_ovqYL0J_ZlT033x2zZaz6g_m5fRSdh5';
+  const PV_SYNC_PERSONAL_UID = '00000000-0000-0000-0000-000000000001';
+  const PV_SYNC_AUTH_LS = 'pinvoice_sync_auth_v1';
+  const PV_SYNC_SEEN_LS = 'pinvoice_sync_seen_v1';
+
+  let _pvSyncWs = null;
+  let _pvSyncHb = 0;
+  let _pvSyncPoll = 0;
+  let _pvSyncRecon = 0;
+  let _pvSyncRef = 1;
+  let _pvSyncState = 'off'; // 'off' | 'connecting' | 'live' | 'polling' | 'auth' | 'error'
+  let _pvSyncMsg = '';
+  let _pvSyncBackoff = 2500;
+  let _pvSyncActiveId = null;
+  let _pvSyncLastPushedSig = '';
+  let _pvSyncCloudEvos = [];
+  let _pvSyncPendingBanner = null; // evolução nova aguardando clique quando há texto em andamento
+  let _pvSyncStarted = false;
+  let _pvSyncAuthObj = null;
+
+  function pvSyncLoadAuth() {
+    if (_pvSyncAuthObj) return _pvSyncAuthObj;
+    try { _pvSyncAuthObj = JSON.parse(localStorage.getItem(PV_SYNC_AUTH_LS) || 'null'); } catch (_) { _pvSyncAuthObj = null; }
+    return _pvSyncAuthObj;
+  }
+  function pvSyncSaveAuth(obj) {
+    _pvSyncAuthObj = obj || null;
+    try {
+      if (obj) localStorage.setItem(PV_SYNC_AUTH_LS, JSON.stringify(obj));
+      else localStorage.removeItem(PV_SYNC_AUTH_LS);
+    } catch (_) {}
+  }
+  function pvSyncLoadSeen() {
+    try { const a = JSON.parse(localStorage.getItem(PV_SYNC_SEEN_LS) || '[]'); return new Set(Array.isArray(a) ? a : []); } catch (_) { return new Set(); }
+  }
+  function pvSyncSaveSeen(set) {
+    try { localStorage.setItem(PV_SYNC_SEEN_LS, JSON.stringify([...set].slice(-80))); } catch (_) {}
+  }
+  function pvSyncBackend() { return db?.prefs?.pinvoiceSyncBackend === 'pinmed' ? 'pinmed' : 'pinvoice'; }
+  function pvSyncEnabled() { return db?.prefs?.pinvoiceSyncEnabled !== false; }
+  function pvSyncConfig() {
+    if (pvSyncBackend() === 'pinmed' && window.pinmedSbUrl) {
+      return {
+        backend: 'pinmed',
+        url: String(window.pinmedSbUrl).replace(/\/+$/, ''),
+        anonKey: String(window.pinmedSbKey || ''),
+        token: typeof window.pinmedSupabaseToken === 'function' ? window.pinmedSupabaseToken() : '',
+        userId: window.PINMED_UID || ''
+      };
+    }
+    const auth = pvSyncLoadAuth();
+    return {
+      backend: 'pinvoice',
+      url: PV_SYNC_DEFAULT_URL,
+      anonKey: PV_SYNC_DEFAULT_KEY,
+      token: auth?.access_token || '',
+      userId: auth?.user?.id || PV_SYNC_PERSONAL_UID
+    };
+  }
+  function pvSyncSourceLabel(src) {
+    if (src === 'wear') return 'Relógio';
+    if (src === 'android') return 'Celular';
+    return 'PC';
+  }
+  function pvSyncTimeShort(iso) {
+    try {
+      const d = new Date(iso);
+      if (Number.isNaN(d.getTime())) return '';
+      return d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+    } catch (_) { return ''; }
+  }
+  function pvSyncUuid() {
+    if (window.crypto?.randomUUID) return window.crypto.randomUUID();
+    return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => {
+      const r = (Math.random() * 16) | 0;
+      return (c === 'x' ? r : (r & 0x3) | 0x8).toString(16);
+    });
+  }
+  function pvSyncSetState(st, msg = '') {
+    _pvSyncState = st;
+    _pvSyncMsg = msg;
+    try { pvRenderDock(); } catch (_) {}
+    if (S.aba === 'texto' && $('#pv-sync-strip')) pvRenderSyncStrip();
+  }
+  async function pvSyncRefreshTokenIfNeeded() {
+    const cfg = pvSyncConfig();
+    if (cfg.backend === 'pinmed') {
+      if (typeof window.pinmedRenovarSessao === 'function') await window.pinmedRenovarSessao();
+      return pvSyncConfig();
+    }
+    const auth = pvSyncLoadAuth();
+    if (!auth?.refresh_token) return cfg;
+    const exp = Number(auth.expires_at_ms || 0);
+    if (auth.access_token && exp > Date.now() + 5 * 60 * 1000) return cfg;
+    try {
+      const r = await fetch(`${PV_SYNC_DEFAULT_URL}/auth/v1/token?grant_type=refresh_token`, {
+        method: 'POST',
+        headers: { apikey: PV_SYNC_DEFAULT_KEY, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ refresh_token: auth.refresh_token })
+      });
+      if (r.ok) {
+        const j = await r.json();
+        pvSyncSaveAuth({
+          access_token: j.access_token,
+          refresh_token: j.refresh_token || auth.refresh_token,
+          expires_at_ms: Date.now() + ((Number(j.expires_in) || 3600) * 1000),
+          user: j.user || auth.user
+        });
+      } else if (r.status === 400 || r.status === 401) {
+        pvSyncSaveAuth(null);
+      }
+    } catch (_) {}
+    return pvSyncConfig();
+  }
+  async function pvSyncSignIn(email, password) {
+    const r = await fetch(`${PV_SYNC_DEFAULT_URL}/auth/v1/token?grant_type=password`, {
+      method: 'POST',
+      headers: { apikey: PV_SYNC_DEFAULT_KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: String(email || '').trim(), password: String(password || '') })
+    });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok || !j.access_token) throw new Error(j.error_description || j.msg || j.message || `Erro HTTP ${r.status}`);
+    pvSyncSaveAuth({
+      access_token: j.access_token,
+      refresh_token: j.refresh_token || '',
+      expires_at_ms: Date.now() + ((Number(j.expires_in) || 3600) * 1000),
+      user: j.user || { email: String(email || '').trim() }
+    });
+    pvSyncRestart();
+    return j.user;
+  }
+  function pvSyncSignOut() {
+    pvSyncSaveAuth(null);
+    pvSyncSetState('off', 'Conta PinVoice desconectada');
+    pvSyncRestart();
+  }
+  function pvSyncCarregarEvo(ev, { silent = false } = {}) {
+    if (!ev || !ev.rendered_text) return false;
+    _pvSyncActiveId = ev.id || null;
+    _pvSyncPendingBanner = null;
+    const txt = String(ev.rendered_text || '').trim();
+    _evoUndoIA = S.textoRapido || '';
+    _evoIANota = true;
+    _evoMelhorado = true;
+    S.textoRapido = txt;
+    const ta = $('#tr-txt', $('#side-list'));
+    if (ta) { ta.value = txt; autoSizeEvoTa(ta); }
+    autoAplicarDadosEvolucao(ev.patient_label || '');
+    renderChipsAoVivo(txt);
+    pvDispararSugestoesBg(txt);
+    if (S.aba === 'texto') renderTexto();
+    if (!silent) {
+      toast(`Evolução carregada (${pvSyncSourceLabel(ev.source_device)})`, 'ok');
+    }
+    return true;
+  }
+  function pvSyncHandleIncoming(ev, { fromInit = false } = {}) {
+    if (!ev || !ev.id || !String(ev.rendered_text || '').trim()) return;
+    const idx = _pvSyncCloudEvos.findIndex(x => x.id === ev.id);
+    if (idx >= 0) _pvSyncCloudEvos[idx] = ev;
+    else _pvSyncCloudEvos.unshift(ev);
+    _pvSyncCloudEvos.sort((a, b) => (Date.parse(b.updated_at || b.created_at || 0) || 0) - (Date.parse(a.updated_at || a.created_at || 0) || 0));
+    _pvSyncCloudEvos = _pvSyncCloudEvos.slice(0, 8);
+
+    const seen = pvSyncLoadSeen();
+    const sig = `${ev.id}|${ev.updated_at || ev.rendered_text.length}`;
+    if (sig === _pvSyncLastPushedSig) {
+      seen.add(sig); pvSyncSaveSeen(seen);
+      if (S.aba === 'texto') pvRenderSyncStrip();
+      return;
+    }
+    const jaVisto = seen.has(sig);
+    if (fromInit) {
+      // Na primeira carga apenas registra o histórico recente sem atropelar a tela
+      seen.add(sig); pvSyncSaveSeen(seen);
+      if (S.aba === 'texto') pvRenderSyncStrip();
+      return;
+    }
+    if (!jaVisto) {
+      seen.add(sig); pvSyncSaveSeen(seen);
+      const txtAtual = String(S.textoRapido || '').trim();
+      const ehEsqueletoAtual = !txtAtual || (typeof getEvoModelos === 'function' && getEvoModelos().some(m => String(m.corpo || '').trim() === txtAtual));
+      const emAndamento = !ehEsqueletoAtual && _pvSyncActiveId !== ev.id;
+      const origem = pvSyncSourceLabel(ev.source_device);
+      if (!emAndamento) {
+        pvSyncCarregarEvo(ev, { silent: true });
+        toast(`Evolução recebida do ${origem}!`, 'ok');
+      } else {
+        _pvSyncPendingBanner = ev;
+        toast(`Nova evolução do ${origem} disponível na aba Evolução`, 'info');
+      }
+    }
+    if (S.aba === 'texto') pvRenderSyncStrip();
+  }
+  async function pvSyncPull({ fromInit = false, manual = false } = {}) {
+    if (!pvAllowed() || !pvSyncEnabled() || document.body.classList.contains('pm-locked')) return false;
+    if (!navigator.onLine) { pvSyncSetState('off', 'Offline'); return false; }
+    const cfg = await pvSyncRefreshTokenIfNeeded();
+    if (!cfg.url || !cfg.anonKey) return false;
+    const bearer = cfg.token || cfg.anonKey;
+    try {
+      const nowIso = encodeURIComponent(new Date().toISOString());
+      const r = await fetch(`${cfg.url}/rest/v1/evolutions?select=*&expires_at=gt.${nowIso}&order=updated_at.desc&limit=8`, {
+        headers: { apikey: cfg.anonKey, Authorization: `Bearer ${bearer}` }
+      });
+      if (r.status === 401 || r.status === 403) {
+        pvSyncSetState('auth', 'Entre na conta PinVoice em Configurações → PinVoice / IA');
+        return false;
+      }
+      if (!r.ok) {
+        pvSyncSetState('error', `HTTP ${r.status}`);
+        return false;
+      }
+      const rows = await r.json().catch(() => []);
+      if (Array.isArray(rows)) {
+        const prevTop = _pvSyncCloudEvos[0]?.id;
+        _pvSyncCloudEvos = rows.filter(x => x && x.id && String(x.rendered_text || '').trim()).slice(0, 8);
+        // Processa da mais antiga para a mais recente para priorizar a última
+        [...rows].reverse().forEach(ev => pvSyncHandleIncoming(ev, { fromInit }));
+        if (_pvSyncState !== 'live') pvSyncSetState('polling', 'Sincronizado');
+        if (manual) toast(_pvSyncCloudEvos.length ? `Sincronizado (${_pvSyncCloudEvos.length} recente(s))` : 'Sincronizado · nenhuma evolução nas últimas 24h', 'ok');
+        else if (prevTop !== _pvSyncCloudEvos[0]?.id && S.aba === 'texto') pvRenderSyncStrip();
+      }
+      return true;
+    } catch (_) {
+      pvSyncSetState('error', 'Sem conexão com o servidor de sync');
+      return false;
+    }
+  }
+  async function pvSyncPushEvolution({ templateId, templateName, selectionMode, patientLabel, renderedText }) {
+    if (!pvAllowed() || !pvSyncEnabled() || !navigator.onLine) return false;
+    const txt = String(renderedText || '').trim();
+    if (!txt) return false;
+    const cfg = await pvSyncRefreshTokenIfNeeded();
+    if (!cfg.url || !cfg.anonKey) return false;
+    if (cfg.backend === 'pinmed' && !cfg.token) return false;
+    const id = _pvSyncActiveId || pvSyncUuid();
+    _pvSyncActiveId = id;
+    const nowIso = new Date().toISOString();
+    const expIso = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString();
+    const src = window.innerWidth <= 860 ? 'android' : 'web';
+    const row = {
+      id,
+      user_id: cfg.userId || PV_SYNC_PERSONAL_UID,
+      template_id: String(templateId || 'clinica'),
+      template_name: String(templateName || 'Clínica'),
+      selection_mode: ['manual', 'voice', 'auto'].includes(selectionMode) ? selectionMode : 'auto',
+      patient_label: String(patientLabel || '').slice(0, 120),
+      blocks_content: {},
+      rendered_text: txt,
+      source_device: src,
+      audio_purged_at: nowIso,
+      expires_at: expIso,
+      updated_at: nowIso
+    };
+    const sig = `${id}|${nowIso}`;
+    _pvSyncLastPushedSig = sig;
+    const bearer = cfg.token || cfg.anonKey;
+    try {
+      const r = await fetch(`${cfg.url}/rest/v1/evolutions?on_conflict=id`, {
+        method: 'POST',
+        headers: {
+          apikey: cfg.anonKey,
+          Authorization: `Bearer ${bearer}`,
+          'Content-Type': 'application/json',
+          Prefer: 'resolution=merge-duplicates,return=representation'
+        },
+        body: JSON.stringify(row)
+      });
+      if (!r.ok) {
+        if (r.status === 401 || r.status === 403) pvSyncSetState('auth', 'Login necessário para enviar evoluções');
+        return false;
+      }
+      const saved = (await r.json().catch(() => []))[0] || row;
+      const savedSig = `${saved.id}|${saved.updated_at || nowIso}`;
+      _pvSyncLastPushedSig = savedSig;
+      const seen = pvSyncLoadSeen(); seen.add(savedSig); pvSyncSaveSeen(seen);
+      const idx = _pvSyncCloudEvos.findIndex(x => x.id === saved.id);
+      if (idx >= 0) _pvSyncCloudEvos[idx] = saved;
+      else _pvSyncCloudEvos.unshift(saved);
+      _pvSyncCloudEvos = _pvSyncCloudEvos.slice(0, 8);
+      if (S.aba === 'texto') pvRenderSyncStrip();
+      return true;
+    } catch (_) { return false; }
+  }
+  function pvSyncCloseWs() {
+    clearInterval(_pvSyncHb); _pvSyncHb = 0;
+    clearTimeout(_pvSyncRecon); _pvSyncRecon = 0;
+    if (_pvSyncWs) {
+      try { _pvSyncWs.onclose = null; _pvSyncWs.close(); } catch (_) {}
+      _pvSyncWs = null;
+    }
+  }
+  function pvSyncConnectWs() {
+    pvSyncCloseWs();
+    if (!pvAllowed() || !pvSyncEnabled() || document.body.classList.contains('pm-locked') || !navigator.onLine) return;
+    if (typeof WebSocket !== 'function') return;
+    const cfg = pvSyncConfig();
+    if (!cfg.url || !cfg.anonKey) return;
+    const wsUrl = cfg.url.replace(/^http/i, 'ws') + `/realtime/v1/websocket?apikey=${encodeURIComponent(cfg.anonKey)}&vsn=1.0.0`;
+    pvSyncSetState('connecting', 'Conectando…');
+    try {
+      const ws = new WebSocket(wsUrl);
+      _pvSyncWs = ws;
+      ws.onopen = () => {
+        _pvSyncBackoff = 2500;
+        const payload = { config: { postgres_changes: [{ event: '*', schema: 'public', table: 'evolutions' }] } };
+        if (cfg.token) payload.access_token = cfg.token;
+        ws.send(JSON.stringify({ topic: 'realtime:public:evolutions', event: 'phx_join', payload, ref: String(_pvSyncRef++) }));
+        _pvSyncHb = setInterval(() => {
+          if (ws.readyState === 1) ws.send(JSON.stringify({ topic: 'phoenix', event: 'heartbeat', payload: {}, ref: String(_pvSyncRef++) }));
+        }, 25000);
+      };
+      ws.onmessage = evt => {
+        let msg = null;
+        try { msg = JSON.parse(evt.data); } catch (_) { return; }
+        if (msg?.event === 'phx_reply' && msg?.topic === 'realtime:public:evolutions') {
+          if (msg.payload?.status === 'ok') pvSyncSetState('live', 'Tempo real ativo');
+        } else if (msg?.event === 'postgres_changes' && msg?.payload?.data) {
+          const d = msg.payload.data;
+          if (d.type === 'INSERT' || d.type === 'UPDATE') {
+            if (d.record) pvSyncHandleIncoming(d.record, { fromInit: false });
+          } else if (d.type === 'DELETE' && d.old_record?.id) {
+            _pvSyncCloudEvos = _pvSyncCloudEvos.filter(x => x.id !== d.old_record.id);
+            if (S.aba === 'texto') pvRenderSyncStrip();
+          }
+        }
+      };
+      ws.onerror = () => {};
+      ws.onclose = () => {
+        clearInterval(_pvSyncHb); _pvSyncHb = 0;
+        _pvSyncWs = null;
+        if (pvAllowed() && pvSyncEnabled() && !document.body.classList.contains('pm-locked') && navigator.onLine) {
+          if (_pvSyncState !== 'auth') pvSyncSetState('polling', 'Polling ativo');
+          clearTimeout(_pvSyncRecon);
+          _pvSyncRecon = setTimeout(pvSyncConnectWs, _pvSyncBackoff);
+          _pvSyncBackoff = Math.min(30000, _pvSyncBackoff * 1.6);
+        }
+      };
+    } catch (_) {}
+  }
+  function pvSyncStart() {
+    if (!pvAllowed() || !pvSyncEnabled() || document.body.classList.contains('pm-locked')) { pvSyncStop(); return; }
+    if (_pvSyncStarted) return;
+    _pvSyncStarted = true;
+    pvSyncPull({ fromInit: true });
+    pvSyncConnectWs();
+    clearInterval(_pvSyncPoll);
+    _pvSyncPoll = setInterval(() => {
+      if (!document.hidden && navigator.onLine && !document.body.classList.contains('pm-locked')) {
+        pvSyncPull({ fromInit: false });
+      }
+    }, 8000);
+  }
+  function pvSyncStop() {
+    _pvSyncStarted = false;
+    clearInterval(_pvSyncPoll); _pvSyncPoll = 0;
+    pvSyncCloseWs();
+    if (_pvSyncState !== 'off') pvSyncSetState('off', '');
+  }
+  function pvSyncRestart() { pvSyncStop(); setTimeout(pvSyncStart, 120); }
+  function pvRenderSyncStrip() {
+    const box = $('#pv-sync-strip');
+    if (!box) return;
+    if (!pvAllowed() || !pvSyncEnabled()) { box.innerHTML = ''; return; }
+    const dotCls = _pvSyncState === 'live' ? 'is-live' : _pvSyncState === 'polling' ? 'is-poll' : _pvSyncState === 'auth' || _pvSyncState === 'error' ? 'is-warn' : '';
+    const stTxt = _pvSyncState === 'live' ? 'Tempo real · Celular/Relógio'
+      : _pvSyncState === 'polling' ? 'Sincronizando · Celular/Relógio'
+      : _pvSyncState === 'auth' ? 'Sync: login necessário'
+      : _pvSyncState === 'connecting' ? 'Conectando sync…'
+      : _pvSyncState === 'error' ? 'Sync indisponível' : 'Sync offline';
+    const banner = _pvSyncPendingBanner ? `<div class="pv-sync-banner">
+      <span>Nova do <b>${pvSyncSourceLabel(_pvSyncPendingBanner.source_device)}</b>${_pvSyncPendingBanner.patient_label ? ` (${esc(_pvSyncPendingBanner.patient_label)})` : ''}</span>
+      <span class="pv-sync-banner-acts">
+        <button type="button" data-pvs-load="${esc(_pvSyncPendingBanner.id)}">Carregar</button>
+        <button type="button" data-pvs-dismiss>Ignorar</button>
+      </span>
+    </div>` : '';
+    const chips = _pvSyncCloudEvos.length ? `<div class="pv-sync-chips">${_pvSyncCloudEvos.slice(0, 4).map(ev => {
+      const orig = pvSyncSourceLabel(ev.source_device);
+      const hr = pvSyncTimeShort(ev.updated_at || ev.created_at);
+      const lbl = (ev.patient_label || ev.template_name || orig).slice(0, 22);
+      return `<button type="button" class="pv-sync-chip${_pvSyncActiveId === ev.id ? ' on' : ''}" data-pvs-load="${esc(ev.id)}" title="${esc(`${orig}${hr ? ' · ' + hr : ''} — ${ev.template_name || ''}`)}"><b>${orig}</b><span>${esc(lbl)}</span>${hr ? `<small>${hr}</small>` : ''}</button>`;
+    }).join('')}</div>` : '';
+    box.innerHTML = `<div class="pv-sync-strip">
+      <div class="pv-sync-head">
+        <span class="pv-sync-st"><i class="pv-sdot ${dotCls}" aria-hidden="true"></i>${stTxt}</span>
+        <button type="button" class="pv-sync-btn" data-pvs-now title="Buscar evoluções do celular e relógio agora">${ic('refresh')}</button>
+      </div>
+      ${banner}${chips}
+    </div>`;
+  }
+  window.PinVoiceSync = {
+    start: pvSyncStart,
+    stop: pvSyncStop,
+    restart: pvSyncRestart,
+    pull: pvSyncPull,
+    pushEvolution: pvSyncPushEvolution,
+    handleIncoming: pvSyncHandleIncoming,
+    carregarEvo: pvSyncCarregarEvo,
+    resetActive: () => { _pvSyncActiveId = null; _pvSyncPendingBanner = null; },
+    signIn: pvSyncSignIn,
+    signOut: pvSyncSignOut,
+    getAuth: pvSyncLoadAuth,
+    getState: () => ({ state: _pvSyncState, msg: _pvSyncMsg, count: _pvSyncCloudEvos.length, backend: pvSyncBackend(), enabled: pvSyncEnabled() }),
+    isConnected: () => _pvSyncState === 'live' || _pvSyncState === 'polling',
+    renderStrip: pvRenderSyncStrip
+  };
+  document.head.insertAdjacentHTML('beforeend', `<style>
+    .pv-sync-strip{display:flex;flex-direction:column;gap:5px;padding:6px 8px;border-radius:9px;border:1px solid var(--line);background:var(--surface-2);font-size:11px;flex:0 0 auto}
+    .pv-sync-head{display:flex;align-items:center;justify-content:space-between;gap:6px}
+    .pv-sync-st{display:inline-flex;align-items:center;gap:6px;color:var(--text-2);font-weight:580;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .pv-sdot{width:7px;height:7px;border-radius:50%;background:var(--text-3);flex:none}
+    .pv-sdot.is-live{background:#10b981;box-shadow:0 0 0 2px rgba(16,185,129,.22)}
+    .pv-sdot.is-poll{background:#38bdf8}
+    .pv-sdot.is-warn{background:#f59e0b}
+    .pv-sync-btn{width:24px;height:24px;border-radius:6px;border:0;background:transparent;color:var(--text-2);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+    .pv-sync-btn:hover{background:var(--surface-3);color:var(--text)}
+    .pv-sync-btn svg.i{width:13px;height:13px}
+    .pv-sync-banner{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:5px 7px;border-radius:7px;background:rgba(16,185,129,.12);border:1px solid rgba(16,185,129,.35);color:var(--text)}
+    .pv-sync-banner-acts{display:inline-flex;gap:5px;flex:none}
+    .pv-sync-banner-acts button{border:0;background:transparent;color:var(--brand);font-size:11px;font-weight:700;cursor:pointer;padding:2px 4px}
+    .pv-sync-chips{display:flex;gap:5px;overflow-x:auto;scrollbar-width:none;padding-bottom:1px}
+    .pv-sync-chips::-webkit-scrollbar{display:none}
+    .pv-sync-chip{flex:none;display:inline-flex;align-items:center;gap:4px;height:26px;padding:0 8px;border-radius:7px;border:1px solid var(--line);background:var(--surface);color:var(--text-2);font-size:10.8px;cursor:pointer;white-space:nowrap}
+    .pv-sync-chip b{color:var(--brand);font-weight:700}
+    .pv-sync-chip small{color:var(--text-3);font-size:10px}
+    .pv-sync-chip.on,.pv-sync-chip:hover{border-color:var(--brand-line);background:var(--brand-soft);color:var(--text)}
+    @media (max-width:860px){
+      .pv-sync-btn{width:34px;height:34px}
+      .pv-sync-chip{height:34px;font-size:12px;padding:0 10px}
+      .pv-sync-banner-acts button{min-height:34px;padding:0 8px;font-size:12px}
+    }
+  </style>`);
+
+  function pvWireDockClick(el) {
+    if (!el || el._pvWired) return;
+    el._pvWired = true;
+    el.addEventListener('click', e => {
       const act = e.target.closest('[data-pv-act]')?.dataset.pvAct;
       if (act === 'start') pvIniciarGravacao();
       else if (act === 'pause') pvAlternarPausa();
       else if (act === 'cancel') pvCancelarGravacao();
       else if (act === 'stop') pvFinalizarGravacao();
     });
-    const mo = new MutationObserver(() => { pvRenderDock(); pvRenderSugBar(); });
-    mo.observe(document.body, { attributes: true, attributeFilter: ['class'] });
+  }
+  function pvMontarDock() {
+    pvWireDockClick($('#pv-slot'));
+    pvWireDockClick($('#pv-mob-dock'));
+    if (!pvMontarDock._mo) {
+      pvMontarDock._mo = new MutationObserver(() => { pvRenderDock(); pvRenderSugBar(); });
+      pvMontarDock._mo.observe(document.body, { attributes: true, attributeFilter: ['class'] });
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden && pvAllowed() && pvSyncEnabled()) pvSyncPull({ fromInit: false });
+      });
+      window.addEventListener('online', () => { if (pvAllowed() && pvSyncEnabled()) { pvSyncPull({ fromInit: false }); pvSyncConnectWs(); } });
+      window.addEventListener('focus', () => { if (pvAllowed() && pvSyncEnabled() && !document.body.classList.contains('pm-locked')) pvSyncPull({ fromInit: false }); });
+      window.addEventListener('resize', () => { pvRenderDock(); });
+    }
     pvRenderDock();
+    if (pvAllowed() && pvSyncEnabled() && !document.body.classList.contains('pm-locked')) pvSyncStart();
   }
   window.atualizarVisibilidadePinVoiceDock = () => { pvRenderDock(); pvRenderSugBar(); };
   document.addEventListener('pinmed:bloqueio', () => {
     _pvSugBarOpen = false;
     pvRenderSugBar();
+    pvSyncStop();
     if (_pvDockState === 'recording' || _pvDockState === 'paused') {
       pvStopWaveLoop();
       _pvRec.cancel?.();
       _pvElapsedMs = 0;
       _pvDockState = 'idle';
-      pvRenderDock();
     }
+    pvRenderDock();
   });
   setTimeout(pvMontarDock, 150);
 
@@ -15547,37 +16173,84 @@ window._pinmedBoot = function boot() {
     dlg.id = 'dlg-pinvoice-cfg';
     dlg.className = 'dlg';
     dlg.setAttribute('aria-labelledby', 'dlg-pv-cfg-t');
-    dlg.style.width = 'min(520px, 95vw)';
+    dlg.style.width = 'min(540px, 95vw)';
     const curKey = pvGetKey();
     const curModel = pvGetModel();
-    dlg.innerHTML = `${dlgHead('PinVoice / IA (beta)', 'Chave Gemini salva somente neste aparelho — nunca sincroniza na nuvem.', 'dlg-pv-cfg-t')}
+    const syncKeyOn = pvSyncKeyEnabled();
+    const syncOn = pvSyncEnabled();
+    const syncBackend = pvSyncBackend();
+    const pvAuth = pvSyncLoadAuth();
+    const syncSt = window.PinVoiceSync?.getState?.() || {};
+    const stDesc = syncSt.state === 'live' ? 'Tempo real conectado'
+      : syncSt.state === 'polling' ? 'Sincronização periódica ativa'
+      : syncSt.state === 'auth' ? 'Requer login na conta PinVoice'
+      : syncSt.state === 'error' ? (syncSt.msg || 'Erro de conexão')
+      : syncOn ? 'Pronto para conectar' : 'Desativada';
+    dlg.innerHTML = `${dlgHead('PinVoice / IA (beta)', 'Chave Gemini na sua conta e sincronização simultânea Celular + Relógio + PC.', 'dlg-pv-cfg-t')}
       <div class="dlg-b" style="display:flex;flex-direction:column;gap:12px">
         <div style="font-size:12px;line-height:1.45;padding:9px 11px;border-radius:9px;background:var(--surface-2);border:1px solid var(--line);color:var(--text-2)">
-          <b>Privacidade:</b> sua chave fica apenas no <code>localStorage</code> deste navegador e não vai para o Supabase nem para o GitHub. As evoluções só são enviadas ao Gemini quando você clicar em <b>Melhorar IA</b>.
+          <b>Conta e privacidade:</b> quando ativado, sua chave Gemini acompanha sua conta autenticada (tabela protegida por RLS no Supabase — nunca entra em backups <code>.json</code> nem no GitHub). Nenhum áudio é salvo na nuvem.
         </div>
         <label class="fld"><span>Gemini API Key</span>
           <div style="display:flex;gap:6px">
-            <input type="password" class="in" id="pv-api-key" value="${esc(curKey)}" placeholder="AIza..." autocomplete="off" style="flex:1">
+            <input type="password" class="in" id="pv-api-key" value="${esc(curKey)}" placeholder="AIza... ou AQ...." autocomplete="off" style="flex:1">
             <button type="button" class="btn btn-secondary btn-sm" id="pv-key-tog" title="Mostrar ou ocultar chave">Mostrar</button>
           </div>
+        </label>
+        <label class="switch" style="padding:8px 10px;border-radius:9px;background:var(--surface-2);border:1px solid var(--line)">
+          <input type="checkbox" id="pv-sync-key"${syncKeyOn ? ' checked' : ''}>
+          <span><b>Sincronizar chave na minha conta</b><small>Funciona automaticamente em outros computadores e no celular</small></span>
         </label>
         <label class="fld"><span>Modelo Gemini preferido</span>
           <select class="in" id="pv-model-sel">${PV_MODELS.map(m => `<option value="${esc(m.id)}"${m.id === curModel ? ' selected' : ''}>${esc(m.label)}</option>`).join('')}</select>
         </label>
-        <div style="font-size:11.5px;color:var(--text-3)">Se o modelo preferido estiver indisponível (429/503/404), o PinMed tenta automaticamente os demais modelos na ordem do PinVoice.</div>
-        <div id="pv-cfg-status" style="font-size:12px;color:var(--text-2)">${curKey ? 'Status: <b>chave configurada neste aparelho</b>.' : 'Status: nenhuma chave configurada ainda.'}</div>
+        <div id="pv-cfg-status" style="font-size:12px;color:var(--text-2)">${curKey ? `Status da chave: <b>configurada</b> (${syncKeyOn ? 'sincronizada na conta' : 'somente neste aparelho'}).` : (pvHasEdgeAuth() ? 'Status da chave: <b>Edge Function ativa na conta</b> (chave local opcional).' : 'Status da chave: nenhuma chave configurada ainda.')}</div>
+        <div style="border-top:1px solid var(--line);padding-top:10px;display:flex;flex-direction:column;gap:9px">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+            <div style="display:flex;flex-direction:column;gap:1px">
+              <b style="font-size:12.8px">Sincronização Celular e Relógio</b>
+              <span style="font-size:11.5px;color:var(--text-3)">${esc(stDesc)}</span>
+            </div>
+            <button type="button" class="btn btn-secondary btn-sm" id="pv-sync-now">${ic('refresh')} Sincronizar</button>
+          </div>
+          <div style="font-size:11.5px;color:var(--text-3);line-height:1.4">O <b>relógio (Wear OS)</b> continua sendo usado apenas para gravar áudio (envia ao celular via Bluetooth e o texto chega aqui em tempo real). O celular e o computador sincronizam evoluções nos dois sentidos.</div>
+          <label class="switch" style="padding:8px 10px;border-radius:9px;background:var(--surface-2);border:1px solid var(--line)">
+            <input type="checkbox" id="pv-sync-en"${syncOn ? ' checked' : ''}>
+            <span><b>Ativar sincronização simultânea</b><small>Recebe evoluções do Relógio/Celular na aba Evolução</small></span>
+          </label>
+          <label class="fld"><span>Servidor de sincronização</span>
+            <select class="in" id="pv-sync-backend">
+              <option value="pinvoice"${syncBackend === 'pinvoice' ? ' selected' : ''}>PinVoice (Relógio + Celular atual)</option>
+              <option value="pinmed"${syncBackend === 'pinmed' ? ' selected' : ''}>Supabase do PinMed (unificado)</option>
+            </select>
+          </label>
+          <div id="pv-sync-auth-box" style="display:${syncBackend === 'pinvoice' ? 'flex' : 'none'};flex-direction:column;gap:6px;padding:9px 10px;border-radius:9px;background:var(--surface-2);border:1px solid var(--line)">
+            ${pvAuth?.user?.email
+              ? `<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px"><span>Conta PinVoice: <b>${esc(pvAuth.user.email)}</b></span><button type="button" class="btn btn-ghost btn-sm" id="pv-sauth-out" style="color:var(--danger)">Sair</button></div>`
+              : `<div style="font-size:11.5px;color:var(--text-3)">Login opcional no PinVoice Supabase (necessário apenas se o RLS estiver ativado no servidor):</div>
+                 <div style="display:flex;gap:6px;flex-wrap:wrap">
+                   <input type="email" class="in" id="pv-sauth-email" placeholder="E-mail PinVoice" style="flex:1 1 160px">
+                   <input type="password" class="in" id="pv-sauth-pass" placeholder="Senha" style="flex:1 1 120px">
+                   <button type="button" class="btn btn-secondary btn-sm" id="pv-sauth-in">Entrar</button>
+                 </div>`}
+          </div>
+        </div>
       </div>
       <div class="dlg-f" style="display:flex;justify-content:space-between;gap:8px">
         <button type="button" class="btn btn-ghost btn-sm" id="pv-key-clear" style="color:var(--danger)"${curKey ? '' : ' disabled'}>Remover chave</button>
         <div style="display:flex;gap:6px">
           <button type="button" class="btn btn-secondary" data-pv-close>Fechar</button>
-          <button type="button" class="btn btn-primary" id="pv-key-save">Salvar localmente</button>
+          <button type="button" class="btn btn-primary" id="pv-key-save">Salvar</button>
         </div>
       </div>`;
     document.body.appendChild(dlg);
     dlg.addEventListener('close', () => dlg.remove());
     dlg.showModal();
-    dlg.addEventListener('click', e => {
+    $('#pv-sync-backend', dlg)?.addEventListener('change', e => {
+      const box = $('#pv-sync-auth-box', dlg);
+      if (box) box.style.display = e.target.value === 'pinvoice' ? 'flex' : 'none';
+    });
+    dlg.addEventListener('click', async e => {
       if (e.target.closest('[data-pv-close]') || e.target.closest('[data-close]')) { dlg.close(); return; }
       if (e.target.id === 'pv-key-tog') {
         const inp = $('#pv-api-key', dlg);
@@ -15586,21 +16259,65 @@ window._pinmedBoot = function boot() {
         e.target.textContent = show ? 'Ocultar' : 'Mostrar';
         return;
       }
+      if (e.target.id === 'pv-sauth-out') {
+        pvSyncSignOut();
+        toast('Sessão PinVoice encerrada', 'info');
+        dlg.close(); window.abrirPinVoiceCfg();
+        return;
+      }
+      if (e.target.id === 'pv-sauth-in') {
+        const em = ($('#pv-sauth-email', dlg)?.value || '').trim();
+        const pw = ($('#pv-sauth-pass', dlg)?.value || '');
+        if (!em || !pw) { toast('Informe e-mail e senha do PinVoice', 'warn'); return; }
+        e.target.disabled = true; e.target.textContent = 'Entrando…';
+        try {
+          await pvSyncSignIn(em, pw);
+          toast('Conta PinVoice conectada!', 'ok');
+          dlg.close(); window.abrirPinVoiceCfg();
+        } catch (err) {
+          toast('Falha no login PinVoice: ' + String(err?.message || err), 'warn');
+          e.target.disabled = false; e.target.textContent = 'Entrar';
+        }
+        return;
+      }
+      if (e.target.id === 'pv-sync-now') {
+        e.target.disabled = true;
+        await pvSyncPull({ fromInit: false, manual: true });
+        e.target.disabled = false;
+        return;
+      }
       if (e.target.id === 'pv-key-clear') {
         pvSetKey('');
         $('#pv-api-key', dlg).value = '';
-        $('#pv-cfg-status', dlg).innerHTML = 'Status: chave removida deste aparelho.';
+        $('#pv-cfg-status', dlg).innerHTML = 'Status da chave: removida.';
         e.target.disabled = true;
-        toast('Chave Gemini removida deste aparelho', 'info');
+        toast('Chave Gemini removida', 'info');
         if (S.aba === 'texto') renderTexto();
         return;
       }
       if (e.target.id === 'pv-key-save') {
         const k = ($('#pv-api-key', dlg).value || '').trim();
         const m = ($('#pv-model-sel', dlg).value || '').trim();
-        pvSetKey(k);
-        pvSetModel(m);
-        toast(k ? 'Chave Gemini salva neste aparelho!' : 'Preferência de modelo salva', 'ok');
+        const syncKey = !!$('#pv-sync-key', dlg)?.checked;
+        const syncEn = !!$('#pv-sync-en', dlg)?.checked;
+        const syncBe = $('#pv-sync-backend', dlg)?.value === 'pinmed' ? 'pinmed' : 'pinvoice';
+        if (db?.prefs) {
+          db.prefs.pinvoiceSyncKey = syncKey;
+          db.prefs.pinvoiceSyncEnabled = syncEn;
+          db.prefs.pinvoiceSyncBackend = syncBe;
+        }
+        pvSetModel(m, { sync: false });
+        pvSetKey(k, { sync: false });
+        if (db?.prefs) {
+          db.prefs.pinvoiceModel = m;
+          save(false);
+          if (syncKey) {
+            if (window.pinmedCloudSync?.ativa?.()) window.pinmedCloudSync.push?.();
+            else window.pinmedCloudSync?.pull?.();
+          }
+        }
+        pvSyncRestart();
+        toast(k && syncKey ? 'Chave salva e sincronizada na sua conta!' : (k ? 'Chave salva neste aparelho!' : 'Configurações salvas!'), 'ok');
         dlg.close();
         if (S.aba === 'texto') renderTexto();
       }
@@ -15621,6 +16338,7 @@ window._pinmedBoot = function boot() {
     _pvSugBusy = false;
     _pvSugestoes = [];
     _pvSugBarOpen = false;
+    window.PinVoiceSync?.resetActive?.();
     try { pvRenderSugBar(); } catch (_) {}
   };
 
@@ -15648,6 +16366,7 @@ window._pinmedBoot = function boot() {
     }
     if (!$('#tr-box', lista)) {
       lista.innerHTML = `<div class="tr" id="tr-box">
+        ${!podeIA ? '' : `<div id="pv-sync-strip"></div>`}
         <div class="evo-meta">
           <select class="evo-sel" id="evo-modelo-sel" aria-label="Modelo de evolução"></select>
           <button type="button" class="evo-cfg-lnk" data-act="evo-cfg" title="Configurar modelos de evolução" aria-label="Configurar modelos de evolução">${ic('gear')}</button>
@@ -15669,6 +16388,7 @@ window._pinmedBoot = function boot() {
       lista._h = null;
       $('#tr-txt', lista).value = S.textoRapido || '';
     }
+    if (podeIA) pvRenderSyncStrip();
     const ta = $('#tr-txt', lista);
     autoSizeEvoTa(ta);
     const sel = $('#evo-modelo-sel', lista);
@@ -15686,7 +16406,7 @@ window._pinmedBoot = function boot() {
         : (_evoMelhorado ? `${ic('check')} Melhorado` : `${ic('sparkles')} Melhorar`);
       btnIA.title = !podeIA
         ? 'Integração PinVoice/IA em beta'
-        : (_evoMelhorado ? 'Evolução já melhorada por IA/voz (clique para reestruturar novamente)' : (pvGetKey() ? 'Reestruturar e refinar com IA (Gemini — beta)' : 'Clique para configurar sua Gemini API Key'));
+        : (_evoMelhorado ? 'Evolução já melhorada por IA/voz (clique para reestruturar novamente)' : (pvHasAuth() ? 'Reestruturar e refinar com IA (Gemini — beta)' : 'Clique para configurar sua Gemini API Key'));
     }
     const btnSug = $('#btn-evo-sug', lista);
     const badgeSug = $('#evo-sug-badge', lista);
@@ -15918,6 +16638,15 @@ window._pinmedBoot = function boot() {
     }
   });
   lista.addEventListener('click', e => {
+    if (e.target.closest('[data-pvs-now]')) { pvSyncPull({ fromInit: false, manual: true }); return; }
+    if (e.target.closest('[data-pvs-dismiss]')) { _pvSyncPendingBanner = null; pvRenderSyncStrip(); return; }
+    const bPvsLoad = e.target.closest('[data-pvs-load]');
+    if (bPvsLoad) {
+      const id = bPvsLoad.dataset.pvsLoad;
+      const ev = _pvSyncCloudEvos.find(x => x.id === id) || (_pvSyncPendingBanner?.id === id ? _pvSyncPendingBanner : null);
+      if (ev) pvSyncCarregarEvo(ev);
+      return;
+    }
     const bSugAll = e.target.closest('[data-evo-sug-all]');
     if (bSugAll) { pvAdicionarTodasSugestoes(); return; }
     const bSugI = e.target.closest('[data-evo-sug-i]');
@@ -18935,6 +19664,7 @@ window._pinmedBoot = function boot() {
   function montarPayloadSync() {
     if (typeof db === 'undefined' || !db) return null;
     // Allowlist estrita: NUNCA envia paciente, alergias, peso, idade, fila, rascunhos ou evolução.
+    const pvCfg = window.PinVoiceAI?.getSyncCfg?.();
     return {
       v: 2,
       seed: db.seed || 0,
@@ -18945,7 +19675,8 @@ window._pinmedBoot = function boot() {
       locais: Array.isArray(db.locais) ? db.locais : [],
       localAtivoId: db.localAtivoId || '',
       prescritor: db.prescritor && typeof db.prescritor === 'object' ? db.prescritor : {},
-      prefs: db.prefs && typeof db.prefs === 'object' ? db.prefs : {}
+      prefs: db.prefs && typeof db.prefs === 'object' ? db.prefs : {},
+      ...(pvCfg ? { pinvoiceCfg: pvCfg } : {})
     };
   }
 
@@ -18976,9 +19707,13 @@ window._pinmedBoot = function boot() {
     const { tema, zoom, zoomMode, paperDim, semBiblioteca, modoEstilo7, ...prefsConta } = p.prefs || {};
     o.prefs = { ...db.prefs, ...prefsConta };
     db = hydrate(o); // valida tudo o que veio do servidor, como em uma restauração de backup
+    if (p.pinvoiceCfg && typeof p.pinvoiceCfg === 'object') {
+      try { window.PinVoiceAI?.applySyncedCfg?.(p.pinvoiceCfg); } catch (_) {}
+    }
     invalidarBusca();
-    [window.sincronizarLocalPitra, window.sincronizarLocalAltaFloresta, fillDatalists, renderLocalSel, renderSide, window.renderDoc, renderPreview]
+    [window.sincronizarLocalPitra, window.sincronizarLocalAltaFloresta, fillDatalists, renderLocalSel, renderSide, window.renderDoc, renderPreview, window.atualizarVisibilidadePinVoiceDock]
       .forEach(fn => { try { fn?.(); } catch (_) {} });
+    if (S.aba === 'texto' && typeof renderTexto === 'function') try { renderTexto(); } catch (_) {}
     if (window.isInicioAberto?.()) window.renderInicio?.();
     return true;
   }
@@ -19061,7 +19796,7 @@ window._pinmedBoot = function boot() {
   const _liberarOrigSync = liberar;
   liberar = function (s) {
     _liberarOrigSync(s);
-    setTimeout(() => { pullUserData(); }, 400);
+    setTimeout(() => { pullUserData(); window.PinVoiceSync?.start?.(); }, 400);
   };
   window.addEventListener('online', () => { pullUserData(); });
 
