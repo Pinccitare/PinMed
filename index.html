@@ -2032,7 +2032,7 @@ html:not([data-theme=dark]) .tr-chip.warn{background:var(--warn-soft);color:var(
         <circle cx="24" cy="20.2" r="5.6" fill="var(--surface)" stroke="url(#pm-pin-t)" stroke-width="2.2"/>
         <path d="M24 17.4v5.6M21.2 20.2h5.6" stroke="#0b6fc7" stroke-width="2.2" stroke-linecap="round"/>
       </svg>
-      <span class="brand-wrap"><span class="brand-name">Pin<b>Med</b></span><small class="brand-ver" id="brand-ver">v0.120 beta</small></span>
+      <span class="brand-wrap"><span class="brand-name">Pin<b>Med</b></span><small class="brand-ver" id="brand-ver">v0.121 beta</small></span>
     </div>
 
     <button type="button" class="mob-pac-toggle mob-only" id="btn-mob-pac-toggle" aria-expanded="false" title="Mostrar ou ocultar dados do paciente"><span id="mob-pac-toggle-lbl">Paciente ▾</span></button>
@@ -13840,6 +13840,8 @@ window._pinmedBoot = function boot() {
     'COERÊNCIA DO EF (CRÍTICO): nunca mantenha termo normal que contradiga QP/HDA/evolução; altere/omita só o item discordante (sem mexer nos demais nem inventar achados): dor abdominal->sem "inocente"/"indolor"; dispneia->troque "eupneico" por "dispneico" (AR só se citado); febre->"febril"; edema/icterícia/cianose/palidez/desidratação/neuro->só o item afetado; queixa ativa/cefaleia->nunca "sem queixas".';
 
   function pvGetKey() { try { return (localStorage.getItem(PV_KEY_LS) || '').trim(); } catch (_) { return ''; } }
+  function pvHasEdgeAuth() { return !!(window.pinmedSbUrl && typeof window.pinmedSupabaseToken === 'function' && window.pinmedSupabaseToken()); }
+  function pvHasAuth() { return !!pvGetKey() || pvHasEdgeAuth(); }
   function pvSetKey(k) { try { const v = (k || '').trim(); if (v) localStorage.setItem(PV_KEY_LS, v); else localStorage.removeItem(PV_KEY_LS); } catch (_) {} }
   function pvGetModel() { try { return (localStorage.getItem(PV_MODEL_LS) || '').trim() || PV_FALLBACK_MODELS[0]; } catch (_) { return PV_FALLBACK_MODELS[0]; } }
   function pvSetModel(m) { try { localStorage.setItem(PV_MODEL_LS, (m || '').trim() || PV_FALLBACK_MODELS[0]); } catch (_) {} }
@@ -13885,7 +13887,7 @@ window._pinmedBoot = function boot() {
       '6. OMISSÃO ESTRITA DE BLOCOS VAZIOS: só inclua em blocks o que tiver dado clínico real. Proibido "Sem antecedentes", "Não informado", "N/A".',
       '6b. IDENTIFICAÇÃO NÃO É ANTECEDENTE (CRÍTICO): nome, idade, sexo, data de nascimento, profissão, estado civil e acompanhante pertencem EXCLUSIVAMENTE ao campo patientLabel (e ao bloco de identificação/cabeçalho, se o modelo tiver um). NUNCA coloque idade, nome ou sexo dentro de Antecedentes, HPP ou Hábitos/MUC. Em HPP/Antecedentes inclua APENAS comorbidades prévias, cirurgias prévias, internações, alergias e medicações de uso contínuo realmente citadas; se não houver nenhuma, omita o bloco.',
       '7. SEGURANÇA PRESCRITIVA: nunca invente dose/via/intervalo; não repita título/fatos; siglas padrão.',
-      '8. FORMATAÇÃO DE LINHAS (OBRIGATÓRIO): em TODOS os blocos — EXCETO Subjetivo / S / HDA (prosa contínua) — cada item/linha deve começar com "- " (hífen + espaço). No Objetivo / O / Exame físico, CADA segmento do exame físico deve ocupar sua própria linha iniciando com "- " (ex.: "- Geral: ...\\n- Neuro: ...\\n- ACV: ...\\n- AR: ...\\n- Abd: ...\\n- Ext: ...").',
+      '8. FORMATAÇÃO DE LINHAS (OBRIGATÓRIO): mantenha em PROSA CONTÍNUA (texto corrido, SEM hífen "- ") os blocos narrativos: Evolução médica hospitalar / Identificação / Cabeçalho, S — Subjetivo, QP, HDA / História da doença atual, Evolução das últimas 12h / 24h e Exames complementares (quando descritivos). Use lista com "- " (hífen + espaço, um item por linha) APENAS nos blocos estruturados: Exame físico / Ex. físico / O — Objetivo (uma linha por segmento: "- Geral: ...\\n- Neuro: ...\\n- ACV: ...\\n- AR: ...\\n- Abd: ...\\n- Ext: ..."), A — Avaliação / Hipóteses diagnósticas / HD, P — Plano / Condutas/programação / CD, Antecedentes / HPP / Hábitos/MUC e Pendências.',
       '9. CAIXA E ORTOGRAFIA (PT-BR): NÃO escreva frases inteiras em CAIXA ALTA. Siga as regras normais do português (inicial maiúscula apenas no começo da frase/item e nomes próprios), mantendo em maiúsculas SOMENTE siglas médicas consagradas (ex.: BEG, RCR, BNF, MV, SRA, RHA, TEC, ECG, TC, RM, USG, RX, HAS, DM, DRC, DPOC, ICC, IAM, AVC, TEA, GECA, ITU, IVAS, PS, UTI, APS, MUC, HDA, HPP, QP, HD, CD, VO, EV, IV, IM, SC, SL, SF, ATB, AINE, PO, DIH, FO, PA, FC, FR, HGT).',
       '10. PRIMEIRA PESSOA E 1 COMANDO POR LINHA NO PLANO / P / CONDUTAS / CD (OBRIGATÓRIO): todo texto do bloco P / Plano / Condutas / CD deve ser escrito em 1ª pessoa do singular como conduta assumida diretamente pelo médico (ex.: "Prescrevo...", "Solicito...", "Oriento retorno se...", "Mantenho...", "Encaminho para...", "Reavalio em..."), com CADA COMANDO em sua própria linha começando com "- ". NUNCA escreva o P em texto corrido nem use frases impessoais como "orientação médica", "solicitação de exames", "sugere-se", "foi orientado".',
       '10b. AVALIAÇÃO / A / HIPÓTESES / HD: cada quadro/hipótese em sua própria linha começando com "- ". Quando for quadro sugestivo ou hipótese a esclarecer, finalize com "?" (ex.: "- Infecção de trato urinário?").',
@@ -13956,9 +13958,46 @@ window._pinmedBoot = function boot() {
     const clean = (pref || PV_FALLBACK_MODELS[0]).trim();
     return [clean, ...PV_FALLBACK_MODELS.filter(m => m !== clean)];
   }
+  async function pvFetchGemini(modelId, payload, stream, localKey) {
+    const sbUrl = (window.pinmedSbUrl || '').replace(/\/+$/, '');
+    const sbKey = window.pinmedSbKey || '';
+    const jwt = typeof window.pinmedSupabaseToken === 'function' ? window.pinmedSupabaseToken() : '';
+    const key = (localKey || '').trim();
+    if (sbUrl && jwt) {
+      try {
+        const edgeResp = await fetch(`${sbUrl}/functions/v1/pinvoice-gemini`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            ...(sbKey ? { apikey: sbKey } : {}),
+            Authorization: `Bearer ${jwt}`
+          },
+          body: JSON.stringify({ model: modelId, stream: !!stream, payload })
+        });
+        // Se a Edge Function ainda não foi publicada (404) ou não tem secret (500) e há chave local, usa fallback local
+        if ((edgeResp.status === 404 || edgeResp.status === 500) && key) {
+          // cai para o fallback local abaixo
+        } else {
+          return edgeResp;
+        }
+      } catch (e) {
+        if (!key) throw e;
+      }
+    }
+    if (!key) throw new Error('Edge Function pinvoice-gemini indisponível e nenhuma chave local configurada em Configurações → PinVoice / IA (beta).');
+    const url = stream
+      ? `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelId)}:streamGenerateContent?alt=sse&key=${encodeURIComponent(key)}`
+      : `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelId)}:generateContent?key=${encodeURIComponent(key)}`;
+    return fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+  }
   async function pvCallGemini({ apiKey, model, systemInstruction, temperature, contents }) {
     const key = (apiKey || '').trim();
-    if (!key) throw new Error('Configure sua Gemini API Key em Configurações → PinVoice / IA (beta).');
+    const hasEdge = !!(window.pinmedSbUrl && typeof window.pinmedSupabaseToken === 'function' && window.pinmedSupabaseToken());
+    if (!key && !hasEdge) throw new Error('Entre na sua conta ou configure sua Gemini API Key em Configurações → PinVoice / IA (beta).');
     if (!navigator.onLine) throw new Error('Sem conexão com a internet. O Melhorar IA precisa estar online.');
     const order = pvBuildOrder(model);
     let lastErr = null;
@@ -13972,16 +14011,11 @@ window._pinmedBoot = function boot() {
             responseSchema: PV_RESPONSE_SCHEMA,
             ...(useZero ? { thinkingConfig: { thinkingBudget: 0 } } : {})
           };
-          const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(cand)}:generateContent?key=${encodeURIComponent(key)}`;
-          const resp = await fetch(url, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              systemInstruction: { parts: [{ text: systemInstruction }] },
-              contents,
-              generationConfig
-            })
-          });
+          const resp = await pvFetchGemini(cand, {
+            systemInstruction: { parts: [{ text: systemInstruction }] },
+            contents,
+            generationConfig
+          }, false, key);
           if (!resp.ok) {
             const errTxt = await resp.text().catch(() => '');
             let errMsg = `Erro HTTP ${resp.status}`;
@@ -14244,7 +14278,8 @@ window._pinmedBoot = function boot() {
   }
   async function pvCallGeminiStream({ apiKey, model, systemInstruction, temperature, contents, onPreview, tpl }) {
     const key = (apiKey || '').trim();
-    if (!key) throw new Error('Configure sua Gemini API Key em Configurações → PinVoice / IA (beta).');
+    const hasEdge = !!(window.pinmedSbUrl && typeof window.pinmedSupabaseToken === 'function' && window.pinmedSupabaseToken());
+    if (!key && !hasEdge) throw new Error('Entre na sua conta ou configure sua Gemini API Key em Configurações → PinVoice / IA (beta).');
     if (!navigator.onLine) throw new Error('Sem conexão com a internet. O PinVoice precisa estar online.');
     const order = pvBuildOrder(model);
     let lastErr = null;
@@ -14258,12 +14293,11 @@ window._pinmedBoot = function boot() {
             responseSchema: PV_RESPONSE_SCHEMA,
             ...(useZero ? { thinkingConfig: { thinkingBudget: 0 } } : {})
           };
-          const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(cand)}:streamGenerateContent?alt=sse&key=${encodeURIComponent(key)}`;
-          const resp = await fetch(url, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ systemInstruction: { parts: [{ text: systemInstruction }] }, contents, generationConfig })
-          });
+          const resp = await pvFetchGemini(cand, {
+            systemInstruction: { parts: [{ text: systemInstruction }] },
+            contents,
+            generationConfig
+          }, true, key);
           if (!resp.ok) {
             const errTxt = await resp.text().catch(() => '');
             let errMsg = `Erro HTTP ${resp.status}`;
@@ -14496,8 +14530,8 @@ window._pinmedBoot = function boot() {
   async function pvIniciarGravacao() {
     if (!pvAllowed() || _pvDockState !== 'idle') return;
     if (!navigator.onLine) { toast('Sem internet — PinVoice precisa estar online', 'warn'); return; }
-    if (!pvGetKey()) {
-      toast('Configure sua Gemini API Key para usar o PinVoice', 'info');
+    if (!pvHasAuth()) {
+      toast('Entre na sua conta ou configure sua Gemini API Key para usar o PinVoice', 'info');
       window.abrirPinVoiceCfg?.();
       return;
     }
@@ -14626,6 +14660,8 @@ window._pinmedBoot = function boot() {
       if (!d) return false;
       pushUndo(S.ativo, true);
       if (!Array.isArray(d.doc.itens)) d.doc.itens = [];
+      const ehVazio = x => !x || (!String(x.nome || '').trim() && !String(x.apresentacao || '').trim() && !String(x.posologia || '').trim() && !String(x.qtd || '').trim());
+      if (d.doc.itens.length && d.doc.itens.every(ehVazio)) d.doc.itens = [];
       const jaTem = d.doc.itens.some(x => norm(x.nome) === norm(r.n || sg.nome));
       if (!jaTem) {
         const item = novoItem({
@@ -15032,8 +15068,8 @@ window._pinmedBoot = function boot() {
     autoAplicarDadosEvolucao();
     if (!pvAllowed() || _evoIABusy) return;
     if (!navigator.onLine) { toast('Sem internet — Melhorar IA indisponível offline', 'warn'); return; }
-    if (!pvGetKey()) {
-      toast('Configure sua Gemini API Key para usar o Melhorar IA', 'info');
+    if (!pvHasAuth()) {
+      toast('Entre na sua conta ou configure sua Gemini API Key para usar o Melhorar IA', 'info');
       window.abrirPinVoiceCfg?.();
       return;
     }
@@ -17924,6 +17960,9 @@ window._pinmedBoot = function boot() {
 
   /* ---------- conta (menu de configurações) ---------- */
   window.pinmedConta = () => getSess()?.user || null;
+  window.pinmedSbUrl = SB_URL;
+  window.pinmedSbKey = SB_KEY;
+  window.pinmedSupabaseToken = () => getSess()?.access_token || '';
   window.abrirConta = async function () {
     const s = getSess();
     if (!s?.user) return;
