@@ -976,9 +976,9 @@ html:not([data-theme=dark]) .top>.brand .brand-ver{color:#6a84a2;opacity:.52}
 .btn-primary:hover{background:linear-gradient(180deg,#0860ef 0%,var(--brand-btn-hover) 100%);box-shadow:0 2px 4px rgba(0,45,120,.28),0 10px 24px -8px rgba(0,98,254,.82),inset 0 1px 0 rgba(255,255,255,.28)}
 .btn-secondary{background:var(--surface);border-color:var(--line-strong);box-shadow:var(--sh-1)}
 .btn-secondary:hover{background:var(--surface-2);border-color:#9fb2ca}
-.btn-ped{background:var(--info-soft);border-color:var(--info-line);color:var(--brand-hover);font-weight:650}
+.btn-ped{background:var(--info-soft)!important;border-color:var(--info-line)!important;color:var(--brand-hover)!important;font-weight:650}
 .btn-ped:hover{filter:brightness(.96)}
-[data-theme=dark] .btn-ped{color:#78a9ff}
+[data-theme=dark] .btn-ped{color:#78a9ff!important;background:rgba(69,137,255,.16)!important;border-color:rgba(69,137,255,.42)!important}
 .ib{border-radius:10px;transition:background .14s,color .14s,transform .08s}
 .ib:active:not(:disabled){transform:scale(.94)}
 .in{height:38px;border-radius:var(--r-sm);border-color:var(--line-strong);background:var(--surface);transition:border-color .15s,box-shadow .15s,background .15s}
@@ -1011,7 +1011,7 @@ textarea.in{padding:10px 12px;line-height:1.55}
 [data-theme=dark] .ib-dim.on{background:var(--brand-soft);color:var(--brand)}
 [data-theme=dark].paper-dim #pv-stage .page{filter:brightness(.91) contrast(.98);outline:1px solid rgba(255,255,255,.12)}
 .pv-scroll{
-  padding:12px 10px 68px;
+  padding:26px 10px 68px;
   background-color:var(--canvas);
   background-image:radial-gradient(rgba(11,22,38,.09) 1px,transparent 1px);
   background-size:18px 18px;
@@ -2027,7 +2027,7 @@ aside.ed.ed-pulse{animation:pm-ed-pulse .9s ease-out}
         <circle cx="24" cy="20.2" r="5.6" fill="var(--surface)" stroke="url(#pm-pin-t)" stroke-width="2.2"/>
         <path d="M24 17.4v5.6M21.2 20.2h5.6" stroke="#0b6fc7" stroke-width="2.2" stroke-linecap="round"/>
       </svg>
-      <span class="brand-wrap"><span class="brand-name">Pin<b>Med</b></span><small class="brand-ver" id="brand-ver">v0.106 beta</small></span>
+      <span class="brand-wrap"><span class="brand-name">Pin<b>Med</b></span><small class="brand-ver" id="brand-ver">v0.107 beta</small></span>
     </div>
 
     <button type="button" class="mob-pac-toggle mob-only" id="btn-mob-pac-toggle" aria-expanded="false" title="Mostrar ou ocultar dados do paciente"><span id="mob-pac-toggle-lbl">Paciente ▾</span></button>
