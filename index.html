@@ -784,13 +784,13 @@ html:not([data-theme=dark]) .side{
   color-scheme:light;
 }
 html:not([data-theme=dark]) .side #btn-local,
-html:not([data-theme=dark]) .side .loc-btn{background:#ffffff;border:1px solid #d2ddeb;color:#0b1626;box-shadow:0 1px 2px rgba(11,22,38,.04)}
+html:not([data-theme=dark]) .side .loc-btn{background:transparent;border:0;color:#0b1626;box-shadow:none}
 html:not([data-theme=dark]) .side #btn-local:hover,
-html:not([data-theme=dark]) .side .loc-btn:hover{border-color:#9bbcf0;background:#ffffff;box-shadow:0 3px 10px -4px rgba(0,98,254,.16)}
+html:not([data-theme=dark]) .side .loc-btn:hover{background:rgba(0,98,254,.08);border:0;box-shadow:none}
 html:not([data-theme=dark]) .side #btn-local span,
 html:not([data-theme=dark]) .side .loc-btn span{color:#0b1626}
-html:not([data-theme=dark]) .side #btn-local svg.i,
-html:not([data-theme=dark]) .side .loc-btn svg.i{color:#0062fe}
+html:not([data-theme=dark]) .side #btn-local:hover span,
+html:not([data-theme=dark]) .side .loc-btn:hover span{color:#0052d6}
 html:not([data-theme=dark]) .side .ib{color:#3d4f66}
 html:not([data-theme=dark]) .side .ib:hover:not(:disabled){background:rgba(0,98,254,.10);color:#0058e6}
 html:not([data-theme=dark]) .side .search{background:#ffffff;border:1px solid #cad6e6;box-shadow:0 2px 6px -2px rgba(11,22,38,.06)}
@@ -1118,8 +1118,11 @@ dialog.dlg::backdrop{background:rgba(8,20,40,.45);backdrop-filter:blur(4px)}
 .side-local .ib{width:34px;height:34px;flex:none;color:#c7d6e6;border-radius:9px}
 .side-local .ib:hover{background:rgba(255,255,255,.12);color:#fff}
 .side .ctx-pills,.side .chips,.side .grp-t .n,.side .sec-t .n{display:none!important}
-.loc-btn{flex:1;min-width:0;cursor:pointer;text-align:left;justify-content:flex-start;padding:0 28px 0 10px}
-.loc-btn-tx{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px;font-weight:600;color:#f1f6fc}
+.loc-btn{flex:1;min-width:0;height:36px;display:flex;align-items:center;cursor:pointer;text-align:left;justify-content:flex-start;padding:0 10px;border:0;border-radius:9px;background:transparent;box-shadow:none;transition:background .16s ease,color .16s ease}
+.loc-btn:hover{background:rgba(255,255,255,.10)}
+.loc-btn:focus-visible{outline:none;box-shadow:var(--focus)}
+.loc-btn-tx{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13.5px;font-weight:650;color:#e6eef8;transition:color .16s ease}
+.loc-btn:hover .loc-btn-tx{color:#ffffff}
 .pop-local-side{position:fixed;top:64px;left:14px;width:min(360px,calc(100vw - 24px));max-height:min(72dvh,520px);z-index:260;color:var(--text);color-scheme:light dark;--surface:#ffffff;--surface-2:#f6f8fb;--line:#e2e8f0;--line-strong:#cbd5e1;--text:#0f1c2e;--text-2:#46556a;--text-3:#5b6b80;--brand-soft:#e8f2fc;--info:#0b6fc7;--info-soft:#e8f2fc;--info-line:#b6d4f4;box-shadow:0 20px 50px rgba(8,20,38,.28),0 0 0 1px var(--line-strong)}
 [data-theme=dark] .pop-local-side{--surface:#0f1d2e;--surface-2:#132438;--line:#1f3249;--line-strong:#2b4360;--text:#e8eef6;--text-2:#a9b8cb;--text-3:#8ca1ba;--brand-soft:#11294a;--info:#4ea3f5;--info-soft:#11294a;--info-line:#1f4c7d}
 .pop-local-side .in{background:var(--surface-2);border-color:var(--line-strong);color:var(--text)}
@@ -2021,7 +2024,7 @@ aside.ed.ed-pulse{animation:pm-ed-pulse .9s ease-out}
         <circle cx="24" cy="20.2" r="5.6" fill="var(--surface)" stroke="url(#pm-pin-t)" stroke-width="2.2"/>
         <path d="M24 17.4v5.6M21.2 20.2h5.6" stroke="#0b6fc7" stroke-width="2.2" stroke-linecap="round"/>
       </svg>
-      <span class="brand-wrap"><span class="brand-name">Pin<b>Med</b></span><small class="brand-ver" id="brand-ver">v0.100 beta</small></span>
+      <span class="brand-wrap"><span class="brand-name">Pin<b>Med</b></span><small class="brand-ver" id="brand-ver">v0.101 beta</small></span>
     </div>
 
     <button type="button" class="mob-pac-toggle mob-only" id="btn-mob-pac-toggle" aria-expanded="false" title="Mostrar ou ocultar dados do paciente"><span id="mob-pac-toggle-lbl">Paciente ▾</span></button>
@@ -2094,9 +2097,8 @@ aside.ed.ed-pulse{animation:pm-ed-pulse .9s ease-out}
   <div class="main">
     <aside class="side" aria-label="Biblioteca">
       <div class="side-local">
-        <button type="button" class="hsel loc-btn" id="btn-local" aria-haspopup="dialog" aria-expanded="false" aria-controls="pop-local-side" title="Selecionar ou buscar local de atendimento">
-          <svg class="i" aria-hidden="true"><use href="#i-building"/></svg>
-          <span class="loc-btn-tx" id="local-summary">Local</span>
+        <button type="button" class="loc-btn" id="btn-local" aria-haspopup="dialog" title="Alterar local e cabeçalho">
+          <span class="loc-btn-tx" id="local-summary">PinMed</span>
         </button>
         <select id="sel-local" class="sr-only" tabindex="-1" aria-hidden="true"></select>
         <div class="top-pop pop-local-side hidden" id="pop-local-side" role="dialog" aria-label="Local de atendimento">
@@ -2392,7 +2394,7 @@ const VIAS = {
   nasal: 'Uso nasal', inalatorio: 'Uso inalatório', retal: 'Uso retal', vaginal: 'Uso vaginal',
   intramuscular: 'Uso intramuscular', subcutaneo: 'Uso subcutâneo', endovenoso: 'Uso endovenoso', outro: 'Outras vias'
 };
-const GRUPOS = ['Pré-Operatório (POC / SESAU-RO)', 'Policlínica Oswaldo Cruz (POC)', 'Dor e febre', 'Respiratório', 'Infecções', 'Gastrointestinal', 'Pele', 'Saúde da mulher', 'Doenças crônicas', 'Saúde mental', 'Hemoterapia', 'Exames', 'Exames de imagem', 'Regulação e APAC', 'Encaminhamentos', 'Atestados e declarações'];
+const GRUPOS = ['Pré-Operatório (POC / SESAU-RO)', 'Dor e febre', 'Respiratório', 'Infecções', 'Gastrointestinal', 'Pele', 'Saúde da mulher', 'Doenças crônicas', 'Saúde mental', 'Hemoterapia', 'Exames', 'Exames de imagem', 'Regulação e APAC', 'Encaminhamentos', 'Atestados e declarações'];
 const RE_IMAGEM = /\b(rx|raio[\s-]?x|radiografia|usg|us\b|ultrass\w*|ecografia|tomografia|\btc\b|angiotomografia|urotomografia|ressonancia|\brm\b|angiorressonancia|mamografia|densitometria|doppler|cintilografia|ecocardiograma|escanometria|eletroneuromiografia|enmg)\b/;
 const ehImagem = d => { const ex = (d?.exames || []).filter(x => String(x).trim()); return ex.length ? ex.every(x => RE_IMAGEM.test(norm(x))) : RE_IMAGEM.test(norm(d?.titulo || '')); };
 function tipoVisual(m) { return (m && m.tipo === 'exame' && m.imagem) ? 'exame_imagem' : (m?.tipo || 'receita'); }
@@ -3021,7 +3023,7 @@ function novoDoc(tipo = 'receita') {
     case 'sol_especializada': return { ...base, grupo: 'Regulação e APAC', ...clone(CAMPOS_SOL_ESP) };
     case 'apac': return { ...base, grupo: 'Regulação e APAC', ...clone(CAMPOS_APAC) };
     case 'encaminhamento': return { ...base, destino: '', prioridade: 'Eletiva', cid: '', historico: '', fechamento: 'Solicito avaliação e conduta. Grato(a).', layoutFicha: true, unidadeOrigem: '', municipio: '', destinoUnidade: '', idadePac: '', sexoPac: '', motivoEnc: '', anamnese: '', exameFisico: '', evolucao: '', medsUso: '', outrosTrat: '', examesRealizados: '', retornoTxt: '', layoutRegulacaoJp2: false, usarCabOriginal: true, daUnidade: '', paraEspecialidade: '', numRegistro: '', resumoRegulacao: '', retDaUnidade: '', retPara: '', retNome: '', retRegOriginal: '', retDiagOrient: '', respEncaminhamento: '' };
-    case 'risco_cirurgico': return { ...base, grupo: 'Policlínica Oswaldo Cruz (POC)', usarCabOriginal: true, cns: '', grauRisco: '', procedimento: '', obsRisco: '' };
+    case 'risco_cirurgico': return { ...base, grupo: 'Exames', usarCabOriginal: true, cns: '', grauRisco: '', procedimento: '', obsRisco: '' };
     case 'hemocomponente': return { ...base, grupo: 'Hemoterapia', hospital: '', registro: '', enf: '', leito: '', mae: '', convenio: 'SUS', cns: '', dn: '', idade: '', sexo: '', peso: '', raca: 'Pardo', aborh: '', doencaBase: '', justificativa: '', antTransf: '', antTransfObs: '', reacaoTransf: '', reacaoTipo: '', gestacoes: '', partos: '', abortos: '', chQtd: '', chLab: '', chData: '', cpQtd: '', cpLab: '', cpData: '', pfcQtd: '', pfcTap: '', pfcTtpa: '', pfcData: '', crioQtd: '', crioFib: '', crioData: '', outrosNome: '', outrosQtd: '', outrosLab: '', outrosData: '', modalidade: 'urgente', progDia: '', horaSol: '', telMedico: '', tecNome: '', coletaData: '', coletaHora: '' };
     case 'atestado': return { ...base, dias: 1, texto: TXT_ATESTADO, cid: '', cidAutorizado: false };
     case 'livre': return { ...base, tituloFolha: 'Declaração', texto: '' };
@@ -3075,7 +3077,7 @@ const MODELOS_PADRAO = [
     "id": "mod-poc-risco-cirurgico",
     "titulo": "Risco Cirúrgico (POC / SESAU-RO)",
     "tipo": "risco_cirurgico",
-    "grupo": "Policlínica Oswaldo Cruz (POC)",
+    "grupo": "Exames",
     "usos": 52,
     "fav": true,
     "usarCabOriginal": true,
@@ -5570,6 +5572,15 @@ const MODELOS_PADRAO = [
 
 const LOCAIS_PADRAO = [
   {
+    "id": "loc-pinmed-padrao",
+    "nome": "PinMed",
+    "subtitulo": "Receituário e Documentos Médicos",
+    "cidade": "",
+    "rodape": "",
+    "logo": "",
+    "modoCab": "logo"
+  },
+  {
     "id": "loc-poc-sesau-ro",
     "nome": "Policlínica Oswaldo Cruz",
     "subtitulo": "POC — SESAU/RO · CNES 2493918",
@@ -5627,7 +5638,7 @@ const LOCAIS_PADRAO = [
 
 /* ---------- Armazenamento ---------- */
 // cada conta tem os próprios dados neste aparelho; 'pinmed_v15' (antes das contas) vai para a primeira conta que entrar
-const LEGACY_STORE = 'pinmed_v15', STORE = window.PINMED_UID ? 'pinmed_v15_' + window.PINMED_UID : 'pinmed_v15_anon', OLD_STORE = 'pinmed_v14', SEED = 33;
+const LEGACY_STORE = 'pinmed_v15', STORE = window.PINMED_UID ? 'pinmed_v15_' + window.PINMED_UID : 'pinmed_v15_anon', OLD_STORE = 'pinmed_v14', SEED = 34;
 const RE_SAFE_LOGO = /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/;
 const safeLogo = v => (typeof v === 'string' && RE_SAFE_LOGO.test(v.trim())) ? v.trim() : '';
 const RECOVERABLE_IDS = new Set([
@@ -5655,7 +5666,7 @@ const RECYCLED_REMOVED_IDS = new Set([
   'mod-q-sinusite', 'mod-pdf-otite-media-aguda', 'mod-pdf-pielonefrite-1'
 ]);
 const RECYCLED_UPDATED_IDS = new Set([
-  'mod-preop-sol-ecg', 'mod-preop-sol-rx-torax',
+  'mod-preop-sol-ecg', 'mod-preop-sol-rx-torax', 'mod-poc-risco-cirurgico',
   'mod-livre-1', 'mod-livre-2', 'mod-mvms7vrbwpbz', 'mod-1792733945606', 'mod-mvq10higalzb',
   'mod-mvmst2a7zxmx', 'mod-mvmss98um45g', 'mod-mvmsrmy5v5az', 'mod-mvmsqh5d3eiy',
   'mod-mvmsppj6u0cd', 'mod-mvmsmo6x7mr6', 'mod-mvmslqdce12i', 'mod-mvmshgv4di51',
@@ -5706,8 +5717,9 @@ function hydrate(o = {}) {
   if (!o || typeof o !== 'object' || Array.isArray(o)) o = {};
   const padrao = new Map(MODELOS_PADRAO.map(m => [m.id, m]));
   const rawLocais = Array.isArray(o.locais) ? o.locais.filter(l => l && typeof l === 'object') : [];
+  const ehUsuarioNovo = !rawLocais.length;
   const locIds = new Set();
-  const locais = (rawLocais.length ? rawLocais : clone(LOCAIS_PADRAO)).map(l => {
+  const locais = (ehUsuarioNovo ? clone(LOCAIS_PADRAO) : rawLocais).map(l => {
     let id = typeof l.id === 'string' && l.id.trim() ? l.id.trim() : uid('loc');
     while (locIds.has(id)) id = uid('loc');
     locIds.add(id);
@@ -5766,9 +5778,9 @@ function hydrate(o = {}) {
     recentes: (Array.isArray(o.recentes) && o.recentes.length ? o.recentes : rec_default).filter(id => modelos.some(m => m.id === id)),
     favMeds: Array.isArray(o.favMeds) ? o.favMeds.map(String) : [],
     recMeds: Array.isArray(o.recMeds) ? o.recMeds.map(String) : [],
-    localAtivoId: locais.some(l => l.id === o.localAtivoId) ? o.localAtivoId : locais[0].id,
+    localAtivoId: ehUsuarioNovo ? 'loc-pinmed-padrao' : (locais.some(l => l.id === o.localAtivoId) ? o.localAtivoId : locais[0].id),
     prescritor: { nome: limparPonto(p.nome), crm: limparPonto(p.crm), esp: String(p.esp || p.especialidade || ''), endereco: String(p.endereco || ''), telefone: String(p.telefone || ''), cidade: String(p.cidade || '') },
-    prefs: { tema: prefs.tema || (o.darkMode ? 'escuro' : 'auto'), zoom: +prefs.zoom || 0, zoomMode: prefs.zoomMode === 'page' ? 'page' : 'width', paperDim: !!prefs.paperDim, semBiblioteca: !!prefs.semBiblioteca, modoEstilo7: !!prefs.modoEstilo7, estiloFolha: ['padrao', 'institucional', 'suico', 'hospitalar'].includes(prefs.estiloFolha) ? prefs.estiloFolha : 'padrao', blocosFolha: Array.isArray(prefs.blocosFolha) ? prefs.blocosFolha : null, perfisPorLocal: (prefs.perfisPorLocal && typeof prefs.perfisPorLocal === 'object' && !Array.isArray(prefs.perfisPorLocal)) ? prefs.perfisPorLocal : {}, abertos: Array.isArray(prefs.abertos) ? prefs.abertos.map(String) : [], secFechadas: Array.isArray(prefs.secFechadas) ? prefs.secFechadas.map(String) : null },
+    prefs: { tema: prefs.tema || (o.darkMode ? 'escuro' : 'auto'), zoom: +prefs.zoom || 0, zoomMode: prefs.zoomMode === 'page' ? 'page' : 'width', paperDim: !!prefs.paperDim, semBiblioteca: !!prefs.semBiblioteca, modoEstilo7: !!prefs.modoEstilo7, estiloFolha: ['padrao', 'institucional', 'suico', 'hospitalar'].includes(prefs.estiloFolha) ? prefs.estiloFolha : 'padrao', blocosFolha: Array.isArray(prefs.blocosFolha) ? prefs.blocosFolha : null, perfisPorLocal: (prefs.perfisPorLocal && typeof prefs.perfisPorLocal === 'object' && !Array.isArray(prefs.perfisPorLocal)) ? prefs.perfisPorLocal : {}, locaisOcultos: ehUsuarioNovo ? locais.filter(l => l.id !== 'loc-pinmed-padrao').map(l => l.id) : (Array.isArray(prefs.locaisOcultos) ? prefs.locaisOcultos.map(String) : []), abertos: Array.isArray(prefs.abertos) ? prefs.abertos.map(String) : [], secFechadas: Array.isArray(prefs.secFechadas) ? prefs.secFechadas.map(String) : null },
     ultimoBackup: o.ultimoBackup || null, alteradoEm: o.alteradoEm || null
   };
 }
@@ -9983,29 +9995,9 @@ function bind() {
   });
   $('#p-data').addEventListener('change', e => { if (!e.target.value) { S.paciente.data = hojeISO(); e.target.value = S.paciente.data; changed(); } });
   $('#btn-nova').onclick = novaConsulta;
-  $('#btn-local')?.addEventListener('click', e => {
-    const pop = $('#pop-local-side'); if (!pop) return;
-    const abrirPop = pop.classList.contains('hidden');
+  $('#btn-local')?.addEventListener('click', () => {
     fecharTopPopovers(false); closeMenu(false);
-    if (abrirPop) {
-      if (pop.parentElement !== document.body) document.body.appendChild(pop);
-      const inp = $('#local-search'); if (inp) inp.value = '';
-      renderLocalResultados('');
-      const r = e.currentTarget.getBoundingClientRect();
-      const wPop = Math.min(360, window.innerWidth - 20);
-      const left = Math.max(10, Math.min(window.innerWidth - wPop - 10, r.left));
-      const top = Math.min(window.innerHeight - 220, r.bottom + 6);
-      pop.style.position = 'fixed';
-      pop.style.left = left + 'px';
-      pop.style.top = top + 'px';
-      pop.style.right = 'auto';
-      pop.style.width = wPop + 'px';
-      pop.style.maxHeight = Math.max(220, window.innerHeight - top - 16) + 'px';
-      pop.style.zIndex = '260';
-      pop.classList.remove('hidden');
-      $('#btn-local')?.setAttribute('aria-expanded', 'true');
-      setTimeout(() => inp?.focus(), 10);
-    }
+    abrirLocais();
   });
   $('#local-search')?.addEventListener('input', e => renderLocalResultados(e.target.value));
   $('#local-search')?.addEventListener('keydown', e => {
@@ -11528,7 +11520,7 @@ window._pinmedBoot = function boot() {
    ============================================================================= */
 (function () {
   // Extrai as logos já embutidas no documento para reutilizar nos cabeçalhos do Pré-Op e meia folha POC
-  const modLocPoc = LOCAIS_PADRAO[0];
+  const modLocPoc = LOCAIS_PADRAO.find(l => l.id === 'loc-poc-sesau-ro') || LOCAIS_PADRAO[0];
   // Captura as imagens base64 do módulo POC renderizando temporariamente os modelos POC
   const dummyCtx = {
     local: modLocPoc,
@@ -11638,7 +11630,7 @@ window._pinmedBoot = function boot() {
       id: 'mod-preop-sol-ecg',
       titulo: 'Solicitação de Eletrocardiograma — Pré-Op',
       tipo: 'preop_exame',
-      grupo: 'Policlínica Oswaldo Cruz (POC)',
+      grupo: 'Exames',
       fav: false,
       usos: 59,
       ...CAMPOS_PREOP_EX,
@@ -11651,7 +11643,7 @@ window._pinmedBoot = function boot() {
       id: 'mod-preop-sol-rx-torax',
       titulo: 'Solicitação de RX de Tórax AP/P — Pré-Op',
       tipo: 'preop_exame',
-      grupo: 'Policlínica Oswaldo Cruz (POC)',
+      grupo: 'Exames de imagem',
       fav: false,
       usos: 58,
       ...CAMPOS_PREOP_EX,
