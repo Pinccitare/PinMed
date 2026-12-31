@@ -2032,7 +2032,7 @@ html:not([data-theme=dark]) .tr-chip.warn{background:var(--warn-soft);color:var(
         <circle cx="24" cy="20.2" r="5.6" fill="var(--surface)" stroke="url(#pm-pin-t)" stroke-width="2.2"/>
         <path d="M24 17.4v5.6M21.2 20.2h5.6" stroke="#0b6fc7" stroke-width="2.2" stroke-linecap="round"/>
       </svg>
-      <span class="brand-wrap"><span class="brand-name">Pin<b>Med</b></span><small class="brand-ver" id="brand-ver">v0.119 beta</small></span>
+      <span class="brand-wrap"><span class="brand-name">Pin<b>Med</b></span><small class="brand-ver" id="brand-ver">v0.120 beta</small></span>
     </div>
 
     <button type="button" class="mob-pac-toggle mob-only" id="btn-mob-pac-toggle" aria-expanded="false" title="Mostrar ou ocultar dados do paciente"><span id="mob-pac-toggle-lbl">Paciente ▾</span></button>
@@ -6942,6 +6942,8 @@ function trocarAba(aba) {
   $('#q').placeholder = aba === 'meds' ? 'Buscar medicamento…' : 'Buscar modelo, remédio, CID…';
   syncSearchClear();
   renderSide();
+  const sl = $('#side-list');
+  if (sl) sl.scrollTop = 0;
 }
 const grupoAberto = g => ABERTOS_GRP.has(g);
 function toggleGrupo(g) {
@@ -7557,7 +7559,7 @@ function renderStatus() {
   let h, hint = '';
   if (!d.modeloId) {
     h = `${histBtns}<span class="st new"><i></i>Novo</span><span class="sp"></span><button type="button" class="btn btn-secondary btn-sm" data-act="save" style="height:28px;font-size:11.5px;padding:0 9px;font-weight:550">${ic('save')} Salvar modelo</button><button type="button" class="evo-btn-clear" data-act="discard" title="Descartar documento" aria-label="Descartar documento" style="width:28px;height:28px;flex-basis:28px">${ic('trash')}</button>`;
-    hint = 'Documento desta consulta. Salve para reutilizar depois.';
+    hint = '';
   } else if (isDirty(S.ativo)) {
     h = `${histBtns}<span class="st dirty"><i></i>Editado</span><span class="sp"></span><button type="button" class="ib ib-sm" data-act="discard" title="Voltar ao modelo salvo" aria-label="Descartar alterações">${ic('refresh')}</button><button type="button" class="ib ib-sm" data-act="save-new" title="Salvar como novo modelo" aria-label="Salvar como novo modelo">${ic('copy')}</button><button type="button" class="btn btn-secondary btn-sm" data-act="save" title="Salvar no modelo (Ctrl+S)" style="height:28px;font-size:11.5px;padding:0 9px;font-weight:550">${ic('save')} Salvar</button>`;
     hint = 'As edições valem para esta consulta. Salve para atualizar o modelo.';
@@ -7859,7 +7861,7 @@ function alertas(doc) {
   }
   if (doc.tipo === 'receita' && !hosp) {
     const atb = itensValidos(doc).filter(i => ehAtb(i.nome, i.apresentacao));
-    if (atb.length && !doc.duasVias) a.push(['warn', `<b>${esc(atb[0].nome)}</b> é antimicrobiano: a receita deve sair em 2 vias com idade/sexo (RDC 471/2021).`, 'dual', 'Ativar 2 vias']);
+    if (atb.length && !doc.duasVias) { doc.duasVias = true; doc.meiaFolha = false; }
     const c1 = itensValidos(doc).filter(i => ehListaC1(i.nome) || CATALOGO.some(m => m.t === 'C1' && norm(m.n) === norm(i.nome)));
     if (c1.length) a.push(['warn', `<b>${esc(c1[0].nome)}</b> é de controle especial (lista C1 — Portaria 344/98) e precisa do receituário próprio.`, 'to-esp', 'Converter']);
   }
@@ -13881,6 +13883,7 @@ window._pinmedBoot = function boot() {
         : `4. EF padrão (apenas se houver bloco de EF/Objetivo com dados): Geral: BEG, corado, hidratado, acianótico, anictérico, afebril | Neuro: Glasgow 15, pupilas iso, s/ déficits | ACV: RCR 2T, BNF, s/ sopros | AR: MV+ bilat s/ RA | Abd: plano, flácido, RHA+, indolor | Ext: aquecidas, TEC < 3 s, s/ edema, panturrilhas livres. ${PV_EF_COHERENCE_RULE}`,
       '5. TEXTO ÚNICO: medicações, doses, dias ATB, alertas e exames em Condutas/Plano/CD.',
       '6. OMISSÃO ESTRITA DE BLOCOS VAZIOS: só inclua em blocks o que tiver dado clínico real. Proibido "Sem antecedentes", "Não informado", "N/A".',
+      '6b. IDENTIFICAÇÃO NÃO É ANTECEDENTE (CRÍTICO): nome, idade, sexo, data de nascimento, profissão, estado civil e acompanhante pertencem EXCLUSIVAMENTE ao campo patientLabel (e ao bloco de identificação/cabeçalho, se o modelo tiver um). NUNCA coloque idade, nome ou sexo dentro de Antecedentes, HPP ou Hábitos/MUC. Em HPP/Antecedentes inclua APENAS comorbidades prévias, cirurgias prévias, internações, alergias e medicações de uso contínuo realmente citadas; se não houver nenhuma, omita o bloco.',
       '7. SEGURANÇA PRESCRITIVA: nunca invente dose/via/intervalo; não repita título/fatos; siglas padrão.',
       '8. FORMATAÇÃO DE LINHAS (OBRIGATÓRIO): em TODOS os blocos — EXCETO Subjetivo / S / HDA (prosa contínua) — cada item/linha deve começar com "- " (hífen + espaço). No Objetivo / O / Exame físico, CADA segmento do exame físico deve ocupar sua própria linha iniciando com "- " (ex.: "- Geral: ...\\n- Neuro: ...\\n- ACV: ...\\n- AR: ...\\n- Abd: ...\\n- Ext: ...").',
       '9. CAIXA E ORTOGRAFIA (PT-BR): NÃO escreva frases inteiras em CAIXA ALTA. Siga as regras normais do português (inicial maiúscula apenas no começo da frase/item e nomes próprios), mantendo em maiúsculas SOMENTE siglas médicas consagradas (ex.: BEG, RCR, BNF, MV, SRA, RHA, TEC, ECG, TC, RM, USG, RX, HAS, DM, DRC, DPOC, ICC, IAM, AVC, TEA, GECA, ITU, IVAS, PS, UTI, APS, MUC, HDA, HPP, QP, HD, CD, VO, EV, IV, IM, SC, SL, SF, ATB, AINE, PO, DIH, FO, PA, FC, FR, HGT).',
@@ -14359,8 +14362,10 @@ window._pinmedBoot = function boot() {
     @keyframes pv-wave-dot{0%,100%{box-shadow:0 0 0 0 rgba(56,189,248,.6)}50%{box-shadow:0 0 0 5px rgba(56,189,248,0)}}
     .pv-rec-pop.is-paused .pv-rec-dot{background:#f59e0b;animation:none;box-shadow:none}
     .pv-rec-time{font-variant-numeric:tabular-nums;font-size:11.5px;font-weight:700;min-width:34px}
-    .pv-wave{display:inline-flex;align-items:center;justify-content:center;width:62px;height:22px;flex:none;overflow:hidden}
-    .pv-wave canvas{display:block;width:62px;height:22px}
+    .pv-wave{display:inline-flex;align-items:center;gap:2px;height:16px}
+    .pv-wave i{display:block;width:2.5px;height:4px;border-radius:99px;background:linear-gradient(180deg,#e0f2fe 0%,#38bdf8 42%,#0284c7 85%,#1e3a8a 100%);transition:height .08s ease;box-shadow:0 0 6px rgba(56,189,248,.35)}
+    html:not([data-theme=dark]) .pv-wave i{background:linear-gradient(180deg,#38bdf8 0%,#0284c7 55%,#1e3a8a 100%);box-shadow:none}
+    .pv-rec-pop.is-paused .pv-wave i{background:linear-gradient(180deg,#fde68a 0%,#f59e0b 100%);box-shadow:none;height:4px!important}
     .pv-ic-btn{width:24px;height:24px;border-radius:50%;border:1px solid rgba(148,184,228,.22);background:rgba(255,255,255,.08);color:inherit;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0;transition:background .12s,transform .1s,filter .12s}
     .pv-ic-btn:hover{background:rgba(255,255,255,.16);transform:scale(1.05)}
     .pv-ic-btn svg.i{width:12px;height:12px}
@@ -14398,6 +14403,9 @@ window._pinmedBoot = function boot() {
     .evo-sug-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
     .evo-sug-tx b{font-size:12.4px;font-weight:620;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
     .evo-sug-tx small{font-size:10.8px;color:var(--text-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .evo-sug-acts{display:inline-flex;align-items:center;gap:4px;flex:0 0 auto}
+    .evo-sug-acts .md-view{width:26px;height:26px;display:inline-flex;align-items:center;justify-content:center;border-radius:7px;border:0;background:transparent;color:var(--text-3);cursor:pointer;padding:0}
+    .evo-sug-acts .md-view:hover,.evo-sug-acts .md-view.on{color:var(--brand);background:var(--brand-soft)}
     .evo-sug-add{flex:0 0 auto;height:26px;padding:0 9px;border-radius:7px;border:1px solid var(--line-strong);background:var(--surface-2);color:var(--text-2);font-size:11px;font-weight:600;cursor:pointer;white-space:nowrap;transition:border-color .12s,color .12s,background .12s}
     .evo-sug-add:hover{border-color:var(--brand);color:var(--brand);background:var(--brand-soft)}
     .evo-btn-ai.is-done{background:linear-gradient(135deg,#059669 0%,#10b981 100%)!important;border-color:rgba(16,185,129,.48)!important;color:#fff!important}
@@ -14434,20 +14442,10 @@ window._pinmedBoot = function boot() {
   }
   function pvStartWaveLoop(el) {
     pvStopWaveLoop();
-    const cv = el.querySelector('.pv-wave canvas');
-    const ctx = cv ? cv.getContext('2d') : null;
-    const W = 62, H = 22;
-    const dpr = Math.min(2, window.devicePixelRatio || 1);
-    if (cv && ctx) {
-      cv.width = Math.round(W * dpr);
-      cv.height = Math.round(H * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    }
+    const bars = Array.from(el.querySelectorAll('.pv-wave i'));
     const tEl = el.querySelector('.pv-rec-time');
     const analyser = _pvRec.getAnalyser();
-    const timeData = analyser ? new Uint8Array(analyser.fftSize) : null;
-    let smoothAmp = 0.16;
-    let phase = 0;
+    const data = analyser ? new Uint8Array(analyser.frequencyBinCount) : null;
     _pvLastTick = Date.now();
     _pvTimer = setInterval(() => {
       if (_pvDockState === 'recording') {
@@ -14459,65 +14457,11 @@ window._pinmedBoot = function boot() {
     }, 250);
     const tick = () => {
       if (_pvDockState !== 'recording' && _pvDockState !== 'paused') return;
-      const paused = _pvDockState === 'paused';
-      let targetAmp = paused ? 0.12 : 0.22;
-      if (!paused && analyser && timeData) {
-        analyser.getByteTimeDomainData(timeData);
-        let sum = 0;
-        for (let i = 0; i < timeData.length; i++) {
-          const v = (timeData[i] - 128) / 128;
-          sum += v * v;
-        }
-        const rms = Math.sqrt(sum / timeData.length);
-        targetAmp = Math.min(1, Math.max(0.18, rms * 5.2));
-      }
-      smoothAmp += (targetAmp - smoothAmp) * 0.22;
-      phase += paused ? 0.035 : (0.11 + smoothAmp * 0.14);
-      if (ctx) {
-        ctx.clearRect(0, 0, W, H);
-        const midY = H / 2;
-        const dark = document.documentElement.getAttribute('data-theme') === 'dark';
-        const layers = paused
-          ? [
-              { amp: 0.45, freq: 0.16, sp: 0.9, off: 0, lw: 1.5, a: 0.55, c0: '#fde68a', c1: '#f59e0b' },
-              { amp: 0.3, freq: 0.22, sp: -0.6, off: 1.7, lw: 1.1, a: 0.35, c0: '#f59e0b', c1: '#d97706' }
-            ]
-          : dark
-            ? [
-                { amp: 0.58, freq: 0.15, sp: 0.85, off: 0, lw: 1.35, a: 0.38, c0: '#1e3a8a', c1: '#0284c7' },
-                { amp: 0.82, freq: 0.18, sp: -1.15, off: 1.9, lw: 1.65, a: 0.72, c0: '#0284c7', c1: '#38bdf8' },
-                { amp: 1.0, freq: 0.21, sp: 1.45, off: 3.4, lw: 1.85, a: 0.96, c0: '#e0f2fe', c1: '#38bdf8' }
-              ]
-            : [
-                { amp: 0.58, freq: 0.15, sp: 0.85, off: 0, lw: 1.35, a: 0.32, c0: '#1e3a8a', c1: '#0284c7' },
-                { amp: 0.82, freq: 0.18, sp: -1.15, off: 1.9, lw: 1.65, a: 0.65, c0: '#0284c7', c1: '#38bdf8' },
-                { amp: 1.0, freq: 0.21, sp: 1.45, off: 3.4, lw: 1.85, a: 0.92, c0: '#38bdf8', c1: '#0284c7' }
-              ];
-        for (const ly of layers) {
-          const grad = ctx.createLinearGradient(0, 0, W, 0);
-          grad.addColorStop(0, ly.c0);
-          grad.addColorStop(0.5, ly.c1);
-          grad.addColorStop(1, ly.c0);
-          ctx.save();
-          ctx.globalAlpha = ly.a;
-          ctx.strokeStyle = grad;
-          ctx.lineWidth = ly.lw;
-          ctx.lineCap = 'round';
-          ctx.lineJoin = 'round';
-          if (!paused && dark && ly.amp > 0.9) {
-            ctx.shadowColor = 'rgba(56,189,248,0.55)';
-            ctx.shadowBlur = 5;
-          }
-          ctx.beginPath();
-          for (let x = 0; x <= W; x += 1.5) {
-            const nx = x / W;
-            const env = Math.pow(Math.sin(nx * Math.PI), 1.35);
-            const y = midY + Math.sin(x * ly.freq + phase * ly.sp + ly.off) * (H * 0.42 * smoothAmp * ly.amp * env);
-            if (x === 0) ctx.moveTo(x, y);
-            else ctx.lineTo(x, y);
-          }
-          ctx.stroke();
-          ctx.restore();
+      if (_pvDockState === 'recording' && analyser && data) {
+        analyser.getByteFrequencyData(data);
+        for (let i = 0; i < bars.length; i++) {
+          const val = data[Math.min(data.length - 1, i * 2)] || 0;
+          bars[i].style.height = Math.max(4, Math.min(18, Math.round(4 + (val / 255) * 14))) + 'px';
         }
       }
       _pvWaveRaf = requestAnimationFrame(tick);
@@ -14538,7 +14482,7 @@ window._pinmedBoot = function boot() {
       slot.innerHTML = `<div class="pv-rec-pop${isPaused ? ' is-paused' : ''}" role="status" aria-live="polite">
         <span class="pv-rec-dot" aria-hidden="true"></span>
         <span class="pv-rec-time">${pvFmtTempo(_pvElapsedMs)}</span>
-        <span class="pv-wave" aria-hidden="true"><canvas></canvas></span>
+        <span class="pv-wave" aria-hidden="true">${'<i></i>'.repeat(7)}</span>
         <button type="button" class="pv-ic-btn pause" data-pv-act="pause" title="${isPaused ? 'Retomar gravação' : 'Pausar gravação'}" aria-label="${isPaused ? 'Retomar' : 'Pausar'}">${isPaused ? _pvIcoPlay : _pvIcoPause}</button>
         <button type="button" class="pv-ic-btn stop" data-pv-act="stop" title="Encerrar e estruturar" aria-label="Encerrar gravação">${ic('check')}</button>
         <button type="button" class="pv-ic-btn cancel" data-pv-act="cancel" title="Excluir gravação" aria-label="Excluir gravação">${ic('trash')}</button>
@@ -14611,7 +14555,8 @@ window._pinmedBoot = function boot() {
       const q = norm(m?.name || '');
       if (!q || q.length < 3) return;
       const first = q.split(' ')[0];
-      const matchCat = cat.find(c => norm(c.n).includes(first) || q.includes(norm(c.n).split(' ')[0]));
+      const matchCatIdx = cat.findIndex(c => norm(c.n).includes(first) || q.includes(norm(c.n).split(' ')[0]));
+      const matchCat = matchCatIdx >= 0 ? cat[matchCatIdx] : null;
       const matchBase = !matchCat ? base.find(b => norm(b.n).includes(first)) : null;
       if (!matchCat && !matchBase) return; // só vira botão se existir na base local
       const nomeReal = matchCat ? matchCat.n : matchBase.n;
@@ -14624,7 +14569,8 @@ window._pinmedBoot = function boot() {
         dose: (m.dose || (matchCat ? matchCat.a : matchBase.a) || '').trim(),
         reason: (m.reason || '').trim(),
         alergia: pvChecarAlergiaNome(nomeReal),
-        ref: matchCat || matchBase
+        ref: matchCat || matchBase,
+        catIdx: matchCatIdx
       });
     });
     const exams = Array.isArray(s.exams) ? s.exams : [];
@@ -14692,6 +14638,10 @@ window._pinmedBoot = function boot() {
         });
         d.doc.itens.push(item);
         S.edAbertos.add('item-' + (d.doc.itens.length - 1));
+      }
+      if (r.t === 'ATB' || r.t === 'C1' || r.t === 'A' || r.t === 'B' || ehAtb(r.n || sg.nome, sg.dose || r.a || '')) {
+        d.doc.duasVias = true;
+        d.doc.meiaFolha = false;
       }
       if (!opts.lote) {
         renderEditor(); changed({ forcarSide: true });
@@ -15012,27 +14962,45 @@ window._pinmedBoot = function boot() {
     }
     const sugBox = $('#evo-sug-list', lista);
     if (sugBox) {
-      const metaSug = sg => {
-        if (sg.tipo === 'med') return { ic: 'pill', tc: 'var(--t-receita, #3b82f6)', sub: sg.dose || sg.reason || 'Medicamento' };
+      const renderSugCard = (sg, i) => {
+        if (sg.tipo === 'med') {
+          const r = sg.ref || {};
+          const sub = [sg.dose || r.a, r.q].filter(Boolean).join(' · ') || sg.reason || 'Medicamento';
+          const tj = (typeof medTarjaEfetiva === 'function' && r.n) ? medTarjaEfetiva(r) : (r.t || (ehAtb(sg.nome, sg.dose || r.a || '') ? 'ATB' : ''));
+          const tgBadge = tj === 'A' ? '<span class="tg tg-c1">Lista A</span>'
+            : tj === 'B' ? '<span class="tg tg-c1">Lista B</span>'
+            : (tj === 'C1' || tj === 'C2' || tj === 'C5') ? `<span class="tg tg-c1">${tj}</span>`
+            : tj === 'ATB' ? '<span class="tg tg-atb">ATB</span>' : '';
+          const algBadge = sg.alergia ? '<span class="tg tg-alg" title="Possível alergia">Alergia</span>' : '';
+          const eyeBtn = (sg.catIdx >= 0)
+            ? `<button type="button" class="md-view" data-med-view="${sg.catIdx}" title="Visualizar medicação" aria-label="Visualizar medicação" aria-expanded="${S.medViewIdx === sg.catIdx ? 'true' : 'false'}">${ic('eye')}</button>`
+            : '';
+          return `<div class="evo-sug-card${sg.alergia ? ' is-alerg' : ''}" role="button" tabindex="0" data-evo-sug-card="${i}" title="${esc([sg.reason, sg.alergia ? 'ATENÇÃO: possível alergia' : ''].filter(Boolean).join(' · ') || sg.nome)}">
+            <span class="evo-sug-tx"><b>${esc(sg.nome)}</b><small>${esc(sub)}</small></span>
+            ${algBadge}${tgBadge}
+            <span class="evo-sug-acts">${eyeBtn}<button type="button" class="evo-sug-add" data-evo-sug-i="${i}" title="Adicionar à fila">+ Fila</button></span>
+          </div>`;
+        }
         if (sg.tipo === 'exame') {
           const ehImg = typeof RE_IMAGEM !== 'undefined' && RE_IMAGEM.test(norm(sg.nome));
-          return { ic: ehImg ? 'image' : 'flask', tc: ehImg ? 'var(--t-exame_imagem, #8b5cf6)' : 'var(--t-exame, #0ea5e9)', sub: sg.reason || (ehImg ? 'Exame de imagem' : 'Exame complementar') };
+          return `<div class="evo-sug-card" role="button" tabindex="0" data-evo-sug-card="${i}" style="--tc:${ehImg ? 'var(--t-exame_imagem, #8b5cf6)' : 'var(--t-exame, #0ea5e9)'}" title="${esc(sg.reason || sg.nome)}">
+            <span class="evo-sug-ic" aria-hidden="true">${ic(ehImg ? 'image' : 'flask')}</span>
+            <span class="evo-sug-tx"><b>${esc(sg.nome)}</b><small>${esc(sg.reason || (ehImg ? 'Exame de imagem' : 'Exame complementar'))}</small></span>
+            <button type="button" class="evo-sug-add" data-evo-sug-i="${i}">+ Fila</button>
+          </div>`;
         }
         const tv = sg.ref ? (typeof tipoVisual === 'function' ? tipoVisual(sg.ref) : sg.ref.tipo) : 'receita';
         const info = (typeof TIPOS !== 'undefined' && TIPOS[tv]) || { icon: 'file', label: 'Modelo' };
-        return { ic: info.icon || 'file', tc: `var(--t-${tv}, var(--brand))`, sub: sg.ref?.grupo || sg.reason || info.label };
+        return `<div class="evo-sug-card" role="button" tabindex="0" data-evo-sug-card="${i}" style="--tc:var(--t-${tv}, var(--brand))" title="${esc(sg.reason || sg.nome)}">
+          <span class="evo-sug-ic" aria-hidden="true">${ic(info.icon || 'file')}</span>
+          <span class="evo-sug-tx"><b>${esc(sg.nome)}</b><small>${esc(sg.ref?.grupo || sg.reason || info.label)}</small></span>
+          <button type="button" class="evo-sug-add" data-evo-sug-i="${i}">+ Fila</button>
+        </div>`;
       };
       sugBox.innerHTML = _pvSugestoes.length
         ? `<div class="evo-sug-list">
             <div class="evo-sug-list-h"><span>Sugestões (${_pvSugestoes.length})</span><button type="button" class="evo-sug-all" data-evo-sug-all>Adicionar todas</button></div>
-            ${_pvSugestoes.map((sg, i) => {
-              const mt = metaSug(sg);
-              return `<div class="evo-sug-card${sg.alergia ? ' is-alerg' : ''}" role="button" tabindex="0" data-evo-sug-card="${i}" style="--tc:${mt.tc}" title="${esc([sg.reason, sg.alergia ? 'ATENÇÃO: possível alergia' : ''].filter(Boolean).join(' · ') || sg.nome)}">
-                <span class="evo-sug-ic" aria-hidden="true">${ic(mt.ic)}</span>
-                <span class="evo-sug-tx"><b>${esc(sg.nome)}${sg.alergia ? ' ⚠' : ''}</b><small>${esc(mt.sub)}</small></span>
-                <button type="button" class="evo-sug-add" data-evo-sug-i="${i}">+ Fila</button>
-              </div>`;
-            }).join('')}
+            ${_pvSugestoes.map(renderSugCard).join('')}
           </div>`
         : '';
     }
@@ -15188,12 +15156,15 @@ window._pinmedBoot = function boot() {
   });
   lista.addEventListener('change', e => {
     if (e.target.id === 'evo-modelo-sel') {
-      const m = getEvoModelos().find(x => x.id === e.target.value);
+      const modelos = getEvoModelos();
+      const m = modelos.find(x => x.id === e.target.value);
       if (!m) return;
       db.prefs.evolucaoModeloAtivoId = m.id;
       salvarEvoPrefs();
       const ta = $('#tr-txt', lista);
-      if (ta && !ta.value.trim()) {
+      const valAtual = (ta?.value || '').trim();
+      const ehEsqueleto = !valAtual || modelos.some(x => (x.corpo || '').trim() === valAtual);
+      if (ta && ehEsqueleto) {
         ta.value = m.corpo;
         S.textoRapido = m.corpo;
         autoSizeEvoTa(ta);
@@ -15216,6 +15187,7 @@ window._pinmedBoot = function boot() {
     }
     const bSugCard = e.target.closest('[data-evo-sug-card]');
     if (bSugCard) {
+      if (e.target.closest('[data-med-view]')) return;
       const sg = _pvSugestoes[+bSugCard.dataset.evoSugCard];
       if (sg) {
         pvAplicarSugestao(sg);
