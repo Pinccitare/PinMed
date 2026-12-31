@@ -2027,7 +2027,7 @@ aside.ed.ed-pulse{animation:pm-ed-pulse .9s ease-out}
         <circle cx="24" cy="20.2" r="5.6" fill="var(--surface)" stroke="url(#pm-pin-t)" stroke-width="2.2"/>
         <path d="M24 17.4v5.6M21.2 20.2h5.6" stroke="#0b6fc7" stroke-width="2.2" stroke-linecap="round"/>
       </svg>
-      <span class="brand-wrap"><span class="brand-name">Pin<b>Med</b></span><small class="brand-ver" id="brand-ver">v0.102 beta</small></span>
+      <span class="brand-wrap"><span class="brand-name">Pin<b>Med</b></span><small class="brand-ver" id="brand-ver">v0.103 beta</small></span>
     </div>
 
     <button type="button" class="mob-pac-toggle mob-only" id="btn-mob-pac-toggle" aria-expanded="false" title="Mostrar ou ocultar dados do paciente"><span id="mob-pac-toggle-lbl">Paciente ▾</span></button>
@@ -8603,7 +8603,7 @@ async function novaConsulta() {
   const keyBlank = novoDocumento('receita', null, { semTrocarAba: true });
   if (S.drafts[keyBlank]) S.drafts[keyBlank].brancoInicial = true;
   renderFilaUI();
-  setTimeout(() => { $('#p-nome')?.focus(); }, 60);
+  if (typeof window.mostrarInicio === 'function') window.mostrarInicio();
   toast('Pronto para a próxima consulta');
 }
 
