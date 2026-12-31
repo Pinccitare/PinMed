@@ -2037,8 +2037,9 @@ html:not([data-theme=dark]) .tr-chip.warn{background:var(--warn-soft);color:var(
 </svg>
 
 <div class="app" id="app" data-mob="side">
-  <h1 class="sr-only">PinMed — Documentos médicos</h1>
+  <a class="pular" href="#ed" id="pular">Pular para o conteúdo</a>
   <header class="top">
+    <h1 class="sr-only">PinMed — Documentos médicos</h1>
     <button type="button" class="ib" id="btn-side-open" title="Mostrar biblioteca (Ctrl+B)" aria-label="Mostrar biblioteca"><svg class="i" aria-hidden="true"><use href="#i-panel"/></svg></button>
     <div class="brand" id="btn-brand-home" role="button" tabindex="0" title="PinMed — Voltar para a tela inicial" aria-label="PinMed — Ir para a tela inicial">
       <svg viewBox="6 6 36 39" fill="none" aria-hidden="true">
@@ -2108,7 +2109,7 @@ html:not([data-theme=dark]) .tr-chip.warn{background:var(--warn-soft);color:var(
         </div>
       </div>
       <button type="button" class="pf pf-data pf-data-btn" id="btn-p-data" aria-haspopup="dialog" aria-expanded="false" aria-controls="pop-data-cal" title="Data da consulta"><span id="p-data-lbl"></span><svg class="i" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></button><input id="p-data" data-p="data" type="date" class="sr-only" tabindex="-1" aria-hidden="true">
-      <button type="button" class="ib" id="btn-nova" title="Nova consulta — limpa o paciente, a fila e as edições desta consulta" aria-label="Iniciar nova consulta"><svg class="i" aria-hidden="true"><use href="#i-refresh"/></svg></button>
+      <button type="button" class="ib" id="btn-nova" title="Nova consulta — limpa o paciente, a fila e as edições desta consulta" aria-label="Nova consulta"><svg class="i" aria-hidden="true"><use href="#i-refresh"/></svg><span class="lbl-nova">Nova consulta</span></button>
     </div>
 
     <div class="top-r">
@@ -2198,6 +2199,27 @@ html:not([data-theme=dark]) .tr-chip.warn{background:var(--warn-soft);color:var(
 </div>
 
 <div id="pinmed-lock" class="hidden" role="dialog" aria-modal="true" aria-labelledby="lock-title">
+  <aside class="lock-lado">
+    <div class="ll-marca"><svg viewBox="6 6 36 39" fill="none" aria-hidden="true">
+          <defs><linearGradient id="pm-pin-ll" x1="12" y1="8" x2="36" y2="38" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#1e88e5"/><stop offset="55%" stop-color="#4fc3f7"/><stop offset="100%" stop-color="#e0f7fa"/></linearGradient></defs>
+          <path d="M24 43.2L22 36.2h4L24 43.2z" fill="#e0f7fa"/>
+          <path d="M13.5 14.5C10.4 17.5 9.8 22.8 12.2 27.6c2.5 5 8.5 9.4 11.8 10.6 3.3-1.2 9.3-5.6 11.8-10.6 2.4-4.8 1.8-10.1-1.3-13.1" stroke="url(#pm-pin-ll)" stroke-width="2.9" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M19.2 10.2c-3.8 1-5 5.4-3.2 10.8 1.4 4.2 4.5 6.4 8 6.4s6.6-2.2 8-6.4c1.8-5.4.6-9.8-3.2-10.8" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round"/>
+          <path d="M24 27.4c0 3.4 2.4 5.2 5.4 4.8 3.6-.5 6.4-3.7 6.8-7.8" stroke="url(#pm-pin-ll)" stroke-width="2.5" stroke-linecap="round"/>
+          <circle cx="19.6" cy="10.2" r="2.3" fill="#4fc3f7"/><circle cx="28.4" cy="10.2" r="2.3" fill="#4fc3f7"/>
+          <circle cx="24" cy="20.2" r="5.6" fill="#0c2340" stroke="url(#pm-pin-ll)" stroke-width="2.2"/>
+          <path d="M24 17.4v5.6M21.2 20.2h5.6" stroke="#4fc3f7" stroke-width="2.2" stroke-linecap="round"/>
+        </svg><span>Pin<b>Med</b></span></div>
+    <div>
+      <h2>Receitas, exames e atestados prontos para imprimir.</h2>
+      <ul class="ll-pontos">
+        <li><svg class="i" aria-hidden="true"><use href="#i-book"/></svg><span>Mais de 300 modelos com dose e posologia, que você ajusta e salva do seu jeito.</span></li>
+        <li><svg class="i" aria-hidden="true"><use href="#i-shield"/></svg><span>Avisa sobre alergias, interações e receita controlada antes de imprimir.</span></li>
+        <li><svg class="i" aria-hidden="true"><use href="#i-lock"/></svg><span>Funciona sem internet. Os dados do paciente ficam só no seu aparelho.</span></li>
+      </ul>
+    </div>
+    <div class="ll-folha" aria-hidden="true"><div class="c">Unidade de Saúde</div><div class="t">RECEITUÁRIO</div><div class="p">Paciente</div><p><b>1. Amoxicilina 500 mg</b>Tomar 1 cápsula de 8/8 horas, por 7 dias.</p><p><b>2. Dipirona 500 mg</b>Tomar 1 comprimido de 6/6 horas, se dor ou febre.</p></div>
+  </aside>
   <div class="lock-card" id="lock-card">
     <div class="lock-head">
       <div class="lock-brand">
@@ -2218,7 +2240,7 @@ html:not([data-theme=dark]) .tr-chip.warn{background:var(--warn-soft);color:var(
 
     <!-- Entrar -->
     <form class="lock-body lock-view" data-view="login" id="f-login" novalidate>
-      <p class="lock-sub">Entre com o e-mail e a senha da sua conta PinMed.</p>
+      <p class="lock-sub">Use o e-mail e a senha da sua conta PinMed.</p>
       <div class="lock-fld">
         <label for="lg-email">E-mail</label>
         <input class="in" id="lg-email" type="email" inputmode="email" autocomplete="username" autocapitalize="off" spellcheck="false" placeholder="voce@email.com" required>
@@ -2238,7 +2260,7 @@ html:not([data-theme=dark]) .tr-chip.warn{background:var(--warn-soft);color:var(
 
     <!-- Criar conta -->
     <form class="lock-body lock-view hidden" data-view="cadastro" id="f-cadastro" novalidate>
-      <p class="lock-sub">Seus documentos e dados de pacientes ficam só neste aparelho. A conta guarda apenas seu nome, CRM e e-mail.</p>
+      <p class="lock-sub">Leva um minuto. Os dados dos seus pacientes não vão para a conta: ficam só neste aparelho.</p>
       <div class="lock-fld">
         <label for="cd-nome">Nome completo</label>
         <input class="in" id="cd-nome" type="text" autocomplete="name" placeholder="Dra. Maria Souza" required>
@@ -2330,7 +2352,7 @@ html:not([data-theme=dark]) .tr-chip.warn{background:var(--warn-soft);color:var(
       <p class="lock-alt"><button type="button" class="lock-link" data-go="esqueci">Esqueci minha senha</button> · <button type="button" class="lock-link" id="bq-trocar">Entrar com outra conta</button></p>
     </form>
 
-    <div class="lock-sec-foot" id="lock-foot"><svg class="i" aria-hidden="true"><use href="#i-shield"/></svg><span id="lock-foot-t">Dados de pacientes salvos apenas neste aparelho</span></div>
+    <div class="lock-sec-foot" id="lock-foot"><svg class="i" aria-hidden="true"><use href="#i-shield"/></svg><span id="lock-foot-t">Os dados do paciente ficam só neste aparelho</span></div>
   </div>
 </div>
 
@@ -2344,7 +2366,7 @@ html:not([data-theme=dark]) .tr-chip.warn{background:var(--warn-soft);color:var(
 <dialog class="dlg" id="dlg-backup" aria-labelledby="dlg-backup-t"></dialog>
 <dialog class="dlg sm" id="dlg-ajuda" aria-labelledby="dlg-ajuda-t"></dialog>
 <dialog class="dlg drawer" id="dlg-fila" aria-labelledby="dlg-fila-t"></dialog>
-<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
 <div class="sw-upd hidden" id="sw-upd" role="status" aria-live="polite">
   <svg class="i" aria-hidden="true"><use href="#i-refresh"/></svg>
   <span>Nova versão do PinMed disponível</span>
@@ -5914,7 +5936,12 @@ function hydrate(o = {}) {
     recMeds: Array.isArray(o.recMeds) ? o.recMeds.map(String) : [],
     localAtivoId: ehUsuarioNovo ? 'loc-pinmed-padrao' : (locais.some(l => l.id === o.localAtivoId) ? o.localAtivoId : locais[0].id),
     prescritor: { nome: limparPonto(p.nome), crm: limparPonto(p.crm), esp: String(p.esp || p.especialidade || ''), endereco: String(p.endereco || ''), telefone: String(p.telefone || ''), cidade: String(p.cidade || '') },
-    prefs: { tema: prefs.tema || (o.darkMode ? 'escuro' : 'auto'), zoom: +prefs.zoom || 0, zoomMode: prefs.zoomMode === 'page' ? 'page' : 'width', paperDim: !!prefs.paperDim, semBiblioteca: !!prefs.semBiblioteca, modoEstilo7: !!prefs.modoEstilo7, estiloFolha: ['padrao', 'institucional', 'suico', 'hospitalar'].includes(prefs.estiloFolha) ? prefs.estiloFolha : 'padrao', blocosFolha: Array.isArray(prefs.blocosFolha) ? prefs.blocosFolha : null, perfisPorLocal: (prefs.perfisPorLocal && typeof prefs.perfisPorLocal === 'object' && !Array.isArray(prefs.perfisPorLocal)) ? prefs.perfisPorLocal : {}, locaisOcultos: ehUsuarioNovo ? locais.filter(l => l.id !== 'loc-pinmed-padrao').map(l => l.id) : (Array.isArray(prefs.locaisOcultos) ? prefs.locaisOcultos.map(String) : []), abertos: Array.isArray(prefs.abertos) ? prefs.abertos.map(String) : [], secFechadas: Array.isArray(prefs.secFechadas) ? prefs.secFechadas.map(String) : null },
+    prefs: { tema: prefs.tema || (o.darkMode ? 'escuro' : 'auto'), zoom: +prefs.zoom || 0, zoomMode: prefs.zoomMode === 'page' ? 'page' : 'width', paperDim: !!prefs.paperDim, semBiblioteca: !!prefs.semBiblioteca, modoEstilo7: !!prefs.modoEstilo7, estiloFolha: ['padrao', 'institucional', 'suico', 'hospitalar'].includes(prefs.estiloFolha) ? prefs.estiloFolha : 'padrao', blocosFolha: Array.isArray(prefs.blocosFolha) ? prefs.blocosFolha : null, perfisPorLocal: (prefs.perfisPorLocal && typeof prefs.perfisPorLocal === 'object' && !Array.isArray(prefs.perfisPorLocal)) ? prefs.perfisPorLocal : {}, locaisOcultos: ehUsuarioNovo ? locais.filter(l => l.id !== 'loc-pinmed-padrao').map(l => l.id) : (Array.isArray(prefs.locaisOcultos) ? prefs.locaisOcultos.map(String) : []), abertos: Array.isArray(prefs.abertos) ? prefs.abertos.map(String) : [], secFechadas: Array.isArray(prefs.secFechadas) ? prefs.secFechadas.map(String) : null,
+      ...(Array.isArray(prefs.evolucaoModelos) && prefs.evolucaoModelos.length ? {
+        evolucaoModelos: prefs.evolucaoModelos.filter(m => m && typeof m === 'object' && m.id).slice(0, 60).map(m => ({ id: String(m.id), nome: String(m.nome || 'Modelo'), corpo: String(m.corpo || '') })),
+        evolucaoModeloAtivoId: String(prefs.evolucaoModeloAtivoId || '')
+      } : {}),
+      primeirosPassos: String(prefs.primeirosPassos || ''), tutorialVisto: !!prefs.tutorialVisto },
     ultimoBackup: o.ultimoBackup || null, alteradoEm: o.alteradoEm || null
   };
 }
@@ -6011,6 +6038,11 @@ const sig = d => {
   camposPacienteDe(d).forEach(k => { delete r[k]; });
   return JSON.stringify(r);
 };
+// O nome do modelo é um campo de várias linhas só para não cortar nomes longos: Enter confirma, não quebra
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.classList?.contains('in-title')) { e.preventDefault(); e.target.blur(); } });
+document.addEventListener('input', e => { if (e.target.classList?.contains('in-title')) { if (/\n/.test(e.target.value)) e.target.value = e.target.value.replace(/\s*\n\s*/g, ' '); ajustarTitulo(e.target); } });
+const temFieldSizing = !!window.CSS?.supports?.('field-sizing', 'content');
+function ajustarTitulo(t = $('.in-title')) { if (temFieldSizing || !t || !t.offsetParent) return; t.style.height = 'auto'; t.style.height = Math.min(96, t.scrollHeight + 2) + 'px'; }
 // Documento novo em que ninguém mexeu ainda
 const intocado = k => { const d = S.drafts[k]; return !!d && !d.modeloId && !!d.ini && JSON.stringify(d.doc) === d.ini && !S.fila.includes(k); };
 function isDirty(k) {
@@ -6074,7 +6106,9 @@ function tokens(txt, doc, c) {
     medico: pNome ? `<b>${esc(pNome)}</b>` : '________________________',
     crm: pCrm ? `<b>${esc(pCrm)}</b>` : '________________'
   };
-  return esc(txt || '').replace(/\{(\w+)\}/g, (m, k) => Object.prototype.hasOwnProperty.call(map, k) ? map[k] : m);
+  const out = esc(txt || '').replace(/\{(\w+)\}/g, (m, k) => Object.prototype.hasOwnProperty.call(map, k) ? map[k] : m);
+  // "01 (um) dia(s)" sai como "01 (um) dia"; "03 (três) dia(s)" sai como "03 (três) dias"
+  return doc.tipo === 'atestado' ? out.replace(/\bdia\(s\)/g, dias === 1 ? 'dia' : 'dias') : out;
 }
 function formatTextoDoc(txt, doc, c) {
   const raw = String(txt || '');
@@ -6534,7 +6568,7 @@ function renderSide() {
       ? `<div class="alg-note">${ic('alert')}<p>Mostrando todos os modelos, inclusive os contraindicados para ${esc(lblCond)}.</p><button type="button" class="btn btn-secondary btn-sm" data-act="ver-cond">Ocultar</button></div>`
       : `<div class="alg-note">${ic('alert')}<p><b>${ocultosCond} modelo${ocultosCond > 1 ? 's ocultados' : ' ocultado'}</b> (contraindicado${ocultosCond > 1 ? 's' : ''} para ${esc(lblCond)}).</p><button type="button" class="btn btn-secondary btn-sm" data-act="ver-cond">Mostrar</button></div>`;
   }
-  const novos = Object.entries(S.drafts).filter(([k, d]) => !d.modeloId && (termos.length || !S.fila.includes(k)) && (cat === 'todos' || tipoVisual(d.doc) === cat) && casaContexto(d.doc, ctxF) && casaBusca(d.doc, termos));
+  const novos = Object.entries(S.drafts).filter(([k, d]) => !d.modeloId && (!intocado(k) || (k === S.ativo && !d.brancoInicial)) && (termos.length || !S.fila.includes(k)) && (cat === 'todos' || tipoVisual(d.doc) === cat) && casaContexto(d.doc, ctxF) && casaBusca(d.doc, termos));
   html += secao('Nesta consulta', 'clock', novos.map(([k, d]) => itemHTML(k, d.doc, false, !!termos.length)));
 
   const renderGrupos = (listaModelos, tituloSec, iconSec) => {
@@ -6925,7 +6959,7 @@ function renderMeds() {
       ? `<div class="alg-note">${ic('alert')}<p>Mostrando todos os medicamentos, inclusive os contraindicados para ${esc(idadeFormatada())}.</p><button type="button" class="btn btn-secondary btn-sm" data-act="ver-cond">Ocultar</button></div>`
       : `<div class="alg-note">${ic('alert')}<p><b>${ocultosIdade} medicamento${ocultosIdade > 1 ? 's ocultados' : ' ocultado'}</b> por restrição de idade (${esc(idadeFormatada())}).</p><button type="button" class="btn btn-secondary btn-sm" data-act="ver-cond">Mostrar</button></div>`;
   }
-  const novos = Object.entries(S.drafts).filter(([k, d]) => !d.modeloId && (termos.length || !S.fila.includes(k)) && casaBusca(d.doc, termos));
+  const novos = Object.entries(S.drafts).filter(([k, d]) => !d.modeloId && (!intocado(k) || (k === S.ativo && !d.brancoInicial)) && (termos.length || !S.fila.includes(k)) && casaBusca(d.doc, termos));
   html += secao('Nesta consulta', 'clock', novos.map(([k, d]) => itemHTML(k, d.doc, false, !!termos.length)));
   if (!termos.length) {
     const porNome = (a, b) => a.titulo.localeCompare(b.titulo, 'pt-BR');
@@ -7572,12 +7606,13 @@ function renderEditor() {
   if (!d) { ed.innerHTML = `<div class="empty-st" style="margin:auto">${ic('pill')}<b>Nada para editar</b><p>Abra um modelo ou crie um documento novo.</p></div>`; return; }
   const scroll = $('#ed-body')?.scrollTop || 0, doc = d.doc, tv = tipoVisual(doc);
   ed.classList.remove('title-hide');
+  requestAnimationFrame(() => ajustarTitulo());
   ed.innerHTML = `
     <div class="ed-h-wrap"><div class="ed-h">
       <div class="ed-top">
         <span id="ed-status" style="display:flex;align-items:center;gap:5px;width:100%"></span>
       </div>
-      <input class="in in-title" data-b="titulo" value="${esc(doc.titulo)}" placeholder="Nome do modelo (ex.: Sinusite aguda)" aria-label="Nome do modelo">
+      <textarea class="in in-title" data-b="titulo" rows="1" placeholder="Nome do modelo (ex.: Sinusite aguda)" aria-label="Nome do modelo" enterkeyhint="done">${esc(doc.titulo)}</textarea>
       <input class="in in-grp" data-b="grupo" list="dl-grupos" value="${esc(doc.grupo)}" placeholder="+ Grupo na biblioteca (ex.: Respiratório)" aria-label="Grupo na biblioteca">
       <div class="ed-hint" id="ed-hint"></div>
     </div></div>
@@ -8728,7 +8763,13 @@ async function descartar() {
   if (d.modeloId && orig) { pushUndo(S.ativo, true); d.doc = clone(orig); renderAll(); toast('Alterações desfeitas', 'info'); return; }
   if (!await ask({ title: 'Descartar este documento?', msg: 'Ele ainda não foi salvo como modelo e será perdido.', ok: 'Descartar', danger: true })) return;
   const k = S.ativo; delete S.drafts[k]; delete S.undo[k]; delete S.redo[k]; S.fila = S.fila.filter(x => x !== k);
-  abrir(db.recentes.find(getModelo) || db.modelos[0]?.id);
+  abrirRecenteOuBranco();
+}
+// Último modelo usado; se não houver, uma receita em branco
+function abrirRecenteOuBranco(opts) {
+  const k = db.recentes.find(getModelo);
+  if (k) abrir(k, opts);
+  else S.drafts[novoDocumento('receita', null, { semTrocarAba: true })].brancoInicial = true;
 }
 async function excluirModelo(id) {
   const m = getModelo(id); if (!m) return;
@@ -8739,7 +8780,7 @@ async function excluirModelo(id) {
   if (!save()) { db.modelos = prevModelos; db.recentes = prevRec; return; }
   delete S.drafts[id]; delete S.undo[id]; delete S.redo[id]; S.fila = S.fila.filter(x => x !== id);
   invalidarBusca(); fillDatalists();
-  if (S.ativo === id) abrir(db.recentes.find(getModelo) || db.modelos[0]?.id); else renderAll();
+  if (S.ativo === id) abrirRecenteOuBranco(); else renderAll();
   toast('Modelo excluído', 'info');
 }
 function toggleFav(id) {
@@ -8969,13 +9010,13 @@ function renderLocais() {
   const todos = locaisGerenciaveis();
   const ocultos = getLocaisOcultosSet();
   const qtdVis = todos.filter(x => !ocultos.has(x.id)).length;
-  d.innerHTML = `${dlgHead('Locais e cabeçalhos', 'Escolha quais locais aparecem na sua lista rápida e personalize cabeçalhos e rodapés.', 'dlg-locais-t')}
+  d.innerHTML = `${dlgHead('Locais e cabeçalhos', 'O local em uso define o cabeçalho e o rodapé das folhas. Deixe na lista rápida só os que você atende.', 'dlg-locais-t')}
   <div class="dlg-b">
     <div class="loc-vis-bar">
-      <small><b>${qtdVis}</b> de ${todos.length} locais visíveis na sua lista rápida</small>
+      <span><b>${qtdVis}</b> de ${todos.length} na lista rápida</span>
       <div class="loc-vis-acts">
         <button type="button" class="btn btn-ghost btn-sm" data-act="loc-show-all">Mostrar todos</button>
-        <button type="button" class="btn btn-ghost btn-sm" data-act="loc-only-ativo">Manter só em uso</button>
+        <button type="button" class="btn btn-ghost btn-sm" data-act="loc-only-ativo">Só o local em uso</button>
       </div>
     </div>
     <div class="loc-list">
@@ -8984,11 +9025,11 @@ function renderLocais() {
         return `<div class="loc${x.id === L.id ? ' on' : ''}${ehOculto ? ' is-oculto' : ''}" data-id="${esc(x.id)}">
         <button type="button" class="loc-main" data-act="loc-edit"${x.id === L.id ? ' aria-current="true"' : ''}>
           <span class="loc-logo">${x.logo ? `<img src="${esc(x.logo)}" alt="">` : ic('building')}</span>
-          <span class="loc-b"><b>${esc(x.nome)}${ehOculto ? ' <span class="tg" style="font-size:10px">Oculto</span>' : ''}</b><small>${esc(x.subtitulo || x.rodape || '—')}</small></span>
+          <span class="loc-b"><b>${esc(x.nome)}</b><small>${esc(x.subtitulo || x.rodape || '—')}</small></span>
         </button>
         <div class="loc-a">
-          <button type="button" class="btn btn-ghost btn-sm" data-act="loc-tog-vis" title="${ehOculto ? 'Mostrar na lista rápida' : 'Ocultar da lista rápida'}">${ehOculto ? 'Listar' : 'Ocultar'}</button>
-          ${x.id === db.localAtivoId ? '<span class="pill">Em uso</span>' : `<button type="button" class="btn btn-ghost btn-sm" data-act="loc-usar">Usar</button>`}
+          ${x.id === db.localAtivoId ? '<span class="pill">Em uso</span>' : `<button type="button" class="btn btn-secondary btn-sm" data-act="loc-usar" aria-label="Usar ${esc(x.nome)}">Usar</button>`}
+          <button type="button" class="ib ib-sm loc-olho" data-act="loc-tog-vis" aria-pressed="${ehOculto ? 'false' : 'true'}" title="${ehOculto ? 'Fora da lista rápida. Clique para incluir' : 'Na lista rápida. Clique para tirar'}" aria-label="${esc(x.nome)} na lista rápida">${ic(ehOculto ? 'eye-off' : 'eye')}</button>
           ${db.locais.length > 1 ? `<button type="button" class="ib ib-sm danger" data-act="loc-del" title="Excluir local" aria-label="Excluir local ${esc(x.nome)}">${ic('trash')}</button>` : ''}
         </div>
       </div>`;
@@ -9181,7 +9222,7 @@ async function importar(file) {
   S.drafts = {}; S.fila = []; S.undo = {}; S.redo = {};
   invalidarBusca(); fillDatalists(); renderLocalSel(); renderBackup();
   if (typeof window.renderDoc === 'function') window.renderDoc();
-  abrir(db.recentes.find(getModelo) || db.modelos[0]?.id, { semSalvar: true });
+  abrirRecenteOuBranco({ semSalvar: true });
   toast('Backup restaurado');
 }
 function restaurarExemplos() {
@@ -9210,13 +9251,13 @@ function renderFila() {
       <button type="button" class="ib ib-sm danger" data-act="fq-rm" title="Remover da fila" aria-label="Remover ${esc(tit)} da fila">${ic('trash')}</button></div>`;
     }).join('')
     : `<div class="empty-st">${ic('layers')}<b>A fila está vazia</b><p>Monte o kit da consulta clicando em ${ic('layers')} ao lado de um modelo, ou em “Adicionar à fila” no editor.</p></div>`}</div>
-  <div class="dlg-f">${n ? `<button type="button" class="btn btn-ghost" data-act="fq-clear">Esvaziar</button><span class="sp"></span>` : ''}<button type="button" class="btn btn-ghost" data-close>Fechar</button>${n ? `<button type="button" class="btn btn-primary" data-act="fq-print">${ic('print')} Imprimir ${n} documento${n > 1 ? 's' : ''}</button>` : ''}</div>`;
+  <div class="dlg-f">${n ? `<button type="button" class="btn btn-ghost" data-act="fq-clear">Esvaziar fila</button><span class="sp"></span>` : ''}<button type="button" class="btn btn-ghost" data-close>Fechar</button>${n ? `<button type="button" class="btn btn-primary" data-act="fq-print">${ic('print')} Imprimir ${n} documento${n > 1 ? 's' : ''}</button>` : ''}</div>`;
 }
 
 /* ---------- Ajuda ---------- */
 function abrirAjuda() {
   const d = $('#dlg-ajuda'), k = (...ks) => `<span>${ks.map(x => `<kbd>${x}</kbd>`).join('')}</span>`;
-  d.innerHTML = `${dlgHead('Atalhos do teclado', '', 'dlg-ajuda-t')}<div class="dlg-b"><div class="keys">
+  d.innerHTML = `${dlgHead('Atalhos do teclado', '', 'dlg-ajuda-t')}<div class="dlg-b" tabindex="0" role="group" aria-labelledby="dlg-ajuda-t"><div class="keys">
     ${k('Ctrl', 'P')}<span>Imprimir a fila (ou a folha aberta)</span>
     ${k('Ctrl', 'Shift', 'P')}<span>Imprimir apenas a folha aberta</span>
     ${k('Alt', 'H')}<span>Ir para a tela inicial</span>
@@ -9289,8 +9330,8 @@ async function configurarAutoPenDrive() {
 function statusOfflineTxt() {
   if (window.PINMED_EXE) return 'Funciona offline · dados salvos no pen drive';
   if (location.protocol === 'file:') return 'Arquivo local (offline) · dados salvos neste navegador';
-  if ('serviceWorker' in navigator && navigator.serviceWorker.controller) return 'Pronto para uso offline · dados salvos neste computador';
-  return 'Modo online (offline em preparo) · dados salvos neste computador';
+  if ('serviceWorker' in navigator && navigator.serviceWorker.controller) return 'Pronto para usar sem internet';
+  return 'Conectado · preparando o uso sem internet';
 }
 function menuCfg(anchor) {
   const itens = [
@@ -9303,12 +9344,11 @@ function menuCfg(anchor) {
     ...(window.PINMED_EXE ? [{ icon: 'download', label: 'Abrir ao conectar o pen drive', run: configurarAutoPenDrive }] : []),
     '-',
     { icon: 'info', label: 'Tutorial guiado', run: iniciarTutorial },
-    { icon: 'keyboard', label: 'Atalhos do teclado', kbd: '?', run: abrirAjuda },
+    ...(window.matchMedia?.('(hover: none) and (pointer: coarse)')?.matches ? [] : [{ icon: 'keyboard', label: 'Atalhos do teclado', kbd: '?', run: abrirAjuda }]),
     { icon: 'shield', label: 'Bloqueio automático (inatividade)', run: () => window.configurarAutoLock?.() },
     { icon: 'lock', label: 'Bloquear tela agora', kbd: 'Alt+L', run: () => window.bloquearPinMed?.() },
     '-',
-    { icon: 'doctor', label: window.pinmedConta?.()?.email ? 'Minha conta · ' + window.pinmedConta().email : 'Minha conta', run: () => window.abrirConta?.() },
-    { icon: 'refresh', label: 'Trocar senha', run: () => window.trocarSenhaConta?.() },
+    { icon: 'doctor', label: 'Minha conta', run: () => window.abrirConta?.() },
     { icon: 'send', label: 'Sair da conta', run: () => window.sairDaConta?.() }
   ];
   const jaInstalado = window.matchMedia?.('(display-mode: standalone)')?.matches || window.navigator.standalone;
@@ -9337,201 +9377,83 @@ function menuCfg(anchor) {
 function iniciarTutorial() {
   const isMobInit = window.innerWidth <= 860;
   const passos = [
-    // FASE 1 — TELA INICIAL
     {
-      fase: 'Tela Inicial', home: true, sel: '.home-hero',
-      titulo: 'Bem-vindo ao PinMed — Tela Inicial',
-      texto: 'O PinMed funciona 100% offline e salva seus dados com segurança no aparelho. A Tela Inicial é o seu ponto de partida rápido para iniciar qualquer consulta:',
+      fase: 'Início', home: true, sel: '.home-hero', titulo: 'Comece pela busca',
+      texto: 'Digite uma doença, um remédio, um exame ou um CID. Os resultados aparecem na hora: toque em um modelo para abrir ou em um medicamento para prescrever.',
+      dica: isMobInit ? 'Para voltar a esta tela, toque em Início na barra de baixo.' : 'Para voltar a esta tela, clique na casinha do topo ou use Alt+H.'
+    },
+    {
+      fase: 'Início', home: true, sel: '.home-tr-box', titulo: 'Já tem a evolução? Cole aqui',
+      texto: 'O PinMed encontra no texto nome, idade, alergias, CID, exames e conduta, e preenche o documento que você escolher. Isso funciona sem internet.',
+      dica: 'Confira os campos antes de imprimir. O que ele não encontrar fica em branco.'
+    },
+    {
+      fase: 'Paciente', home: false, sel: '.pf-nome', selMob: '#btn-mob-pac', mob: 'ed', titulo: 'Informe o paciente uma vez',
+      texto: 'Nome, alergias e condições valem para todos os documentos da consulta.',
       itens: [
-        '<b>Local de atendimento no topo:</b> clique na pílula do hospital/unidade para trocar rapidamente.',
-        '<b>Busca global imediata:</b> digite uma doença, CID ou medicamento e aperte Enter para abrir direto na biblioteca.',
-        '<b>Voltar ao Início:</b> clique no ícone de casinha no topo (ou use <b>Alt+H</b>) sempre que quiser retornar aqui.'
+        '<b>Alergias:</b> esconde os modelos incompatíveis e avisa se algo já prescrito for da mesma classe.',
+        '<b>Condições:</b> gestante, lactante, idade e peso ativam alertas e calculam doses pediátricas.',
+        '<b>Nova consulta:</b> limpa tudo para o próximo paciente. Seus modelos não mudam.'
+      ]
+    },
+    {
+      fase: 'Biblioteca', home: false, sel: '.side-h .seg', mob: 'side', titulo: 'Evolução, Modelos e Medicamentos',
+      texto: 'As três abas da biblioteca:',
+      itens: [
+        '<b>Evolução:</b> escreva ou cole o texto da consulta.',
+        '<b>Modelos:</b> documentos prontos. A estrela deixa o modelo na tela inicial.',
+        '<b>Medicamentos:</b> catálogo com posologia e, na busca, a base da ANVISA. O olho mostra os detalhes sem adicionar.'
       ],
-      dica: 'Dica: quando houver um documento em andamento, aparece automaticamente um banner “Continuar” para voltar de onde parou.'
+      dica: isMobInit ? 'Arraste um modelo para a direita para mandar direto para a fila.' : ''
     },
     {
-      fase: 'Tela Inicial', home: true, sel: '.home-actions',
-      titulo: 'Criar do zero, Recentes e Favoritos',
-      texto: 'Sem precisar procurar em menus, você pode começar um documento novo em 1 clique:',
+      fase: 'Biblioteca', home: false, sel: '#side-list', selMob: '#side-list', mob: 'side', mobOnly: true, demo: 'swipe', titulo: 'Arraste para a fila',
+      texto: 'Deslize o modelo ou o medicamento da esquerda para a direita para colocar na fila de impressão sem abrir.'
+    },
+    {
+      fase: 'Editor', home: false, sel: 'aside.ed', selMob: '.mob-tab[data-mob="ed"]', mob: 'ed', titulo: 'Ajuste e salve do seu jeito',
+      texto: 'Mude dose, quantidade e orientações. A folha é atualizada enquanto você digita.',
       itens: [
-        '<b>Cartões de criação rápida:</b> Documento em branco (livre), Receita simples, Controle especial (2 vias), Exames laboratoriais, Exame de imagem (RX/USG/TC/RM), Atestado e Encaminhamento.',
-        '<b>Usados recentemente e Favoritos:</b> logo abaixo ficam seus modelos mais usados e os fixados com estrela (★) para acesso instantâneo.'
+        '<b>Salvar modelo</b> guarda o documento na sua biblioteca. Os dados do paciente não vão junto.',
+        'Controlados e antibióticos vão sozinhos para a receita de 2 vias.'
+      ]
+    },
+    {
+      fase: 'Impressão', home: false, sel: '#btn-print', selMob: '#btn-print', mob: 'ed', titulo: 'Junte tudo e imprima de uma vez',
+      texto: 'Use <b>Adicionar à fila</b> em cada documento da consulta e depois <b>Imprimir</b>.',
+      itens: [
+        'Antes de imprimir, o PinMed confere alergias, interações e tipo de receita.',
+        'Dois documentos pequenos podem sair lado a lado na mesma folha.'
+      ]
+    },
+    {
+      fase: 'Configurações', home: false, sel: '#btn-cfg', mob: 'ed', titulo: 'Deixe com a sua identidade',
+      texto: 'Na engrenagem ficam os ajustes que você faz uma vez só:',
+      itens: [
+        '<b>Dados do prescritor:</b> nome, CRM e especialidade da assinatura.',
+        '<b>Locais e cabeçalhos:</b> logo ou papel timbrado de cada unidade.',
+        '<b>Backup:</b> uma cópia dos seus modelos. Faça de vez em quando.'
       ],
-      dica: isMobInit ? 'No celular, deslize o carrossel lateralmente e segure sobre qualquer modelo da Tela Inicial para ver a prévia rápida.' : 'Clique em “Explorar modelos” ou “Ver todos os tipos” para abrir a biblioteca completa.'
-    },
-    {
-      fase: 'Tela Inicial', home: true, sel: '.home-tr-box',
-      titulo: 'Texto Rápido direto na Tela Inicial',
-      texto: 'Já tem a evolução do prontuário copiada? Cole o texto aqui e o PinMed preenche o documento inteiro sozinho, 100% offline:',
-      itens: [
-        'Aceita <b>evolução sucinta, SOAP, pós-operatório ou completa</b>.',
-        'Escolha abaixo se deseja gerar <b>Encaminhamento, Exames, Imagem, Atestado ou Documento livre</b> já estruturado.'
-      ],
-      dica: 'Nos próximos passos vamos entrar no Espaço de Trabalho e dominar todas as ferramentas de configuração, segurança clínica e criação de modelos.'
-    },
-
-    // FASE 2 — CONFIGURAÇÕES E PERSONALIZAÇÃO
-    {
-      fase: 'Configurações', home: false, sel: '#btn-cfg', mob: 'side',
-      titulo: 'Tudo que existe em Configurações (⚙)',
-      texto: 'Antes da primeira prescrição, clique no botão ⚙ no canto superior direito. Lá ficam centralizados os ajustes do seu consultório e segurança:',
-      itens: [
-        '<b>Dados do prescritor:</b> cadastre Nome, CRM, RQE/Especialidade e Cidade uma única vez — eles saem automaticamente em todas as folhas e assinaturas.',
-        '<b>Locais e cabeçalhos:</b> cadastre hospitais/clínicas, suba logo ou papel timbrado e defina rodapés.',
-        '<b>Modelos de receituário e blocos:</b> escolha o design da folha e mova os blocos como preferir.',
-        '<b>Backup e restauração:</b> exporte/importe um arquivo com seus modelos e ajustes para nunca perder nada.',
-        '<b>Conta, cadeado e segurança:</b> gerencie sua conta PinMed (com login seguro e desbloqueio offline), bloqueie a tela (<b>Alt+L</b>) ou ative o <b>Bloqueio automático por inatividade</b>.',
-        '<b>Atalhos (?) e Instalar app:</b> consulte os atalhos de teclado e instale o PinMed como aplicativo no computador ou celular.'
-      ]
-    },
-    {
-      fase: 'Configurações', home: false, sel: '#btn-cfg', mob: 'side',
-      titulo: 'Modelos de receituário, Blocos móveis e Perfis por local',
-      texto: 'Dentro de <b>⚙ → Modelos de receituário e blocos</b> você tem controle total sobre o visual da impressão:',
-      itens: [
-        '<b>4 estilos profissionais:</b> Clássico, Clínico Institucional, <b>Nativo</b> (fiel às folhas oficiais) e Hospitalar Clássico.',
-        '<b>Blocos móveis:</b> arraste (ou use ↑ ↓) os blocos de Cabeçalho, Tipo, Identificação do Paciente, Prescrição, Orientações e Assinatura para montar seu próprio layout — podendo ocultar blocos opcionais.',
-        '<b>Padrão global ou Perfil por local:</b> use um modelo geral ou crie um visual exclusivo para cada unidade onde atende.',
-        '<b>Prévia A4 ao vivo:</b> alterne entre Receita, Exames e Atestado e use o botão <b>Ampliar</b> para conferir cada detalhe.'
-      ],
-      dica: 'Unidades com formulário oficial (POC, SEMUSA e Hospital Municipal de Ji-Paraná / e-SUS) ativam o estilo Nativo automaticamente e trocam de visual sem conflito ao mudar de local.'
-    },
-    {
-      fase: 'Configurações', home: false, sel: '#btn-local', selMob: '#btn-cfg', mob: 'side',
-      titulo: 'Troca rápida de Local de atendimento',
-      texto: isMobInit
-        ? 'Em ⚙ Configurações → Locais e cabeçalhos você troca a unidade de atendimento. O cabeçalho e o perfil de folha mudam automaticamente.'
-        : 'Clique neste seletor para abrir o <b>pop-up flutuante com busca</b> e alternar entre seus locais de atendimento em segundos.',
-      itens: [
-        '<b>Formulários institucionais automáticos:</b> ao selecionar <b>POC (SESAU-RO)</b>, <b>SEMUSA (Porto Velho)</b> ou <b>Hospital Municipal de Ji-Paraná (e-SUS)</b>, o modelo oficial é ativado e substituído automaticamente ao trocar de local.',
-        '<b>Seus próprios locais:</b> adicione consultórios particulares ou outros hospitais em ⚙ → Locais e cabeçalhos.'
-      ]
-    },
-
-    // FASE 3 — SEGURANÇA CLÍNICA (PACIENTE, ALERGIAS E CONDIÇÕES)
-    {
-      fase: 'Segurança Clínica', home: false, sel: '.pf-nome', selMob: '#btn-mob-pac', mob: 'side',
-      titulo: 'Nome do paciente (preenchimento único)',
-      texto: 'Digite o nome completo do paciente uma única vez na barra superior. Ele será replicado automaticamente em todas as receitas, pedidos de exame, atestados e encaminhamentos desta consulta.',
-      dica: 'Ao finalizar a consulta, use o botão de limpar paciente para iniciar o próximo atendimento com a ficha zerada.'
-    },
-    {
-      fase: 'Segurança Clínica', home: false, sel: '#pf-alg', mob: 'side',
-      titulo: 'Alergias com proteção em tempo real',
-      texto: 'Clique aqui e pesquise por <b>medicamento ou classe farmacológica</b> (ex.: Dipirona, Penicilinas, AINEs, Sulfas):',
-      itens: [
-        '<b>Filtro na biblioteca:</b> modelos incompatíveis com a alergia são ocultados ou sinalizados automaticamente.',
-        '<b>Alerta imediato na receita aberta:</b> se você registrar a alergia depois de já ter prescrito o remédio, o PinMed exibe um aviso na hora.',
-        '<b>Trava antes da impressão:</b> impede que um medicamento alergênico passe despercebido na hora de imprimir.'
-      ]
-    },
-    {
-      fase: 'Segurança Clínica', home: false, sel: '#btn-cond', mob: 'side',
-      titulo: 'Condições clínicas (Gestante, Lactante, Idade e Peso)',
-      texto: 'Configure o perfil clínico do paciente para ativar verificações automáticas durante a prescrição:',
-      itens: [
-        '<b>Gestante e Lactante:</b> oculta modelos contraindicados e alerta riscos específicos de cada droga.',
-        '<b>Idade e Peso (kg):</b> habilita o <b>cálculo automático de doses pediátricas</b> por peso e alertas de faixa etária.'
-      ]
-    },
-
-    // FASE 4 — PRESCRIÇÃO, TEXTO RÁPIDO, CRIAÇÃO DE MODELOS E IMPRESSÃO
-    {
-      fase: 'Prescrição', home: false, sel: '.side .search', mob: 'side',
-      titulo: 'Biblioteca de Modelos e Medicamentos',
-      texto: 'Use a busca unificada (por texto ou voz) para encontrar qualquer <b>doença, CID ou medicamento</b> e alterne entre as abas:',
-      itens: [
-        '<b>Aba Modelos:</b> prescrições e documentos prontos. Clique na <b>estrela ★</b> para favoritar; Favoritos, Recentes e Nesta consulta continuam sempre acessíveis.',
-        '<b>Aba Medicamentos + Base ANVISA/CMED:</b> além do catálogo curado, a busca consulta <b>5.708 apresentações oficiais</b> da ANVISA/CMED (offline após o primeiro acesso) com posologia, quantidade e uso contínuo/dias preenchidos automaticamente — confira sempre antes de imprimir.',
-        isMobInit
-          ? '<b>Prévia rápida:</b> toque e segure sobre qualquer medicação ou modelo para abrir o balão flutuante com os detalhes sem sair da busca.'
-          : '<b>Prévia rápida:</b> clique no <b>ícone de olho</b> ao lado de um medicamento ou modelo para ver a posologia/conteúdo antes de adicionar.'
-      ]
-    },
-    {
-      fase: 'Seus Modelos', home: false, sel: '#btn-novo', selMob: '#btn-novo', mob: 'side',
-      titulo: 'Como criar e salvar seus próprios modelos',
-      texto: 'Você pode montar sua biblioteca pessoal exatamente do seu jeito em 3 passos simples:',
-      itens: [
-        '<b>1. Crie do zero:</b> clique em <b>+ Novo</b> (aqui embaixo) e escolha o tipo — Receita, Controle Especial, Exames, Imagem, Atestado, Encaminhamento, APAC, Hemocomponentes, Risco Cirúrgico ou Livre.',
-        '<b>2. Personalize no Editor:</b> adicione medicamentos, ajuste doses, posologias, orientações ou lista de exames.',
-        '<b>3. Salve na biblioteca:</b> clique em <b>Salvar como modelo</b> no Editor, dê um título, grupo e CID. Ele passa a aparecer na busca, nos Favoritos e na Tela Inicial!'
-      ],
-      dica: 'Você também pode abrir qualquer modelo pronto, modificar do seu jeito e salvar como um novo modelo próprio. Lembre-se de exportar um Backup em ⚙ periodicamente.'
-    },
-    {
-      fase: 'Texto Rápido', home: false, sel: '#tab-texto', mob: 'side',
-      titulo: 'Texto Rápido: como funciona e quando usar',
-      texto: 'Transforme uma evolução clínica copiada do prontuário em um documento estruturado em segundos — 100% offline:',
-      itens: [
-        '<b>Como funciona:</b> cole o texto da evolução/anamnese na aba <b>Texto rápido</b> e clique em <b>Preencher</b>. O PinMed extrai automaticamente história clínica, exame físico, CID, exames e conduta para os campos certos.',
-        '<b>Para quais modelos é mais indicado:</b> documentos extensos e detalhados como <b>Encaminhamento / Interconsulta</b>, <b>APAC / Laudo</b>, <b>Risco Cirúrgico</b>, <b>Requisição de Hemocomponentes</b>, <b>Relatório / Sumário Médico</b> e <b>Pedidos de Exame/Imagem</b>.'
-      ],
-      dica: 'Quando você escolhe um desses documentos longos (como APAC, Hemocomponentes ou Encaminhamento), a aba Texto rápido abre automaticamente para agilizar seu preenchimento.'
-    },
-    {
-      fase: 'Prescrição', home: false, sel: '#tab-meds', mob: 'side', deskOnly: true,
-      titulo: 'Receita Simples + Controle Especial (Barra de Vidro)',
-      texto: 'Não precisa separar receitas manualmente — o PinMed identifica automaticamente a classe de cada medicamento:',
-      itens: [
-        '<b>Separação inteligente:</b> antibióticos e controlados (Portaria 344 / C1) vão para <b>Controle Especial (2 vias)</b> enquanto os demais ficam na <b>Receita Simples</b>.',
-        '<b>Barra de Vidro inferior:</b> quando houver os dois tipos, ela surge embaixo para alternar entre eles, clicar em <b>Juntar</b> (unificando em receita dupla com a controlada como item 1) ou excluir rápido.'
-      ]
-    },
-    {
-      fase: 'Prescrição', home: false, sel: '#side-list', selMob: '#side-list', mob: 'side', mobOnly: true, demo: 'swipe',
-      titulo: 'Arraste para a Fila e Barra de Vidro',
-      texto: 'No celular, montar vários documentos na mesma consulta fica muito mais rápido:',
-      itens: [
-        '<b>Arraste da esquerda para a direita:</b> envia o modelo ou medicação direto para a <b>Fila</b> sem precisar abrir o Editor.',
-        '<b>Barra de Vidro inferior:</b> quando houver Receita Simples e Controle Especial, toque na barra (ou em <b>Juntar</b>) para abrir direto no Editor, ou segure sobre o tipo para exibir a lixeira.'
-      ]
-    },
-    {
-      fase: 'Layout', home: false, sel: '#btn-modo-s7', mob: 'side', deskOnly: true,
-      titulo: 'Modo 3 Colunas × Modo Unificado 2 Colunas (seta >)',
-      texto: 'Prefere mais espaço para enxergar a folha A4 enquanto prescreve?',
-      itens: [
-        'Clique nesta <b>seta (>)</b> ao lado do botão de recolher — ou use o atalho <b>Alt+M</b> / <b>Ctrl+\\</b>.',
-        'A <b>Biblioteca e o Editor se unem à esquerda em abas</b>, e a folha A4 ganha destaque máximo à direita.',
-        'Clique novamente na seta quando quiser retornar às 3 colunas clássicas.'
-      ]
-    },
-    {
-      fase: 'Editor e Folha', home: false, sel: 'aside.ed', selMob: '.mob-tab[data-mob="ed"]', mob: 'ed',
-      titulo: 'Editor sanfonado, Exames em 2 colunas e Prévia A4',
-      texto: 'O Editor organiza os itens de forma limpa e atualiza a folha A4 em tempo real:',
-      itens: [
-        isMobInit
-          ? '<b>Itens em sanfona:</b> medicamentos e orientações abrem recolhidos — toque para expandir e editar.'
-          : '<b>Itens em sanfona:</b> medicamentos e orientações abrem recolhidos — clique para expandir, ou passe o mouse sobre o número para exibir o × e excluir sem abrir.',
-        '<b>Exames laboratoriais em 2 colunas:</b> pedidos com <b>mais de 6 exames</b> dividem automaticamente em 2 colunas na folha A4.',
-        '<b>Prévia A4 limpa + botão Copiar:</b> a folha central mostra exatamente como sairá no papel. No canto inferior direito ficam o zoom, o conforto noturno e o botão <b>Copiar</b> — que copia <b>somente o texto editável</b> (sem paciente, data ou médico) para colar direto em outros sistemas.'
-      ]
-    },
-    {
-      fase: 'Impressão', home: false, sel: '#btn-print', mob: 'center',
-      titulo: 'Fila da consulta e Impressão inteligente',
-      texto: 'Reúna todos os documentos do paciente e imprima tudo de uma só vez:',
-      itens: [
-        '<b>Fila da consulta:</b> clique em <b>Adicionar à fila</b> para acumular receitas, controle especial, exames e atestados.',
-        '<b>Impressão otimizada:</b> clique em <b>Imprimir</b> para conferência clínica final e aproveitamento automático de <b>2-por-folha</b> quando aplicável.'
-      ],
-      dica: 'Pronto! Você já conhece todo o PinMed. Sempre que quiser rever este guia, acesse ⚙ Configurações → Tutorial guiado.'
+      dica: 'Pronto. Este tutorial fica sempre na engrenagem, em Tutorial guiado.'
     }
-  ].filter(p => (!p.mobOnly || isMobInit) && (!p.deskOnly || !isMobInit)).map((p, i) => ({ ...p, titulo: `${i + 1}. ${p.titulo}` }));
+  ].filter(p => (!p.mobOnly || isMobInit) && (!p.deskOnly || !isMobInit));
+  if (db.prefs.tutorialVisto !== true) { db.prefs.tutorialVisto = true; save(false); }
+  const focoAntes = document.activeElement;
   let idx = 0, _tPos = 0;
   const fechar = () => {
     clearTimeout(_tPos);
     ['tour-bg', 'tour-spot', 'tour-card'].forEach(id => document.getElementById(id)?.remove());
     window.removeEventListener('resize', posicionar);
-    window.removeEventListener('keydown', onKey);
+    window.removeEventListener('keydown', onKey, true);
+    document.removeEventListener('pinmed:bloqueio', fechar);
+    if (window.isInicioAberto?.()) window.renderInicio?.();
+    if (focoAntes?.isConnected) focoAntes.focus?.({ preventScroll: true });
   };
-  fechar();
-  document.addEventListener('pinmed:bloqueio', fechar, { once: true });
+  document.addEventListener('pinmed:bloqueio', fechar);
   const bg = document.createElement('div'); bg.id = 'tour-bg';
   const spot = document.createElement('div'); spot.id = 'tour-spot';
-  const card = document.createElement('div'); card.id = 'tour-card'; card.setAttribute('role', 'dialog'); card.setAttribute('aria-modal', 'true');
+  const card = document.createElement('div'); card.id = 'tour-card'; card.setAttribute('role', 'dialog'); card.setAttribute('aria-modal', 'true'); card.setAttribute('aria-labelledby', 'tour-t'); card.setAttribute('aria-describedby', 'tour-d'); card.tabIndex = -1;
+  document.getElementById('tour-card')?.remove(); document.getElementById('tour-spot')?.remove(); document.getElementById('tour-bg')?.remove();
   document.body.append(bg, spot, card);
   bg.addEventListener('click', fechar);
 
@@ -9624,11 +9546,11 @@ function iniciarTutorial() {
           <span class="tour-badge">Passo ${idx + 1} de ${passos.length}</span>
           ${p.fase ? `<span class="tour-phase">${esc(p.fase)}</span>` : ''}
         </div>
-        <button type="button" class="tour-skip" id="tour-skip">Pular tudo</button>
+        <button type="button" class="tour-skip" id="tour-skip">Fechar tutorial</button>
       </div>
       <div class="tour-prog" aria-hidden="true"><i style="width:${pct}%"></i></div>
-      <h3>${esc(p.titulo)}</h3>
-      <p>${p.texto}</p>
+      <h3 id="tour-t">${esc(p.titulo)}</h3>
+      <p id="tour-d">${p.texto}</p>
       ${listHtml}
       ${demoHtml}
       ${tipHtml}
@@ -9643,22 +9565,29 @@ function iniciarTutorial() {
     card.querySelector('#tour-prev')?.addEventListener('click', () => { idx--; renderPasso(); });
     card.querySelector('#tour-next')?.addEventListener('click', () => { if (idx < passos.length - 1) { idx++; renderPasso(); } else fechar(); });
     requestAnimationFrame(posicionar);
+    setTimeout(() => card.querySelector('#tour-next')?.focus({ preventScroll: true }), 30);
   }
 
   function onKey(e) {
-    if (e.key === 'Escape') fechar();
+    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); fechar(); }
+    else if (e.key === 'Tab') { // o foco fica dentro do cartão do tutorial
+      const f = [...card.querySelectorAll('button')], i = f.indexOf(document.activeElement);
+      e.preventDefault(); f[(i + (e.shiftKey ? -1 : 1) + f.length) % f.length]?.focus();
+    }
     else if (e.key === 'ArrowRight') { if (idx < passos.length - 1) { idx++; renderPasso(); } }
     else if (e.key === 'ArrowLeft') { if (idx > 0) { idx--; renderPasso(); } }
   }
   window.addEventListener('resize', posicionar);
-  window.addEventListener('keydown', onKey);
+  window.addEventListener('keydown', onKey, true);
   renderPasso();
 }
 function toast(msg, kind = 'ok') {
   const t = $('#toast');
   t.className = 'toast show ' + kind;
   t.innerHTML = ic({ ok: 'check', warn: 'alert', err: 'alert', info: 'info' }[kind] || 'check') + `<span>${esc(msg)}</span>`;
-  const dur = (kind === 'err' || kind === 'warn') ? 1800 : 980;
+  // Tempo de leitura: avisos curtos somem em 2,6 s; erros e textos longos ficam mais
+  const dur = Math.min(9000, Math.max(kind === 'err' || kind === 'warn' ? 4500 : 2600, 1300 + String(msg).length * 60));
+  t.setAttribute('role', kind === 'err' ? 'alert' : 'status');
   clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), dur);
 }
 let _savePopTimer = 0;
@@ -10491,7 +10420,9 @@ function bind() {
       case 'catalogo':
         if (db.prefs.semBiblioteca) $('#btn-side').click();
         trocarAba('meds'); $('#q').focus(); break;
+      case 'tr-preencher': window.PinMedTextoRapido?.preencher(); break;
       case 'ir-texto':
+        if (window.innerWidth <= 860 && typeof setMobTab === 'function') setMobTab('side');
         if (db.prefs.semBiblioteca) $('#btn-side').click();
         trocarAba('texto'); setTimeout(() => $('#tr-txt')?.focus(), 20); break;
       case 'calc':
@@ -13832,8 +13763,8 @@ window._pinmedBoot = function boot() {
       const m = modelos.find(x => x.id === selId) || modelos[0];
       selId = m.id;
       dlg.innerHTML = `${dlgHead('Modelos de evolução', 'Defina o modelo padrão e personalize a estrutura usada na aba Evolução.')}
-        <div class="dlg-b" style="display:grid;grid-template-columns:195px minmax(0,1fr);gap:14px;min-height:300px">
-          <div style="display:flex;flex-direction:column;gap:6px">
+        <div class="dlg-b evom">
+          <div class="evom-l">
             ${modelos.map(x => `<button type="button" class="btn ${x.id === selId ? 'btn-primary' : 'btn-secondary'} btn-sm" style="justify-content:space-between;text-align:left" data-evom-sel="${esc(x.id)}"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(x.nome)}</span>${db.prefs.evolucaoModeloAtivoId === x.id || (!db.prefs.evolucaoModeloAtivoId && x.id === modelos[0].id) ? '<span style="font-size:10px;opacity:.85">★</span>' : ''}</button>`).join('')}
             <button type="button" class="btn btn-ghost btn-sm" data-evom-add style="margin-top:6px;border:1px dashed var(--line-strong)">+ Novo modelo</button>
             <button type="button" class="btn btn-ghost btn-sm" data-evom-reset>Restaurar padrões</button>
@@ -13856,7 +13787,7 @@ window._pinmedBoot = function boot() {
     document.body.appendChild(dlg);
     dlg.showModal();
     dlg.addEventListener('close', () => dlg.remove());
-    dlg.addEventListener('click', e => {
+    dlg.addEventListener('click', async e => {
       if (e.target.closest('[data-evom-close]') || e.target.closest('[data-close]')) { dlg.close(); return; }
       const bSel = e.target.closest('[data-evom-sel]');
       if (bSel) { selId = bSel.dataset.evomSel; renderDlg(); return; }
@@ -13895,6 +13826,8 @@ window._pinmedBoot = function boot() {
         renderDlg(); return;
       }
       if (e.target.closest('[data-evom-del]')) {
+        const alvo = modelos.find(x => x.id === selId);
+        if (!await ask({ title: 'Excluir modelo de evolução?', msg: `“${esc(alvo?.nome || '')}” será removido. Essa ação não pode ser desfeita.`, ok: 'Excluir', danger: true })) return;
         const idx = modelos.findIndex(x => x.id === selId);
         if (idx >= 0 && modelos.length > 1) {
           modelos.splice(idx, 1);
@@ -15116,14 +15049,14 @@ window._pinmedBoot = function boot() {
         <div class="tr-live hidden" id="tr-live" aria-live="polite"></div>
         <div id="tr-conflict"></div>
         <div class="evo-acts-main">
-          <button type="button" class="btn btn-sm evo-btn-ai" id="btn-evo-ia" data-act="evo-ia"${podeIA ? '' : ' disabled'} title="${podeIA ? 'Reestruturar e refinar com IA (Gemini — beta)' : 'Integração PinVoice/IA em beta'}">${ic('sparkles')} Melhorar</button>
+          ${!podeIA ? '' : `<button type="button" class="btn btn-sm evo-btn-ai" id="btn-evo-ia" data-act="evo-ia" title="${podeIA ? 'Reestruturar e refinar com IA (Gemini — beta)' : 'Integração PinVoice/IA em beta'}">${ic('sparkles')} Melhorar</button>`}
           <button type="button" class="btn btn-secondary btn-sm evo-btn-copy" data-act="evo-copiar">${ic('copy')} Copiar</button>
           <button type="button" class="evo-btn-clear" data-act="tr-limpar" title="Limpar evolução" aria-label="Limpar evolução">${ic('trash')}</button>
         </div>
         <div id="evo-ia-note"></div>
-        <button type="button" class="evo-btn-sug" id="btn-evo-sug" data-act="evo-sug" disabled title="As sugestões aparecem após Melhorar ou ditar com PinVoice">
+        ${!podeIA ? '' : `<button type="button" class="evo-btn-sug" id="btn-evo-sug" data-act="evo-sug" disabled title="As sugestões aparecem após Melhorar ou ditar com PinVoice">
           <span>Sugestões da consulta</span><span class="evo-sug-badge" id="evo-sug-badge">0</span>
-        </button>
+        </button>`}
         <div id="tr-res"></div>
         <div id="evo-sug-list"></div></div>`;
       lista._h = null;
@@ -15344,6 +15277,7 @@ window._pinmedBoot = function boot() {
       S.textoRapido = e.target.value;
       autoSizeEvoTa(e.target);
       renderChipsAoVivo(S.textoRapido);
+      window.atualizarDicaEvolucao?.();
       if (_evoMelhorado) {
         _evoMelhorado = false;
         const b = $('#btn-evo-ia', lista);
@@ -15422,7 +15356,7 @@ window._pinmedBoot = function boot() {
       S.textoRapido = ''; S.trResultado = null; _conflitoPac = null; _evoUndoIA = null; _evoIANota = false; _evoMelhorado = false;
       _pvSugestoes = []; _pvSugBarOpen = false; pvRenderSugBar();
       const ta = $('#tr-txt'); if (ta) { ta.value = ''; autoSizeEvoTa(ta); ta.focus(); }
-      renderTexto();
+      renderTexto(); window.atualizarDicaEvolucao?.();
     }
   });
 
@@ -15810,13 +15744,15 @@ window._pinmedBoot = function boot() {
   };
   const grp = (t, html) => `<div class="grp"><div class="grp-h">${t}</div>${html}</div>`;
   const SEXO = [['', 'Em branco'], ['M', 'Masculino'], ['F', 'Feminino']];
-  const trTip = `<div class="tr-tip">${ic('info')}<span>Preencher via <b>Texto rápido</b>: cole a evolução do paciente para preencher automaticamente.</span><button type="button" class="btn btn-ghost btn-sm" data-act="ir-texto">Abrir</button></div>`;
+  const trTip = () => evolucaoPendente()
+    ? `<div class="tr-tip" data-tr-tip>${ic('info')}<span>Use a evolução desta consulta para preencher os campos abaixo.</span><button type="button" class="btn btn-primary btn-sm" data-act="tr-preencher">Preencher</button></div>`
+    : `<div class="tr-tip" data-tr-tip>${ic('info')}<span>Cole a evolução do paciente e o PinMed preenche os campos abaixo.</span><button type="button" class="btn btn-secondary btn-sm" data-act="ir-texto">Colar evolução</button></div>`;
+  window.atualizarDicaEvolucao = () => $$('[data-tr-tip]').forEach(el => { const h = trTip(); if (el.outerHTML !== h) el.outerHTML = h; });
   const _corpo = corpoEditor;
   corpoEditor = function (doc) {
     if (doc.tipo === 'sol_especializada') {
       if (S.img._docTipo !== 'sol') { S.img = { mod: 'tc', contraste: 'sem', pend: null, _docTipo: 'sol' }; }
-      return `${trTip}
-        ${grp('Solicitação', `<div class="row c2">${fld('Horário', 'data-b="hora"', doc.hora, 'Ex.: 10:30')}${fld('Nº solicitação', 'data-b="numSol"', doc.numSol)}</div>`)}
+      return `${grp('Solicitação', `<div class="row c2">${fld('Horário', 'data-b="hora"', doc.hora, 'Ex.: 10:30')}${fld('Nº solicitação', 'data-b="numSol"', doc.numSol)}</div>`)}
         ${grp('01 · Solicitante', `${fld('Unidade', 'data-b="unidade"', doc.unidade, 'Em branco = local escolhido na barra lateral')}<div class="row c2">${fld('Município', 'data-b="municipio"', doc.municipio)}${fld('Telefone e fax', 'data-b="telUnidade"', doc.telUnidade)}</div>${fld('Servidor solicitante', 'data-b="servidor"', doc.servidor)}`)}
         ${grp('02 · Paciente <small style="font-weight:500;text-transform:none;letter-spacing:0">(nome vem do campo Paciente no topo)</small>', `<div class="row c2">${fld('Endereço', 'data-b="endereco"', doc.endereco)}${fld('Cidade', 'data-b="cidade"', doc.cidade)}</div>
           <div class="row c2">${fld('Data de nascimento', 'data-b="dn"', doc.dn, 'DD/MM/AAAA')}${fld('Idade', 'data-b="idade"', doc.idade)}</div>
@@ -15837,8 +15773,7 @@ window._pinmedBoot = function boot() {
       const sec25List = [2, 3, 4, 5];
       const nPreench25 = sec25List.filter(i => (doc[`s${i}Cod`] || doc[`s${i}Nome`] || '').trim()).length;
       const secs = sec1 + `<details class="ap-sec-det"${nPreench25 ? ' open' : ''}><summary>Procedimentos secundários 2 a 5 (${nPreench25}/4 preenchidos)</summary><div class="ap-sec-body">${sec25List.map(linhaSecEd).join('')}</div></details>`;
-      return `${trTip}
-        ${grp('Estabelecimento solicitante', `<div class="row c-item">${fld('1 · Nome', 'data-b="estabSol"', doc.estabSol, 'Em branco = local escolhido na barra lateral')}${fld('2 · CNES', 'data-b="cnesSol"', doc.cnesSol)}</div>`)}
+      return `${grp('Estabelecimento solicitante', `<div class="row c-item">${fld('1 · Nome', 'data-b="estabSol"', doc.estabSol, 'Em branco = local escolhido na barra lateral')}${fld('2 · CNES', 'data-b="cnesSol"', doc.cnesSol)}</div>`)}
         ${grp('Paciente <small style="font-weight:500;text-transform:none;letter-spacing:0">(nome vem do campo Paciente no topo)</small>', `<div class="row c2">${fld('4 · Nº do prontuário', 'data-b="prontuario"', doc.prontuario)}${fld('5 · Cartão SUS (CNS)', 'data-b="cns"', doc.cns)}</div>
           <div class="row c2">${fld('6 · Data de nascimento', 'data-b="dn"', doc.dn, 'DD/MM/AAAA')}${sel('7 · Sexo', 'sexo', doc, SEXO)}</div>
           ${fld('8 · Nome da mãe ou responsável', 'data-b="mae"', doc.mae)}
@@ -15856,6 +15791,8 @@ window._pinmedBoot = function boot() {
     if (doc.tipo === 'exame' && doc.imagem && S.img._docTipo) S.img = { mod: 'rx', contraste: 'sem', pend: null };
     return _corpo(doc);
   };
+  const _corpoComDica = corpoEditor;
+  corpoEditor = doc => (suportaTextoRapido(doc) ? trTip() : '') + _corpoComDica(doc);
 
   window.PinMedImagem = { nomeExame, ehImagem, IMG, caixas };
 })();
@@ -15894,6 +15831,22 @@ window._pinmedBoot = function boot() {
     }
   }
   window.focarEditorPinMed = focarEditor;
+
+  // Quem está começando vê o que falta para a folha sair com os próprios dados
+  function primeirosPassosHTML() {
+    const p = db.prescritor || {}, loc = localAtivo();
+    const itens = [
+      { ok: !!(limpoP(p.nome) && limpoP(p.crm)), act: 'pp-presc', tit: 'Complete sua assinatura', sub: 'Nome, CRM e especialidade' },
+      { ok: !!loc && loc.id !== 'loc-pinmed-padrao', act: 'pp-local', tit: 'Escolha seu local de atendimento', sub: 'Hoje as folhas saem com o cabeçalho PinMed' },
+      { ok: !!db.prefs.tutorialVisto, act: 'pp-tour', tit: 'Conheça o PinMed', sub: 'Tutorial rápido, pelas telas do app' }
+    ];
+    if (db.prefs.primeirosPassos === 'dispensado' || itens.every(i => i.ok)) return '';
+    const n = itens.filter(i => i.ok).length;
+    return `<section class="home-pp" aria-labelledby="home-pp-t">
+      <div class="home-sec-h"><h3 id="home-pp-t">Primeiros passos <small>${n} de ${itens.length} prontos</small></h3><button type="button" data-home-act="pp-fechar">Dispensar</button></div>
+      <ol>${itens.map((i, k) => `<li><button type="button" class="pp${i.ok ? ' ok' : ''}" data-home-act="${i.act}"><span class="pp-n" aria-hidden="true">${i.ok ? ic('check') : k + 1}</span><span class="home-act-b"><b>${i.tit}</b><small>${i.ok ? 'Pronto' : i.sub}</small></span></button></li>`).join('')}</ol>
+    </section>`;
+  }
 
   function renderInicio() {
     if (!homeEl) return;
@@ -15965,6 +15918,8 @@ window._pinmedBoot = function boot() {
         </div>
         <button type="button" class="btn btn-primary btn-sm" data-home-act="continuar">${ic('edit')} Voltar ao editor</button>
       </div>` : ''}
+
+      ${primeirosPassosHTML()}
 
       <section aria-labelledby="home-novo-t">
         <div class="home-sec-h"><h3 id="home-novo-t">Novo documento</h3></div>
@@ -16061,12 +16016,23 @@ window._pinmedBoot = function boot() {
     if (window.innerWidth <= 860 && typeof setMobTab === 'function') setMobTab('side');
   }
 
+  // Com a tela inicial aberta, biblioteca, folha e editor ficam atrás dela: não recebem foco nem leitor de tela
+  function alcanceDoTeclado(livre) {
+    document.querySelectorAll('.app .side, .app .center, .app .ed').forEach(el => { el.inert = !livre; });
+  }
+  document.getElementById('pular')?.addEventListener('click', e => {
+    e.preventDefault();
+    const alvo = homeAberta ? document.getElementById('home-q') : document.querySelector('#ed .in-title') || document.getElementById('ed');
+    alvo?.focus();
+  });
+
   let _homeExitTimer = 0;
   function mostrarInicio() {
     if (!homeEl) return;
     clearTimeout(_homeExitTimer);
     homeAberta = true;
     document.body.classList.add('pm-home-open');
+    alcanceDoTeclado(false);
     renderInicio();
     homeEl.style.transform = '';
     homeEl.style.opacity = '';
@@ -16079,6 +16045,7 @@ window._pinmedBoot = function boot() {
   function fecharInicio() {
     if (!homeEl || !homeAberta) return;
     homeAberta = false;
+    alcanceDoTeclado(true);
     document.body.classList.remove('pm-home-open');
     document.getElementById('btn-home')?.classList.remove('on');
     document.getElementById('btn-home')?.setAttribute('aria-pressed', 'false');
@@ -16213,7 +16180,10 @@ window._pinmedBoot = function boot() {
       S.filtro.ctx = 'fav';
       trocarAba('modelos');
       if (window.innerWidth <= 860 && typeof setMobTab === 'function') setMobTab('side');
-    } else if (act === 'local') {
+    } else if (act === 'pp-presc') abrirPresc();
+    else if (act === 'pp-tour') iniciarTutorial();
+    else if (act === 'pp-fechar') { db.prefs.primeirosPassos = 'dispensado'; save(false); renderInicio(); }
+    else if (act === 'local' || act === 'pp-local') {
       abrirLocais();
     } else if (act === 'todos-tipos') {
       menuNovo(actBtn);
@@ -16255,6 +16225,8 @@ window._pinmedBoot = function boot() {
       e.preventDefault(); e.stopImmediatePropagation(); document.getElementById('home-q')?.focus();
     }
   }, true);
+
+  ['dlg-presc', 'dlg-locais'].forEach(id => document.getElementById(id)?.addEventListener('close', () => { if (homeAberta) renderInicio(); }));
 
   // Botões do topo e barra carrossel mobile: logo e ícone Início
   const goHomeToggle = () => homeAberta ? fecharInicio() : mostrarInicio();
@@ -17852,7 +17824,7 @@ window._pinmedBoot = function boot() {
   function atualizarRodape() {
     if (!footT) return;
     if (!navigator.onLine && ['login', 'cadastro', 'esqueci', 'nova', 'enviado'].includes(viewAtual)) footT.textContent = 'Sem internet: conecte-se para entrar pela primeira vez';
-    else footT.textContent = 'Dados de pacientes salvos apenas neste aparelho';
+    else footT.textContent = 'Os dados do paciente ficam só neste aparelho';
   }
   window.addEventListener('online', atualizarRodape);
   window.addEventListener('offline', atualizarRodape);
@@ -18205,15 +18177,57 @@ window._pinmedBoot = function boot() {
   window.pinmedSbUrl = SB_URL;
   window.pinmedSbKey = SB_KEY;
   window.pinmedSupabaseToken = () => getSess()?.access_token || '';
-  window.abrirConta = async function () {
+  window.abrirConta = function () {
     const s = getSess();
     if (!s?.user) return;
-    const r = await ask({
-      title: 'Minha conta',
-      msg: `<b>${esc(s.user.nome || 'Sem nome')}</b>${s.user.crm ? ' · ' + esc(s.user.crm) : ''}<br>${esc(s.user.email)}<br><br>Seus modelos, locais e dados do prescritor ficam salvos neste aparelho, separados por conta. Ao sair, eles continuam aqui para quando você entrar de novo.`,
-      ok: 'Sair da conta', cancel: 'Fechar', danger: true
+    document.getElementById('dlg-conta')?.remove();
+    const dlg = document.createElement('dialog');
+    dlg.className = 'dlg'; dlg.id = 'dlg-conta'; dlg.setAttribute('aria-labelledby', 'dlg-conta-t');
+    const nuvem = !!window.pinmedCloudSync?.ativa?.();
+    dlg.innerHTML = `<form id="f-conta">${dlgHead('Minha conta', esc(s.user.email), 'dlg-conta-t')}
+      <div class="dlg-b">
+        <div class="row c2">${fld('Nome completo', 'id="ct-nome" autocomplete="name" maxlength="120" required', s.user.nome || '')}${fld('CRM', 'id="ct-crm" autocomplete="off" maxlength="40"', s.user.crm || '', 'Ex.: CRM-RO 12345')}</div>
+        <div class="conta-onde">
+          <div><b>${ic('shield')} Fica só neste aparelho</b><p>Nome, alergias e dados do paciente, evolução, documentos da consulta${nuvem ? '' : ', seus modelos e locais'}.</p></div>
+          <div><b>${ic('doctor')} Fica na sua conta</b><p>Seu nome, CRM e e-mail${nuvem ? ', e também seus modelos, locais e preferências, para usar em outros aparelhos' : ''}. A senha é guardada criptografada.</p></div>
+        </div>
+        <div class="conta-acts">
+          <button type="button" class="btn btn-secondary" data-conta="senha">${ic('lock')} Trocar senha</button>
+          <button type="button" class="btn btn-secondary conta-sair" data-conta="sair">${ic('send')} Sair da conta</button>
+        </div>
+      </div>
+      <div class="dlg-f"><button type="button" class="btn btn-ghost" data-close>Fechar</button><button type="submit" class="btn btn-primary">Salvar</button></div></form>`;
+    document.body.appendChild(dlg);
+    dlg.addEventListener('close', () => dlg.remove());
+    dlg.addEventListener('click', async e => {
+      if (e.target.closest('[data-close]')) return dlg.close();
+      const a = e.target.closest('[data-conta]')?.dataset.conta;
+      if (a === 'senha') { dlg.close(); window.trocarSenhaConta(); }
+      else if (a === 'sair') { dlg.close(); window.sairDaConta(); }
     });
-    if (r) sair();
+    dlg.querySelector('form').addEventListener('submit', async e => {
+      e.preventDefault();
+      const nome = dlg.querySelector('#ct-nome').value.trim().replace(/\s+/g, ' '), crm = dlg.querySelector('#ct-crm').value.trim();
+      if (nome.length < 3) { toast('Informe seu nome completo', 'warn'); return; }
+      if (nome === (s.user.nome || '') && crm === (s.user.crm || '')) { dlg.close(); return; }
+      if (!navigator.onLine) { toast('Conecte-se à internet para alterar os dados da conta', 'warn'); return; }
+      const bt = dlg.querySelector('[type=submit]'); bt.disabled = true; bt.textContent = 'Salvando…';
+      try {
+        await validarSessao();
+        const at = getSess()?.access_token;
+        const u = await api('user', { method: 'PUT', token: at, body: { data: { nome, crm } } });
+        fetch(`${SB_URL}/rest/v1/profiles?id=eq.${s.user.id}`, { method: 'PATCH', headers: { apikey: SB_KEY, Authorization: 'Bearer ' + at, 'Content-Type': 'application/json', Prefer: 'return=minimal' }, body: JSON.stringify({ nome, crm }) }).catch(() => {});
+        setSess({ user: u });
+        // A assinatura das folhas acompanha, se ainda usava os dados antigos da conta
+        const p = db.prescritor;
+        let mudou = false;
+        if (!p.nome || p.nome === s.user.nome) { p.nome = nome; mudou = true; }
+        if (!p.crm || p.crm === s.user.crm) { p.crm = crm; mudou = true; }
+        if (mudou) { save(); renderPreview(); if (window.isInicioAberto?.()) window.renderInicio?.(); }
+        dlg.close(); toast('Dados da conta salvos');
+      } catch (err) { toast(msgErro(err), 'err'); bt.disabled = false; bt.textContent = 'Salvar'; }
+    });
+    dlg.showModal();
   };
   window.trocarSenhaConta = async function () {
     const s = getSess();
@@ -18223,7 +18237,18 @@ window._pinmedBoot = function boot() {
     try { await api('recover', { query: qRedirect(), body: { email: s.user.email } }); toast('Link enviado. Confira seu e-mail.'); }
     catch (err) { toast(msgErro(err), 'err'); }
   };
-  window.sairDaConta = () => sair();
+  window.sairDaConta = async () => {
+    const pend = consultaPendente() || (S.paciente.nome || '').trim();
+    const r = await ask({
+      title: 'Sair da conta?',
+      msg: (pend ? '<b>A consulta aberta será perdida.</b> ' : '') + 'Seus modelos e locais continuam guardados neste aparelho para quando você entrar de novo.',
+      ok: 'Sair', danger: true
+    });
+    if (!r) return;
+    if (pend) { S.drafts = {}; S.fila = []; S.textoRapido = ''; S.paciente.nome = ''; }
+    await sair({ silencioso: true });
+    location.reload(); // limpa da memória os dados desta conta
+  };
   window.bloquearPinMed = travar;
   document.getElementById('btn-lock-top')?.addEventListener('click', travar);
 
@@ -19953,6 +19978,185 @@ window._pinmedBoot = function boot() {
   .home-tr-btns{width:100%}
   .home-tr-btns .btn{min-height:40px;flex:1 1 auto}
 }
+
+/* ---------- Entrada e bloqueio ---------- */
+#pinmed-lock{background:var(--bg);-webkit-backdrop-filter:none;backdrop-filter:none;padding:0;overflow-y:auto}
+#pinmed-lock .lock-card{margin:24px 14px;box-shadow:0 30px 70px -28px rgba(5,16,34,.45),0 0 0 1px var(--line);border:0}
+.lock-lado{display:none}
+.lock-sub{font-size:14px}
+.lock-fld label{font-size:13px;letter-spacing:0;text-transform:none;font-weight:620;color:var(--text)}
+.lock-fld .in{height:48px;font-size:16px;font-weight:500}
+.lock-pin-eye{width:40px;height:40px;right:4px}
+.lock-link{font-size:13.4px;min-height:28px}
+.lock-alt{font-size:13.6px}
+.lock-forca,.lock-hint{font-size:12.6px}
+.lock-sec-foot{font-size:12.4px}
+.lock-badge{display:none}
+.lock-brand span small{font-size:12.6px;letter-spacing:.01em;text-transform:none;font-weight:550;color:#c9dcf6}
+#pinmed-lock:has([data-view=bloqueio]:not(.hidden)){background:radial-gradient(900px 520px at 50% -10%,#0e3a86 0%,transparent 70%),#06101f}
+@media (min-width:940px){
+  #pinmed-lock:not(:has([data-view=bloqueio]:not(.hidden))){grid-template-columns:minmax(0,1.12fr) minmax(430px,.88fr);place-items:center}
+  #pinmed-lock:not(:has([data-view=bloqueio]:not(.hidden))) .lock-lado{display:flex}
+  #pinmed-lock:not(:has([data-view=bloqueio]:not(.hidden))) .lock-card{width:min(420px,calc(100% - 48px));box-shadow:none;background:none}
+  #pinmed-lock:not(:has([data-view=bloqueio]:not(.hidden))) .lock-head{background:none;color:var(--text);padding:0 24px 6px}
+  #pinmed-lock:not(:has([data-view=bloqueio]:not(.hidden))) .lock-head::after{display:none}
+  #pinmed-lock:not(:has([data-view=bloqueio]:not(.hidden))) .lock-brand svg{display:none}
+  #pinmed-lock:not(:has([data-view=bloqueio]:not(.hidden))) .lock-brand span{font-size:0;color:var(--text)}
+  #pinmed-lock:not(:has([data-view=bloqueio]:not(.hidden))) .lock-brand span b{font-size:0}
+  #pinmed-lock:not(:has([data-view=bloqueio]:not(.hidden))) .lock-brand span small{margin:0;font-family:var(--font-display);font-size:27px;font-weight:700;letter-spacing:-.025em;color:var(--text)}
+}
+.lock-lado{position:relative;overflow:hidden;align-self:stretch;justify-self:stretch;flex-direction:column;justify-content:flex-start;gap:clamp(40px,14vh,140px);padding:44px 56px;color:#fff;
+  background:radial-gradient(760px 520px at 88% 104%,#0b5cf0 0%,transparent 62%),linear-gradient(150deg,#050f1e 0%,#0a2145 62%,#0b3580 100%)}
+.lock-lado::before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px);background-size:34px 34px;-webkit-mask-image:radial-gradient(ellipse at 80% 80%,#000,transparent 70%);mask-image:radial-gradient(ellipse at 80% 80%,#000,transparent 70%)}
+.lock-lado>*{position:relative}
+.ll-marca{display:flex;align-items:center;gap:11px;font-family:var(--font-display);font-size:23px;font-weight:720;letter-spacing:-.025em}
+.ll-marca svg{width:40px;height:40px}
+.ll-marca b{color:#8db8ff;font-weight:720}
+.lock-lado h2{margin:0;max-width:13.5em;font-family:var(--font-display);font-size:clamp(30px,3.1vw,44px);font-weight:700;line-height:1.08;letter-spacing:-.034em;text-wrap:balance}
+.ll-pontos{list-style:none;margin:24px 0 0;padding:0;display:grid;gap:13px;max-width:31em}
+.ll-pontos li{display:flex;gap:11px;font-size:15px;line-height:1.45;color:#dbe8fb}
+.ll-pontos svg.i{flex:none;width:19px;height:19px;margin-top:1px;color:#7fd3ff}
+.ll-folha{position:absolute!important;right:56px;bottom:-210px;width:min(40%,340px);aspect-ratio:210/297;padding:26px 24px;border-radius:5px;background:#fff;color:#16202e;transform:rotate(-7deg);box-shadow:0 40px 80px -24px rgba(0,0,0,.6);font-size:9.4px;line-height:1.5}
+.ll-folha b{font-weight:680}
+.ll-folha .c{padding-bottom:7px;border-bottom:1px solid #16202e;font-weight:680;font-size:10px}
+.ll-folha .t{margin:14px 0 12px;text-align:center;font-weight:700;letter-spacing:.24em;font-size:10.5px}
+.ll-folha .p{padding:6px 9px;border:1px solid #cfd8e3;border-radius:5px;margin-bottom:13px}
+.ll-folha p{margin:0 0 9px;color:#33425a}
+.ll-folha p b{display:block;color:#16202e}
+@media (max-height:820px){.ll-folha{display:none}}
+@media (max-height:640px){.lock-lado{padding:28px 44px;gap:32px}}
+
+/* ---------- Avisos rápidos (toast) ---------- */
+.toast{bottom:84px;max-width:min(520px,calc(100vw - 32px));padding:12px 16px;font-size:14px;line-height:1.4;z-index:10060}
+.toast svg.i{flex:none;width:18px;height:18px}
+@media (max-width:860px){.toast{bottom:calc(150px + env(safe-area-inset-bottom,0px));width:max-content}body.pm-home-open .toast{bottom:calc(88px + env(safe-area-inset-bottom,0px))}}
+
+/* ---------- Janelas ---------- */
+.dlg-h p{font-size:13.4px;line-height:1.45}
+.dlg-f{flex-wrap:wrap}
+.conta-onde{display:grid;gap:10px}
+.conta-onde>div{padding:12px 14px;border-radius:12px;background:var(--surface-2);border:1px solid var(--line)}
+.conta-onde b{display:flex;align-items:center;gap:7px;font-size:13.6px}
+.conta-onde b svg.i{width:16px;height:16px;color:var(--brand)}
+.conta-onde p{margin:4px 0 0;font-size:13.2px;line-height:1.45;color:var(--text-2)}
+.conta-acts{display:flex;flex-wrap:wrap;gap:8px}
+.conta-acts .btn{flex:1 1 auto;justify-content:center;min-height:40px}
+.conta-sair{color:var(--danger)}
+.loc.is-oculto{opacity:1;background:var(--surface)}
+.loc.is-oculto .loc-logo{opacity:.55}
+.loc.is-oculto .loc-b b{color:var(--text-2);font-weight:600}
+.loc-b small{font-size:12.4px;color:var(--text-2)}
+.loc-olho[aria-pressed=true]{color:var(--brand)}
+.loc-vis-bar span{font-size:13px}
+.evom{display:grid;grid-template-columns:190px minmax(0,1fr);gap:16px;min-height:300px}
+.evom-l{display:flex;flex-direction:column;gap:6px}
+.mcfg-grid,.mcfg-styles{min-width:0}
+.mcfg-grid>*{min-width:0}
+@media (max-width:860px){.mcfg-grid,.mcfg-styles{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:560px){
+  .evom{grid-template-columns:minmax(0,1fr)}
+  .evom-l{flex-direction:row;flex-wrap:wrap}
+  .evom-l .btn{margin:0!important}
+  .mcfg-scope-bar select{min-width:0;flex-basis:100%}
+  .dlg-f>.sp{display:none}
+  .dlg-f .btn{flex:1 1 auto;justify-content:center;min-height:42px}
+  .dlg-f .btn-primary{flex-basis:auto}
+  .loc .loc-main{padding-right:2px}
+}
+
+/* ---------- Editor ---------- */
+textarea.in-title{height:auto;min-height:32px;max-height:96px;padding:6px 8px;font-size:14px;line-height:1.35;resize:none;overflow:hidden;field-sizing:content}
+.tr-tip{padding:10px 12px;font-size:13px;line-height:1.4}
+.tr-tip .btn{flex:none}
+
+/* ---------- Primeiros passos ---------- */
+.home-pp{padding:18px 20px;border-radius:18px;background:var(--brand-soft);border:1px solid var(--brand-line)}
+.home-pp .home-sec-h button{color:var(--text-2)}
+.home-pp h3 small{margin-left:4px;font-family:var(--font);font-size:12.8px;font-weight:550;letter-spacing:0;color:var(--text-2)}
+.home-pp ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.pp{display:flex;align-items:center;gap:12px;width:100%;min-height:62px;padding:10px 14px;border-radius:13px;text-align:left;background:var(--surface);border:1px solid var(--line);transition:border-color .15s,box-shadow .15s}
+.pp:hover{border-color:var(--brand-line);box-shadow:var(--sh-card)}
+.pp-n{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:13.4px;font-weight:700;color:var(--brand);background:var(--brand-soft);border:1px solid var(--brand-line)}
+.pp.ok .pp-n{color:#fff;background:var(--ok);border-color:var(--ok)}
+[data-theme=dark] .pp.ok .pp-n{color:#06210f}
+.pp-n svg.i{width:15px;height:15px}
+@media (max-width:860px){.home-pp{padding:12px 14px 14px}.home-pp ol{grid-template-columns:minmax(0,1fr);gap:7px}.home-pp .home-sec-h{margin-bottom:6px}.pp{min-height:54px;padding:8px 12px}.pp .home-act-b small{display:block;margin-top:0}}
+
+/* ---------- Leitura: tamanho mínimo das letras e dos botões ---------- */
+.brand-ver{font-size:10.6px}
+.sec-h,.sec-h>span,.sec-t>span,.grp-h,.fmt-h{font-size:11.8px;letter-spacing:.055em}
+.grp-h small{font-size:12px!important}
+.sec-h .n,.sec-t .n,.grp-h .n,.btn .count,.fq .num,.fp-ord,.num-v{font-size:12px}
+.ed select.in{color:var(--text);opacity:1}
+.side .sec-h .lnk,.side .lnk{font-size:12.8px!important;min-height:24px;padding-block:3px}
+.sel-print-btn{font-size:12.4px;min-height:26px}
+.mb,.mi .sel-ord,.tg{font-size:10.8px}
+.mi-sub,.mi-sub .tag-ed,.md-b small,.card-sum-tx small,.acc-sum-tx small,.fp-go small,.fq-b small{font-size:12.4px}
+.acc-sum-tx b{font-size:12.4px}
+.lbl,.cond-peso label,.fld>span{font-size:12.8px}
+.lbl small,.img-sg,.tokens,.side-hint,.m-foot,.mcfg-card small,.mcfg-blk-tx small{font-size:12.4px}
+.tok{font-size:12px;min-height:24px;padding-block:3px}
+.tip{font-size:11.6px;min-width:24px;min-height:24px;display:inline-grid;place-items:center}
+.pill{font-size:11.4px}
+kbd{font-size:11.2px}
+.ed .in:not(.in-title),.card-det-body .in{font-size:13.6px}
+.ed-foot .btn,.evo-acts-main .btn{font-size:13px}
+.btn-sm{font-size:13px}
+.menu button{font-size:14px;min-height:36px}
+.top-pop-clr{font-size:12.6px}
+.page-sep{font-size:12px}
+#tour-card h3{font-size:18px;letter-spacing:-.012em;font-family:var(--font-display)}
+#tour-card p,#tour-card .tour-list{font-size:14.2px}
+#tour-card .tour-tip{font-size:13.2px}
+#tour-card .tour-badge{font-size:12.2px;letter-spacing:0;text-transform:none}
+#tour-card .tour-phase,#tour-card .tour-kbd{font-size:12.2px}
+#tour-card .tour-skip{font-size:13px;min-height:30px}
+.tour-demo-tx small{font-size:11.6px}
+
+/* Etiquetas da biblioteca no tema claro: mesmas cores, sem os blocos escuros */
+html:not([data-theme=dark]) .mb-ps{background:#fdeaec;color:#a8101c;border-color:#f6c6cb}
+html:not([data-theme=dark]) .mb-ped{background:#ddf4f1;color:#005a54;border-color:#b0e0da}
+html:not([data-theme=dark]) .mb-c1{background:#fdeedd;color:#8a3f00;border-color:#f3cfa8}
+html:not([data-theme=dark]) .mb-atb{background:#e4f3ea;color:#0a5c34;border-color:#bfe2cd}
+html:not([data-theme=dark]) .mb-img{background:#e4eefe;color:#0048b8;border-color:#bcd5fb}
+
+/* ---------- Nova consulta com nome visível onde cabe ---------- */
+#btn-nova .lbl-nova{display:none}
+@media (min-width:1360px){
+  #btn-nova{display:inline-flex;align-items:center;width:auto;gap:7px;padding:0 12px}
+  #btn-nova .lbl-nova{display:inline;font-size:13.2px;font-weight:620;white-space:nowrap}
+}
+
+/* ---------- Toque no celular ---------- */
+@media (max-width:860px){
+  .toast{top:calc(58px + env(safe-area-inset-top,0px));bottom:auto;transform:translate(-50%,-14px)}
+  body.pm-home-open .toast{bottom:auto}
+  .home-sec-h button{min-height:40px}
+  #btn-mob-nova{min-height:36px}
+}
+@media (max-width:860px) and (pointer:coarse){
+  /* 16px evita que o iPhone aproxime a tela sozinho ao tocar em um campo */
+  input:not([type=checkbox]):not([type=radio]):not([type=file]),select,textarea,.ed .in:not(.in-title){font-size:16px!important}
+  textarea.in-title{font-size:16px!important}
+  .ed .in:not(textarea){min-height:42px}
+}
+@media (max-width:359px){.mob-nav .mob-tab svg.i,.mob-nav .mob-home-btn svg.i{display:none}.mob-tab,.mob-home-btn{min-width:0;padding:0 9px}}
+
+/* ---------- Acessibilidade ---------- */
+.pular{position:fixed;left:12px;top:-60px;z-index:10070;padding:11px 16px;border-radius:0 0 12px 12px;background:#0b1626;color:#fff;font-size:14px;font-weight:650;text-decoration:none}
+.pular:focus{top:0;outline:3px solid #8ec0ff;outline-offset:2px}
+.home-hero :focus-visible{outline:3px solid #a9cdff;outline-offset:2px}
+.home-search input:focus-visible{outline:0}
+.home-act:focus-visible,.home-item:focus-visible,.pp:focus-visible,.home-res-i:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+@media (forced-colors:active){
+  .home-res-i.on,.seg .on,.chip.on,.ctx-pill.on{outline:2px solid Highlight;outline-offset:-2px}
+  .btn,.home-act,.home-item,.pp,.in{border:1px solid ButtonText}
+}
+@media (prefers-contrast:more){
+  :root{--text-3:#33445a;--line:#9fb0c4;--line-strong:#6d7f95}
+  [data-theme=dark]{--text-3:#b9c9dc;--line:rgba(190,212,240,.4);--line-strong:rgba(190,212,240,.6)}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 </style>
 </body>
 </html>
