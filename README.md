@@ -5,7 +5,9 @@ antimicrobianos, exames laboratoriais e de imagem, encaminhamentos, atestados, r
 hemocomponentes (FHEMERON), pacote pré-operatório, APAC e impressos institucionais
 (como os da Policlínica Oswaldo Cruz / SESAU-RO).
 É um aplicativo web estático centrado em um único arquivo HTML (`index.html`), que roda
-diretamente no navegador, sem servidor obrigatório e sem internet.
+diretamente no navegador. Depois do primeiro acesso, funciona sem internet.
+
+No ar: https://pinccitare.github.io/PinMed/
 
 ## Recursos principais
 
@@ -19,8 +21,9 @@ diretamente no navegador, sem servidor obrigatório e sem internet.
   regras regulatórias de controle especial (C1/A/B) e antimicrobianos, e conferência pré-impressão.
 - **Calculadora pediátrica e protocolos**: cálculo de dose por **Peso (kg)** direto no fluxo de
   prescrição, além de protocolos `[Pediatria]` e `[Urgência / PS]` com filtros rápidos.
-- **Produtividade no consultório**: aba **Texto rápido** para extrair dados de evoluções clínicas,
-  fila de impressão com otimização 2 por folha A4, busca multi-termo, **Desfazer/Refazer**
+- **Evolução que preenche o documento**: cole a evolução na tela inicial, na aba **Evolução** ou no
+  próprio formulário, e o PinMed extrai nome, idade, alergias, CID, exames e conduta, sem internet.
+- **Produtividade no consultório**: busca na tela inicial com resultados na hora, fila de impressão com otimização 2 por folha A4, busca multi-termo, **Desfazer/Refazer**
   (`Ctrl+Z` / `Ctrl+Shift+Z`) e atalhos de teclado.
 - **Conforto visual**: **modo escuro/claro** e modo de conforto noturno do papel na tela
   (mantendo a impressão limpa em fundo branco).
@@ -80,14 +83,26 @@ está em [`SUPABASE.md`](SUPABASE.md).
 | `icon-maskable-512.png` | Ícone PNG 512×512 full-bleed em zona segura (maskable para Android/Windows/ChromeOS) |
 | `LEIA-ME.txt` | Manual completo do usuário final (médicos e prescritores) |
 | `SUPABASE.md` | Configuração do Supabase: endereço do site, SMTP e modelos de e-mail |
-| `REVISAO.md` | Revisão geral da v0.62: o que foi testado e corrigido |
-| `supabase/migrations/` | SQL da tabela de perfis e do gatilho de cadastro |
+| `REVISAO.md` | Revisões gerais: o que foi testado e corrigido |
+| `AGENTS.md` | Regras para quem (pessoa ou IA) altera o código |
+| `tools/checar.mjs` | Conferência obrigatória antes de publicar |
+| `tools/testar.py` | Teste das telas e da impressão de todos os modelos em um navegador real |
+| `tools/validar-meds.mjs` | Validação do catálogo e da base ANVISA |
+| `.github/workflows/conferir.yml` | Roda a conferência a cada envio ao GitHub |
+| `supabase/functions/pinvoice-gemini/` | Função opcional que liga o PinVoice (beta) ao Gemini |
+| `supabase/migrations/` | SQL da tabela de perfis, do gatilho de cadastro e da sincronização opcional |
 | `README.md` | Documentação técnica do projeto |
 
 ## Publicar uma versão nova
 
-Sempre que atualizar o `index.html` ou algum recurso estático, aumente o número em
-`CACHE = 'pinmed-vNN'` no arquivo `sw.js` (ex.: `pinmed-v24`, `pinmed-v25`).
+Sempre que atualizar o `index.html` ou algum recurso estático, aumente o mesmo número em dois
+lugares: `brand-ver` no `index.html` (ex.: `v0.126 beta`) e `CACHE = 'pinmed-v126'` no `sw.js`.
+Depois rode a conferência; ela precisa terminar com "Tudo certo para publicar":
+
+```bash
+node tools/checar.mjs
+```
+
 As cópias instaladas baixam a versão nova em segundo plano e exibem o aviso de atualização sem
 interromper uma consulta em andamento.
 
@@ -101,7 +116,16 @@ git push -u origin main
 
 ## Privacidade
 
-Todos os dados clínicos (modelos, locais, prescritor, paciente em tela e histórico) permanecem
-localmente no navegador (`localStorage`). Nenhum dado de paciente é enviado para a internet,
-inclusive os textos colados na aba **Texto rápido**. O servidor guarda apenas a conta: e-mail,
-senha (criptografada pelo Supabase), nome, CRM e data do último acesso.
+| Dado | Onde fica |
+|---|---|
+| Paciente, alergias, evolução, documentos da consulta e fila | Só na memória do aparelho; some ao iniciar nova consulta ou fechar o app |
+| Modelos, locais, prescritor e preferências | No navegador do aparelho (`localStorage`), separados por conta |
+| Nome, CRM, e-mail, senha (criptografada) e último acesso | Na conta, no Supabase |
+
+- **Modelos salvos** não guardam dados do paciente: ao salvar, o app apaga CNS, nome da mãe, nascimento,
+  prontuário, telefone, endereço, resultados e troca o nome por `{paciente}`.
+- **Sincronização** (desligada hoje): se a tabela `user_data` for criada no Supabase, modelos, locais,
+  prescritor e preferências passam a acompanhar a conta em outros aparelhos. Pacientes nunca são enviados.
+- **PinVoice e Melhorar com IA** (beta, só para contas autorizadas): quando o médico aciona, o texto ou
+  o áudio da evolução é enviado ao Gemini, do Google. É o único caminho em que conteúdo clínico sai do
+  aparelho. Os demais usuários não veem esses botões.

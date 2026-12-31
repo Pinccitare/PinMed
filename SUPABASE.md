@@ -84,3 +84,24 @@ CRM, data do cadastro e do último acesso.
 - Desbloquear a tela sem internet depois do primeiro login.
 - Mensagens de erro em português para senha errada, e-mail não confirmado, conta já existente,
   excesso de tentativas e falta de internet.
+
+## 4. IA (PinVoice e Melhorar) — opcional, beta
+
+A função `supabase/functions/pinvoice-gemini` ainda não está publicada. Quem pode usar é definido no
+servidor pelo **e-mail confirmado**, nunca pelo nome digitado no cadastro (qualquer pessoa poderia
+escrever o nome de outra).
+
+```bash
+supabase secrets set GEMINI_API_KEY="..." PINVOICE_EMAILS="medico1@exemplo.com,medico2@exemplo.com"
+supabase functions deploy pinvoice-gemini
+```
+
+Antes de liberar para mais médicos, lembre que o texto ou áudio da evolução é dado de saúde e será
+processado pelo Google: é preciso base legal (LGPD) e um contrato adequado com o fornecedor.
+
+## 5. Sincronização da biblioteca entre aparelhos — opcional
+
+Para ligar, rode `supabase/migrations/20261223001000_create_user_data.sql`. A partir daí, modelos,
+locais, prescritor e preferências acompanham a conta. Dados de paciente não são enviados. O app já
+trata aparelho novo e edição em dois lugares ao mesmo tempo sem perder modelos. Antes de ligar, avise
+os usuários, porque hoje esses dados ficam só no aparelho.

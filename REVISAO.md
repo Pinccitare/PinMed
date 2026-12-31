@@ -1,10 +1,58 @@
-# Revisão geral — v0.62 (15/12/2026)
+# Revisões gerais do PinMed
+
+## v0.126 (31/12/2026)
+
+Revisão da v0.124 em computador (1440×900), celular (390×844) e tema escuro. A tela inicial também
+foi vista em tablet (820×1180) e celular pequeno (320×640).
+
+### O que foi testado
+
+| Área | Como | Resultado |
+|---|---|---|
+| Impressão | 311 modelos em 9 locais de atendimento (2.799 montagens) e PDF A4 real de cada tipo | Nenhuma folha cortada ou sobrando |
+| Sincronização | Servidor simulado com dois aparelhos, 12 situações (aparelho novo, edição ao mesmo tempo, exclusão, sessão vencida) | Nenhum modelo perdido |
+| Contas | Entrar, senha errada, bloquear, desbloquear sem internet, editar dados, sair, cadastrar | Tudo funcionando |
+| Fluxos | Evolução para encaminhamento e APAC, alergia, fila, impressão, nova consulta, tutorial, 13 tipos | Tudo funcionando |
+| Acessibilidade | axe-core (WCAG 2.2 A/AA) em 24 telas × 3 modos + entrada | De 30 pontos críticos ou sérios para nenhum |
+| Carregamento | Computador e celular simulado 4x mais lento, sem contar a rede | Conteúdo principal em menos de 1 s, sem deslocamento de layout |
+
+### Problemas graves corrigidos
+
+1. **Folha extra em toda impressão** (desde a v0.110): um resto de código no fim do arquivo saía impresso.
+2. **Edições do médico apagadas** a cada atualização da biblioteca, com favoritos e uso. Agora a versão
+   editada continua como "(minha versão)".
+3. **Sincronização** (ainda desligada no servidor): em um aparelho novo, a biblioteca padrão apagaria a
+   que estava na nuvem.
+4. **Modelo salvo com dados do paciente** (CNS, nome da mãe, prontuário...), que apareceriam no próximo
+   atendimento.
+5. **Tela bloqueada** deixava visível uma janela aberta, e o teclado alcançava o app por trás.
+6. **IA beta** aceitava quem digitasse o nome da conta autorizada no cadastro (função ainda não publicada).
+7. **Termo de Recusa** saía cortado em 1 folha; agora sai em 3, numeradas. Pedidos com mais de 6 exames
+   tinham numeração repetida e nomes cortados.
+8. **Modelos de evolução** não eram gravados: sumiam ao recarregar.
+
+### Melhorias
+
+- Tela inicial com busca imediata, sem botões repetidos nem "Continuar" de documento que ninguém abriu.
+- Entrada com apresentação do app; "Minha conta" para corrigir nome e CRM.
+- Formulários longos preenchidos com a evolução por um botão no próprio editor.
+- Primeiros passos para quem começa e tutorial de 8 telas (eram 16).
+- Letras e botões maiores, avisos que ficam na tela o tempo de ler, botão "Nova consulta" com nome.
+- Conferência automática antes de publicar (`tools/checar.mjs`) e teste de telas (`tools/testar.py`).
+
+### Fica para vocês decidirem
+
+- Doses e condutas dos modelos não foram revisadas por médico nesta revisão.
+- Ligar a sincronização e a IA muda o que sai do aparelho: ver `SUPABASE.md`, itens 4 e 5.
+- A versão .exe do pen drive não foi gerada de novo.
+
+## v0.62 (15/12/2026)
 
 Revisão de UX, UI, usabilidade, impressão e acessibilidade feita sobre a v0.61 do GitHub,
 com o app rodando num navegador real (Chromium), em computador (1440×900), celular (390×844)
 e tema escuro.
 
-## O que foi testado
+### O que foi testado
 
 | Área | Como | Resultado |
 |---|---|---|
@@ -17,7 +65,7 @@ e tema escuro.
 | Contas | Cadastro, confirmação, entrar, senha errada, bloquear, desbloquear offline, link de nova senha, link vencido, sair | Tudo funcionando |
 | Acessibilidade | axe-core (WCAG 2 A/AA) em 4 telas × 2 tamanhos + tela de entrada | 3 problemas sérios corrigidos; tela de entrada sem nenhum |
 
-## Correções
+### Correções
 
 1. **Impressão:** o aviso de tela "Nenhum medicamento adicionado" / "Nenhum exame adicionado" saía
    impresso na folha. Agora só aparece na tela.
@@ -37,7 +85,7 @@ e tema escuro.
 7. **Acessibilidade:** contraste dos textos secundários e das observações na folha; prévia da folha
    pode ser rolada pelo teclado; link "Esqueci minha senha" depois do campo de senha na ordem do Tab.
 
-## Ficou de fora
+### Ficou de fora
 
 - O envio real de e-mails (confirmação e nova senha) depende do SMTP próprio no Supabase
   (ver `SUPABASE.md`). O fluxo foi testado com links equivalentes aos do e-mail.

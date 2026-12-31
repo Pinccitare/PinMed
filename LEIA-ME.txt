@@ -6,7 +6,7 @@ COMO ABRIR
   Chrome ou Edge recomendados.
 - No primeiro acesso de cada aparelho é preciso internet para entrar na conta. Depois disso o
   PinMed abre e funciona sem internet.
-- Os dados de pacientes e os documentos nunca saem do aparelho.
+- Os dados dos pacientes ficam no aparelho. A conta guarda só seu nome, CRM e e-mail.
 
 SUA CONTA
 - Criar conta: na tela de entrada, toque em "Criar conta" e informe nome completo, CRM
@@ -18,9 +18,18 @@ SUA CONTA
 - Tela bloqueada: ao abrir o PinMed, depois de 30 minutos sem uso (ajustável) ou com Alt+L,
   basta digitar a senha. Isso funciona sem internet.
 - Sem internet por mais de 30 dias seguidos, o PinMed pede para conectar e entrar de novo.
-- Configurações (engrenagem): Minha conta, Trocar senha e Sair da conta.
-- Texto rápido: se a evolução colada for de outro paciente, o PinMed pergunta se deve trocar o
+- Configurações (engrenagem) > Minha conta: corrigir nome e CRM, trocar a senha e sair.
+- Evolução: se o texto colado for de outro paciente, o PinMed pergunta se deve trocar o
   paciente da tela antes de preencher o documento.
+
+TELA INICIAL
+- Busca: digite uma doença, um remédio, um exame ou um CID. Os resultados aparecem na hora; use as
+  setas e Enter ou toque no resultado. Ctrl+K leva direto à busca.
+- Novo documento: um toque para receita, controle especial, exames, imagem, atestado,
+  encaminhamento ou documento livre. "Outros documentos" lista todos os tipos.
+- Preencher a partir da evolução: cole o texto do prontuário e escolha o documento.
+- Continuar: aparece quando há documento aberto ou fila em andamento.
+- Primeiros passos: assinatura, local de atendimento e tutorial. Some quando tudo estiver pronto.
 - Cada conta tem os próprios modelos, locais e dados do prescritor neste aparelho. Ao sair, eles
   continuam guardados para quando você entrar de novo.
 
@@ -47,18 +56,20 @@ ONDE FICAM OS DADOS
 
 TELA E LOCAIS DE ATENDIMENTO
 - Barra lateral esquerda: marca PinMed, seletor de Local de atendimento (cabeçalho das folhas),
-  biblioteca de Modelos, Catálogo de medicamentos e aba Texto rápido.
-- 5 locais já vêm pré-cadastrados e prontos para uso:
-    1. Policlínica Oswaldo Cruz (POC)
-    2. Hospital de Base Dr. Ary Pinheiro (HBAP)
-    3. CEMETRON
-    4. Hospital Universitário de Porto Velho (HU-PVH)
-    5. Ji-Paraná
+  abas Evolução, Modelos e Medicamentos.
+- 7 locais já vêm cadastrados. O primeiro é o que começa em uso:
+    1. PinMed (cabeçalho genérico)
+    2. Policlínica Oswaldo Cruz (POC)
+    3. Hospital de Base Dr. Ary Pinheiro (HBAP)
+    4. CEMETRON
+    5. Hospital Universitário de Porto Velho (HU-PVH)
+    6. Hospital Municipal de Ji-Paraná
+    7. Prefeitura de Porto Velho (SEMUSA)
   Você pode editar esses locais ou cadastrar novos em Configurações > Locais e cabeçalhos.
 - Barra superior: Paciente, botão interativo Alergias (com busca em tempo real por medicação ou
   classe farmacológica em pop-up), menu Condições (reunindo Gestante, Lactante e Peso em kg),
-  Data, Médico, Fila de impressão e botão Imprimir.
-- Clique no nome do médico (canto superior direito) para cadastrar nome, CRM, UF e especialidade.
+  Data, Nova consulta, Fila de impressão e botão Imprimir.
+- Nome, CRM e especialidade da assinatura: Configurações (engrenagem) > Dados do prescritor.
 
 IMPRESSÃO
 - Use Chrome ou Edge e papel A4. Na janela de impressão: margens "Nenhuma" e escala 100%.
@@ -92,7 +103,7 @@ FORMATO DE IMPRESSÃO E MODELOS INSTITUCIONAIS
 - Pacote Pré-Operatório (5 folhas): reúne em um único fluxo as folhas institucionais de preparo
   cirúrgico (avaliação/risco cirúrgico, solicitações e termos), já formatadas para impressão A4.
 - Requisição de Hemocomponentes (FHEMERON, 2 páginas): formulário frente e verso fiel ao padrão
-  da FHEMERON, com prévia multipágina e preenchimento compatível com a aba Texto rápido.
+  da FHEMERON, com prévia multipágina e preenchimento a partir da evolução.
 - Ficha de Encaminhamento (SESAU-RO): ficha padronizada de referência/encaminhamento institucional.
 - Modelos da Policlínica Oswaldo Cruz (POC): no editor lateral de receitas, controle especial e
   exames laboratoriais, o cartão agrupado "Formatação POC" oferece os interruptores "Usar
@@ -117,18 +128,26 @@ APAC E TOMOGRAFIA
   próximo secundário vazio); na Tomografia preenche "Assistência especializada solicitada".
 - Os códigos SIGTAP não vêm preenchidos automaticamente: confira e digite o código correto.
 
-TEXTO RÁPIDO
-- Aba "Texto rápido" na coluna da esquerda: ao clicar para abrir documentos estruturados compatíveis
-  (Hemocomponentes, Encaminhamento, Risco Cirúrgico, APAC ou Assistência Especializada), o PinMed
-  muda automaticamente para a aba "Texto rápido" para que você já cole a evolução clínica e clique
-  em "Preencher documento".
+EVOLUÇÃO
+- Aba "Evolução" na coluna da esquerda: escolha a estrutura (APS, PS, Clínica, Cirúrgica, UTI ou uma
+  sua) e escreva ou cole o texto. Nome, idade, peso e alergias vão para o topo sozinhos, se vazios.
+- Formulários longos (Encaminhamento, APAC, Hemocomponentes, Risco Cirúrgico e Assistência
+  Especializada) mostram no editor o botão "Preencher", que leva a evolução para os campos.
 - O PinMed identifica nome, idade, sexo, DN, CNS, prontuário, leito, peso, tipo sanguíneo,
   HD/CID, Hb, Ht, plaquetas, INR/TAP, TTPA, fibrinogênio, medicações em uso, exame físico,
   exames, conduta, especialidade de destino e alergias.
 - Funciona melhor com seções identificadas: "HDA:", "Exame físico:", "Medicações em uso:",
   "Exames:", "HD:", "Conduta:".
-- Campos não encontrados permanecem em branco, e o resumo abaixo do botão lista o que foi
-  preenchido. Tudo roda localmente; o texto nunca sai do computador. Confira antes de imprimir.
+- Campos não encontrados ficam em branco. Essa leitura é feita no aparelho, sem internet.
+  Confira antes de imprimir.
+- PinVoice e "Melhorar" (beta restrito): só aparecem para contas autorizadas e, quando usados,
+  enviam o texto ou o áudio à IA do Google.
+
+SALVAR SEUS MODELOS
+- "Salvar modelo" guarda o documento na biblioteca para as próximas consultas. Os dados do paciente
+  (CNS, nome da mãe, nascimento, prontuário, telefone, endereço, resultados) não vão junto.
+- Quando a biblioteca é atualizada, um modelo que você editou continua guardado com
+  "(minha versão)" no nome, ao lado do modelo oficial novo. Favoritos são mantidos.
 
 CALCULADORA PEDIÁTRICA, PROTOCOLOS E BUSCA MULTI-TERMO
 - Menu "Condições" na barra superior (Gestante, Lactante e Peso em kg): informe o peso do paciente
@@ -199,10 +218,9 @@ ATUALIZAR A VERSÃO INSTALADA
   no momento oportuno, sem interromper uma consulta em andamento.
 
 MODELOS E CATÁLOGO
-- 284 modelos prontos (236 ambulatoriais, 23 protocolos de pediatria e 25 de urgência/PS —
-  incluindo queixas comuns, doenças crônicas, exames laboratoriais e de imagem, encaminhamentos,
-  atestados, hemocomponentes, pré-operatório e APAC), 159 medicamentos no catálogo e 15 presets na
-  calculadora pediátrica.
+- 311 modelos prontos (queixas comuns, doenças crônicas, pediatria, urgência/PS, exames laboratoriais
+  e de imagem, encaminhamentos, atestados, hemocomponentes, pré-operatório e APAC), 432 medicamentos
+  no catálogo com posologia e 5.708 apresentações da base ANVISA/CMED na busca.
 - Os modelos foram revisados para evitar duplicidade terapêutica desnecessária.
 - Ao digitar um medicamento no editor, as sugestões do catálogo preenchem apresentação, quantidade
   e posologia automaticamente.
