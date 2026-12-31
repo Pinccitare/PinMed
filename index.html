@@ -791,6 +791,8 @@ html:not([data-theme=dark]) .side #btn-local span,
 html:not([data-theme=dark]) .side .loc-btn span{color:#0b1626}
 html:not([data-theme=dark]) .side #btn-local:hover span,
 html:not([data-theme=dark]) .side .loc-btn:hover span{color:#0052d6}
+html:not([data-theme=dark]) .side #btn-local svg.i,
+html:not([data-theme=dark]) .side .loc-btn svg.i{color:#0062fe}
 html:not([data-theme=dark]) .side .ib{color:#3d4f66}
 html:not([data-theme=dark]) .side .ib:hover:not(:disabled){background:rgba(0,98,254,.10);color:#0058e6}
 html:not([data-theme=dark]) .side .search{background:#ffffff;border:1px solid #cad6e6;box-shadow:0 2px 6px -2px rgba(11,22,38,.06)}
@@ -1118,7 +1120,8 @@ dialog.dlg::backdrop{background:rgba(8,20,40,.45);backdrop-filter:blur(4px)}
 .side-local .ib{width:34px;height:34px;flex:none;color:#c7d6e6;border-radius:9px}
 .side-local .ib:hover{background:rgba(255,255,255,.12);color:#fff}
 .side .ctx-pills,.side .chips,.side .grp-t .n,.side .sec-t .n{display:none!important}
-.loc-btn{flex:1;min-width:0;height:36px;display:flex;align-items:center;cursor:pointer;text-align:left;justify-content:flex-start;padding:0 10px;border:0;border-radius:9px;background:transparent;box-shadow:none;transition:background .16s ease,color .16s ease}
+.loc-btn{flex:1;min-width:0;height:36px;display:flex;align-items:center;gap:8px;cursor:pointer;text-align:left;justify-content:flex-start;padding:0 10px;border:0;border-radius:9px;background:transparent;box-shadow:none;transition:background .16s ease,color .16s ease}
+.loc-btn>svg.i{flex:none;color:#8fc7ff}
 .loc-btn:hover{background:rgba(255,255,255,.10)}
 .loc-btn:focus-visible{outline:none;box-shadow:var(--focus)}
 .loc-btn-tx{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13.5px;font-weight:650;color:#e6eef8;transition:color .16s ease}
@@ -2024,7 +2027,7 @@ aside.ed.ed-pulse{animation:pm-ed-pulse .9s ease-out}
         <circle cx="24" cy="20.2" r="5.6" fill="var(--surface)" stroke="url(#pm-pin-t)" stroke-width="2.2"/>
         <path d="M24 17.4v5.6M21.2 20.2h5.6" stroke="#0b6fc7" stroke-width="2.2" stroke-linecap="round"/>
       </svg>
-      <span class="brand-wrap"><span class="brand-name">Pin<b>Med</b></span><small class="brand-ver" id="brand-ver">v0.101 beta</small></span>
+      <span class="brand-wrap"><span class="brand-name">Pin<b>Med</b></span><small class="brand-ver" id="brand-ver">v0.102 beta</small></span>
     </div>
 
     <button type="button" class="mob-pac-toggle mob-only" id="btn-mob-pac-toggle" aria-expanded="false" title="Mostrar ou ocultar dados do paciente"><span id="mob-pac-toggle-lbl">Paciente ▾</span></button>
@@ -2098,6 +2101,7 @@ aside.ed.ed-pulse{animation:pm-ed-pulse .9s ease-out}
     <aside class="side" aria-label="Biblioteca">
       <div class="side-local">
         <button type="button" class="loc-btn" id="btn-local" aria-haspopup="dialog" title="Alterar local e cabeçalho">
+          <svg class="i" aria-hidden="true"><use href="#i-building"/></svg>
           <span class="loc-btn-tx" id="local-summary">PinMed</span>
         </button>
         <select id="sel-local" class="sr-only" tabindex="-1" aria-hidden="true"></select>
