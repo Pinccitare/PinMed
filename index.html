@@ -2241,6 +2241,84 @@ html:not([data-theme=dark]) .mb-img{background:#e4eefe;color:#0048b8;border-colo
 }
 @media (max-width:359px){.mob-nav .mob-tab svg.i,.mob-nav .mob-home-btn svg.i{display:none}.mob-tab,.mob-home-btn{min-width:0;padding:0 9px}}
 
+/* ---------- Variáveis das colunas, tela reduzida e mobile (v0.127) ---------- */
+:root{--side-w:420px;--ed-w:350px}
+@media (max-width:1400px){:root{--side-w:385px;--ed-w:334px}}
+@media (max-width:1280px){:root{--side-w:352px;--ed-w:321px}}
+@media (max-width:1120px){:root{--side-w:321px;--ed-w:306px}}
+@media (max-width:1024px) and (min-width:861px){
+  :root{--side-w:292px;--ed-w:286px}
+  .app{grid-template-columns:292px minmax(0,1fr) 286px}
+  .app.no-side{grid-template-columns:minmax(0,1fr) 286px}
+}
+@media (min-width:861px){
+  .app{overflow-x:clip}
+  .mob-bottom-stack{left:calc(var(--side-w) + 12px);right:calc(var(--ed-w) + 12px)}
+  .app.no-side ~ .mob-bottom-stack{left:14px}
+  #pv-sug-bar{left:calc(50vw + (var(--side-w) - var(--ed-w)) / 2);max-width:min(720px,calc(100vw - var(--side-w) - var(--ed-w) - 32px))}
+  #pv-sug-bar.no-side-open{left:calc(50vw - var(--ed-w) / 2);max-width:min(720px,calc(100vw - var(--ed-w) - 32px))}
+}
+@media (max-width:1120px) and (min-width:861px){
+  .top>.brand{width:auto;padding-left:10px;padding-right:4px}
+  .app .side-local.is-pv-rec .loc-btn{max-width:36px;padding:0;justify-content:center}
+  .app .side-local.is-pv-rec .loc-btn-tx{display:none}
+}
+@media (max-width:1040px) and (min-width:861px){
+  .top{padding:0 8px 0 4px;gap:5px}
+  .pac{gap:4px}
+  .pf{padding:0 7px}
+  .pf-nome{flex:1 1 92px;min-width:78px}
+  .pf-alg-wrap{flex:0 1 106px;min-width:74px}
+  .pf-cond-btn{min-width:78px}
+  .pf-data{flex:0 0 94px;font-size:12px}
+  .side .seg button{font-size:11.4px;padding:6px 2px}
+}
+@media (max-width:960px) and (min-width:861px){
+  #btn-p-data svg.i{display:none}
+  .pf-data{flex:0 0 82px}
+  #btn-print span{display:none}
+  #btn-print{padding:0 9px}
+}
+@media (max-width:860px){
+  /* PinVoice mobile */
+  #pv-slot .pv-mic-btn{width:40px;height:40px}
+  #pv-slot .pv-mic-btn svg.i{width:18px;height:18px}
+  .app .side-local.is-pv-rec .loc-btn{max-width:40px;padding:0;justify-content:center}
+  .app .side-local.is-pv-rec .loc-btn-tx{display:none}
+  .app .side-local.is-pv-rec #pv-slot{flex:1;justify-content:flex-end;margin-right:0}
+  #pv-slot .pv-rec-pop{height:42px;padding:0 6px 0 12px;gap:8px;width:100%;justify-content:space-between}
+  #pv-slot .pv-ic-btn{width:34px;height:34px}
+  #pv-slot .pv-ic-btn svg.i{width:15px;height:15px}
+  #pv-slot .pv-rec-time{font-size:12.5px}
+  /* Evolução e sugestões mobile */
+  .side.modo-texto #side-list{padding-bottom:calc(112px + env(safe-area-inset-bottom,0px))!important}
+  #tr-box .evo-sel{min-height:42px;font-size:14px}
+  #tr-box .evo-cfg-lnk{flex:0 0 42px;width:42px;height:42px}
+  #tr-box .evo-btn-ai,#tr-box .evo-btn-copy{min-height:42px;font-size:13.5px}
+  #tr-box .evo-btn-clear{flex:0 0 42px;width:42px;height:42px}
+  #tr-box .evo-btn-sug{min-height:42px;font-size:13px}
+  #tr-box .evo-ia-note{font-size:12px;padding:7px 9px}
+  #tr-box .evo-ia-undo{font-size:12.5px;min-height:32px;padding:4px 6px}
+  #tr-box .evo-sug-card{min-height:54px;padding:10px 11px}
+  #tr-box .evo-sug-tx b{font-size:13.8px}
+  #tr-box .evo-sug-tx small{font-size:12.4px}
+  #tr-box .evo-sug-add{min-height:38px;padding:0 12px;font-size:12.5px}
+  #tr-box .evo-sug-all{min-height:36px;padding:4px 8px;font-size:12.8px}
+  #pv-sug-bar{left:12px;right:12px;transform:none;max-width:none;bottom:calc(74px + env(safe-area-inset-bottom,0px));padding:7px 10px}
+  #pv-sug-bar.fading{transform:translateY(8px)}
+  #pv-sug-bar .pv-sug-chip{height:36px;font-size:13px;padding:0 12px}
+  #pv-sug-bar .pv-sug-x{width:34px;height:34px}
+}
+@media (max-width:390px){
+  .mob-nav{gap:2px;padding:4px 5px}
+  .mob-tab,.mob-home-btn{min-width:0;padding:0 9px;gap:4px;font-size:12px}
+  .mob-new{width:38px;height:38px}
+}
+@media (max-width:365px){
+  .mob-tab,.mob-home-btn{padding:0 7.5px}
+  .mob-nav .mob-tab svg.i,.mob-nav .mob-home-btn svg.i{width:14px;height:14px}
+}
+
 /* ---------- Acessibilidade ---------- */
 .pular{position:fixed;left:12px;top:-60px;z-index:10070;padding:11px 16px;border-radius:0 0 12px 12px;background:#0b1626;color:#fff;font-size:14px;font-weight:650;text-decoration:none}
 .pular:focus{top:0;outline:3px solid #8ec0ff;outline-offset:2px}
@@ -2336,7 +2414,7 @@ html:not([data-theme=dark]) .mb-img{background:#e4eefe;color:#0048b8;border-colo
         <circle cx="24" cy="20.2" r="5.6" fill="var(--surface)" stroke="url(#pm-pin-t)" stroke-width="2.2"/>
         <path d="M24 17.4v5.6M21.2 20.2h5.6" stroke="#0b6fc7" stroke-width="2.2" stroke-linecap="round"/>
       </svg>
-      <span class="brand-wrap"><span class="brand-name">Pin<b>Med</b></span><small class="brand-ver" id="brand-ver">v0.126 beta</small></span>
+      <span class="brand-wrap"><span class="brand-name">Pin<b>Med</b></span><small class="brand-ver" id="brand-ver">v0.127 beta</small></span>
     </div>
 
     <button type="button" class="mob-pac-toggle mob-only" id="btn-mob-pac-toggle" aria-expanded="false" title="Mostrar ou ocultar dados do paciente"><span id="mob-pac-toggle-lbl">Paciente ▾</span></button>
@@ -8748,19 +8826,22 @@ function renderTopCond() {
 }
 function renderMobPacUI() {
   const nome = (S.paciente.nome || '').trim();
-  const temAlg = listaAlergiasAtual().length > 0;
+  const listaAlg = listaAlergiasAtual();
+  const reaisAlg = listaAlg.filter(x => !NAO_ALERGIA.test(norm(x)));
+  const soNegaAlg = listaAlg.length > 0 && reaisAlg.length === 0;
   const temCond = !!(S.paciente.gestante || S.paciente.lactante || String(S.paciente.peso || '').trim() || idadeAtualAnos() !== null);
   const bPac = $('#btn-mob-pac'), lPac = $('#mob-pac-lbl');
   if (bPac) bPac.classList.toggle('has-val', !!nome);
   if (lPac) lPac.textContent = nome ? nome.split(/\s+/).slice(0, 2).join(' ') : 'Paciente';
   const tog = $('#btn-mob-pac-toggle'), togL = $('#mob-pac-toggle-lbl');
   if (tog) {
-    tog.classList.toggle('has-alg', temAlg);
-    tog.classList.toggle('has-val', !temAlg && (!!nome || temCond));
+    tog.classList.toggle('has-alg', reaisAlg.length > 0);
+    tog.classList.toggle('is-nega', soNegaAlg && !nome && !temCond);
+    tog.classList.toggle('has-val', !reaisAlg.length && (!!nome || temCond));
   }
   if (togL) {
     const aberto = $('#app')?.classList.contains('mob-pac-open');
-    const txt = nome ? nome.split(/\s+/)[0] : (temAlg ? 'Alergia' : 'Paciente');
+    const txt = nome ? nome.split(/\s+/)[0] : (reaisAlg.length ? 'Alergia' : (soNegaAlg ? 'Sem alergia' : 'Paciente'));
     togL.textContent = `${txt} ${aberto ? '▴' : '▾'}`;
   }
   const nm = $('#p-nome-mob'); if (nm && nm.value !== (S.paciente.nome || '')) nm.value = S.paciente.nome || '';
@@ -9660,6 +9741,7 @@ function menuCfg(anchor) {
 }
 function iniciarTutorial() {
   const isMobInit = window.innerWidth <= 860;
+  const iaLiberada = typeof window.PinVoiceAI?.permitida === 'function' && window.PinVoiceAI.permitida();
   const passos = [
     {
       fase: 'Início', home: true, sel: '.home-hero', titulo: 'Comece pela busca',
@@ -9672,7 +9754,7 @@ function iniciarTutorial() {
       dica: 'Confira os campos antes de imprimir. O que ele não encontrar fica em branco.'
     },
     {
-      fase: 'Paciente', home: false, sel: '.pf-nome', selMob: '#btn-mob-pac', mob: 'ed', titulo: 'Informe o paciente uma vez',
+      fase: 'Paciente', home: false, sel: '.pac', selMob: '.pac', mob: 'ed', openMobPac: true, titulo: 'Informe o paciente uma vez',
       texto: 'Nome, alergias e condições valem para todos os documentos da consulta.',
       itens: [
         '<b>Alergias:</b> esconde os modelos incompatíveis e avisa se algo já prescrito for da mesma classe.',
@@ -9681,21 +9763,23 @@ function iniciarTutorial() {
       ]
     },
     {
-      fase: 'Biblioteca', home: false, sel: '.side-h .seg', mob: 'side', titulo: 'Evolução, Modelos e Medicamentos',
+      fase: 'Biblioteca', home: false, sel: '.side-h .seg', mob: 'side', ensureSide: true, sideTab: 'modelos', titulo: 'Evolução, Modelos e Medicamentos',
       texto: 'As três abas da biblioteca:',
       itens: [
-        '<b>Evolução:</b> escreva ou cole o texto da consulta.',
+        iaLiberada
+          ? '<b>Evolução:</b> escreva, cole ou dite a evolução da consulta e receba sugestões do PinMed.'
+          : '<b>Evolução:</b> escreva ou cole o texto da consulta.',
         '<b>Modelos:</b> documentos prontos. A estrela deixa o modelo na tela inicial.',
         '<b>Medicamentos:</b> catálogo com posologia e, na busca, a base da ANVISA. O olho mostra os detalhes sem adicionar.'
       ],
       dica: isMobInit ? 'Arraste um modelo para a direita para mandar direto para a fila.' : ''
     },
     {
-      fase: 'Biblioteca', home: false, sel: '#side-list', selMob: '#side-list', mob: 'side', mobOnly: true, demo: 'swipe', titulo: 'Arraste para a fila',
+      fase: 'Biblioteca', home: false, sel: '#side-list', selMob: ['#side-list .mi', '#side-list .grp-t', '#side-list'], mob: 'side', sideTab: 'modelos', mobOnly: true, demo: 'swipe', titulo: 'Arraste para a fila',
       texto: 'Deslize o modelo ou o medicamento da esquerda para a direita para colocar na fila de impressão sem abrir.'
     },
     {
-      fase: 'Editor', home: false, sel: 'aside.ed', selMob: '.mob-tab[data-mob="ed"]', mob: 'ed', titulo: 'Ajuste e salve do seu jeito',
+      fase: 'Editor', home: false, sel: 'aside.ed', selMob: '.mob-tab[data-mob="ed"]', mob: 'ed', ensureEd: true, titulo: 'Ajuste e salve do seu jeito',
       texto: 'Mude dose, quantidade e orientações. A folha é atualizada enquanto você digita.',
       itens: [
         '<b>Salvar modelo</b> guarda o documento na sua biblioteca. Os dados do paciente não vão junto.',
@@ -9703,7 +9787,7 @@ function iniciarTutorial() {
       ]
     },
     {
-      fase: 'Impressão', home: false, sel: '#btn-print', selMob: '#btn-print', mob: 'ed', titulo: 'Junte tudo e imprima de uma vez',
+      fase: 'Impressão', home: false, sel: '#btn-print', selMob: ['.mob-act-bar', '#btn-print'], mob: 'ed', titulo: 'Junte tudo e imprima de uma vez',
       texto: 'Use <b>Adicionar à fila</b> em cada documento da consulta e depois <b>Imprimir</b>.',
       itens: [
         'Antes de imprimir, o PinMed confere alergias, interações e tipo de receita.',
@@ -9723,9 +9807,16 @@ function iniciarTutorial() {
   ].filter(p => (!p.mobOnly || isMobInit) && (!p.deskOnly || !isMobInit));
   if (db.prefs.tutorialVisto !== true) { db.prefs.tutorialVisto = true; save(false); }
   const focoAntes = document.activeElement;
-  let idx = 0, _tPos = 0;
+  let idx = 0, _tPos = 0, mobPacAbertoPorTour = false;
+  const fecharMobPacTour = () => {
+    if (!mobPacAbertoPorTour) return;
+    $('#app')?.classList.remove('mob-pac-open');
+    $('#btn-mob-pac-toggle')?.setAttribute('aria-expanded', 'false');
+    mobPacAbertoPorTour = false;
+  };
   const fechar = () => {
     clearTimeout(_tPos);
+    fecharMobPacTour();
     ['tour-bg', 'tour-spot', 'tour-card'].forEach(id => document.getElementById(id)?.remove());
     window.removeEventListener('resize', posicionar);
     window.removeEventListener('keydown', onKey, true);
@@ -9741,13 +9832,40 @@ function iniciarTutorial() {
   document.body.append(bg, spot, card);
   bg.addEventListener('click', fechar);
 
-  function aplicarCaixa() {
+  function resolverAlvo(selSpec) {
+    const lista = Array.isArray(selSpec) ? selSpec : [selSpec];
+    for (const s of lista) {
+      const el = document.querySelector(s);
+      if (el) {
+        const r = el.getBoundingClientRect();
+        if (r.width >= 4 && r.height >= 4) return el;
+      }
+    }
+    return null;
+  }
+
+  function rolarAlvoSync(alvo) {
+    const scroller = alvo.closest('#home-view, #side-list, #ed-body');
+    if (scroller && scroller.scrollHeight > scroller.clientHeight + 4) {
+      const sr = scroller.getBoundingClientRect();
+      const ar = alvo.getBoundingClientRect();
+      if (ar.top < sr.top + 14 || ar.bottom > sr.bottom - 14) {
+        scroller.scrollTop += (ar.top - sr.top - 14);
+      }
+      return;
+    }
+    try { alvo.scrollIntoView({ behavior: 'instant', block: 'nearest', inline: 'nearest' }); }
+    catch (_) { try { alvo.scrollIntoView(true); } catch (_) {} }
+  }
+
+  function aplicarCaixa(noScroll = false) {
+    if (!document.getElementById('tour-card')) return;
     const p = passos[idx];
     const isMob = window.innerWidth <= 860;
     const sel = (isMob && p.selMob) ? p.selMob : p.sel;
-    let alvo = document.querySelector(sel);
-    if (!alvo || alvo.getBoundingClientRect().width < 4) alvo = p.home ? document.querySelector('#home-view .home-hero') : (document.querySelector('.top') || document.querySelector('.side-h'));
-    if (alvo) alvo.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'nearest' });
+    let alvo = resolverAlvo(sel);
+    if (!alvo) alvo = p.home ? document.querySelector('#home-view .home-hero') : (document.querySelector('.top') || document.querySelector('.side-h'));
+    if (!noScroll && alvo) rolarAlvoSync(alvo);
     const r = alvo ? alvo.getBoundingClientRect() : { top: 64, left: 16, width: Math.min(260, window.innerWidth - 32), height: 44 };
     const pad = isMob ? 4 : 6;
     const sl = Math.max(4, Math.min(window.innerWidth - 28, r.left - pad));
@@ -9776,6 +9894,31 @@ function iniciarTutorial() {
     }
     card.style.top = Math.round(top) + 'px';
     card.style.left = Math.round(left) + 'px';
+    if (!noScroll) requestAnimationFrame(() => aplicarCaixa(true));
+  }
+
+  function prepararAlvoPasso(p, isMob) {
+    const appEl = $('#app');
+    if (isMob && p.openMobPac) {
+      if (appEl && !appEl.classList.contains('mob-pac-open')) {
+        appEl.classList.add('mob-pac-open');
+        $('#btn-mob-pac-toggle')?.setAttribute('aria-expanded', 'true');
+        mobPacAbertoPorTour = true;
+      }
+    } else {
+      fecharMobPacTour();
+    }
+    if (!isMob && p.ensureSide && appEl) {
+      appEl.classList.remove('no-side');
+      if (appEl.classList.contains('modo-s7')) appEl.dataset.s7 = 'side';
+    }
+    if (!isMob && p.ensureEd && appEl && appEl.classList.contains('modo-s7')) {
+      appEl.dataset.s7 = 'ed';
+    }
+    if (p.ensureSide || p.sideTab) $('.side')?.classList.remove('filters-hide');
+    if (p.sideTab && typeof trocarAba === 'function' && S.aba !== p.sideTab) {
+      trocarAba(p.sideTab);
+    }
   }
 
   function posicionar() {
@@ -9784,29 +9927,38 @@ function iniciarTutorial() {
     clearTimeout(_tPos);
     const querHome = !!p.home;
     const estaHome = !!window.isInicioAberto?.();
-    if (querHome && !estaHome && typeof window.mostrarInicio === 'function') {
-      window.mostrarInicio();
-      _tPos = setTimeout(aplicarCaixa, 290);
+    if (querHome) {
+      fecharMobPacTour();
+      if (!estaHome && typeof window.mostrarInicio === 'function') {
+        window.mostrarInicio();
+        _tPos = setTimeout(() => aplicarCaixa(false), 290);
+        return;
+      }
+      aplicarCaixa(false);
       return;
     }
-    if (!querHome && estaHome && typeof window.fecharInicio === 'function') {
+    if (estaHome && typeof window.fecharInicio === 'function') {
       window.fecharInicio();
       _tPos = setTimeout(() => {
         if (isMob && p.mob && typeof setMobTab === 'function' && $('#app')?.dataset.mob !== p.mob) {
           setMobTab(p.mob);
-          _tPos = setTimeout(aplicarCaixa, 260);
+          prepararAlvoPasso(p, isMob);
+          _tPos = setTimeout(() => aplicarCaixa(false), 260);
         } else {
-          aplicarCaixa();
+          prepararAlvoPasso(p, isMob);
+          aplicarCaixa(false);
         }
       }, 270);
       return;
     }
-    if (!querHome && isMob && p.mob && typeof setMobTab === 'function' && $('#app')?.dataset.mob !== p.mob) {
+    if (isMob && p.mob && typeof setMobTab === 'function' && $('#app')?.dataset.mob !== p.mob) {
       setMobTab(p.mob);
-      _tPos = setTimeout(aplicarCaixa, 290);
+      prepararAlvoPasso(p, isMob);
+      _tPos = setTimeout(() => aplicarCaixa(false), 290);
       return;
     }
-    aplicarCaixa();
+    prepararAlvoPasso(p, isMob);
+    aplicarCaixa(false);
   }
 
   function renderPasso() {
@@ -9913,6 +10065,7 @@ function setMobTab(tab) {
     b.setAttribute('aria-pressed', on ? 'true' : 'false');
   });
   renderMobPacUI();
+  window.atualizarVisibilidadePinVoiceDock?.();
   if (tab === 'center') requestAnimationFrame(() => seguro(applyZoom));
 }
 function aplicarAutoPocLocal() {
@@ -10107,6 +10260,7 @@ function bind() {
     let lastST = 0, coolUntil = 0, fltH = 110;
     sideListEl.addEventListener('scroll', () => {
       if (!sideAside) return;
+      if (S.aba === 'texto') { sideAside.classList.remove('filters-hide'); return; }
       const now = Date.now(), st = sideListEl.scrollTop;
       if (now < coolUntil) { lastST = st; return; }
       const hidden = sideAside.classList.contains('filters-hide');
@@ -10285,7 +10439,7 @@ function bind() {
     mainEl.addEventListener('touchstart', e => {
       if (window.innerWidth > 860 || e.touches.length !== 1) return;
       const t = e.target;
-      if (t.closest('input,textarea,select,.chips,.ctx-pills,.zoom')) return;
+      if (t.closest('input,textarea,select,.chips,.ctx-pills,.zoom,.pv-rec-pop,.pv-sug-bar,.evo-sug-list')) return;
       sx = e.touches[0].clientX; sy = e.touches[0].clientY;
       ativoSwipe = true; travado = false;
     }, { passive: true });
@@ -14841,6 +14995,7 @@ window._pinmedBoot = function boot() {
     const isRec = _pvDockState === 'recording';
     const isPaused = _pvDockState === 'paused';
     const isBusy = _pvDockState === 'processing';
+    slot.closest('.side-local')?.classList.toggle('is-pv-rec', isRec || isPaused);
     const btnCls = isRec ? 'is-rec' : isPaused ? 'is-paused' : isBusy ? 'is-busy' : '';
     if (isRec || isPaused) {
       slot.innerHTML = `<div class="pv-rec-pop${isPaused ? ' is-paused' : ''}" role="status" aria-live="polite">
@@ -15046,7 +15201,9 @@ window._pinmedBoot = function boot() {
       if (opts.addFila && S.ativo && !S.fila.includes(S.ativo)) S.fila.push(S.ativo);
       if (!opts.lote) {
         renderEditor(); changed({ forcarSide: true }); renderFoot?.();
-        toast(opts.addFila ? `${sg.nome} adicionado à fila${sg.alergia ? ' — ATENÇÃO: possível alergia!' : ''}` : `${sg.nome} aberto na coluna da direita${sg.alergia ? ' — ATENÇÃO: possível alergia!' : ''}`, sg.alergia ? 'warn' : 'ok');
+        const isMob = window.innerWidth <= 860;
+        if (isMob && !opts.addFila && typeof setMobTab === 'function') setMobTab('ed');
+        toast(opts.addFila ? `${sg.nome} adicionado à fila${sg.alergia ? ' — ATENÇÃO: possível alergia!' : ''}` : `${sg.nome} aberto ${isMob ? 'no editor' : 'na coluna da direita'}${sg.alergia ? ' — ATENÇÃO: possível alergia!' : ''}`, sg.alergia ? 'warn' : 'ok');
       }
       return true;
     }
@@ -15059,6 +15216,7 @@ window._pinmedBoot = function boot() {
       if (opts.addFila && S.ativo && !S.fila.includes(S.ativo)) S.fila.push(S.ativo);
       if (!opts.lote) {
         renderEditor(); changed({ forcarSide: true }); renderFoot?.();
+        if (window.innerWidth <= 860 && !opts.addFila && typeof setMobTab === 'function') setMobTab('ed');
         toast(opts.addFila ? `Exame "${sg.nome}" adicionado à fila` : `Exame "${sg.nome}" adicionado ao pedido`, 'ok');
       }
       return true;
@@ -15068,6 +15226,7 @@ window._pinmedBoot = function boot() {
       if (opts.addFila && sg.ref.id && !S.fila.includes(sg.ref.id)) S.fila.push(sg.ref.id);
       if (!opts.lote) {
         renderEditor(); renderPreview?.(); renderFoot?.();
+        if (window.innerWidth <= 860 && !opts.addFila && typeof setMobTab === 'function') setMobTab('ed');
         toast(opts.addFila ? `Modelo "${sg.nome}" adicionado à fila` : `Modelo "${sg.nome}" aberto`, 'ok');
       }
       return true;
@@ -15131,7 +15290,10 @@ window._pinmedBoot = function boot() {
         if (sg) pvAplicarSugestao(sg);
       });
     }
-    const vis = _pvSugBarOpen && _pvSugestoes.length > 0 && S.aba === 'texto' && !$('body')?.classList.contains('home-mode');
+    const isMob = window.innerWidth <= 860;
+    const appEl = $('#app');
+    bar.classList.toggle('no-side-open', !!(appEl && appEl.classList.contains('no-side')));
+    const vis = _pvSugBarOpen && _pvSugestoes.length > 0 && S.aba === 'texto' && !document.body.classList.contains('pm-home-open') && (!isMob || appEl?.dataset.mob === 'side');
     if (!vis) {
       clearTimeout(_pvSugFadeTimer); clearTimeout(_pvSugHideTimer);
       bar.classList.add('hidden'); bar.classList.remove('fading');
@@ -15162,6 +15324,7 @@ window._pinmedBoot = function boot() {
     _pvDockState = 'processing';
     pvRenderDock();
     if (S.aba !== 'texto') trocarAba('texto');
+    if (window.innerWidth <= 860 && typeof setMobTab === 'function') setMobTab('side');
     const modelo = getEvoModeloAtivo();
     const ta = $('#tr-txt', $('#side-list'));
     const existingText = (ta?.value ?? S.textoRapido ?? '').trim();
@@ -15541,7 +15704,9 @@ window._pinmedBoot = function boot() {
   const _trocar = trocarAba;
   trocarAba = function (aba) {
     if (aba !== 'texto') { autoAplicarDadosEvolucao(); _pvSugBarOpen = false; }
-    $('.side').classList.toggle('modo-texto', aba === 'texto');
+    const sideEl = $('.side');
+    sideEl?.classList.remove('filters-hide');
+    sideEl?.classList.toggle('modo-texto', aba === 'texto');
     _trocar(aba);
     pvRenderSugBar();
     if (aba === 'texto') requestAnimationFrame(() => autoSizeEvoTa($('#tr-txt')));
@@ -16325,6 +16490,7 @@ window._pinmedBoot = function boot() {
     homeEl.classList.add('pm-home-entering');
     document.getElementById('btn-home')?.classList.add('on');
     document.getElementById('btn-home')?.setAttribute('aria-pressed', 'true');
+    window.atualizarVisibilidadePinVoiceDock?.();
   }
 
   function fecharInicio() {
@@ -16334,6 +16500,7 @@ window._pinmedBoot = function boot() {
     document.body.classList.remove('pm-home-open');
     document.getElementById('btn-home')?.classList.remove('on');
     document.getElementById('btn-home')?.setAttribute('aria-pressed', 'false');
+    window.atualizarVisibilidadePinVoiceDock?.();
     const appNode = document.getElementById('app');
     if (appNode) {
       appNode.classList.remove('ws-slide-in');
@@ -16476,7 +16643,7 @@ window._pinmedBoot = function boot() {
       fecharInicio();
       trocarAba('texto');
       if (window.innerWidth <= 860 && typeof setMobTab === 'function') setMobTab('side');
-      setTimeout(() => $('#tr-txt')?.focus(), 60);
+      else setTimeout(() => $('#tr-txt')?.focus(), 60);
     }
   });
 
@@ -16677,6 +16844,22 @@ window._pinmedBoot = function boot() {
       border-color: rgba(255, 255, 255, .24) !important;
       color: #ffffff !important;
     }
+    .top .mob-pac-toggle.has-val,
+    .top .mob-pill-btn.has-val {
+      background: rgba(59, 130, 246, .30) !important;
+      border-color: rgba(191, 219, 254, .58) !important;
+      color: #e0f2fe !important;
+    }
+    .top .mob-pac-toggle.has-alg {
+      background: rgba(225, 29, 72, .32) !important;
+      border-color: rgba(254, 202, 202, .62) !important;
+      color: #ffe4e6 !important;
+    }
+    .top .mob-pac-toggle.is-nega {
+      background: rgba(6, 182, 212, .22) !important;
+      border-color: rgba(103, 232, 249, .58) !important;
+      color: #cffafe !important;
+    }
     /* Garante contraste normal dentro dos popovers abertos no cabeçalho */
     .top .top-pop {
       color: var(--text) !important;
@@ -16730,7 +16913,7 @@ window._pinmedBoot = function boot() {
         --line: #e2e9f2; --line-strong: #cbd6e4;
         --text: #0b1626; --text-2: #3d4f66; --text-3: #536579;
         --brand: #0062fe; --brand-soft: #edf4ff; --brand-line: #b5d1ff;
-        background: rgba(255, 255, 255, .96) !important;
+        background: #f4f7fc !important;
         color: #0b1626 !important;
         border: 1px solid #d5e0ee !important;
         border-left: 0 !important;
@@ -16738,7 +16921,7 @@ window._pinmedBoot = function boot() {
         box-shadow: 0 16px 38px -20px rgba(10, 28, 56, .22), 0 1px 2px rgba(10, 28, 56, .04);
       }
       html:not([data-theme=dark]) .ed {
-        background: rgba(255, 255, 255, .96) !important;
+        background: #ffffff !important;
         border: 1px solid #d5e0ee !important;
         border-right: 0 !important;
         border-radius: 18px 0 0 18px;
@@ -16747,16 +16930,17 @@ window._pinmedBoot = function boot() {
       }
       html[data-theme=dark] .side,
       html[data-theme=dark] .ed {
-        background: rgba(13, 21, 35, .94) !important;
         border: 1px solid rgba(148, 184, 228, .15) !important;
         box-shadow: 0 22px 46px -20px rgba(0, 0, 0, .72), inset 0 1px 0 rgba(255, 255, 255, .04);
         overflow: hidden;
       }
       html[data-theme=dark] .side {
+        background: rgba(13, 21, 35, .95) !important;
         border-left: 0 !important;
         border-radius: 0 18px 18px 0;
       }
       html[data-theme=dark] .ed {
+        background: rgba(18, 28, 46, .95) !important;
         border-right: 0 !important;
         border-radius: 18px 0 0 18px;
       }
