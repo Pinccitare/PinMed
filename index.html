@@ -2027,7 +2027,7 @@ aside.ed.ed-pulse{animation:pm-ed-pulse .9s ease-out}
         <circle cx="24" cy="20.2" r="5.6" fill="var(--surface)" stroke="url(#pm-pin-t)" stroke-width="2.2"/>
         <path d="M24 17.4v5.6M21.2 20.2h5.6" stroke="#0b6fc7" stroke-width="2.2" stroke-linecap="round"/>
       </svg>
-      <span class="brand-wrap"><span class="brand-name">Pin<b>Med</b></span><small class="brand-ver" id="brand-ver">v0.108 beta</small></span>
+      <span class="brand-wrap"><span class="brand-name">Pin<b>Med</b></span><small class="brand-ver" id="brand-ver">v0.109 beta</small></span>
     </div>
 
     <button type="button" class="mob-pac-toggle mob-only" id="btn-mob-pac-toggle" aria-expanded="false" title="Mostrar ou ocultar dados do paciente"><span id="mob-pac-toggle-lbl">Paciente ▾</span></button>
@@ -2397,6 +2397,64 @@ const VIAS = {
   nasal: 'Uso nasal', inalatorio: 'Uso inalatório', retal: 'Uso retal', vaginal: 'Uso vaginal',
   intramuscular: 'Uso intramuscular', subcutaneo: 'Uso subcutâneo', endovenoso: 'Uso endovenoso', outro: 'Outras vias'
 };
+function viasCompativeis(nome, ap) {
+  const tAp = norm(ap || ''), tNome = norm(nome || '');
+  const src = tAp || tNome;
+  if (!src) return null;
+  // 1) Inalatório (checar antes de cápsula/pó pois há cápsula para inalação)
+  if (/\b(inalatori\w*|inalac\w*|aerossol|spray\s+inalat\w*|nebulizac\w*|po\s+(?:p\/|para)\s+inalac\w*|caps\w*\s+(?:com\s+)?po\s+p(?:\/|ara)\s+inalac\w*|sol\w*\s+(?:p\/|para)\s+inalac\w*|susp?\w*\s+(?:p\/|para)\s+inalac\w*|sol\s+inal|sus\s+inal|po\s+inal|turbohaler|diskus|ellipta|respimat|breezhaler|handihaler|evohaler|aerolizer)\b/.test(src)) return ['inalatorio'];
+  // 2) Vaginal (antes de creme/comprimido/gel)
+  if (/\b(vaginal|vag\b|ovulo\w*|ducha\s+vaginal|anel\s+vaginal|cr\s+vag|gel\s+vag)\b/.test(src)) return ['vaginal'];
+  // 3) Retal (antes de pomada/creme/gel)
+  if (/\b(retal|ret\b|supositori\w*|enema|clister|microenema)\b/.test(src)) return ['retal'];
+  // 4) Oftálmico (antes de pomada/gel/solução/gotas)
+  if (/\b(oftalmic\w*|oft\b|coliri\w*|ocular\w*|intravitre\w*)\b/.test(src)) return /\bintravitre\w*\b/.test(src) ? ['outro'] : ['oftalmico'];
+  // 5) Otológico
+  if (/\b(otologic\w*|otol\b|auricular\w*|otic[ao]s?)\b/.test(src)) return ['otologico'];
+  // 6) Nasal
+  if (/\b(nasal|nasais|intranasal|\bnas\b|spr\s+nas)\b/.test(src)) return ['nasal'];
+  // 7) Injetável / parenteral / infusão
+  if (/\b(injetav\w*|\binj\b|\binfus\b|parenteral|ampola\w*|frasco-?ampola|seringa\s+preenchida|caneta\s+injet\w*|caneta\s+aplicadora|po\s+liof\w*|liofilizad\w*|depot\b|sol\s+dil\s+infus|sol\s+dil\s+inj)\b/.test(src)) {
+    const out = [];
+    if (/\b(iv|ev|endovenos\w*|intravenos\w*|infus\w*)\b/.test(src)) out.push('endovenoso');
+    if (/\b(im|intramuscular\w*)\b/.test(src)) out.push('intramuscular');
+    if (/\b(sc|subcutan\w*)\b/.test(src)) out.push('subcutaneo');
+    return out.length ? out : ['endovenoso', 'intramuscular', 'subcutaneo', 'outro'];
+  }
+  // 8) Sublingual / orodispersível / bucal
+  if (/\b(sublingu\w*|\bsl\b)\b/.test(src)) return ['sublingual'];
+  if (/\b(orodispersiv\w*|desintegracao\s+oral|liofilizado\s+oral|filme\s+oral)\b/.test(src)) return ['oral', 'sublingual'];
+  if (/\b(enxaguatori\w*|bochecho|colutori\w*|spray\s+(?:oral|bucal)|gel\s+(?:oral|bucal)|solucao\s+bucal|elixir\s+bucal)\b/.test(src)) return ['oral', 'topico'];
+  // 9) Formas orais inequívocas (sem \bcom\b para não confundir com preposição "com")
+  if (/\b(comprimid\w*|comp\.?|capsul\w*|\bcap\b|dragea\w*|\bdrg\b|xarope\w*|\bxpe\b|elixir\w*|pastilh\w*|sache\w*|granulad\w*|suspensao\s+oral|solucao\s+oral|emulsao\s+oral|gotas\s+orais|po\s+oral|po\s+p(?:\/|ara)\s+(?:suspensao|solucao)\s+oral|sus\s+or\b|sol\s+or\b|susp?\.\s*oral|sol\.\s*oral|tablete\w*|mastigav\w*|efervescent\w*|flaconete\w*|goma\w*)\b/.test(src)) return ['oral'];
+  // 10) Gotas genéricas (sem qualificador)
+  if (/\bgotas\b/.test(src)) return ['oral', 'oftalmico', 'otologico', 'nasal'];
+  // 11) Tópico / dermatológico
+  if (/\b(creme\w*|\bcr\b|pomada\w*|\bpom\b|gel\b|locao|\bloc\b|espuma|xampu|shampoo|sabonete|esmalte|adesivo\s+transdermic\w*|\bades\b|\bstt\b|patch|transdermic\w*|dermatologic\w*|\bderm\b|topic[ao]s?|\btop\b|pasta\b|oleo\b|spray\s+dermatologic\w*|spray\s+topic\w*|solucao\s+capilar|tonico\s+capilar|emulsao\s+dermatologic\w*|po\s+topic\w*|curativo)\b/.test(src)) return ['topico'];
+  return null;
+}
+function opcoesViaHTML(item) {
+  const comp = viasCompativeis(item?.nome, item?.apresentacao);
+  const lista = comp || Object.keys(VIAS);
+  const atual = (comp && !comp.includes(item?.via)) ? comp[0] : (item?.via || 'oral');
+  return lista.map(k => `<option value="${k}"${atual === k ? ' selected' : ''}>${VIAS[k] || k}</option>`).join('');
+}
+function sincronizarViaItem(card, item) {
+  if (!item) return false;
+  const comp = viasCompativeis(item.nome, item.apresentacao);
+  let mudou = false;
+  if (comp && !comp.includes(item.via)) { item.via = comp[0]; mudou = true; }
+  const sel = card?.querySelector('[data-f="via"]');
+  if (sel) {
+    const html = opcoesViaHTML(item);
+    if (sel.innerHTML !== html) sel.innerHTML = html;
+    sel.value = item.via;
+    const unica = !!(comp && comp.length === 1);
+    sel.disabled = unica;
+    sel.title = unica ? `Via única compatível com esta apresentação (${VIAS[item.via] || item.via})` : 'Via de administração';
+  }
+  return mudou;
+}
 const GRUPOS = ['Pré-Operatório (POC / SESAU-RO)', 'Dor e febre', 'Respiratório', 'Infecções', 'Gastrointestinal', 'Pele', 'Saúde da mulher', 'Doenças crônicas', 'Saúde mental', 'Hemoterapia', 'Exames', 'Exames de imagem', 'Regulação e APAC', 'Encaminhamentos', 'Atestados e declarações'];
 const RE_IMAGEM = /\b(rx|raio[\s-]?x|radiografia|usg|us\b|ultrass\w*|ecografia|tomografia|\btc\b|angiotomografia|urotomografia|ressonancia|\brm\b|angiorressonancia|mamografia|densitometria|doppler|cintilografia|ecocardiograma|escanometria|eletroneuromiografia|enmg)\b/;
 const ehImagem = d => { const ex = (d?.exames || []).filter(x => String(x).trim()); return ex.length ? ex.every(x => RE_IMAGEM.test(norm(x))) : RE_IMAGEM.test(norm(d?.titulo || '')); };
@@ -6969,6 +7027,9 @@ function tokenBar(alvo, comDias) {
 function cardItem(it, i, n) {
   const numOrd = i + 1;
   const aberto = S.edAbertos.has('item-' + i);
+  const compVias = viasCompativeis(it.nome, it.apresentacao);
+  if (compVias && !compVias.includes(it.via)) it.via = compVias[0];
+  const viaUnica = !!(compVias && compVias.length === 1);
   const titResumo = (it.nome || '').trim() || `Medicamento ${numOrd} (em branco)`;
   const subResumo = [it.apresentacao, it.qtd].filter(Boolean).join(' · ') || VIAS[it.via] || 'Clique para editar';
   return `<div class="card${aberto ? ' open' : ''}" data-i="${i}">
@@ -6979,7 +7040,7 @@ function cardItem(it, i, n) {
     </button>
     <div class="card-det"><div class="card-det-in"><div class="card-det-body">
       <div class="card-h">
-        <select class="in in-sm" data-f="via" title="Via de administração" aria-label="Via de administração do item ${numOrd}">${Object.entries(VIAS).map(([k, v]) => `<option value="${k}"${it.via === k ? ' selected' : ''}>${v}</option>`).join('')}</select>
+        <select class="in in-sm" data-f="via" title="${viaUnica ? `Via única compatível com esta apresentação (${esc(VIAS[it.via] || it.via)})` : 'Via de administração'}" aria-label="Via de administração do item ${numOrd}"${viaUnica ? ' disabled' : ''}>${opcoesViaHTML(it)}</select>
         <span class="sp"></span>
         <button type="button" class="ib ib-sm" data-act="up" title="Mover para cima" aria-label="Mover item ${numOrd} para cima" ${i === 0 ? 'disabled' : ''}>${ic('up')}</button>
         <button type="button" class="ib ib-sm" data-act="down" title="Mover para baixo" aria-label="Mover item ${numOrd} para baixo" ${i === n - 1 ? 'disabled' : ''}>${ic('down')}</button>
@@ -8060,6 +8121,7 @@ function cbSelecionar(m) {
   if (!item) return;
   pushUndo(S.ativo, true);
   Object.assign(item, { nome: m.n, apresentacao: m.a || '', qtd: m.q || '', posologia: m.p || '', obs: m.o || '', via: m.v || 'oral' });
+  sincronizarViaItem(card, item);
   ['nome', 'apresentacao', 'qtd', 'posologia', 'obs', 'via'].forEach(f => { const x = $(`[data-f="${f}"]`, card); if (x) x.value = item[f]; });
   const nEl = $('.grp-h .n', $('#ed')); if (nEl) nEl.textContent = itensValidos(d.doc).length;
   if ((m.t === 'ATB' || ehAtb(m.n, m.a)) && d.doc.tipo === 'receita' && !d.doc.duasVias && !ehUsoHospitalar(d.doc)) {
