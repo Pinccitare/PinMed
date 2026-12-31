@@ -2415,16 +2415,19 @@ function _detectarVias(src, permitirGotasGen = true) {
   if (/\b(uso\s+topic[ao]|p\/\s*uso\s+topic[ao]|para\s+uso\s+topic[ao])\b/.test(src)) return ['topico'];
   // 8) Sublingual explícito (antes de comprimido)
   if (/\b(sublingu\w*|\bsl\b|sob\s+a\s+lingua)\b/.test(src)) return ['sublingual'];
-  // 9) Solução/suspensão oral explícita (antes de ampola p/ casos como "solução oral (diluída da ampola)" e menções secundárias a EV)
-  if (/\b(solucao\s+oral|suspensao\s+oral|emulsao\s+oral|gotas\s+orais|reidratacao\s+oral|uso\s+oral|via\s+oral|\bvo\b)\b/.test(src)) return ['oral'];
+  // 9) Solução/suspensão oral explícita (antes de ampola p/ casos como "solução oral (diluída da ampola)")
+  if (/\b(solucao\s+oral|suspensao\s+oral|emulsao\s+oral|gotas\s+orais|reidratacao\s+oral|uso\s+oral)\b/.test(src)) return ['oral'];
   // 10) Injetável / parenteral / infusão
   if (/\b(injetav\w*|\binj\b|\binfus\b|\bev\b|\biv\b|\bim\b|\bsc\b|endovenos\w*|intravenos\w*|intramuscular\w*|subcutan\w*|parenteral|ampola\w*|frasco-?ampola|seringa\s+preenchida|caneta\s+injet\w*|caneta\s+aplicadora|po\s+liof\w*|liofilizad\w*|depot\b|sol\s+dil\s+infus|sol\s+dil\s+inj)\b/.test(src)) {
     const out = [];
     if (/\b(iv|ev|endovenos\w*|intravenos\w*|infus\w*)\b/.test(src)) out.push('endovenoso');
     if (/\b(im|intramuscular\w*)\b/.test(src)) out.push('intramuscular');
     if (/\b(sc|subcutan\w*)\b/.test(src)) out.push('subcutaneo');
+    if (/\b(vo|via\s+oral)\b/.test(src)) out.push('oral');
     return out.length ? out : ['endovenoso', 'intramuscular', 'subcutaneo', 'outro'];
   }
+  // 10b) Menção explícita a VO / via oral quando não é injetável
+  if (/\b(via\s+oral|\bvo\b)\b/.test(src)) return ['oral'];
   // 11) Orodispersível / bucal / orabase
   if (/\b(orodispersiv\w*|desintegracao\s+oral|liofilizado\s+oral|filme\s+oral)\b/.test(src)) return ['oral', 'sublingual'];
   if (/\b(orabase|enxaguatori\w*|bochecho|colutori\w*|spray\s+(?:oral|bucal)|gel\s+(?:oral|bucal)|solucao\s+bucal|elixir\s+bucal)\b/.test(src)) return ['oral', 'topico'];
