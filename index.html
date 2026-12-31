@@ -1854,10 +1854,13 @@ aside.ed.ed-pulse{animation:pm-ed-pulse .9s ease-out}
 .pv-stage .page:hover{box-shadow:0 2px 6px rgba(0,98,254,.10),0 28px 60px -18px rgba(0,98,254,.28)}
 
 /* Texto Rápido v2 — chips ao vivo e banner de conflito não-bloqueante */
-.tr-live{display:flex;flex-wrap:wrap;gap:5px;padding:6px 8px;border-radius:10px;background:var(--surface-2);border:1px solid var(--line)}
-.tr-chip{display:inline-flex;align-items:center;gap:4px;padding:2px 7px;border-radius:999px;font-size:11px;font-weight:600;background:var(--brand-soft);color:var(--brand);border:1px solid var(--brand-line);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.tr-chip.ok{background:var(--ok-soft);color:var(--ok);border-color:color-mix(in srgb,var(--ok) 28%,transparent)}
-.tr-chip.warn{background:var(--warn-soft);color:var(--warn);border-color:var(--warn-line)}
+.tr-live{display:flex;flex-wrap:wrap;gap:4px;padding:1px 0;background:transparent;border:0}
+.tr-chip{display:inline-flex;align-items:center;gap:3px;padding:2px 7px;border-radius:6px;font-size:10.5px;font-weight:550;background:rgba(148,184,228,.12);color:var(--text-2);border:1px solid rgba(148,184,228,.18);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html:not([data-theme=dark]) .tr-chip{background:rgba(15,23,42,.05);color:var(--text-2);border-color:rgba(15,23,42,.10)}
+.tr-chip.ok{background:rgba(16,185,129,.11);color:#34d399;border-color:rgba(16,185,129,.22)}
+html:not([data-theme=dark]) .tr-chip.ok{background:rgba(14,122,70,.08);color:var(--ok);border-color:rgba(14,122,70,.20)}
+.tr-chip.warn{background:rgba(245,158,11,.11);color:#fbbf24;border-color:rgba(245,158,11,.24)}
+html:not([data-theme=dark]) .tr-chip.warn{background:var(--warn-soft);color:var(--warn);border-color:var(--warn-line)}
 .tr-conflict{padding:9px 10px;border-radius:10px;background:var(--warn-soft);border:1px solid var(--warn-line);color:var(--text);font-size:12px;display:flex;flex-direction:column;gap:7px}
 .tr-conflict-acts{display:flex;flex-wrap:wrap;gap:6px}
 .tr-quick-docs{display:flex;flex-wrap:wrap;gap:5px;margin-top:4px}
@@ -2027,7 +2030,7 @@ aside.ed.ed-pulse{animation:pm-ed-pulse .9s ease-out}
         <circle cx="24" cy="20.2" r="5.6" fill="var(--surface)" stroke="url(#pm-pin-t)" stroke-width="2.2"/>
         <path d="M24 17.4v5.6M21.2 20.2h5.6" stroke="#0b6fc7" stroke-width="2.2" stroke-linecap="round"/>
       </svg>
-      <span class="brand-wrap"><span class="brand-name">Pin<b>Med</b></span><small class="brand-ver" id="brand-ver">v0.112 beta</small></span>
+      <span class="brand-wrap"><span class="brand-name">Pin<b>Med</b></span><small class="brand-ver" id="brand-ver">v0.113 beta</small></span>
     </div>
 
     <button type="button" class="mob-pac-toggle mob-only" id="btn-mob-pac-toggle" aria-expanded="false" title="Mostrar ou ocultar dados do paciente"><span id="mob-pac-toggle-lbl">Paciente ▾</span></button>
@@ -13584,22 +13587,71 @@ window._pinmedBoot = function boot() {
     if (!txt || !txt.trim()) { box.innerHTML = ''; box.classList.add('hidden'); return; }
     const x = extrair(txt);
     const chips = [];
-    if (x.nome) chips.push(`<span class="tr-chip ok">Paciente: ${esc(x.nome)}</span>`);
+    if (x.nome) chips.push(`<span class="tr-chip ok" title="${esc(x.nome)}">${esc(x.nome)}</span>`);
     if (x.idade) chips.push(`<span class="tr-chip">${esc(x.idade)} anos</span>`);
     if (x.sexo) chips.push(`<span class="tr-chip">${x.sexo === 'M' ? 'Masc' : 'Fem'}</span>`);
     if (x.peso) chips.push(`<span class="tr-chip">${esc(x.peso)}</span>`);
-    if (x.po) chips.push(`<span class="tr-chip ok">${esc(x.po)}</span>`);
-    else if (x.procedimento) chips.push(`<span class="tr-chip ok">Proc: ${esc(x.procedimento.slice(0, 32))}</span>`);
-    if (x.hd && x.hd !== x.po && x.hd !== x.procedimento) chips.push(`<span class="tr-chip">HD: ${esc(x.hd.slice(0, 34))}</span>`);
+    if (x.po) chips.push(`<span class="tr-chip ok" title="${esc(x.po)}">${esc(x.po)}</span>`);
+    else if (x.procedimento) chips.push(`<span class="tr-chip ok" title="${esc(x.procedimento)}">${esc(x.procedimento)}</span>`);
+    if (x.hd && x.hd !== x.po && x.hd !== x.procedimento) chips.push(`<span class="tr-chip" title="${esc(x.hd)}">HD: ${esc(x.hd)}</span>`);
     if (x.cid) chips.push(`<span class="tr-chip">CID ${esc(x.cid)}</span>`);
-    if (x.secoes?.ef) chips.push(`<span class="tr-chip">Exame físico</span>`);
+    if (x.secoes?.ef) chips.push(`<span class="tr-chip">EF</span>`);
     if (x.hb || x.ht || x.plaq || x.inr) chips.push(`<span class="tr-chip">Labs</span>`);
     if (x.examesSolicitados?.length) chips.push(`<span class="tr-chip ok">${x.examesSolicitados.length} exame(s)</span>`);
-    if (x.alergias) chips.push(`<span class="tr-chip warn">${esc(x.alergias.slice(0, 28))}</span>`);
-    if (!chips.length) chips.push(`<span class="tr-chip">Texto livre pronto para resumo clínico</span>`);
+    if (x.alergias) chips.push(`<span class="tr-chip warn" title="${esc(x.alergias)}">${esc(x.alergias)}</span>`);
+    if (!chips.length) { box.innerHTML = ''; box.classList.add('hidden'); return; }
     box.innerHTML = chips.join('');
     box.classList.remove('hidden');
   }
+
+  function autoAplicarDadosEvolucao() {
+    const txt = (S.textoRapido || '').trim();
+    if (!txt) return false;
+    const x = extrair(txt);
+    let mudou = false;
+    let mudouPesoOuIdade = false;
+    if (x.nome && !(S.paciente.nome || '').trim()) {
+      S.paciente.nome = x.nome;
+      mudou = true;
+    }
+    if (x.idade && !(S.paciente.idade || '').trim()) {
+      S.paciente.idade = String(x.idade).trim();
+      S.paciente.idadeUn = 'anos';
+      mudou = true;
+      mudouPesoOuIdade = true;
+    }
+    if (x.sexo && !(S.paciente.sexo || '').trim()) {
+      S.paciente.sexo = x.sexo;
+      mudou = true;
+    }
+    if (x.peso && !(S.paciente.peso || '').trim()) {
+      const pLimpo = String(x.peso).replace(/\s*kg\s*$/i, '').trim();
+      if (pLimpo) {
+        S.paciente.peso = pLimpo;
+        S.calc.peso = pLimpo;
+        mudou = true;
+        mudouPesoOuIdade = true;
+      }
+    }
+    if (x.alergias && !(S.paciente.alergias || '').trim() && !/\b(nega|sem\s+alerg|nkda|nao\s+refere|não\s+refere)\b/i.test(x.alergias)) {
+      S.paciente.alergias = x.alergias;
+      mudou = true;
+    }
+    if (mudou) {
+      if (typeof fillPaciente === 'function') fillPaciente();
+      if (mudouPesoOuIdade && typeof sincronizarPesoNosDrafts === 'function') {
+        sincronizarPesoNosDrafts(S.paciente.peso, typeof idadeAtualAnos === 'function' ? idadeAtualAnos() : null);
+      }
+      if (draft()) {
+        if (typeof renderEditor === 'function') renderEditor();
+        if (typeof changed === 'function') changed();
+      } else {
+        if (typeof syncPacChips === 'function') syncPacChips();
+      }
+    }
+    return mudou;
+  }
+  window.autoAplicarDadosEvolucao = autoAplicarDadosEvolucao;
 
   // ---------- Modelos de Evolução (salvos em db.prefs — sincronizam sem texto clínico) ----------
   const EVO_MODELOS_PADRAO = [
@@ -13724,14 +13776,14 @@ window._pinmedBoot = function boot() {
   ];
   const PV_FALLBACK_MODELS = PV_MODELS.map(m => m.id);
   const PV_PS_EF_DEFAULT =
-    '- GERAL: BEG, EUPNEICO, ANICTÉRICO, ACIANÓTICO, AFEBRIL, NORMOCORADO, HIDRATADO;\n' +
-    '- NEURO: GLASGOW 15;\n' +
-    '- ACV: RCR, BULHAS NORMOFONÉTICAS, S/SOPROS;\n' +
-    '- AR: MV PRESENTES, SRA, SEM SINAIS DE ESFORÇO RESPIRATÓRIO;\n' +
-    '- ABD: PLANO, FLÁCIDO, RHA (+), INOCENTE, SEM SINAIS DE IRRITAÇÃO PERITONEAL;\n' +
-    '- EXT: SEM EDEMAS, PANTURRILHAS LIVRES, TEC <3S, EXTREMIDADES NORMOTÉRMICAS;';
+    '- Geral: BEG, eupneico, anictérico, acianótico, afebril, normocorado, hidratado;\n' +
+    '- Neuro: Glasgow 15;\n' +
+    '- ACV: RCR, bulhas normofonéticas, s/ sopros;\n' +
+    '- AR: MV presentes, SRA, sem sinais de esforço respiratório;\n' +
+    '- Abd: plano, flácido, RHA (+), inocente, sem sinais de irritação peritoneal;\n' +
+    '- Ext: sem edemas, panturrilhas livres, TEC < 3 s, extremidades normotérmicas;';
   const PV_EF_COHERENCE_RULE =
-    'COERÊNCIA DO EF (CRÍTICO): nunca mantenha termo normal que contradiga QP/HDA/evolução; altere/omita só o item discordante (sem mexer nos demais nem inventar achados): dor abdominal->sem "INOCENTE"/"indolor"; dispneia->troque "EUPNEICO" por "DISPNEICO" (AR só se citado); febre->"FEBRIL"; edema/icterícia/cianose/palidez/desidratação/neuro->só o item afetado; queixa ativa/cefaleia->nunca "sem queixas".';
+    'COERÊNCIA DO EF (CRÍTICO): nunca mantenha termo normal que contradiga QP/HDA/evolução; altere/omita só o item discordante (sem mexer nos demais nem inventar achados): dor abdominal->sem "inocente"/"indolor"; dispneia->troque "eupneico" por "dispneico" (AR só se citado); febre->"febril"; edema/icterícia/cianose/palidez/desidratação/neuro->só o item afetado; queixa ativa/cefaleia->nunca "sem queixas".';
 
   function pvGetKey() { try { return (localStorage.getItem(PV_KEY_LS) || '').trim(); } catch (_) { return ''; } }
   function pvSetKey(k) { try { const v = (k || '').trim(); if (v) localStorage.setItem(PV_KEY_LS, v); else localStorage.removeItem(PV_KEY_LS); } catch (_) {} }
@@ -13759,7 +13811,7 @@ window._pinmedBoot = function boot() {
     return { id: m.id || 'modelo', name: m.nome || 'Evolução', blocks };
   }
   function pvStyleRule(tplId) {
-    if (tplId === 'ps') return 'ESTILO PS: direto (QP, HDA, HPP, HÁBITOS/MUC, EX. FÍSICO padrão PS em 6 linhas com hífen em CAIXA ALTA, HD e CD).';
+    if (tplId === 'ps') return 'ESTILO PS: direto (QP, HDA, HPP, Hábitos/MUC, Ex. físico padrão PS em 6 linhas com hífen, HD e CD).';
     if (tplId === 'soap') return 'ESTILO SOAP: método SOAP completo + EF completo fisiológico padrão nos sistemas não citados.';
     if (tplId === 'ped') return 'ESTILO PEDIÁTRICO: objetivo, destacando peso/idade quando citados, estado geral/hidratação, hipótese, conduta e sinais de alarme.';
     if (tplId === 'ret') return 'ESTILO RETORNO: evolução desde a última consulta, adesão/efeitos adversos, exames trazidos, EF dirigido e conduta.';
@@ -13773,10 +13825,11 @@ window._pinmedBoot = function boot() {
       `3. TRAVA MANUAL: "${tpl.id}" (selectionMode="manual"). ${pvStyleRule(tpl.id)}`,
       tpl.id === 'ps'
         ? `4. EF PS (6 linhas):\n${PV_PS_EF_DEFAULT}\n${PV_EF_COHERENCE_RULE}`
-        : `4. EF padrão (apenas se houver bloco de EF/Objetivo com dados): Geral: BEG, corado, hidratado, acianótico, anictérico, afebril | Neuro: Glasgow 15, pupilas iso, s/ déficits | ACV: RCR 2T, BNF, s/ sopros | AR: MV+ bilat s/ RA | ABD: Plano, flácido, RHA+, indolor | EXT: Aquecidas, TEC<3s, s/ edema, panturrilhas livres. ${PV_EF_COHERENCE_RULE}`,
-      '5. TEXTO ÚNICO: medicações, doses, dias ATB, alertas (CAIXA ALTA) e exames em CONDUTAS/PLANO/CD.',
+        : `4. EF padrão (apenas se houver bloco de EF/Objetivo com dados): Geral: BEG, corado, hidratado, acianótico, anictérico, afebril | Neuro: Glasgow 15, pupilas iso, s/ déficits | ACV: RCR 2T, BNF, s/ sopros | AR: MV+ bilat s/ RA | Abd: plano, flácido, RHA+, indolor | Ext: aquecidas, TEC < 3 s, s/ edema, panturrilhas livres. ${PV_EF_COHERENCE_RULE}`,
+      '5. TEXTO ÚNICO: medicações, doses, dias ATB, alertas e exames em Condutas/Plano/CD.',
       '6. OMISSÃO ESTRITA DE BLOCOS VAZIOS: só inclua em blocks o que tiver dado clínico real. Proibido "Sem antecedentes", "Não informado", "N/A".',
       '7. SEGURANÇA PRESCRITIVA: nunca invente dose/via/intervalo; não repita título/fatos; use \\n entre linhas/itens; siglas padrão.',
+      '8. CAIXA E ORTOGRAFIA (PT-BR): NÃO escreva frases inteiras em CAIXA ALTA. Siga as regras normais do português (inicial maiúscula apenas no começo da frase/item e nomes próprios), mantendo em maiúsculas SOMENTE siglas médicas consagradas (ex.: BEG, RCR, BNF, MV, SRA, RHA, TEC, ECG, TC, RM, USG, RX, HAS, DM, DRC, DPOC, ICC, IAM, AVC, TEA, GECA, ITU, IVAS, PS, UTI, APS, MUC, HDA, HPP, QP, HD, CD, VO, EV, IV, IM, SC, SL, SF, ATB, AINE, PO, DIH, FO, PA, FC, FR, HGT).',
       `TEMPLATE:${JSON.stringify(tpl)}`
     ];
     return lines.join('\n');
@@ -13981,11 +14034,17 @@ window._pinmedBoot = function boot() {
   let _evoIANota = false;
   let _evoPadraoIniciado = false;
 
+  function autoSizeEvoTa(ta) {
+    if (!ta) return;
+    ta.style.height = 'auto';
+    ta.style.height = Math.max(180, ta.scrollHeight + 2) + 'px';
+  }
+
   // ---------- Aba lateral: Evolução ----------
   window.renderTexto = function () {
     $('#chips').classList.add('hidden');
     $('#ctx-pills')?.classList.add('hidden');
-    const lista = $('#side-list'), d = draft();
+    const lista = $('#side-list');
     const modelos = getEvoModelos();
     const ativo = getEvoModeloAtivo();
     const podeIA = pvAllowed();
@@ -14002,22 +14061,22 @@ window._pinmedBoot = function boot() {
         </div>
         <textarea class="in tr-in" id="tr-txt" aria-label="Evolução do paciente" placeholder="Escreva:"></textarea>
         <div class="tr-live hidden" id="tr-live" aria-live="polite"></div>
-        <div id="evo-ia-note"></div>
         <div id="tr-conflict"></div>
         <div class="evo-acts-main">
           <button type="button" class="btn btn-sm evo-btn-ai" id="btn-evo-ia" data-act="evo-ia"${podeIA ? '' : ' disabled'} title="${podeIA ? 'Reestruturar e refinar com IA (Gemini — beta)' : 'Integração PinVoice/IA em beta'}">${ic('sparkles')} Melhorar</button>
           <button type="button" class="btn btn-secondary btn-sm evo-btn-copy" data-act="evo-copiar">${ic('copy')} Copiar</button>
           <button type="button" class="evo-btn-clear" data-act="tr-limpar" title="Limpar evolução" aria-label="Limpar evolução">${ic('trash')}</button>
         </div>
+        <div id="evo-ia-note"></div>
         <button type="button" class="evo-btn-sug" data-act="evo-sug" disabled title="Sugestões automáticas via PinVoice serão ativadas na Fase 4">
           <span>Sugestões da consulta</span><span class="evo-sug-badge">Fase 4</span>
         </button>
-        <button type="button" class="btn btn-primary btn-sm evo-btn-preencher" data-act="tr-preencher">${ic('file')} Preencher doc.</button>
-        <div class="tr-alvo" id="tr-alvo"></div>
         <div id="tr-res"></div></div>`;
       lista._h = null;
       $('#tr-txt', lista).value = S.textoRapido || '';
     }
+    const ta = $('#tr-txt', lista);
+    autoSizeEvoTa(ta);
     const sel = $('#evo-modelo-sel', lista);
     if (sel) {
       sel.innerHTML = modelos.map(m => `<option value="${esc(m.id)}"${m.id === ativo.id ? ' selected' : ''}>${esc(m.nome)}</option>`).join('');
@@ -14051,15 +14110,6 @@ window._pinmedBoot = function boot() {
         </div>
       </div>` : '';
     }
-    $('#tr-alvo', lista).innerHTML = d
-      ? `Preenchendo: <b>${esc(d.doc.titulo || 'Sem título')}</b>`
-      : `Nenhum documento aberto. Crie um rápido:<div class="tr-quick-docs">
-          <button type="button" data-tr-novo="encaminhamento">Encaminhamento</button>
-          <button type="button" data-tr-novo="exame">Exames</button>
-          <button type="button" data-tr-novo="exame_imagem">Imagem</button>
-          <button type="button" data-tr-novo="atestado">Atestado</button>
-          <button type="button" data-tr-novo="livre">Em branco</button>
-        </div>`;
     const r = S.trResultado;
     $('#tr-res', lista).innerHTML = r ? `<div class="tr-r">
         ${r.ok.length ? `<div class="tr-h">Preenchido (${r.ok.length})</div>${r.ok.map(([k, v]) => `<div class="tr-l"><span>${esc(k)}</span><b>${esc(v.length > 90 ? v.slice(0, 90) + '…' : v)}</b></div>`).join('')}` : ''}
@@ -14068,6 +14118,7 @@ window._pinmedBoot = function boot() {
   };
 
   async function executarMelhorarIA() {
+    autoAplicarDadosEvolucao();
     if (!pvAllowed() || _evoIABusy) return;
     if (!navigator.onLine) { toast('Sem internet — Melhorar IA indisponível offline', 'warn'); return; }
     if (!pvGetKey()) {
@@ -14090,7 +14141,8 @@ window._pinmedBoot = function boot() {
       _evoUndoIA = atual;
       _evoIANota = true;
       S.textoRapido = res.text;
-      if (ta) ta.value = res.text;
+      if (ta) { ta.value = res.text; autoSizeEvoTa(ta); }
+      autoAplicarDadosEvolucao();
       renderChipsAoVivo(res.text);
       toast(`Evolução estruturada (${modelo.nome})`, 'ok');
     } catch (err) {
@@ -14114,7 +14166,7 @@ window._pinmedBoot = function boot() {
     .evo-cfg-lnk{flex:0 0 29px;width:29px;height:29px;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--text-3);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0;transition:background .15s,color .15s,border-color .15s}
     .evo-cfg-lnk svg.i{width:14px;height:14px}
     .evo-cfg-lnk:hover{background:var(--surface-2);color:var(--text);border-color:var(--line-strong)}
-    .tr-in{width:100%;min-height:230px!important;height:calc(100vh - 412px)!important;max-height:520px;resize:vertical;font-size:12.6px;line-height:1.5;white-space:pre-wrap;padding:10px 10px;border-radius:10px;border:1px solid var(--line)!important;background:var(--surface-2);box-shadow:none!important;transition:border-color .15s,background .15s}
+    .tr-in{width:100%;min-height:180px!important;height:auto!important;max-height:none!important;overflow-y:hidden!important;resize:none!important;font-size:12.6px;line-height:1.5;white-space:pre-wrap;padding:10px 10px;border-radius:10px;border:1px solid var(--line)!important;background:var(--surface-2);box-shadow:none!important;transition:border-color .15s,background .15s}
     .tr-in:focus{border-color:rgba(96,165,250,.55)!important;background:var(--surface);outline:none}
     .tr-in::placeholder{color:var(--text-3);opacity:.72}
     .evo-acts-main{display:flex;align-items:center;gap:6px}
@@ -14137,9 +14189,6 @@ window._pinmedBoot = function boot() {
     .evo-btn-sug{width:100%;height:33px;border-radius:8px;border:1px solid var(--line);background:var(--surface-2);color:var(--text-3);display:flex;align-items:center;justify-content:space-between;padding:0 10px;font-size:11.8px;font-weight:550;opacity:.75;cursor:not-allowed}
     .evo-sug-badge{font-size:9.8px;padding:2px 7px;border-radius:999px;background:rgba(255,255,255,.08);color:var(--text-2);font-weight:650}
     html:not([data-theme=dark]) .evo-sug-badge{background:rgba(15,23,42,.06)}
-    .evo-btn-preencher{width:100%;height:34px;border-radius:8px;font-size:12.2px;font-weight:600;justify-content:center}
-    .tr-alvo{font-size:11.5px;color:var(--text-3);line-height:1.4;padding:1px 2px 0}
-    .tr-aviso{color:var(--text-3)}
     .tr-r{border:1px solid var(--line);border-radius:var(--r);padding:8px 10px;background:var(--surface-2);font-size:12px}
     .tr-h{font-size:10.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--text-3);margin:6px 0 4px}
     .tr-h:first-child{margin-top:0}
@@ -14155,12 +14204,25 @@ window._pinmedBoot = function boot() {
   seg.insertAdjacentHTML('afterbegin', '<button type="button" id="tab-texto" data-tab="texto" role="tab" aria-selected="false" aria-controls="side-list" tabindex="-1">Evolução</button>');
   seg.firstElementChild.onclick = () => trocarAba('texto');
   const _trocar = trocarAba;
-  trocarAba = function (aba) { $('.side').classList.toggle('modo-texto', aba === 'texto'); _trocar(aba); };
+  trocarAba = function (aba) {
+    if (aba !== 'texto') autoAplicarDadosEvolucao();
+    $('.side').classList.toggle('modo-texto', aba === 'texto');
+    _trocar(aba);
+  };
+
+  // Dispara preenchimento silencioso ao clicar em modelos, medicamentos, novo doc ou selecionáveis
+  const sideEl = $('.side');
+  sideEl?.addEventListener('click', e => {
+    if (e.target.closest('.item, .med-it, [data-tpl], [data-med], [data-id], #btn-new-blank, #btn-new')) {
+      autoAplicarDadosEvolucao();
+    }
+  }, true);
 
   const lista = $('#side-list');
   lista.addEventListener('input', e => {
     if (e.target.id === 'tr-txt') {
       S.textoRapido = e.target.value;
+      autoSizeEvoTa(e.target);
       renderChipsAoVivo(S.textoRapido);
     }
   });
@@ -14174,6 +14236,7 @@ window._pinmedBoot = function boot() {
       if (ta && !ta.value.trim()) {
         ta.value = m.corpo;
         S.textoRapido = m.corpo;
+        autoSizeEvoTa(ta);
         renderChipsAoVivo(m.corpo);
         toast(`Estrutura "${m.nome}" aplicada`, 'info');
       } else {
@@ -14182,18 +14245,13 @@ window._pinmedBoot = function boot() {
     }
   });
   lista.addEventListener('click', e => {
-    const qNew = e.target.closest('[data-tr-novo]');
-    if (qNew) {
-      novoDocumento(qNew.dataset.trNovo);
-      if ((S.textoRapido || '').trim()) preencher();
-      return;
-    }
     if (e.target.closest('[data-act="evo-cfg"]')) window.abrirModelosEvolucaoCfg?.();
     else if (e.target.closest('[data-act="evo-ia"]')) executarMelhorarIA();
+    else if (e.target.closest('[data-act="evo-sug"]')) autoAplicarDadosEvolucao();
     else if (e.target.closest('[data-act="evo-ia-undo"]')) {
       if (_evoUndoIA !== null) {
         S.textoRapido = _evoUndoIA;
-        const ta = $('#tr-txt', lista); if (ta) ta.value = _evoUndoIA;
+        const ta = $('#tr-txt', lista); if (ta) { ta.value = _evoUndoIA; autoSizeEvoTa(ta); }
         _evoUndoIA = null; _evoIANota = false;
         renderTexto();
         toast('Texto anterior restaurado', 'info');
@@ -14206,17 +14264,16 @@ window._pinmedBoot = function boot() {
         .then(() => toast('Evolução copiada!', 'ok'))
         .catch(() => { const ta = $('#tr-txt', lista); ta?.select(); document.execCommand?.('copy'); toast('Evolução copiada!', 'ok'); });
     }
-    else if (e.target.closest('[data-act="tr-preencher"]')) preencher();
     else if (e.target.closest('[data-act="tr-trocar-pac"]')) preencher({ forcarTroca: true });
     else if (e.target.closest('[data-act="tr-manter-pac"]')) { _conflitoPac = null; renderTexto(); }
     else if (e.target.closest('[data-act="tr-limpar"]')) {
       S.textoRapido = ''; S.trResultado = null; _conflitoPac = null; _evoUndoIA = null; _evoIANota = false;
-      const ta = $('#tr-txt'); if (ta) { ta.value = ''; ta.focus(); }
+      const ta = $('#tr-txt'); if (ta) { ta.value = ''; autoSizeEvoTa(ta); ta.focus(); }
       renderTexto();
     }
   });
 
-  window.PinMedTextoRapido = { extrair, secoes, preencher };
+  window.PinMedTextoRapido = { extrair, secoes, preencher, autoAplicarDadosEvolucao };
 })();
 </script>
 
