@@ -2339,6 +2339,9 @@ dialog.dlg.drawer{height:100dvh;max-height:100dvh;border-radius:0;margin:0 0 0 a
 }
 @media (min-width:861px){
   .app{overflow-x:clip}
+  html:not([data-theme=dark]) .side{box-shadow:6px 6px 26px -4px rgba(11,28,56,.11),2px 2px 10px -2px rgba(11,28,56,.06)}
+  html:not([data-theme=dark]) .ed{box-shadow:-6px 6px 26px -4px rgba(11,28,56,.11),-2px 2px 10px -2px rgba(11,28,56,.06)}
+  html:not([data-theme=dark]) .app.modo-s7[data-s7="ed"] .ed{box-shadow:6px 6px 26px -4px rgba(11,28,56,.11),2px 2px 10px -2px rgba(11,28,56,.06)}
   .mob-bottom-stack{left:calc(var(--side-w) + 12px);right:calc(var(--ed-w) + 12px)}
   .app.no-side ~ .mob-bottom-stack{left:14px}
   #pv-sug-bar{left:calc(50vw + (var(--side-w) - var(--ed-w)) / 2);max-width:min(720px,calc(100vw - var(--side-w) - var(--ed-w) - 32px))}
@@ -2533,7 +2536,7 @@ dialog.dlg.drawer{height:100dvh;max-height:100dvh;border-radius:0;margin:0 0 0 a
         <circle cx="24" cy="20.2" r="5.6" fill="var(--surface)" stroke="url(#pm-pin-t)" stroke-width="2.2"/>
         <path d="M24 17.4v5.6M21.2 20.2h5.6" stroke="#0b6fc7" stroke-width="2.2" stroke-linecap="round"/>
       </svg>
-      <span class="brand-wrap"><span class="brand-name">Pin<b>Med</b></span><small class="brand-ver" id="brand-ver">v0.132 beta</small></span>
+      <span class="brand-wrap"><span class="brand-name">Pin<b>Med</b></span><small class="brand-ver" id="brand-ver">v0.133 beta</small></span>
     </div>
 
     <button type="button" class="mob-pac-toggle mob-only" id="btn-mob-pac-toggle" aria-expanded="false" title="Mostrar ou ocultar dados do paciente"><span id="mob-pac-toggle-lbl">Paciente ▾</span></button>
