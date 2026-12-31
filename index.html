@@ -2020,7 +2020,7 @@ aside.ed.ed-pulse{animation:pm-ed-pulse .9s ease-out}
         <circle cx="24" cy="20.2" r="5.6" fill="var(--surface)" stroke="url(#pm-pin-t)" stroke-width="2.2"/>
         <path d="M24 17.4v5.6M21.2 20.2h5.6" stroke="#0b6fc7" stroke-width="2.2" stroke-linecap="round"/>
       </svg>
-      <span class="brand-wrap"><span class="brand-name">Pin<b>Med</b></span><small class="brand-ver" id="brand-ver">v0.93 beta</small></span>
+      <span class="brand-wrap"><span class="brand-name">Pin<b>Med</b></span><small class="brand-ver" id="brand-ver">v0.94 beta</small></span>
     </div>
 
     <button type="button" class="mob-pac-toggle mob-only" id="btn-mob-pac-toggle" aria-expanded="false" title="Mostrar ou ocultar dados do paciente"><span id="mob-pac-toggle-lbl">Paciente ▾</span></button>
@@ -2466,7 +2466,7 @@ const ehListaC2 = (nome, apres = '') => {
   return LISTA_C2.some(r => temRaiz(s, r));
 };
 const ehListaC5 = nome => { const n = nomeBaseMed(nome); return !!n && LISTA_C5.some(r => temRaiz(n, r)); };
-const ehUsoHospitalar = doc => /\[urg[eê]ncia\s*\/\s*ps\]/i.test(doc?.titulo || '') ||
+const ehUsoHospitalar = doc => doc?.ctx === 'ps' || /\[urg[eê]ncia\s*\/\s*ps\]/i.test(doc?.titulo || '') ||
   (doc?.itens || []).some(i => /uso hospitalar/i.test(i.qtd || '')) ||
   /protocolo de uso interno/i.test(doc?.orientacoes || '');
 
@@ -3039,6 +3039,10 @@ function normDoc(d) {
   for (const k of Object.keys(base)) n[k] = d[k] !== undefined ? d[k] : base[k];
   n.tipo = tipo;
   n.titulo = String(d.titulo ?? base.titulo ?? '');
+  let ctxTag = (d.ctx === 'ped' || d.ctx === 'ps') ? d.ctx : '';
+  if (/^\[pediatria\]\s*/i.test(n.titulo)) { ctxTag = 'ped'; n.titulo = n.titulo.replace(/^\[pediatria\]\s*/i, ''); }
+  else if (/^\[urg[eê]ncia\s*\/\s*ps\]\s*/i.test(n.titulo)) { ctxTag = 'ps'; n.titulo = n.titulo.replace(/^\[urg[eê]ncia\s*\/\s*ps\]\s*/i, ''); }
+  if (ctxTag) n.ctx = ctxTag;
   n.grupo = String(d.grupo ?? base.grupo ?? '');
   if (n.itens) n.itens = (Array.isArray(n.itens) ? n.itens : []).filter(x => x && typeof x === 'object').map(normItem);
   if (n.exames) n.exames = Array.isArray(n.exames) ? n.exames.filter(x => x != null).map(String) : [];
@@ -5661,7 +5665,7 @@ const LOCAIS_PADRAO = [
 
 /* ---------- Armazenamento ---------- */
 // cada conta tem os próprios dados neste aparelho; 'pinmed_v15' (antes das contas) vai para a primeira conta que entrar
-const LEGACY_STORE = 'pinmed_v15', STORE = window.PINMED_UID ? 'pinmed_v15_' + window.PINMED_UID : 'pinmed_v15_anon', OLD_STORE = 'pinmed_v14', SEED = 27;
+const LEGACY_STORE = 'pinmed_v15', STORE = window.PINMED_UID ? 'pinmed_v15_' + window.PINMED_UID : 'pinmed_v15_anon', OLD_STORE = 'pinmed_v14', SEED = 28;
 const RE_SAFE_LOGO = /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/;
 const safeLogo = v => (typeof v === 'string' && RE_SAFE_LOGO.test(v.trim())) ? v.trim() : '';
 const RECOVERABLE_IDS = new Set([
@@ -6248,8 +6252,8 @@ function splitPrefixo(titulo) {
   else if (/^\[urg[eê]ncia\s*\/\s*ps\]\s*/i.test(limpo)) { ctx = 'PS'; limpo = limpo.replace(/^\[urg[eê]ncia\s*\/\s*ps\]\s*/i, ''); }
   return { raw, limpo: limpo || raw, ctx };
 }
-const ehDocPediatrico = doc => /^\[pediatria\]/i.test(doc?.titulo || '') || /pediatr/i.test(doc?.grupo || '');
-const ehDocPS = doc => /^\[urg[eê]ncia\s*\/\s*ps\]/i.test(doc?.titulo || '') || ehUsoHospitalar(doc);
+const ehDocPediatrico = doc => doc?.ctx === 'ped' || /^\[pediatria\]/i.test(doc?.titulo || '') || /pediatr/i.test(doc?.grupo || '');
+const ehDocPS = doc => doc?.ctx === 'ps' || /^\[urg[eê]ncia\s*\/\s*ps\]/i.test(doc?.titulo || '') || ehUsoHospitalar(doc);
 const ehDocAmbulatorial = doc => !ehDocPediatrico(doc) && !ehDocPS(doc);
 function casaContexto(m, ctx) {
   if (!ctx) return true;
@@ -6262,8 +6266,8 @@ function casaContexto(m, ctx) {
 function microBadges(doc, t, ctxTag, qi, emBusca) {
   const b = [];
   if (emBusca && qi >= 0) b.push(`<span class="mb mb-q">Na fila #${qi + 1}</span>`);
-  if (ctxTag === 'PED' || (!ctxTag && /pediatr/i.test(doc.grupo || ''))) b.push('<span class="mb mb-ped">PED</span>');
-  if (ctxTag === 'PS' || ehUsoHospitalar(doc)) b.push('<span class="mb mb-ps">PS</span>');
+  if (ctxTag === 'PED' || ehDocPediatrico(doc)) b.push('<span class="mb mb-ped">PED</span>');
+  if (ctxTag === 'PS' || ehDocPS(doc)) b.push('<span class="mb mb-ps">PS</span>');
   if (t === 'especial') b.push('<span class="mb mb-c1">C1</span>');
   else if (t === 'exame_imagem') b.push('<span class="mb mb-img">Img</span>');
   if (t === 'receita') {
