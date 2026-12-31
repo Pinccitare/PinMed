@@ -2044,7 +2044,7 @@ html:not([data-theme=dark]) .tr-chip.warn{background:var(--warn-soft);color:var(
         <circle cx="24" cy="20.2" r="5.6" fill="var(--surface)" stroke="url(#pm-pin-t)" stroke-width="2.2"/>
         <path d="M24 17.4v5.6M21.2 20.2h5.6" stroke="#0b6fc7" stroke-width="2.2" stroke-linecap="round"/>
       </svg>
-      <span class="brand-wrap"><span class="brand-name">Pin<b>Med</b></span><small class="brand-ver" id="brand-ver">v0.122 beta</small></span>
+      <span class="brand-wrap"><span class="brand-name">Pin<b>Med</b></span><small class="brand-ver" id="brand-ver">v0.123 beta</small></span>
     </div>
 
     <button type="button" class="mob-pac-toggle mob-only" id="btn-mob-pac-toggle" aria-expanded="false" title="Mostrar ou ocultar dados do paciente"><span id="mob-pac-toggle-lbl">Paciente ▾</span></button>
@@ -3129,7 +3129,7 @@ const CAMPOS_APAC = {
 function novoDoc(tipo = 'receita') {
   const base = { id: null, titulo: '', tipo, grupo: '', usos: 0, fav: false };
   switch (tipo) {
-    case 'especial': return { ...base, itens: [novoItem()], orientacoes: '', duasVias: true, meiaFolha: false, layoutPoc: false, layoutSemusa: false, usarCabOriginal: true, numRegistro: '', endPac: '' };
+    case 'especial': return { ...base, itens: [], orientacoes: '', duasVias: true, meiaFolha: false, layoutPoc: false, layoutSemusa: false, usarCabOriginal: true, numRegistro: '', endPac: '' };
     case 'exame_imagem': return { ...base, tipo: 'exame', grupo: 'Exames de imagem', exames: [], indicacao: '', cid: '', imagem: true, duasVias: false, meiaFolha: false, layoutPoc: false, layoutPreOpLab: false, usarCabOriginal: true, numRegistro: '', idadePac: '', clinica: '', material: '' };
     case 'exame': return { ...base, exames: [], indicacao: '', cid: '', imagem: false, duasVias: false, meiaFolha: false, layoutPoc: false, layoutPreOpLab: false, usarCabOriginal: true, numRegistro: '', idadePac: '', clinica: '', material: '' };
     case 'solicitacao_cirurgia': return { ...base, grupo: 'Pré-Operatório (POC / SESAU-RO)', usarCabOriginal: true, equipeCab: '', dnPac: '', sexoPac: '', telPac: '', diagInicial: '', cid: '', procSolicitado: '', especialidade: '', tempoCirurgia: '', comorbDm: false, comorbHas: false, comorbOutras: '', sangueSN: '', sangueEspec: '', rxSalaSN: '', anestesiaProv: '', materiaisEsp: '', utiSN: '', riscoCirSN: '', riscoCirData: '', obsMarcacao: 'OBS: PARA MARCAÇÃO DA CIRURGIA É NECESSÁRIO: RG, CPF, COMP DE ENDEREÇO, SUS\nESTE DOCUMENTO SERÁ UTILIZADO PARA FINS DE CADASTRAMENTO DE CIRURGIAS', medSolicitante: '' };
@@ -3141,7 +3141,7 @@ function novoDoc(tipo = 'receita') {
     case 'hemocomponente': return { ...base, grupo: 'Hemoterapia', hospital: '', registro: '', enf: '', leito: '', mae: '', convenio: 'SUS', cns: '', dn: '', idade: '', sexo: '', peso: '', raca: 'Pardo', aborh: '', doencaBase: '', justificativa: '', antTransf: '', antTransfObs: '', reacaoTransf: '', reacaoTipo: '', gestacoes: '', partos: '', abortos: '', chQtd: '', chLab: '', chData: '', cpQtd: '', cpLab: '', cpData: '', pfcQtd: '', pfcTap: '', pfcTtpa: '', pfcData: '', crioQtd: '', crioFib: '', crioData: '', outrosNome: '', outrosQtd: '', outrosLab: '', outrosData: '', modalidade: 'urgente', progDia: '', horaSol: '', telMedico: '', tecNome: '', coletaData: '', coletaHora: '' };
     case 'atestado': return { ...base, dias: 1, texto: TXT_ATESTADO, cid: '', cidAutorizado: false };
     case 'livre': return { ...base, tituloFolha: 'Declaração', texto: '' };
-    default: return { ...base, tipo: 'receita', itens: [novoItem()], orientacoes: '', duasVias: false, meiaFolha: false, layoutPoc: false, layoutSemusa: false, usarCabOriginal: true };
+    default: return { ...base, tipo: 'receita', itens: [], orientacoes: '', duasVias: false, meiaFolha: false, layoutPoc: false, layoutSemusa: false, usarCabOriginal: true };
   }
 }
 function normItem(i) {
@@ -8706,6 +8706,7 @@ async function novaConsulta() {
   fecharTopPopovers(false);
   S.calc.peso = '';
   S.textoRapido = ''; S.trResultado = null;
+  window.pinvoiceResetConsulta?.();
   S.undo = {}; S.redo = {};
   clearTimeout(_undoTimer); _undoTimer = 0; _undoKey = null;
   S.drafts = {}; S.fila = []; S.calcAberta = false;
@@ -14118,7 +14119,7 @@ window._pinmedBoot = function boot() {
       contents: [{
         role: 'user',
         parts: [{
-          text: `Reestruture e refine a redação médica do texto abaixo para os blocos do template "${tpl.name}" (PT-BR técnico, conciso e sem repetições), preservando 100% dos fatos clínicos sem inventar nada e OMITINDO blocos sem informação:\n\n${currentText}`
+          text: `Reestruture e refine a redação médica do texto abaixo para os blocos do template "${tpl.name}" (PT-BR técnico, conciso e sem repetições), preservando 100% dos fatos clínicos sem inventar nada e OMITINDO blocos sem informação. Além de preencher blocks, preencha obrigatoriamente suggestions (medications, exams e models) com todas as medicações, exames e documentos/modelos citados ou diretamente indicados para o caso:\n\n${currentText}`
         }]
       }]
     });
@@ -14939,6 +14940,16 @@ window._pinmedBoot = function boot() {
   let _evoIABusy = false;
   let _evoIANota = false;
   let _evoPadraoIniciado = false;
+  window.pinvoiceResetConsulta = function () {
+    _evoUndoIA = null;
+    _evoIABusy = false;
+    _evoIANota = false;
+    _evoMelhorado = false;
+    _evoPadraoIniciado = false;
+    _pvSugestoes = [];
+    _pvSugBarOpen = false;
+    try { pvRenderSugBar(); } catch (_) {}
+  };
 
   function autoSizeEvoTa(ta) {
     if (!ta) return;
