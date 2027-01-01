@@ -2455,7 +2455,7 @@ dialog.dlg.drawer{height:100dvh;max-height:100dvh;border-radius:0;margin:0 0 0 a
   #pv-sug-bar.fading{transform:translateY(8px)}
   #pv-sug-bar .pv-sug-chip{height:40px;font-size:13px;padding:0 12px}
   #pv-sug-bar .pv-sug-x{width:40px;height:40px}
-  .side #tr-box .evo-btn-sug:disabled{display:none}
+  .side #tr-box .evo-btn-sug:disabled:not(.is-busy){display:none}
 
   /* Evolução e sugestões mobile */
   #tr-box .evo-sel{min-height:42px;font-size:14px}
@@ -2598,7 +2598,7 @@ dialog.dlg.drawer{height:100dvh;max-height:100dvh;border-radius:0;margin:0 0 0 a
         <circle cx="24" cy="20.2" r="5.6" fill="var(--surface)" stroke="url(#pm-pin-t)" stroke-width="2.2"/>
         <path d="M24 17.4v5.6M21.2 20.2h5.6" stroke="#0b6fc7" stroke-width="2.2" stroke-linecap="round"/>
       </svg>
-      <span class="brand-wrap"><span class="brand-name">Pin<b>Med</b></span><small class="brand-ver" id="brand-ver">v0.136 beta</small></span>
+      <span class="brand-wrap"><span class="brand-name">Pin<b>Med</b></span><small class="brand-ver" id="brand-ver">v0.137 beta</small></span>
     </div>
 
     <button type="button" class="mob-pac-toggle mob-only" id="btn-mob-pac-toggle" aria-expanded="false" title="Mostrar ou ocultar dados do paciente"><span id="mob-pac-toggle-lbl">Paciente ▾</span></button>
@@ -15011,7 +15011,10 @@ window._pinmedBoot = function boot() {
   }
   async function pvGerarSugestoesSeparado(evolucaoTexto) {
     const txt = String(evolucaoTexto || '').trim();
-    if (!txt || !pvAllowed() || !pvHasAuth() || !navigator.onLine) return { medications: [], exams: [], models: [] };
+    if (!txt) return { medications: [], exams: [], models: [] };
+    if (!pvAllowed()) return { medications: [], exams: [], models: [] };
+    if (!navigator.onLine) throw new Error('Sem internet para buscar sugestões.');
+    if (!pvHasAuth()) throw pvMakeNeedKeyErr();
     const titulosModelos = (Array.isArray(db?.modelos) ? db.modelos : []).slice(0, 140).map(m => m.titulo).filter(Boolean);
     const sys = [
       'Você extrai sugestões clínicas do PinMed a partir de uma evolução pronta.',
@@ -15368,6 +15371,10 @@ window._pinmedBoot = function boot() {
     .evo-sug-add{flex:0 0 auto;height:26px;padding:0 9px;border-radius:7px;border:1px solid var(--line-strong);background:var(--surface-2);color:var(--text-2);font-size:11px;font-weight:600;cursor:pointer;white-space:nowrap;transition:border-color .12s,color .12s,background .12s}
     .evo-sug-add:hover{border-color:var(--brand);color:var(--brand);background:var(--brand-soft)}
     .evo-btn-ai.is-done{background:linear-gradient(135deg,#059669 0%,#10b981 100%)!important;border-color:rgba(16,185,129,.48)!important;color:#fff!important}
+    .evo-btn-sug.is-busy{opacity:.95!important;cursor:wait!important;color:#dbeafe!important;border-color:rgba(96,165,250,.48)!important;background:rgba(59,130,246,.14)!important}
+    .evo-btn-sug.is-err{border-color:rgba(248,113,113,.45)!important;color:#fecaca!important;background:rgba(239,68,68,.10)!important}
+    html:not([data-theme=dark]) .evo-btn-sug.is-busy{color:#0052d4!important;background:rgba(0,98,254,.08)!important}
+    html:not([data-theme=dark]) .evo-btn-sug.is-err{color:#b91c1c!important;background:rgba(220,38,38,.08)!important}
     .evo-btn-sug.is-active{opacity:1!important;cursor:pointer!important;color:var(--text)!important;border-color:rgba(96,165,250,.42)!important;background:rgba(59,130,246,.12)!important}
     .evo-btn-sug.is-active:hover{background:rgba(59,130,246,.18)!important}
     .evo-btn-sug.is-active .evo-sug-badge{background:rgba(59,130,246,.28)!important;color:#dbeafe!important}
@@ -15539,6 +15546,8 @@ window._pinmedBoot = function boot() {
   }
   // ---------- Fase 4: Validação local de sugestões + Fileira de Vidro Fosco ----------
   let _pvSugBusy = false;
+  let _pvSugErr = '';
+  let _pvSugDoneOnce = false;
   let _pvSugSeq = 0;
   function pvChecarAlergiaNome(nome) {
     const al = norm(S.paciente?.alergias || '');
@@ -15608,20 +15617,31 @@ window._pinmedBoot = function boot() {
     return out.slice(0, 10);
   }
   function pvDispararSugestoesBg(evolucaoTexto) {
+    const txt = String(evolucaoTexto || '').trim();
+    if (!txt) return;
+    try { carregarMedsBase?.(); } catch (_) {}
     const seq = ++_pvSugSeq;
     _pvSugBusy = true;
+    _pvSugErr = '';
+    _pvSugDoneOnce = false;
     _pvSugestoes = [];
     _pvSugBarOpen = false;
     try { pvRenderSugBar(); } catch (_) {}
     if (S.aba === 'texto') renderTexto();
-    pvGerarSugestoesSeparado(evolucaoTexto)
+    pvGerarSugestoesSeparado(txt)
       .then(raw => {
         if (seq !== _pvSugSeq) return;
         _pvSugestoes = pvValidarSugestoes(raw);
+        _pvSugDoneOnce = true;
+        _pvSugErr = '';
         if (_pvSugestoes.length) _pvSugBarOpen = true;
       })
-      .catch(() => {
-        if (seq === _pvSugSeq) _pvSugestoes = [];
+      .catch(err => {
+        if (seq !== _pvSugSeq) return;
+        _pvSugestoes = [];
+        _pvSugDoneOnce = true;
+        const friendly = pvFriendlyNetErr(err);
+        _pvSugErr = String(friendly?.message || err?.message || 'Erro ao buscar sugestões');
       })
       .finally(() => {
         if (seq !== _pvSugSeq) return;
@@ -16006,6 +16026,7 @@ window._pinmedBoot = function boot() {
     if (ta) { ta.value = txt; autoSizeEvoTa(ta); }
     autoAplicarDadosEvolucao(ev.patient_label || '');
     renderChipsAoVivo(txt);
+    try { carregarMedsBase?.(); } catch (_) {}
     pvDispararSugestoesBg(txt);
     if (S.aba === 'texto') renderTexto();
     if (!silent) {
@@ -16586,11 +16607,29 @@ window._pinmedBoot = function boot() {
     const badgeSug = $('#evo-sug-badge', lista);
     if (btnSug && badgeSug) {
       const temSug = _pvSugestoes.length > 0;
+      const temTxt = !!(S.textoRapido || '').trim();
+      const podeGerar = podeIA && temTxt && !_pvSugBusy && !temSug;
       btnSug.classList.toggle('hidden', temSug);
-      btnSug.disabled = !temSug;
-      btnSug.classList.toggle('is-active', temSug);
-      badgeSug.textContent = temSug ? `${_pvSugestoes.length} ${_pvSugestoes.length === 1 ? 'item' : 'itens'}` : 'Vazio';
-      btnSug.title = temSug ? 'Mostrar barra de vidro com sugestões' : 'As sugestões aparecem após Melhorar ou ditar com PinVoice';
+      btnSug.classList.toggle('is-busy', _pvSugBusy);
+      btnSug.classList.toggle('is-active', temSug || podeGerar);
+      btnSug.classList.toggle('is-err', !_pvSugBusy && !!_pvSugErr && !temSug);
+      btnSug.disabled = !temSug && !podeGerar;
+      const lblSug = btnSug.querySelector('span:first-child');
+      if (lblSug) {
+        lblSug.innerHTML = _pvSugBusy
+          ? `<span class="evo-spin" aria-hidden="true"></span>Buscando sugestões…`
+          : `Sugestões da consulta`;
+      }
+      badgeSug.textContent = _pvSugBusy ? 'Aguarde'
+        : temSug ? `${_pvSugestoes.length} ${_pvSugestoes.length === 1 ? 'item' : 'itens'}`
+        : _pvSugErr ? 'Tentar de novo'
+        : podeGerar ? (_pvSugDoneOnce ? 'Buscar de novo' : 'Buscar')
+        : 'Vazio';
+      btnSug.title = _pvSugBusy ? 'Analisando a evolução para sugerir medicamentos, exames e modelos…'
+        : temSug ? 'Mostrar barra de vidro com sugestões'
+        : _pvSugErr ? `${_pvSugErr} (clique para tentar novamente)`
+        : podeGerar ? 'Clique para gerar sugestões clínicas a partir desta evolução'
+        : 'As sugestões aparecem após Melhorar ou ditar com PinVoice';
     }
     const sugBox = $('#evo-sug-list', lista);
     if (sugBox) {
@@ -16637,7 +16676,9 @@ window._pinmedBoot = function boot() {
               <div class="evo-sug-list-h"><span>Sugestões (${_pvSugestoes.length})</span><button type="button" class="evo-sug-all" data-evo-sug-all>Adicionar todas</button></div>
               ${_pvSugestoes.map(renderSugCard).join('')}
             </div>`
-          : '';
+          : _pvSugErr
+            ? `<div style="font-size:11px;color:#fca5a5;padding:5px 7px;border-radius:7px;background:rgba(239,68,68,.10);border:1px solid rgba(248,113,113,.32);line-height:1.35">${esc(_pvSugErr)}</div>`
+            : '';
     }
     const nBox = $('#evo-ia-note', lista);
     if (nBox) {
@@ -16861,7 +16902,16 @@ window._pinmedBoot = function boot() {
     else if (e.target.closest('[data-act="evo-ia"]')) executarMelhorarIA();
     else if (e.target.closest('[data-act="evo-sug"]')) {
       autoAplicarDadosEvolucao();
-      if (_pvSugestoes.length) { _pvSugBarOpen = true; pvRenderSugBar(); }
+      if (_pvSugestoes.length) {
+        _pvSugBarOpen = true; pvRenderSugBar();
+      } else if (!_pvSugBusy && (S.textoRapido || '').trim()) {
+        if (!pvHasAuth()) {
+          toast('Configure sua chave Gemini em Configurações → PinVoice / IA', 'info');
+          window.abrirPinVoiceCfg?.();
+        } else {
+          pvDispararSugestoesBg(S.textoRapido);
+        }
+      }
     }
     else if (e.target.closest('[data-act="evo-ia-undo"]')) {
       if (_evoUndoIA !== null) {
@@ -16883,7 +16933,7 @@ window._pinmedBoot = function boot() {
     else if (e.target.closest('[data-act="tr-manter-pac"]')) { _conflitoPac = null; renderTexto(); }
     else if (e.target.closest('[data-act="tr-limpar"]')) {
       S.textoRapido = ''; S.trResultado = null; _conflitoPac = null; _evoUndoIA = null; _evoIANota = false; _evoMelhorado = false;
-      _pvSugestoes = []; _pvSugBarOpen = false; pvRenderSugBar();
+      _pvSugestoes = []; _pvSugErr = ''; _pvSugDoneOnce = false; _pvSugBarOpen = false; pvRenderSugBar();
       const ta = $('#tr-txt'); if (ta) { ta.value = ''; autoSizeEvoTa(ta); ta.focus(); }
       renderTexto(); window.atualizarDicaEvolucao?.();
     }
