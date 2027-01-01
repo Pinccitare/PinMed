@@ -2519,6 +2519,60 @@ dialog.dlg.drawer{height:100dvh;max-height:100dvh;border-radius:0;margin:0 0 0 a
 }
 /* transition-duration tem de ser 0s: qualquer outro valor atrasa a mudança de letra que o ajuste da folha mede na hora */
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:0s!important;transition-delay:0s!important;scroll-behavior:auto!important}}
+
+/* Refino visual da coluna esquerda (Evolução / PinVoice) */
+.side.modo-texto #side-list{padding:6px 10px 24px!important}
+.side #tr-box.tr{gap:9px;padding:4px 0 22px}
+.side #tr-box .pv-sync-strip{gap:7px;padding:8px 9px;border-radius:11px;border:1px solid rgba(148,163,184,.18);background:rgba(255,255,255,.035);box-shadow:0 1px 0 rgba(255,255,255,.03) inset}
+html:not([data-theme=dark]) .side #tr-box .pv-sync-strip{background:#ffffff;border-color:#d8e2ef;box-shadow:0 2px 8px -4px rgba(11,22,38,.08)}
+.side #tr-box .pv-sync-st{font-size:11.6px;font-weight:600;color:var(--text-2)}
+.side #tr-box .pv-sdot.is-live{width:7px;height:7px;background:#10b981;box-shadow:0 0 0 3px rgba(16,185,129,.18)}
+.side #tr-box .pv-sync-btn{width:26px;height:26px;border-radius:7px}
+.side #tr-box .pv-sync-chips{gap:6px;padding-bottom:2px}
+.side #tr-box .pv-sync-chip-wrap{flex:none;display:inline-flex;align-items:stretch;border-radius:8px;border:1px solid rgba(148,163,184,.22);background:rgba(255,255,255,.04);overflow:hidden;transition:border-color .15s,background .15s,box-shadow .15s}
+html:not([data-theme=dark]) .side #tr-box .pv-sync-chip-wrap{background:#f7faff;border-color:#d0dcec}
+.side #tr-box .pv-sync-chip-wrap:hover{border-color:rgba(96,165,250,.48);background:rgba(59,130,246,.08)}
+.side #tr-box .pv-sync-chip-wrap.on{border-color:rgba(96,165,250,.65);background:rgba(59,130,246,.14);box-shadow:0 0 0 1px rgba(96,165,250,.18)}
+.side #tr-box .pv-sync-chip{height:28px;border:0;border-radius:0;background:transparent;padding:0 7px 0 9px;font-size:11px;gap:5px}
+.side #tr-box .pv-sync-chip:hover,.side #tr-box .pv-sync-chip.on{border:0;background:transparent}
+.side #tr-box .pv-sync-chip b{font-weight:700;color:#60a5fa}
+html:not([data-theme=dark]) .side #tr-box .pv-sync-chip b{color:#0058e6}
+.side #tr-box .pv-sync-chip small{font-size:10px;opacity:.8}
+.side #tr-box .pv-sync-del{width:24px;border:0;border-left:1px solid rgba(148,163,184,.16);background:transparent;color:var(--text-3);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0;transition:background .14s,color .14s}
+html:not([data-theme=dark]) .side #tr-box .pv-sync-del{border-left-color:#d8e2ef}
+.side #tr-box .pv-sync-del svg.i{width:12px;height:12px}
+.side #tr-box .pv-sync-del:hover{background:rgba(239,68,68,.18);color:#fca5a5}
+html:not([data-theme=dark]) .side #tr-box .pv-sync-del:hover{background:rgba(220,38,38,.10);color:#b91c1c}
+.side #tr-box .evo-meta{gap:7px}
+.side #tr-box .evo-sel{height:33px;border-radius:9px;padding:0 11px;font-size:12.4px;font-weight:600;border-color:rgba(148,163,184,.22);background:rgba(255,255,255,.04)}
+html:not([data-theme=dark]) .side #tr-box .evo-sel{background:#ffffff;border-color:#d0dcec}
+.side #tr-box .evo-cfg-lnk{flex:0 0 33px;width:33px;height:33px;border-radius:9px;border-color:rgba(148,163,184,.22);background:rgba(255,255,255,.03)}
+html:not([data-theme=dark]) .side #tr-box .evo-cfg-lnk{background:#ffffff;border-color:#d0dcec}
+.side #tr-box .tr-in{min-height:190px!important;padding:12px 13px;border-radius:12px;font-size:12.8px;line-height:1.58;border:1px solid rgba(148,163,184,.22)!important;background:rgba(10,18,32,.46);transition:border-color .16s,background .16s,box-shadow .16s}
+html:not([data-theme=dark]) .side #tr-box .tr-in{background:#ffffff;border-color:#cad6e6!important;box-shadow:0 1px 3px rgba(11,22,38,.05)!important}
+.side #tr-box .tr-in:focus{border-color:rgba(96,165,250,.65)!important;background:rgba(10,18,32,.66);box-shadow:0 0 0 3px rgba(59,130,246,.14)!important}
+html:not([data-theme=dark]) .side #tr-box .tr-in:focus{background:#ffffff;border-color:#0062fe!important;box-shadow:0 0 0 3px rgba(0,98,254,.14)!important}
+.side #tr-box .evo-acts-main{gap:7px}
+.side #tr-box .evo-btn-ai{height:35px;padding:0 14px;border-radius:9px;font-size:12.4px;font-weight:650;background:linear-gradient(135deg,#2563eb 0%,#4f46e5 100%);border:1px solid rgba(129,140,248,.48);box-shadow:0 4px 12px -4px rgba(59,130,246,.45)}
+.side #tr-box .evo-btn-copy{height:35px;border-radius:9px;font-size:12.4px;font-weight:600;border-color:rgba(148,163,184,.22);background:rgba(255,255,255,.045)}
+html:not([data-theme=dark]) .side #tr-box .evo-btn-copy{background:#ffffff;border-color:#cad6e6;color:#0b1626}
+.side #tr-box .evo-btn-copy:hover{background:rgba(255,255,255,.09);border-color:rgba(148,163,184,.36)}
+html:not([data-theme=dark]) .side #tr-box .evo-btn-copy:hover{background:#f0f6ff;border-color:#9bbcf0}
+.side #tr-box .evo-btn-clear{flex:0 0 35px;width:35px;height:35px;border-radius:9px;border:1px solid rgba(248,113,113,.22);background:rgba(239,68,68,.06)}
+.side #tr-box .evo-btn-clear:hover{border-color:rgba(248,113,113,.45);background:rgba(239,68,68,.15)}
+html:not([data-theme=dark]) .side #tr-box .evo-btn-clear{border-color:rgba(220,38,38,.22);background:rgba(220,38,38,.04)}
+.side #tr-box .evo-btn-sug{height:37px;border-radius:10px;padding:0 11px;font-size:12.3px;font-weight:600;border-color:rgba(148,163,184,.22);background:rgba(255,255,255,.035)}
+html:not([data-theme=dark]) .side #tr-box .evo-btn-sug{background:#f7faff;border-color:#d0dcec}
+.side #tr-box .evo-sug-badge{font-size:10.6px;padding:3px 9px;font-weight:700}
+.side #tr-box .evo-sug-err{display:flex;align-items:flex-start;gap:7px;font-size:11.6px;line-height:1.45;color:#fecaca;padding:9px 11px;border-radius:10px;background:rgba(239,68,68,.11);border:1px solid rgba(248,113,113,.32)}
+.side #tr-box .evo-sug-err svg.i{width:14px;height:14px;flex:none;margin-top:2px;color:#f87171}
+html:not([data-theme=dark]) .side #tr-box .evo-sug-err{color:#991b1b;background:#fef2f2;border-color:#fecaca}
+html:not([data-theme=dark]) .side #tr-box .evo-sug-err svg.i{color:#dc2626}
+@media (max-width:860px){
+  .side #tr-box .pv-sync-chip{height:38px;font-size:12px;padding:0 8px 0 11px}
+  .side #tr-box .pv-sync-del{width:34px}
+  .side #tr-box .pv-sync-del svg.i{width:14px;height:14px}
+}
 </style>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -2598,7 +2652,7 @@ dialog.dlg.drawer{height:100dvh;max-height:100dvh;border-radius:0;margin:0 0 0 a
         <circle cx="24" cy="20.2" r="5.6" fill="var(--surface)" stroke="url(#pm-pin-t)" stroke-width="2.2"/>
         <path d="M24 17.4v5.6M21.2 20.2h5.6" stroke="#0b6fc7" stroke-width="2.2" stroke-linecap="round"/>
       </svg>
-      <span class="brand-wrap"><span class="brand-name">Pin<b>Med</b></span><small class="brand-ver" id="brand-ver">v0.137 beta</small></span>
+      <span class="brand-wrap"><span class="brand-name">Pin<b>Med</b></span><small class="brand-ver" id="brand-ver">v0.138 beta</small></span>
     </div>
 
     <button type="button" class="mob-pac-toggle mob-only" id="btn-mob-pac-toggle" aria-expanded="false" title="Mostrar ou ocultar dados do paciente"><span id="mob-pac-toggle-lbl">Paciente ▾</span></button>
@@ -9369,6 +9423,10 @@ async function novaConsulta() {
   S.paciente = { nome: '', alergias: '', data: hojeISO(), gestante: false, lactante: false, peso: '', idade: '', idadeUn: 'anos' }; S.verAlergicos = false; S.verContraindicados = false;
   fecharTopPopovers(false);
   S.calc.peso = '';
+  S.filtro.q = '';
+  const qElNova = $('#q');
+  if (qElNova) qElNova.value = '';
+  if (typeof syncSearchClear === 'function') syncSearchClear();
   S.textoRapido = ''; S.trResultado = null;
   window.pinvoiceResetConsulta?.();
   S.undo = {}; S.redo = {};
@@ -9382,6 +9440,7 @@ async function novaConsulta() {
   fillPaciente();
   const keyBlank = novoDocumento('receita', null, { semTrocarAba: true });
   if (S.drafts[keyBlank]) S.drafts[keyBlank].brancoInicial = true;
+  renderSide();
   renderFilaUI();
   if (typeof window.mostrarInicio === 'function') window.mostrarInicio();
   toast('Pronto para a próxima consulta');
@@ -16034,6 +16093,40 @@ window._pinmedBoot = function boot() {
     }
     return true;
   }
+  async function pvSyncDeleteEvo(id) {
+    if (!id) return false;
+    const ev = _pvSyncCloudEvos.find(x => x.id === id) || (_pvSyncPendingBanner?.id === id ? _pvSyncPendingBanner : null);
+    const nome = ev ? (ev.patient_label || ev.template_name || pvSyncSourceLabel(ev.source_device)) : 'esta evolução';
+    const okConf = typeof ask === 'function'
+      ? await ask({ title: 'Excluir evolução?', msg: `Remover "${nome}" da lista sincronizada?`, ok: 'Excluir' })
+      : true;
+    if (!okConf) return false;
+    if (navigator.onLine) {
+      try {
+        const cfg = await pvSyncRefreshTokenIfNeeded();
+        if (cfg.url && cfg.anonKey && (cfg.backend !== 'pinmed' || cfg.token)) {
+          const bearer = cfg.token || cfg.anonKey;
+          const r = await fetch(`${cfg.url}/rest/v1/evolutions?id=eq.${encodeURIComponent(id)}`, {
+            method: 'DELETE',
+            headers: { apikey: cfg.anonKey, Authorization: `Bearer ${bearer}` }
+          });
+          if (!r.ok && r.status !== 404) {
+            toast(`Não foi possível excluir no servidor (HTTP ${r.status})`, 'warn');
+            return false;
+          }
+        }
+      } catch (_) {
+        toast('Sem conexão para excluir evolução no servidor', 'warn');
+        return false;
+      }
+    }
+    _pvSyncCloudEvos = _pvSyncCloudEvos.filter(x => x.id !== id);
+    if (_pvSyncActiveId === id) _pvSyncActiveId = null;
+    if (_pvSyncPendingBanner?.id === id) _pvSyncPendingBanner = null;
+    if (S.aba === 'texto') pvRenderSyncStrip();
+    toast('Evolução excluída', 'ok');
+    return true;
+  }
   function pvSyncHandleIncoming(ev, { fromInit = false } = {}) {
     if (!ev || !ev.id || !String(ev.rendered_text || '').trim()) return;
     const idx = _pvSyncCloudEvos.findIndex(x => x.id === ev.id);
@@ -16265,7 +16358,7 @@ window._pinmedBoot = function boot() {
       const orig = pvSyncSourceLabel(ev.source_device);
       const hr = pvSyncTimeShort(ev.updated_at || ev.created_at);
       const lbl = (ev.patient_label || ev.template_name || orig).slice(0, 22);
-      return `<button type="button" class="pv-sync-chip${_pvSyncActiveId === ev.id ? ' on' : ''}" data-pvs-load="${esc(ev.id)}" title="${esc(`${orig}${hr ? ' · ' + hr : ''} — ${ev.template_name || ''}`)}"><b>${orig}</b><span>${esc(lbl)}</span>${hr ? `<small>${hr}</small>` : ''}</button>`;
+      return `<div class="pv-sync-chip-wrap${_pvSyncActiveId === ev.id ? ' on' : ''}"><button type="button" class="pv-sync-chip" data-pvs-load="${esc(ev.id)}" title="${esc(`${orig}${hr ? ' · ' + hr : ''} — ${ev.template_name || ''}`)}"><b>${orig}</b><span>${esc(lbl)}</span>${hr ? `<small>${hr}</small>` : ''}</button><button type="button" class="pv-sync-del" data-pvs-del="${esc(ev.id)}" title="Excluir evolução" aria-label="Excluir evolução ${esc(lbl)}">${ic('trash')}</button></div>`;
     }).join('')}</div>` : '';
     box.innerHTML = `<div class="pv-sync-strip">
       <div class="pv-sync-head">
@@ -16283,6 +16376,7 @@ window._pinmedBoot = function boot() {
     pushEvolution: pvSyncPushEvolution,
     handleIncoming: pvSyncHandleIncoming,
     carregarEvo: pvSyncCarregarEvo,
+    deleteEvo: pvSyncDeleteEvo,
     resetActive: () => { _pvSyncActiveId = null; _pvSyncPendingBanner = null; },
     signIn: pvSyncSignIn,
     signOut: pvSyncSignOut,
@@ -16677,7 +16771,7 @@ window._pinmedBoot = function boot() {
               ${_pvSugestoes.map(renderSugCard).join('')}
             </div>`
           : _pvSugErr
-            ? `<div style="font-size:11px;color:#fca5a5;padding:5px 7px;border-radius:7px;background:rgba(239,68,68,.10);border:1px solid rgba(248,113,113,.32);line-height:1.35">${esc(_pvSugErr)}</div>`
+            ? `<div class="evo-sug-err" role="alert">${ic('alert')}<span>${esc(_pvSugErr)}</span></div>`
             : '';
     }
     const nBox = $('#evo-ia-note', lista);
@@ -16872,6 +16966,8 @@ window._pinmedBoot = function boot() {
   lista.addEventListener('click', e => {
     if (e.target.closest('[data-pvs-now]')) { pvSyncPull({ fromInit: false, manual: true }); return; }
     if (e.target.closest('[data-pvs-dismiss]')) { _pvSyncPendingBanner = null; pvRenderSyncStrip(); return; }
+    const bPvsDel = e.target.closest('[data-pvs-del]');
+    if (bPvsDel) { e.stopPropagation(); pvSyncDeleteEvo(bPvsDel.dataset.pvsDel); return; }
     const bPvsLoad = e.target.closest('[data-pvs-load]');
     if (bPvsLoad) {
       const id = bPvsLoad.dataset.pvsLoad;
