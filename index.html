@@ -2652,7 +2652,7 @@ html:not([data-theme=dark]) .side #tr-box .evo-sug-err svg.i{color:#dc2626}
         <circle cx="24" cy="20.2" r="5.6" fill="var(--surface)" stroke="url(#pm-pin-t)" stroke-width="2.2"/>
         <path d="M24 17.4v5.6M21.2 20.2h5.6" stroke="#0b6fc7" stroke-width="2.2" stroke-linecap="round"/>
       </svg>
-      <span class="brand-wrap"><span class="brand-name">Pin<b>Med</b></span><small class="brand-ver" id="brand-ver">v0.138 beta</small></span>
+      <span class="brand-wrap"><span class="brand-name">Pin<b>Med</b></span><small class="brand-ver" id="brand-ver">v0.139 beta</small></span>
     </div>
 
     <button type="button" class="mob-pac-toggle mob-only" id="btn-mob-pac-toggle" aria-expanded="false" title="Mostrar ou ocultar dados do paciente"><span id="mob-pac-toggle-lbl">Paciente ▾</span></button>
@@ -8892,7 +8892,7 @@ function getLocaisOcultosSet() {
 }
 function locaisGerenciaveis() {
   const ehLucas = usuarioEhLucasPinccitare();
-  return (db?.locais || []).filter(l => (l.id !== 'loc-pitra-medicina' && l.id !== 'loc-alta-floresta-hmvvf') || ehLucas);
+  return (db?.locais || []).filter(l => l.id !== 'loc-pitra-medicina' || ehLucas);
 }
 function locaisVisiveis() {
   const ocultos = getLocaisOcultosSet();
@@ -21047,7 +21047,7 @@ window._pinmedBoot = function boot() {
 })();
 </script>
 <style>
-  /* ================= ALTA FLORESTA D'OESTE — HMVVF (Exclusivo Dr. Lucas Pinccitare) ================= */
+  /* ================= ALTA FLORESTA D'OESTE — HMVVF (Disponível para todos os acessos) ================= */
   .af-page, .af-half {
     background: #fff !important; color: #111 !important;
     font-family: Arial, Helvetica, sans-serif;
@@ -21162,7 +21162,7 @@ window._pinmedBoot = function boot() {
   .af-at-obs { font-size: 9.8pt; }
 </style>
 <script>
-/* ================= ALTA FLORESTA D'OESTE — HMVVF (Exclusivo Dr. Lucas Pinccitare) ================= */
+/* ================= ALTA FLORESTA D'OESTE — HMVVF (Disponível para todos os acessos) ================= */
 (function () {
   const AF_ID = 'loc-alta-floresta-hmvvf';
   const AF_LOC = {
@@ -21236,20 +21236,20 @@ window._pinmedBoot = function boot() {
     const ehLucas = typeof usuarioEhLucasPinccitare === 'function' && usuarioEhLucasPinccitare();
     const idx = db.locais.findIndex(l => l.id === AF_ID);
     let mudou = false;
+    if (idx < 0) {
+      db.locais.push({ ...AF_LOC });
+      mudou = true;
+    } else if (!db.locais[idx].cnes || !db.locais[idx].endereco) {
+      db.locais[idx] = { ...db.locais[idx], ...AF_LOC };
+      mudou = true;
+    }
+    if (!db.prefs) db.prefs = {};
+    if (!db.prefs.perfisPorLocal || typeof db.prefs.perfisPorLocal !== 'object') db.prefs.perfisPorLocal = {};
+    if (!db.prefs.perfisPorLocal[AF_ID]) {
+      db.prefs.perfisPorLocal[AF_ID] = { estiloFolha: 'nativo' };
+      mudou = true;
+    }
     if (ehLucas) {
-      if (idx < 0) {
-        db.locais.push({ ...AF_LOC });
-        mudou = true;
-      } else if (!db.locais[idx].cnes || !db.locais[idx].endereco) {
-        db.locais[idx] = { ...db.locais[idx], ...AF_LOC };
-        mudou = true;
-      }
-      if (!db.prefs) db.prefs = {};
-      if (!db.prefs.perfisPorLocal || typeof db.prefs.perfisPorLocal !== 'object') db.prefs.perfisPorLocal = {};
-      if (!db.prefs.perfisPorLocal[AF_ID]) {
-        db.prefs.perfisPorLocal[AF_ID] = { estiloFolha: 'nativo' };
-        mudou = true;
-      }
       if (!db.prescritor) db.prescritor = {};
       if (!limpoP(db.prescritor.nome)) {
         db.prescritor.nome = 'Dr. Lucas Pinccitare';
@@ -21259,10 +21259,8 @@ window._pinmedBoot = function boot() {
         db.prescritor.crm = 'CRM-RO 10637';
         mudou = true;
       }
-      if (mudou && typeof save === 'function') save(false);
-    } else if (idx >= 0) {
-      if (db.localAtivoId === AF_ID) db.localAtivoId = db.locais.find(l => l.id !== AF_ID)?.id || '';
     }
+    if (mudou && typeof save === 'function') save(false);
     if (typeof renderLocalSel === 'function') renderLocalSel();
   }
 
