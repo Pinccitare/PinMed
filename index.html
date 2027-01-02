@@ -2684,7 +2684,7 @@ html:not([data-theme=dark]) .side #tr-box .pv-sync-chips::-webkit-scrollbar-thum
         <circle cx="24" cy="20.2" r="5.6" fill="var(--surface)" stroke="url(#pm-pin-t)" stroke-width="2.2"/>
         <path d="M24 17.4v5.6M21.2 20.2h5.6" stroke="#0b6fc7" stroke-width="2.2" stroke-linecap="round"/>
       </svg>
-      <span class="brand-wrap"><span class="brand-name">Pin<b>Med</b></span><small class="brand-ver" id="brand-ver">v0.143 beta</small></span>
+      <span class="brand-wrap"><span class="brand-name">Pin<b>Med</b></span><small class="brand-ver" id="brand-ver">v0.144 beta</small></span>
     </div>
 
     <button type="button" class="mob-pac-toggle mob-only" id="btn-mob-pac-toggle" aria-expanded="false" title="Mostrar ou ocultar dados do paciente"><span id="mob-pac-toggle-lbl">Paciente ▾</span></button>
@@ -6472,6 +6472,56 @@ const MODELOS_PADRAO = [
     'Ácido úrico sérico',
     'Relação proteína/creatinina urinária (ou Proteinúria de 24 horas)'
   ], 'Investigação de pré-eclâmpsia e lesão de órgão-alvo gestacional.', 'O14'),
+  EX('mod-ex-dhe-eletrolitos', '[Urgência / PS] Exames — Distúrbios hidroeletrolíticos / Sódio e Potássio (DHE / Eletrólitos) (CID E87)', [
+    'Sódio (Na+), Potássio (K+), Cloro (Cl-)',
+    'Cálcio total e iônico, Magnésio (Mg2+) e Fósforo',
+    'Gasometria arterial ou venosa com lactato',
+    'Ureia e Creatinina séricas',
+    'Osmolaridade sérica e urinária + Sódio urinário (se hiponatremia)',
+    'Glicemia sérica',
+    'Eletrocardiograma (ECG) de 12 derivações'
+  ], 'Investigação e monitorização de distúrbios hidroeletrolíticos e ácido-base.', 'E87'),
+  EX('mod-ex-meningite', '[Urgência / PS] Exames — Meningite bacteriana aguda (Líquor / Culturas) (CID G00)', [
+    'Líquor (punção lombar — citometria, citologia, glicose, proteínas, Gram, cultura e látex)',
+    'Glicemia sérica pareada (coletar junto ao líquor)',
+    'Hemoculturas (2 pares)',
+    'Hemograma completo e Proteína C Reativa (PCR)',
+    'Eletrólitos (Na+, K+), Ureia e Creatinina',
+    'Tomografia computadorizada de crânio sem contraste (se rebaixamento, déficit focal, convulsão ou imunossupressão)'
+  ], 'Suspeita de meningite bacteriana aguda.', 'G00'),
+  EX('mod-ex-pe-diabetico', 'Exames — Pé diabético infectado (CID E11.5)', [
+    'Raio-X do pé em 3 incidências (AP, perfil e oblíqua — pesquisar osteomielite/gás)',
+    'Hemograma completo',
+    'Proteína C Reativa (PCR) e VHS',
+    'Ureia, Creatinina e Eletrólitos',
+    'Glicemia de jejum e Hemoglobina glicada (HbA1c)',
+    'Cultura de tecido profundo / osso (evitar swab superficial)'
+  ], 'Avaliação de extensão infecciosa, osteomielite e controle metabólico em pé diabético.', 'E11.5'),
+  EX('mod-ex-anemia-ferro', 'Exames — Anemia ferropriva / Cinética do ferro (CID D50.9)', [
+    'Hemograma completo com índices hematimétricos (VCM, HCM, RDW)',
+    'Contagem de reticulócitos',
+    'Ferritina sérica',
+    'Ferro sérico, Capacidade Total de Ligação do Ferro (TIBC) e Índice de Saturação da Transferrina (IST)',
+    'Vitamina B12 e Ácido fólico séricos',
+    'Proteína C Reativa (PCR) — para interpretação da ferritina'
+  ], 'Investigação de anemia ferropriva e cálculo de reposição de ferro.', 'D50.9'),
+  EX('mod-ex-pre-transfusional', '[Urgência / PS] Exames — Pré-transfusional / Reserva de hemocomponentes (CID D62)', [
+    'Tipagem sanguínea ABO e fator Rh',
+    'Pesquisa de anticorpos irregulares (PAI) e Prova cruzada',
+    'Hemograma completo (Hb, Ht e plaquetas)',
+    'Coagulograma completo (TP/INR, TTPA e fibrinogênio)'
+  ], 'Preparo pré-transfusional e reserva de concentrado de hemácias.', 'D62'),
+  EX('mod-ex-tvp-tep', '[Urgência / PS] Exames — Suspeita de TVP / Embolia pulmonar (TEP) (CID I26)', [
+    'Ultrassonografia com Doppler venoso de membros inferiores',
+    'Angiotomografia computadorizada de tórax (protocolo TEP)',
+    'D-dímero quantitativo (se probabilidade pré-teste baixa/intermediária)',
+    'Eletrocardiograma (ECG) de 12 derivações',
+    'Troponina ultrassensível e BNP/NT-proBNP (estratificação de risco)',
+    'Hemograma, Creatinina e Coagulograma (TP/INR, TTPA)'
+  ], 'Investigação diagnóstica e estratificação de risco de tromboembolismo venoso (TVP/TEP).', 'I26'),
+  EX('mod-ex-ecg', 'Exames — Eletrocardiograma (ECG) de 12 derivações (CID Z01.8)', [
+    'Eletrocardiograma (ECG) de 12 derivações em repouso'
+  ], 'Avaliação eletrocardiográfica.', 'Z01.8'),
 ].map(normDoc);
 
 const LOCAIS_PADRAO = [
@@ -6542,7 +6592,7 @@ const LOCAIS_PADRAO = [
 
 /* ---------- Armazenamento ---------- */
 // cada conta tem os próprios dados neste aparelho; 'pinmed_v15' (antes das contas) vai para a primeira conta que entrar
-const LEGACY_STORE = 'pinmed_v15', STORE = window.PINMED_UID ? 'pinmed_v15_' + window.PINMED_UID : 'pinmed_v15_anon', OLD_STORE = 'pinmed_v14', SEED = 38;
+const LEGACY_STORE = 'pinmed_v15', STORE = window.PINMED_UID ? 'pinmed_v15_' + window.PINMED_UID : 'pinmed_v15_anon', OLD_STORE = 'pinmed_v14', SEED = 39;
 const RE_SAFE_LOGO = /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/;
 const safeLogo = v => (typeof v === 'string' && RE_SAFE_LOGO.test(v.trim())) ? v.trim() : '';
 const RECOVERABLE_IDS = new Set([
@@ -6628,7 +6678,9 @@ const RECYCLED_UPDATED_IDS = new Set([
   'mod-gp-pac-alergico-pen', 'mod-gp-abscesso-cutaneo', 'mod-gp-hiponatremia', 'mod-gp-hipernatremia',
   'mod-gp-hipocalcemia', 'mod-gp-hipomagnesemia', 'mod-gp-acidose-metabolica', 'mod-gp-pnm-nosocomial',
   'mod-gp-neutropenia-febril', 'mod-gp-transfusao-ch', 'mod-gp-cuidados-paliativos',
-  'mod-gp-anestesia-sutura', 'mod-gp-ferro-ev'
+  'mod-gp-anestesia-sutura', 'mod-gp-ferro-ev',
+  'mod-ex-dhe-eletrolitos', 'mod-ex-meningite', 'mod-ex-pe-diabetico', 'mod-ex-anemia-ferro',
+  'mod-ex-pre-transfusional', 'mod-ex-tvp-tep', 'mod-ex-ecg'
 ]);
 // Sugestões da tela inicial para quem ainda não abriu nenhum modelo
 const RECENTES_INICIAIS = ['mod-poc-risco-cirurgico', 'mod-hemo-fhemeron', 'mod-enc-sesau-ro', 'mod-livre-2', 'mod-1792733945606', 'mod-mvq10higalzb', 'mod-livre-1'];
@@ -7242,6 +7294,11 @@ function textoBusca(m) {
   if (/\bhipocalcemia\b|\bgluconato de calcio\b/.test(base)) extras.push('hipocalcemia', 'gluconato de calcio');
   if (/\bhipomagnesemia\b|\bsulfato de magnesio\b/.test(base)) extras.push('hipomagnesemia', 'sulfato de magnesio');
   if (/\bacidose metabolica\b|\bbicarbonato\b|\bnahco3\b/.test(base)) extras.push('acidose metabolica', 'bicarbonato', 'nahco3');
+  if (/\beletrolitos\b|\bdhe\b|\bdisturbios hidroeletroliticos\b|\bsodio\b|\bpotassio\b/.test(base)) extras.push('eletrolitos', 'dhe', 'sodio', 'potassio');
+  if (/\bcinetica do ferro\b|\bferritina\b|\bferro serico\b|\btibc\b/.test(base)) extras.push('cinetica do ferro', 'ferritina', 'ferro serico');
+  if (/\bpre transfusional\b|\btipagem sanguinea\b|\bprova cruzada\b|\bhemocomponentes\b/.test(base)) extras.push('pre transfusional', 'tipagem', 'prova cruzada', 'hemocomponentes');
+  if (/\btvp\b|\btep\b|\btromboembolismo\b|\bembolia pulmonar\b|\bdoppler venoso\b|\bangiotc\b/.test(base)) extras.push('tvp', 'tep', 'tromboembolismo', 'embolia pulmonar', 'doppler venoso', 'angiotc');
+  if (/\bliquor\b|\bpuncao lombar\b/.test(base)) extras.push('liquor', 'puncao lombar');
   return extras.length ? `${base} ${[...new Set(extras)].join(' ')}` : base;
 }
 function indiceBusca(m) {
