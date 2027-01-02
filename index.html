@@ -2684,7 +2684,7 @@ html:not([data-theme=dark]) .side #tr-box .pv-sync-chips::-webkit-scrollbar-thum
         <circle cx="24" cy="20.2" r="5.6" fill="var(--surface)" stroke="url(#pm-pin-t)" stroke-width="2.2"/>
         <path d="M24 17.4v5.6M21.2 20.2h5.6" stroke="#0b6fc7" stroke-width="2.2" stroke-linecap="round"/>
       </svg>
-      <span class="brand-wrap"><span class="brand-name">Pin<b>Med</b></span><small class="brand-ver" id="brand-ver">v0.140 beta</small></span>
+      <span class="brand-wrap"><span class="brand-name">Pin<b>Med</b></span><small class="brand-ver" id="brand-ver">v0.141 beta</small></span>
     </div>
 
     <button type="button" class="mob-pac-toggle mob-only" id="btn-mob-pac-toggle" aria-expanded="false" title="Mostrar ou ocultar dados do paciente"><span id="mob-pac-toggle-lbl">Paciente ▾</span></button>
@@ -5192,11 +5192,11 @@ const MODELOS_PADRAO = [
     { nome: 'Dipirona', dose: '500 mg', via: 'oral', qtd: '1 caixa', posologia: 'Tomar 1 a 2 comprimidos de 6/6h se dor ou febre.' },
     { nome: 'Diclofenaco', dose: '50 mg', via: 'oral', qtd: '1 caixa', posologia: 'Tomar 1 comprimido de 8/8h por 3 a 5 dias.' }
   ]),
-  RX('mod-pdf-lombociatalgia-1', 'Dor e febre', 'Lombociatalgia — Tylex + Miosan + Cetoprofeno (CID M54.4)', [
-    { nome: 'Tylex (Paracetamol + Codeína)', dose: '500 mg + 30 mg', via: 'oral', qtd: '15 comprimidos', posologia: 'Tomar 1 comprimido de 8/8h por 5 dias se dor intensa.' },
-    { nome: 'Ciclobenzaprina', dose: '10 mg', via: 'oral', qtd: '10 comprimidos', posologia: 'Tomar 1 comprimido à noite por 5 dias.' },
-    { nome: 'Cetoprofeno', dose: '100 mg', via: 'oral', qtd: '10 comprimidos', posologia: 'Tomar 1 comprimido de 12/12h por 5 dias, após as refeições.' }
-  ], 'Retornar imediatamente se perda de força nas pernas ou alteração urinária/fecal.', { tipo: 'especial', duasVias: true }),
+  RX('mod-pdf-lombociatalgia-1', 'Dor e febre', 'Lombociatalgia — Dipirona + Naproxeno + Ciclobenzaprina (CID M54.4)', [
+    { nome: 'Dipirona monoidratada', dose: '1 g comprimido', via: 'oral', qtd: '12 comprimidos', posologia: 'Tomar 1 comprimido via oral de 6/6 horas, se dor.' },
+    { nome: 'Naproxeno', dose: '550 mg comprimido', via: 'oral', qtd: '10 comprimidos', posologia: 'Tomar 1 comprimido via oral de 12/12 horas com alimento, por 5 dias.' },
+    { nome: 'Cloridrato de ciclobenzaprina', dose: '5 mg comprimido', via: 'oral', qtd: '5 comprimidos', posologia: 'Tomar 1 comprimido via oral à noite ao deitar, por 5 dias.' }
+  ], 'Manter atividade física leve conforme tolerância e evitar repouso absoluto prolongado. Pode causar sonolência — evitar dirigir ou operar máquinas após a ciclobenzaprina. Retornar imediatamente se perda de força nas pernas, dormência na região genital (em sela) ou alteração urinária/fecal.', { tipo: 'receita', duasVias: false }),
   RX('mod-pdf-nevralgia-trigemeo', 'Dor e febre', 'Nevralgia do trigêmeo / pós-herpética (CID G50.0 / B02.2)', [
     { nome: 'Carbamazepina', dose: '200 mg', via: 'oral', qtd: '60 comprimidos', posologia: 'Iniciar com meio comprimido (100 mg) de 12/12h e aumentar gradualmente para 1 comprimido (200 mg) de 12/12h conforme resposta.' },
     { nome: 'Amitriptilina', dose: '25 mg', via: 'oral', qtd: '30 comprimidos', posologia: 'Tomar 1 comprimido à noite ao deitar.' }
@@ -5362,11 +5362,11 @@ const MODELOS_PADRAO = [
     { nome: 'Ibuprofeno', dose: '600 mg', via: 'oral', qtd: '1 caixa', posologia: 'Tomar 1 comprimido de 8/8h por 5 dias.' },
     { nome: 'Dipirona', dose: '500 mg', via: 'oral', qtd: '1 caixa', posologia: 'Tomar 1 comprimido de 6/6h se dor.' }
   ], 'Lavar exaustivamente a ferida com água e sabão. Manter curativo limpo e retornar se vermelhidão crescente, secreção ou febre.'),
-  RX('mod-pdf-otite-externa', 'Infecções', 'Otite externa aguda — Otosporin / Elotin (CID H60)', [
+  RX('mod-pdf-otite-externa', 'Infecções', 'Otite externa aguda (MT Íntegra) — Otosporin / Elotin (CID H60)', [
     { nome: 'Fluocinolona + Polimixina B + Neomicina + Lidocaína (Elotin / Otosynalar)', dose: 'gotas otológicas', via: 'otologico', qtd: '1 frasco', posologia: 'Pingar 3 gotas no ouvido afetado de 8/8h por 7 dias.' },
     { nome: 'Ibuprofeno', dose: '600 mg', via: 'oral', qtd: '1 caixa', posologia: 'Tomar 1 comprimido de 8/8h por 5 dias.' },
     { nome: 'Dipirona', dose: '500 mg', via: 'oral', qtd: '1 caixa', posologia: 'Tomar 1 comprimido de 6/6h se dor.' }
-  ], 'Proteger o ouvido com algodão embebido em óleo/vaselina durante o banho. Não molhar o conduto auditivo.'),
+  ], 'Proteger o ouvido com algodão embebido em óleo/vaselina durante o banho e não introduzir hastes flexíveis (cotonetes). Não molhar o conduto auditivo. Retornar imediatamente se dor intensa, febre, saída de secreção persistente, tontura ou piora clínica.'),
   RX('mod-pdf-rolha-cerumen', 'Infecções', 'Rolha de cerúmen — Cerumin (CID H61.2)', [
     { nome: 'Hidroxiquinolina + Trolamina (Cerumin)', dose: 'gotas otológicas', via: 'otologico', qtd: '1 frasco', posologia: 'Pingar 5 gotas no ouvido afetado de 8/8h por 5 a 7 dias antes da lavagem otológica.' }
   ], 'Não usar hastes flexíveis (cotonetes).'),
@@ -5649,9 +5649,9 @@ const MODELOS_PADRAO = [
     { nome: 'Tiamina (Vitamina B1)', dose: '300 mg', via: 'oral', qtd: '30 comprimidos', posologia: 'Tomar 1 comprimido 1x ao dia por 30 dias.' },
     { nome: 'Diazepam', dose: '10 mg', via: 'oral', qtd: '20 comprimidos', posologia: 'Tomar 1 comprimido via oral de 8/8 horas nos primeiros 3 dias, reduzindo gradualmente nos 4 dias seguintes.' }
   ], 'ATENÇÃO REGULATÓRIA: Diazepam pertence à Lista B1 (Portaria 344/98) e exige Notificação de Receita B (Azul) em talonário próprio para dispensação em farmácia. Não ingerir bebidas alcoólicas durante o uso; procurar pronto atendimento imediatamente se tremores intensos, confusão mental, alucinações ou convulsões.', { tipo: 'especial', duasVias: true }),
-  RX('mod-pdf-insonia', 'Saúde mental', 'Insônia aguda — Hidroxizina (CID G47.0)', [
-    { nome: 'Hidroxizina', dose: '25 mg', via: 'oral', qtd: '1 caixa', posologia: 'Tomar 1 comprimido 1 hora antes de deitar.' }
-  ], 'Higiene do sono: evitar telas 1h antes de dormir e cafeína após as 16h.'),
+  RX('mod-pdf-insonia', 'Saúde mental', 'Insônia aguda — Higiene do sono / Hidroxizina (CID G47.0)', [
+    { nome: 'Hidroxizina', dose: '25 mg', via: 'oral', qtd: '10 comprimidos', posologia: 'Tomar 1 comprimido via oral 1 hora antes de deitar, por até 7 dias (uso eventual e de curto prazo).' }
+  ], '• Priorizar medidas de higiene do sono: manter horário fixo para deitar e acordar, evitar telas 1 hora antes de dormir e evitar cafeína, nicotina ou bebidas alcoólicas no período da tarde e noite.\n• Manter o quarto escuro, silencioso e em temperatura agradável; evitar cochilos longos durante o dia.\n• Pode causar sonolência residual pela manhã — evitar dirigir ou operar máquinas se sentir tontura.\n• Retornar se piora dos sintomas, confusão mental ou sonolência excessiva.'),
 
   /* Urgências e Emergências / Prescrições Hospitalares (PS / Enfermaria) */
   RX('mod-pdf-cetoacidose-diabetica', 'Doenças crônicas', '[Urgência / PS] Cetoacidose diabética (CAD) — conduta inicial (CID E10.1)', [
@@ -6103,6 +6103,28 @@ const MODELOS_PADRAO = [
     { nome: 'Vaselina sólida estéril', dose: 'Pomada nasal 30 g', via: 'topico', qtd: '1 bisnaga', posologia: 'Aplicar pequena quantidade na entrada da narina afetada de 12/12 horas, por 7 dias.' },
     { nome: 'Dipirona monoidratada', dose: '500 mg comprimido', via: 'oral', qtd: '10 comprimidos', posologia: 'Tomar 1 comprimido via oral de 6/6 horas, se dor.' }
   ], 'Evitar assoar o nariz com força, banhos muito quentes e AINEs por 7 dias. Retornar se novo sangramento.'),
+  RX('mod-fv-bronquite-aguda', 'Respiratório', 'Bronquite aguda viral — suporte sintomático sem ATB (CID J20)', [
+    { nome: 'Dipirona monoidratada', dose: '1 g comprimido', via: 'oral', qtd: '10 comprimidos', posologia: 'Tomar 1 comprimido via oral de 6/6 horas, se dor ou febre.' },
+    { nome: 'Cloreto de sódio 0,9%', dose: 'Solução nasal (frasco 250 mL + seringa)', via: 'nasal', qtd: '1 frasco (250 mL) + seringa', posologia: 'Lavar cada narina com 10 mL, 4 a 6 vezes ao dia.' }
+  ], 'Manter boa hidratação oral e repouso relativo. Pode utilizar 1 colher de chá de mel à noite para alívio da tosse (em adultos e crianças acima de 1 ano). Procurar atendimento se falta de ar, dor no peito, febre persistente após 72 horas ou escarro com sangue.'),
+  RX('mod-fv-pots', 'Doenças crônicas', 'POTS / Hipotensão ortostática — medidas não farmacológicas (CID I95.1)', [
+    { nome: 'Sais para reidratação oral (SRO)', dose: 'pó para solução oral (envelope)', via: 'oral', qtd: '10 envelopes', posologia: 'Diluir 1 envelope em 1 L de água filtrada e ingerir ao longo do dia, complementando até 2 a 3 L de líquidos/dia.' }
+  ], '• Aumentar a ingestão de líquidos para 2 a 3 litros ao dia e reforçar o sal na alimentação (8 a 10 g/dia), se não houver contraindicação.\n• Levantar-se lentamente ao sair da cama ou cadeira e evitar permanecer muito tempo em pé parado ou em ambientes quentes.\n• Utilizar meias de compressão elástica (20–30 mmHg) durante o dia.\n• Realizar exercícios físicos leves e graduais (iniciar sentado ou deitado).\n• Procurar atendimento imediato se desmaio, dor no peito, palpitações intensas ou falta de ar.'),
+  RX('mod-fv-inr-mod', 'Doenças crônicas', 'Intoxicação cumarínica / INR 4,5–10 sem sangramento (CID D68.3)', [
+    { nome: 'Suspensão temporária de varfarina', dose: 'conforme orientação', via: 'oral', qtd: '—', posologia: 'Suspender o uso da varfarina por 1 a 2 doses e repetir exame de TP/INR em 48 a 72 horas antes de retomar em dose ajustada.' }
+  ], 'Evitar bebidas alcoólicas, anti-inflamatórios e novos medicamentos ou chás sem orientação médica. Procurar pronto-socorro imediatamente se sangramento no nariz que não para, urina avermelhada, fezes escuras ou com sangue, manchas roxas extensas ou dor de cabeça súbita e intensa.'),
+  RX('mod-fv-ceratite-lente', 'Infecções', 'Ceratite / Olho vermelho em usuário de lente de contato — Moxifloxacino (CID H16)', [
+    { nome: 'Cloridrato de moxifloxacino', dose: '0,5% colírio estéril (5 mL)', via: 'oftalmico', qtd: '1 frasco', posologia: 'Pingar 1 gota no olho afetado de 8/8 horas, por 7 dias.' },
+    { nome: 'Carmelose sódica', dose: '0,5% colírio lubrificante (15 mL)', via: 'oftalmico', qtd: '1 frasco', posologia: 'Pingar 1 gota no olho afetado de 4/4 horas, se ardor ou ressecamento.' }
+  ], 'Suspender imediatamente o uso de lentes de contato até liberação médica e descartar o par e o estojo utilizados. Lavar as mãos antes de pingar o colírio e não encostar a ponta do frasco no olho. Retornar imediatamente se piora da dor, sensibilidade intensa à luz, mancha branca no olho ou embaçamento visual.', { duasVias: true }),
+  RX('mod-fv-torcicolo', 'Dor e febre', 'Torcicolo agudo — Dipirona + Ibuprofeno + Ciclobenzaprina (CID M43.6)', [
+    { nome: 'Dipirona monoidratada', dose: '1 g comprimido', via: 'oral', qtd: '12 comprimidos', posologia: 'Tomar 1 comprimido via oral de 6/6 horas, se dor.' },
+    { nome: 'Ibuprofeno', dose: '600 mg comprimido', via: 'oral', qtd: '15 comprimidos', posologia: 'Tomar 1 comprimido via oral de 8/8 horas após as refeições, por 5 dias.' },
+    { nome: 'Cloridrato de ciclobenzaprina', dose: '5 mg comprimido', via: 'oral', qtd: '5 comprimidos', posologia: 'Tomar 1 comprimido via oral à noite ao deitar, por 5 dias.' }
+  ], 'Aplicar compressa morna na região do pescoço por 15 a 20 minutos, 3 vezes ao dia. A ciclobenzaprina pode causar sonolência — evitar dirigir ou operar máquinas após o uso. Procurar atendimento se febre, rigidez forte na nuca, dormência ou perda de força nos braços.'),
+  RX('mod-fv-urticaria-2ger', 'Pele', 'Urticária aguda — Bilastina (2ª geração, sem sedação) (CID L50)', [
+    { nome: 'Bilastina', dose: '20 mg comprimido', via: 'oral', qtd: '10 comprimidos', posologia: 'Tomar 1 comprimido via oral 1 vez ao dia em jejum (1 hora antes ou 2 horas após alimentos ou sucos), por 10 dias.' }
+  ], 'Evitar o possível fator desencadeante e banhos muito quentes. Procurar pronto-socorro imediatamente se inchaço nos lábios, língua ou garganta, falta de ar, chiado no peito, tontura ou desmaio.'),
   /* ============================================================================
      M3 — MODELOS DE PRESCRIÇÃO EXTRAÍDOS DO PDF 2 (GUIA PRÁTICO DE PLANTÃO)
      ============================================================================ */
@@ -6344,6 +6366,19 @@ const MODELOS_PADRAO = [
     'Exame citopatológico do colo do útero (Papanicolau — mulheres 25–64 anos)',
     'Mamografia bilateral de rastreamento (mulheres 50–69 anos)'
   ], 'Rastreamento oncológico baseado em evidência na Atenção Primária.', 'Z12'),
+  EX('mod-ex-malaria', 'Exames — Suspeita de Malária (Gota espessa / TDR — RO/Amazônia) (CID B54)', [
+    'Gota espessa para pesquisa de plasmódio (Malária)',
+    'Teste rápido diagnóstico (TDR) para Malária',
+    'Hemograma completo'
+  ], 'Síndrome febril aguda em área endêmica / suspeita de malária.', 'B54'),
+  EX('mod-ex-preeclampsia', 'Exames — Pré-eclâmpsia / Pesquisa de LOA gestacional (CID O14)', [
+    'Hemograma completo com contagem de plaquetas',
+    'Creatinina sérica',
+    'AST (TGO) e ALT (TGP)',
+    'LDH (desidrogenase lática)',
+    'Ácido úrico sérico',
+    'Relação proteína/creatinina urinária (ou Proteinúria de 24 horas)'
+  ], 'Investigação de pré-eclâmpsia e lesão de órgão-alvo gestacional.', 'O14'),
 ].map(normDoc);
 
 const LOCAIS_PADRAO = [
@@ -6414,7 +6449,7 @@ const LOCAIS_PADRAO = [
 
 /* ---------- Armazenamento ---------- */
 // cada conta tem os próprios dados neste aparelho; 'pinmed_v15' (antes das contas) vai para a primeira conta que entrar
-const LEGACY_STORE = 'pinmed_v15', STORE = window.PINMED_UID ? 'pinmed_v15_' + window.PINMED_UID : 'pinmed_v15_anon', OLD_STORE = 'pinmed_v14', SEED = 35;
+const LEGACY_STORE = 'pinmed_v15', STORE = window.PINMED_UID ? 'pinmed_v15_' + window.PINMED_UID : 'pinmed_v15_anon', OLD_STORE = 'pinmed_v14', SEED = 36;
 const RE_SAFE_LOGO = /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/;
 const safeLogo = v => (typeof v === 'string' && RE_SAFE_LOGO.test(v.trim())) ? v.trim() : '';
 const RECOVERABLE_IDS = new Set([
@@ -6486,7 +6521,12 @@ const RECYCLED_UPDATED_IDS = new Set([
   'mod-fv-eczema-face', 'mod-fv-eczema-palmas', 'mod-fv-odontalgia', 'mod-fv-odonto-atb',
   'mod-fv-contracepcao-emerg', 'mod-fv-panico-recorrente', 'mod-gp-pericardite', 'mod-gp-pep-hiv',
   'mod-gp-ubs-puericultura',
-  'mod-pdf-dengue-alarme-ps', 'mod-pdf-dengue-grave-ps', 'mod-gp-ped-dengue-alarme', 'mod-pdf-cetoacidose-diabetica'
+  'mod-pdf-dengue-alarme-ps', 'mod-pdf-dengue-grave-ps', 'mod-gp-ped-dengue-alarme', 'mod-pdf-cetoacidose-diabetica',
+  'mod-pdf-otite-externa', 'mod-pdf-insonia', 'mod-pdf-lombociatalgia-1',
+  'mod-fv-bronquite-aguda', 'mod-fv-pots', 'mod-fv-inr-mod', 'mod-fv-ceratite-lente',
+  'mod-fv-torcicolo', 'mod-fv-urticaria-2ger',
+  'mod-ex-malaria', 'mod-ex-preeclampsia',
+  'mod-img-usg-vias-urinarias', 'mod-img-tc-abdome-lit', 'mod-img-rnm-cranio', 'mod-img-rnm-coluna'
 ]);
 // Sugestões da tela inicial para quem ainda não abriu nenhum modelo
 const RECENTES_INICIAIS = ['mod-poc-risco-cirurgico', 'mod-hemo-fhemeron', 'mod-enc-sesau-ro', 'mod-livre-2', 'mod-1792733945606', 'mod-mvq10higalzb', 'mod-livre-1'];
@@ -6995,10 +7035,21 @@ function medAlergico(nome) {
 }
 const itensAlergicos = doc => (doc.itens || []).filter(i => (i.nome || '').trim() && medAlergico(i.nome));
 const CEF_1_GER = ['cefalexin', 'cefadroxil', 'cefazolin', 'cefalotin'];
+const PEN_RAIZES = ['penicilin', 'amoxicilin', 'ampicilin', 'benzilpenicilin', 'oxacilin', 'piperacilin'];
 function alergiaCruzada(doc) {
   const termos = termosAlergia();
-  if (!termos.includes('penicilin') || termos.includes('cefalexin')) return [];
-  return (doc.itens || []).filter(i => (i.nome || '').trim() && CEF_1_GER.some(r => norm(i.nome).includes(r)));
+  const itens = (doc.itens || []).filter(i => (i.nome || '').trim());
+  const temPenAlg = termos.some(t => PEN_RAIZES.some(r => t.includes(r) || r.includes(t)));
+  const temCef1Alg = termos.some(t => CEF_1_GER.some(r => t.includes(r) || r.includes(t)));
+  if (temPenAlg && !temCef1Alg) {
+    const hits = itens.filter(i => CEF_1_GER.some(r => norm(i.nome).includes(r)));
+    if (hits.length) { hits._dir = 'pen->cef'; return hits; }
+  }
+  if (temCef1Alg && !temPenAlg) {
+    const hits = itens.filter(i => PEN_RAIZES.some(r => norm(i.nome).includes(r)));
+    if (hits.length) { hits._dir = 'cef->pen'; return hits; }
+  }
+  return [];
 }
 function exameComContrasteAlergico(doc) {
   const termos = termosAlergia();
@@ -7058,12 +7109,19 @@ function textoBusca(m) {
   const extras = [];
   const cids = bruto.match(/\b[A-Za-z]\d{2}\.\d{1,2}\b/g);
   if (cids) cids.forEach(c => extras.push(c.replace('.', '').toLowerCase()));
-  if (/\braio x\b|\bradiografia\b/.test(base)) extras.push('rx');
-  if (/\bultrassonografia\b|\bultrassom\b/.test(base)) extras.push('usg');
-  if (/\btomografia\b/.test(base)) extras.push('tc');
-  if (/\bressonancia\b/.test(base)) extras.push('rm');
-  if (/\beletrocardiograma\b/.test(base)) extras.push('ecg');
-  return extras.length ? `${base} ${extras.join(' ')}` : base;
+  if (/\braio x\b|\bradiografia\b|\brx\b/.test(base)) extras.push('rx', 'raio x', 'radiografia');
+  if (/\bultrassonografia\b|\bultrassom\b|\bdoppler\b|\busg\b|\bus\b/.test(base)) extras.push('us', 'usg', 'ultrassonografia', 'ultrassom', 'doppler');
+  if (/\btomografia\b|\bangiotomografia\b|\btc\b/.test(base)) extras.push('tc', 'tomografia');
+  if (/\bressonancia\b|\brnm\b|\brm\b/.test(base)) extras.push('rm', 'rnm', 'ressonancia');
+  if (/\beletrocardiograma\b|\becg\b/.test(base)) extras.push('ecg', 'eletrocardiograma');
+  if (/\bvarfarina\b|\bcumarinic\w*\b|\binr\b|\bmarevan\b/.test(base)) extras.push('varfarina', 'cumarinica', 'cumarinico', 'inr', 'marevan');
+  if (/\blombalgia\b|\blombociatalgia\b|\bdor lombar\b/.test(base)) extras.push('dor lombar', 'lombalgia');
+  if (/\bcetoacidose\b|\bcad\b|\bhiperglicemia\b/.test(base)) extras.push('cetoacidose', 'cad', 'hiperglicemia');
+  if (/\burticaria\b|\breacao alergica\b/.test(base)) extras.push('reacao alergica', 'urticaria');
+  if (/\bgotosa\b|\bartrite gotosa\b|\b(?<!\bespessa\s)gota(?!\s+espessa\b)\b/.test(base)) extras.push('gota', 'gotosa', 'artrite gotosa');
+  if (/\bpre eclampsia\b|\beclamps\w*\b/.test(base)) extras.push('pre eclampsia', 'hipertensao gestacao', 'eclampsia');
+  if (/\bcoagulograma\b|\btp inr\b|\bttpa\b/.test(base)) extras.push('coagulograma', 'tp', 'inr', 'ttpa');
+  return extras.length ? `${base} ${[...new Set(extras)].join(' ')}` : base;
 }
 function indiceBusca(m) {
   if (!m || typeof m !== 'object') return '';
@@ -7074,7 +7132,41 @@ function indiceBusca(m) {
 function casaBusca(m, termos) {
   if (!termos.length) return true;
   const idx = indiceBusca(m);
-  return termos.every(t => idx.includes(t));
+  const pad = ' ' + idx + ' ';
+  return termos.every(t => t.length <= 3 ? pad.includes(' ' + t + ' ') : idx.includes(t));
+}
+function scoreBusca(m, termos, qNorm) {
+  if (!m || !termos.length) return 0;
+  let score = 0;
+  const titNorm = normBusca(m.titulo || '');
+  const titPad = ' ' + titNorm + ' ';
+  if (qNorm && (titNorm === qNorm || titNorm.startsWith(qNorm) || titNorm.includes(' ' + qNorm))) score += 80;
+  for (const t of termos) {
+    if (titPad.includes(' ' + t + ' ')) score += 100;
+    else if (t === 'gota' && !termos.includes('espessa') && /\bgotosa\b/.test(titNorm)) score += 150;
+    else if (t.length > 3 && titNorm.includes(t)) score += 35;
+    else score += 8;
+  }
+  if (termos.includes('gota') && !termos.includes('espessa') && !termos.includes('malaria') && /\bgota espessa\b/.test(titNorm)) score -= 80;
+  const pedeExame = /\b(?:exame|exames|lab|laboratorio|rx|raio|radiografia|tc|tomografia|us|usg|ultrassom|ultrassonografia|rm|rnm|ressonancia|ecg|eletro|eletrocardiograma|gota espessa|coagulograma|eda|endoscopia)\b/.test(qNorm);
+  const tv = tipoVisual(m);
+  const ehExame = tv === 'exame' || tv === 'exame_imagem';
+  const ehRx = tv === 'receita' || tv === 'especial';
+  if (pedeExame) {
+    if (ehExame) score += 40;
+  } else {
+    if (ehRx) score += 25;
+    else if (ehExame) score -= 15;
+  }
+  const idAnos = idadeAtualAnos();
+  const pedePed = /\b(?:ped|pediatri\w*|crianc\w*|infantil|lactente|bebe|rn)\b/.test(qNorm);
+  const ehPed = ehDocPediatrico(m);
+  if (idAnos !== null && idAnos >= 14 && ehPed && !pedePed) score -= 60;
+  else if (idAnos !== null && idAnos < 14 && ehPed) score += 45;
+  if (S.paciente?.gestante && /gesta|gravida|pre[\s-]?natal/.test(titNorm)) score += 55;
+  const pedePs = /\b(?:ps|urgencia|emergencia|choque|grave|grupo d|grupo c|vermelha|uti|sala vermelha|protocolo)\b/.test(qNorm);
+  if (!pedePs && (ehDocPS(m) || /\bgrupo d\b|\bchoque\b/.test(titNorm))) score -= 15;
+  return score;
 }
 function splitPrefixo(titulo) {
   const raw = titulo || 'Sem título';
@@ -7224,7 +7316,8 @@ function renderSide() {
 
   if (termos.length) {
     // Em busca ativa: prioriza Modelos, mas também exibe Medicamentos encontrados abaixo
-    const r = modelos.filter(m => (cat === 'todos' || tipoVisual(m) === cat) && casaContexto(m, ctxF) && casaBusca(S.drafts[m.id]?.doc || m, termos)).sort(porUso);
+    const r = modelos.filter(m => (cat === 'todos' || tipoVisual(m) === cat) && casaContexto(m, ctxF) && casaBusca(S.drafts[m.id]?.doc || m, termos))
+      .sort((a, b) => scoreBusca(S.drafts[b.id]?.doc || b, termos, qNorm) - scoreBusca(S.drafts[a.id]?.doc || a, termos, qNorm) || porUso(a, b));
     const medsHit = buscarMedsFiltrados(termos);
     if (r.length) html += secao(`Modelos (${r.length})`, 'search', r.map(m => mostra(m, true)));
     if (medsHit.length) html += secao(`Medicamentos (${medsHit.length})`, 'pill', medsHit.slice(0, 20).map(renderMedBtnHTML));
@@ -8535,7 +8628,7 @@ const ALERTAS_IDADE = [
   ['warn', a => a < 12, ['diclofenac', 'cetoprofen', 'naproxen', 'meloxicam', 'piroxicam', 'tenoxicam', 'celecoxib', 'etoricoxib', 'cetorolac', 'indometacin', 'tandrilax'], 'Idade (< 12 anos): evitar AINEs sistêmicos não pediátricos — preferir paracetamol ou ibuprofeno (≥ 6 meses).', true],
   ['warn', a => a >= 65, ['ibuprofen', 'diclofenac', 'nimesulid', 'cetoprofen', 'naproxen', 'meloxicam', 'piroxicam', 'tenoxicam', 'celecoxib', 'etoricoxib', 'cetorolac', 'indometacin', 'tandrilax'], 'Idoso (≥ 65 anos): evitar AINEs sistêmicos (risco GI, renal e cardiovascular — Critérios de Beers); se indispensável, menor dose/tempo com proteção gástrica.', true],
   ['warn', a => a >= 65, ['clonazepam', 'diazepam', 'alprazolam', 'lorazepam', 'bromazepam', 'zolpidem'], 'Idoso (≥ 65 anos): benzodiazepínicos e hipnóticos Z aumentam risco de quedas, fraturas e delirium (Critérios de Beers).', true],
-  ['warn', a => a >= 65, ['prometazin', 'hidroxizin', 'dexclorfeniramin', 'amitriptilin', 'ciclobenzaprin', 'escopolamin', 'buscopan', 'dimenidrinat'], 'Idoso (≥ 65 anos): efeito anticolinérgico relevante (risco de confusão mental, retenção urinária e quedas).', true],
+  ['warn', a => a >= 65, ['prometazin', 'hidroxizin', 'dexclorfeniramin', 'difenidramin', 'clorfeniramin', 'amitriptilin', 'ciclobenzaprin', 'escopolamin', 'buscopan', 'dimenidrinat'], 'Idoso (≥ 65 anos): efeito anticolinérgico relevante (risco de confusão mental, retenção urinária e quedas).', true],
   ['warn', a => a >= 65, ['nitrofurantoin'], 'Idoso (≥ 65 anos): conferir função renal antes de prescrever nitrofurantoína (evitar se ClCr < 30 mL/min).', true],
   ['warn', a => a >= 65, ['metoclopramid', 'plasil'], 'Idoso (≥ 65 anos): risco aumentado de sintomas extrapiramidais e discinesia tardia.', true]
 ];
@@ -8577,7 +8670,10 @@ function alertas(doc) {
   const alg = itensAlergicos(doc);
   if (alg.length) a.push(['danger', `Paciente com alergia registrada (<b>${esc(S.paciente.alergias)}</b>): ${alg.map(i => `<b>${esc(i.nome)}</b>`).join(', ')} está neste documento.`]);
   const cruz = alergiaCruzada(doc);
-  if (cruz.length) a.push(['warn', `Atenção à reatividade cruzada (alergia a penicilina registrada): ${cruz.map(i => `<b>${esc(i.nome)}</b>`).join(', ')} é cefalosporina de 1ª geração — avaliar histórico de anafilaxia/reação grave.`]);
+  if (cruz.length) {
+    if (cruz._dir === 'cef->pen') a.push(['warn', `Atenção à reatividade cruzada (alergia a cefalosporina de 1ª geração registrada): ${cruz.map(i => `<b>${esc(i.nome)}</b>`).join(', ')} é penicilina/aminopenicilina — avaliar histórico de anafilaxia/reação grave.`]);
+    else a.push(['warn', `Atenção à reatividade cruzada (alergia a penicilina registrada): ${cruz.map(i => `<b>${esc(i.nome)}</b>`).join(', ')} é cefalosporina de 1ª geração — avaliar histórico de anafilaxia/reação grave.`]);
+  }
   const ctrAlg = exameComContrasteAlergico(doc);
   if (ctrAlg.length) a.push(['danger', `Paciente com alergia a contraste/iodo registrada (<b>${esc(S.paciente.alergias)}</b>): exame com contraste solicitado (<b>${ctrAlg.map(esc).join(', ')}</b>).`]);
   alertasGestLact(doc).forEach(x => a.push(x));
@@ -9519,7 +9615,10 @@ function checarSegurancaImpressao(docs) {
     const ctrAlg = exameComContrasteAlergico(d);
     if (ctrAlg.length) add(d, `Alergia a contraste/iodo (<b>${esc(S.paciente.alergias)}</b>): <b>${ctrAlg.map(esc).join(', ')}</b>.`, true);
     const cruz = alergiaCruzada(d);
-    if (cruz.length) add(d, `Reatividade cruzada (penicilina × cefalosporina 1ª ger.): <b>${cruz.map(i => esc(i.nome)).join(', ')}</b>.`);
+    if (cruz.length) {
+      const msgCruz = cruz._dir === 'cef->pen' ? 'cefalosporina 1ª ger. × penicilina' : 'penicilina × cefalosporina 1ª ger.';
+      add(d, `Reatividade cruzada (${msgCruz}): <b>${cruz.map(i => esc(i.nome)).join(', ')}</b>.`);
+    }
     if (temPlaceholders(d)) add(d, 'Há campos de peso/dose pendentes (ex.: <b>[Peso ÷ ...]</b> ou <b>____</b>).');
     if (d.tipo === 'receita' || d.tipo === 'especial') {
       const ab = itensValidos(d).filter(i => ehListaAB(i.nome));
@@ -14114,7 +14213,7 @@ window._pinmedBoot = function boot() {
     'quadro','queixa','sintoma','sintomas','relata','refere','apresenta','comparece',
     'retorno','avaliacao','consulta','evolucao','idoso','idosa','homem','mulher',
     'crianca','bebe','lactente','recem','gestante','gravida','puerpera','masculino',
-    'feminino','masculina','feminina','anos','meses','mes','dias','com','sem','por',
+    'feminino','masculina','feminina','anos','meses','mes','com','sem','por',
     'para','pos','pre','apos','durante','desde','ha','avc','ave','iam','sca','has',
     'dm','dm2','drc','dpoc','icc','ic','fa','tep','tvp','itu','ivas','geca','pac',
     'pneumonia','dengue','covid','febre','dor','tosse','dispneia','cefaleia',
@@ -14230,19 +14329,22 @@ window._pinmedBoot = function boot() {
       r.sexo = 'F';
     }
 
-    // Condições (gestante / lactante) respeitando negação
+    // Condições (gestante / lactante) respeitando negação antes e depois do rótulo
     const reNegCond = /\b(?:nega\w*|nao\s+(?:e|esta|refere|relata|apresenta|amamenta)|sem\s+(?:suspeita\s+de|sinais\s+de|evidencia\s+de)|descarta\w*|exclu\w*|afasta\w*)\s*(?:de\s+|ser\s+|estar\s+)?$/;
+    const reNegCondPos = /^\s*[:\-=]?\s*(?:nao\b|nega\w*|negativ\w*|ausente\b|sem\b|false\b)/;
     const mGest = /\b(gestante|gravida|gestacao)\b/g;
     let mg;
     while ((mg = mGest.exec(F))) {
       const antes = F.slice(Math.max(0, mg.index - 28), mg.index);
-      if (!reNegCond.test(antes)) { r.gestante = true; break; }
+      const depois = F.slice(mg.index + mg[0].length, mg.index + mg[0].length + 28);
+      if (!reNegCond.test(antes) && !reNegCondPos.test(depois)) { r.gestante = true; break; }
     }
     const mLact = /\b(lactante|amamentando|amamentacao)\b/g;
     let ml;
     while ((ml = mLact.exec(F))) {
       const antes = F.slice(Math.max(0, ml.index - 28), ml.index);
-      if (!reNegCond.test(antes)) { r.lactante = true; break; }
+      const depois = F.slice(ml.index + ml[0].length, ml.index + ml[0].length + 28);
+      if (!reNegCond.test(antes) && !reNegCondPos.test(depois)) { r.lactante = true; break; }
     }
 
     // CNS
@@ -14380,7 +14482,7 @@ window._pinmedBoot = function boot() {
 
     // Alergias (preserva alérgeno declarado antes de "nega outras alergias"; ignora negações puras)
     const RE_ALERG_NEG_PURA = /^(?:nega\w*|sem(?:\s+alerg\w*|\s+relat\w*)?|nenhum[ao]?|nao(?:\s+(?:possui|relata|refere|informad[oa]|ha|tem))?|nkda|desconhec\w*|nada)(?:\s+(?:alerg\w*|medicament\w*|conhec\w*))?\.?$/i;
-    let alCand = limpa(sec.alergias || pega(/(?:alergic[oa]\s+(?:a|ao|aos|as)|alergias?(?:\s+medicamentosas?)?\s*(?:[:\-]|\ba\b|\bao\b|\baos\b|\bas\b))\s*([^\n.;]{2,80})/));
+    let alCand = limpa(sec.alergias || pega(/(?:alergic[oa](?:\s+(?:grave|sever[oa]|moderad[oa]|leve))?\s+(?:a|ao|aos|as)|alergias?(?:\s+(?:medicamentosas?|graves?|severas?|moderadas?|leves?|confirmadas?|previas?|referidas?|conhecidas?|importantes?))*\s*(?:[:\-]|\ba\b|\bao\b|\baos\b|\bas\b))\s*([^\n.;]{2,80})/));
     if (alCand) {
       alCand = alCand.replace(/[,;\s]+(?:nega\w*|sem|nao\s+relata|nao\s+refere)\s+outr\w*\s*(?:alerg\w*)?.*$/i, '').trim();
       alCand = alCand.replace(/\s*\(?(?:nega\w*|sem)\s+outr\w*\)?.*$/i, '').trim();
@@ -14615,7 +14717,9 @@ window._pinmedBoot = function boot() {
         .replace(/^\s*(?:nome(?:\s+do\s+paciente)?|paciente|pcte\.?|pac\.?)\s*[:\-–]\s*/i, '')
         .replace(/\b(?:leito|enf\.?|enfermaria|quarto|box)\s*[:#-]?\s*[a-z0-9-]*/gi, ' ')
         .replace(/\b\d{1,3}\s*(?:a|anos?|m|mes(?:es)?)\b/gi, ' ')
-        .replace(/\b(?:masc(?:ulino)?|fem(?:inino)?|[MF])\b/g, ' ')
+        .replace(/(?<![\p{L}\p{N}])(?:masc(?:ulino)?|fem(?:inino)?)(?![\p{L}\p{N}])/giu, ' ')
+        .replace(/(?:(?<=,\s*)|(?<=;\s*)|(?<=\/\s*)|(?<=\s-\s*)|(?<=\s–\s*)|(?<=sexo\s*[:\-]?\s*))[MF](?![\p{L}\p{N}])/giu, ' ')
+        .replace(/(?<=\d\s*(?:a|anos?|mes(?:es)?)\s+)[MF](?![\p{L}\p{N}])/giu, ' ')
         .replace(/[,;|/\-–()]+/g, ' ')
         .replace(/\s+/g, ' ')
         .trim();
@@ -17464,7 +17568,11 @@ window._pinmedBoot = function boot() {
     normDoc({ id: 'mod-img-rx-torax', titulo: 'Raio-X de tórax (PA e perfil)', tipo: 'exame', imagem: true, grupo: 'Exames de imagem', exames: ['Raio-X de tórax (PA e perfil)'] }),
     normDoc({ id: 'mod-img-rx-coluna-lombar', titulo: 'Raio-X de coluna lombar', tipo: 'exame', imagem: true, grupo: 'Exames de imagem', exames: ['Raio-X de coluna lombar (AP e perfil)'] }),
     normDoc({ id: 'mod-img-usg-abdome', titulo: 'USG de abdome total', tipo: 'exame', imagem: true, grupo: 'Exames de imagem', exames: ['Ultrassonografia de abdome total'] }),
-    normDoc({ id: 'mod-img-tc-cranio', titulo: 'TC de crânio sem contraste', tipo: 'exame', imagem: true, grupo: 'Exames de imagem', exames: ['Tomografia computadorizada de crânio sem contraste'] })
+    normDoc({ id: 'mod-img-tc-cranio', titulo: 'TC de crânio sem contraste', tipo: 'exame', imagem: true, grupo: 'Exames de imagem', exames: ['Tomografia computadorizada de crânio sem contraste'] }),
+    normDoc({ id: 'mod-img-usg-vias-urinarias', titulo: 'USG de vias urinárias', tipo: 'exame', imagem: true, grupo: 'Exames de imagem', exames: ['Ultrassonografia de rins e vias urinárias'] }),
+    normDoc({ id: 'mod-img-tc-abdome-lit', titulo: 'TC de abdome e pelve baixa dose sem contraste', tipo: 'exame', imagem: true, grupo: 'Exames de imagem', exames: ['Tomografia computadorizada de abdome e pelve baixa dose sem contraste'] }),
+    normDoc({ id: 'mod-img-rnm-cranio', titulo: 'RNM de crânio (com difusão / DWI)', tipo: 'exame', imagem: true, grupo: 'Exames de imagem', exames: ['Ressonância magnética de crânio com difusão (DWI)'] }),
+    normDoc({ id: 'mod-img-rnm-coluna', titulo: 'RNM de coluna lombar', tipo: 'exame', imagem: true, grupo: 'Exames de imagem', exames: ['Ressonância magnética de coluna lombar (lombossacra)'] })
   ];
   NOVOS.forEach(m => {
     if (!MODELOS_PADRAO.some(x => x.id === m.id)) MODELOS_PADRAO.push(clone(m));
@@ -17738,7 +17846,7 @@ window._pinmedBoot = function boot() {
     ed.classList.remove('ed-pulse');
     void ed.offsetWidth;
     ed.classList.add('ed-pulse');
-    const docAtual = typeof cur === 'function' ? cur() : null;
+    const docAtual = typeof draft === 'function' ? draft()?.doc : null;
     const ehReceita = docAtual && (docAtual.tipo === 'receita' || docAtual.tipo === 'especial');
     let alvo = null;
     if (ehReceita) {
