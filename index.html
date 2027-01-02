@@ -2573,6 +2573,34 @@ html:not([data-theme=dark]) .side #tr-box .evo-sug-err svg.i{color:#dc2626}
   .side #tr-box .pv-sync-del{width:34px}
   .side #tr-box .pv-sync-del svg.i{width:14px;height:14px}
 }
+/* Histórico (Evolução) — barra de rolagem horizontal visível + ícones de dispositivo */
+.side #tr-box .pv-sync-chips{overflow-x:auto;overflow-y:hidden;padding-bottom:6px;scrollbar-width:thin;scrollbar-color:rgba(148,163,184,.48) transparent;-webkit-overflow-scrolling:touch}
+html:not([data-theme=dark]) .side #tr-box .pv-sync-chips{scrollbar-color:rgba(15,23,42,.24) transparent}
+.side #tr-box .pv-sync-chips::-webkit-scrollbar{display:block;height:5px}
+.side #tr-box .pv-sync-chips::-webkit-scrollbar-track{background:transparent}
+.side #tr-box .pv-sync-chips::-webkit-scrollbar-thumb{background:rgba(148,163,184,.42);border-radius:999px}
+.side #tr-box .pv-sync-chips::-webkit-scrollbar-thumb:hover{background:rgba(148,163,184,.68)}
+html:not([data-theme=dark]) .side #tr-box .pv-sync-chips::-webkit-scrollbar-thumb{background:rgba(15,23,42,.22)}
+html:not([data-theme=dark]) .side #tr-box .pv-sync-chips::-webkit-scrollbar-thumb:hover{background:rgba(15,23,42,.38)}
+.side #tr-box .pv-src-ic{display:inline-flex;align-items:center;justify-content:center;color:var(--brand);flex:none;width:14px;height:14px}
+.side #tr-box .pv-src-svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+/* Desbloqueio biométrico (WebAuthn) */
+.lock-bio-btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:42px;margin:2px 0 8px;padding:0 14px;border-radius:10px;border:1px solid var(--brand-line,rgba(56,166,245,.45));background:var(--brand-soft,rgba(56,166,245,.12));color:var(--brand,#0b6fc7);font-size:13.5px;font-weight:650;cursor:pointer;transition:background .15s,border-color .15s}
+.lock-bio-btn:hover{background:rgba(56,166,245,.2);border-color:var(--brand,#0b6fc7)}
+.lock-bio-btn:disabled{opacity:.6;cursor:wait}
+.lock-bio-btn svg.i{width:18px;height:18px;flex:none}
+.lock-bio-btn.hidden{display:none!important}
+.conta-bio-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--surface-2);margin:10px 0 4px}
+.conta-bio-row b{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--text)}
+.conta-bio-row small{display:block;font-size:11.6px;color:var(--text-3);margin-top:2px;line-height:1.35}
+.conta-bio-row .btn{flex:none;white-space:nowrap}
+@media (max-width:860px){
+  .lock-bio-btn{min-height:46px;font-size:14px}
+  .conta-bio-row{flex-wrap:wrap}
+}
+@media (prefers-reduced-motion:reduce){
+  .lock-bio-btn{transition-duration:0s!important}
+}
 </style>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -2633,6 +2661,10 @@ html:not([data-theme=dark]) .side #tr-box .evo-sug-err svg.i{color:#dc2626}
     <symbol id="i-merge" viewBox="0 0 24 24"><path d="M5 6h4a4 4 0 0 1 4 4v2a4 4 0 0 0 4 4h2"/><path d="M5 18h4a4 4 0 0 0 4-4v-2a4 4 0 0 1 4-4h2"/><path d="m16 5 3 3-3 3"/><path d="m16 13 3 3-3 3"/></symbol>
     <symbol id="i-layout" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></symbol>
     <symbol id="i-grip" viewBox="0 0 24 24"><circle cx="9" cy="6" r="1.2" fill="currentColor" stroke="none"/><circle cx="15" cy="6" r="1.2" fill="currentColor" stroke="none"/><circle cx="9" cy="12" r="1.2" fill="currentColor" stroke="none"/><circle cx="15" cy="12" r="1.2" fill="currentColor" stroke="none"/><circle cx="9" cy="18" r="1.2" fill="currentColor" stroke="none"/><circle cx="15" cy="18" r="1.2" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M10.5 18.5h3"/></symbol>
+    <symbol id="i-watch" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="3"/><path d="M9 6V3.5A1.5 1.5 0 0 1 10.5 2h3A1.5 1.5 0 0 1 15 3.5V6M9 18v2.5A1.5 1.5 0 0 0 10.5 22h3a1.5 1.5 0 0 0 1.5-1.5V18"/><path d="M12 9.5V12l1.8 1.2"/></symbol>
+    <symbol id="i-monitor" viewBox="0 0 24 24"><rect x="2.5" y="3.5" width="19" height="13" rx="2"/><path d="M8 20.5h8M12 16.5v4"/></symbol>
+    <symbol id="i-fingerprint" viewBox="0 0 24 24"><path d="M12 10a2 2 0 0 0-2 2c0 1.5-.3 3.2-1 4.6M14 13.1c0 2.4-.5 4.7-1.6 6.8M17.3 15.2c.3-1 .5-2.1.5-3.2a5.8 5.8 0 0 0-10-4M6.2 12a5.8 5.8 0 0 0-.2 1.5c0 1.4-.3 2.8-.8 4.1M2 12C2 6.5 6.5 2 12 2a10 10 0 0 1 8.6 5M21.4 12a9.9 9.9 0 0 1-1.3 5"/></symbol>
   </defs>
 </svg>
 
@@ -2652,7 +2684,7 @@ html:not([data-theme=dark]) .side #tr-box .evo-sug-err svg.i{color:#dc2626}
         <circle cx="24" cy="20.2" r="5.6" fill="var(--surface)" stroke="url(#pm-pin-t)" stroke-width="2.2"/>
         <path d="M24 17.4v5.6M21.2 20.2h5.6" stroke="#0b6fc7" stroke-width="2.2" stroke-linecap="round"/>
       </svg>
-      <span class="brand-wrap"><span class="brand-name">Pin<b>Med</b></span><small class="brand-ver" id="brand-ver">v0.139 beta</small></span>
+      <span class="brand-wrap"><span class="brand-name">Pin<b>Med</b></span><small class="brand-ver" id="brand-ver">v0.140 beta</small></span>
     </div>
 
     <button type="button" class="mob-pac-toggle mob-only" id="btn-mob-pac-toggle" aria-expanded="false" title="Mostrar ou ocultar dados do paciente"><span id="mob-pac-toggle-lbl">Paciente ▾</span></button>
@@ -2940,6 +2972,7 @@ html:not([data-theme=dark]) .side #tr-box .evo-sug-err svg.i{color:#dc2626}
         <span class="lock-av" id="bq-av" aria-hidden="true"></span>
         <span><b id="bq-nome"></b><small id="bq-email"></small></span>
       </div>
+      <button type="button" class="lock-bio-btn hidden" id="bq-bio"><svg class="i" aria-hidden="true"><use href="#i-fingerprint"/></svg><span>Desbloquear com digital / Face ID</span></button>
       <input type="email" id="bq-user" autocomplete="username" class="lock-sr" tabindex="-1" aria-hidden="true">
       <div class="lock-fld">
         <label for="bq-senha">Senha</label>
@@ -9252,11 +9285,24 @@ function novoDocumento(tipo, itens, opts = {}) {
   S.drafts[key] = { doc, modeloId: null, ini };
   S.ativo = key; S.calcAberta = false;
   if (S.img) S.img.pend = null;
-  if (typeof window.fecharInicio === 'function') window.fecharInicio();
+  const ehReceita = doc.tipo === 'receita' || doc.tipo === 'especial';
+  if (ehReceita && !itens && S.edAbertos && typeof S.edAbertos.add === 'function') S.edAbertos.add('item-0');
+  if (!opts.semFecharInicio && typeof window.fecharInicio === 'function') window.fecharInicio();
   renderAll();
   const isMob = window.innerWidth <= 860;
   if (isMob && !opts.semTrocarAba && typeof setMobTab === 'function') setMobTab('ed');
-  if (!itens) setTimeout(() => { try { $('[data-b="titulo"]')?.focus({ preventScroll: true }); } catch (_) { $('[data-b="titulo"]')?.focus(); } }, isMob ? 300 : 30);
+  if (!itens && !opts.semFoco) {
+    setTimeout(() => {
+      let alvo = null;
+      if (ehReceita) {
+        if (typeof window.focarEditorPinMed === 'function') { window.focarEditorPinMed(); return; }
+        alvo = $('.card.open [data-f="nome"], .card[data-i="0"] [data-f="nome"], [data-f="nome"]');
+      } else {
+        alvo = $('#ed .ed-body input:not([type=hidden]):not([type=checkbox]):not(.in-title), #ed .ed-body textarea') || $('[data-b="titulo"]');
+      }
+      if (alvo) { try { alvo.focus({ preventScroll: true }); } catch (_) { alvo.focus(); } }
+    }, isMob ? 300 : 30);
+  }
   return key;
 }
 function mudarTipo(t) {
@@ -9417,9 +9463,10 @@ function toggleFila(key) {
   }
   renderSide(); renderFilaUI(); renderMobRxDock();
 }
-async function novaConsulta() {
+async function novaConsulta(opts = {}) {
+  const remota = !!(opts && opts.remota);
   const pend = consultaPendente() || S.paciente.nome || S.paciente.alergias || S.paciente.peso || S.paciente.idade || S.paciente.gestante || S.paciente.lactante;
-  if (pend && !await ask({ title: 'Iniciar nova consulta?', msg: 'Paciente, fila de impressão e edições não salvas desta consulta serão limpos. Seus modelos salvos não são afetados.', ok: 'Nova consulta' })) return;
+  if (!remota && pend && !await ask({ title: 'Iniciar nova consulta?', msg: 'Paciente, fila de impressão e edições não salvas desta consulta serão limpos. Seus modelos salvos não são afetados.', ok: 'Nova consulta' })) return;
   S.paciente = { nome: '', alergias: '', data: hojeISO(), gestante: false, lactante: false, peso: '', idade: '', idadeUn: 'anos' }; S.verAlergicos = false; S.verContraindicados = false;
   fecharTopPopovers(false);
   S.calc.peso = '';
@@ -9438,13 +9485,18 @@ async function novaConsulta() {
   renderMobRxDock(); toggleFilaPop(true);
   if (S.aba === 'texto') $('#tr-box')?.remove();
   fillPaciente();
-  const keyBlank = novoDocumento('receita', null, { semTrocarAba: true });
+  const keyBlank = novoDocumento('receita', null, { semTrocarAba: true, semFecharInicio: true, semFoco: true });
   if (S.drafts[keyBlank]) S.drafts[keyBlank].brancoInicial = true;
   renderSide();
   renderFilaUI();
-  if (typeof window.mostrarInicio === 'function') window.mostrarInicio();
-  toast('Pronto para a próxima consulta');
+  if (remota) {
+    toast('Consulta reiniciada pelo outro dispositivo', 'info');
+  } else {
+    window.PinVoiceSync?.broadcastReset?.();
+    toast('Pronto para a próxima consulta');
+  }
 }
+window.novaConsulta = novaConsulta;
 
 /* ---------- Impressão ---------- */
 let imprimindo = false;
@@ -14057,6 +14109,36 @@ window._pinmedBoot = function boot() {
     };
   }
 
+  const NOME_STOPWORDS = new Set([
+    'paciente','historico','historia','antecedente','antecedentes','portador','portadora',
+    'quadro','queixa','sintoma','sintomas','relata','refere','apresenta','comparece',
+    'retorno','avaliacao','consulta','evolucao','idoso','idosa','homem','mulher',
+    'crianca','bebe','lactente','recem','gestante','gravida','puerpera','masculino',
+    'feminino','masculina','feminina','anos','meses','mes','dias','com','sem','por',
+    'para','pos','pre','apos','durante','desde','ha','avc','ave','iam','sca','has',
+    'dm','dm2','drc','dpoc','icc','ic','fa','tep','tvp','itu','ivas','geca','pac',
+    'pneumonia','dengue','covid','febre','dor','tosse','dispneia','cefaleia',
+    'diarreia','vomito','hipertenso','hipertensa','diabetico','diabetica',
+    'desconhecido','desconhecida','nao','informado','identificado','anonimo'
+  ]);
+  function ehNomePacienteValido(str) {
+    if (!str || typeof str !== 'string') return false;
+    const limpo = str.trim().replace(/\s+/g, ' ');
+    if (limpo.length < 2 || limpo.length > 60) return false;
+    if (/[\d:/()[\];]/.test(limpo)) return false;
+    const words = limpo.split(/\s+/);
+    if (words.length < 1 || words.length > 6) return false;
+    for (const w of words) {
+      const bare = w.replace(/[.,'"\-]+/g, '');
+      if (!bare) continue;
+      if (/^[A-Z]{2,5}$/.test(bare)) return false; // sigla clínica (AVC, IAM, HAS, ...)
+      const dw = dobra(bare);
+      if (NOME_STOPWORDS.has(dw)) return false;
+    }
+    return true;
+  }
+  window.ehNomePacienteValido = ehNomePacienteValido;
+
   function extrair(O) {
     O = String(O || '').normalize('NFC');
     const F = dobra(O), r = {};
@@ -14067,23 +14149,23 @@ window._pinmedBoot = function boot() {
       if (off < 0) off = 0;
       return O.slice(m.index + off, m.index + off + m[g].length);
     };
-    const ate = '([^\\n;|]{2,120}?)(?=\\s*(?:[,;|\\n]|\\.\\s|\\.$|\\s-\\s|\\s{2,}|\\b(?:idade|dn|data de nasc|sexo|cns|cpf|cartao|prontuario|registro|leito|mae|peso|tel|telefone|fone|cel|endereco|po\\b|dpo\\b|\\d{1,3}\\s*(?:a\\b|anos))\\b|$))';
+    const ate = '([^\\n;|]{2,120}?)(?=\\s*(?:[,;|\\n]|\\.\\s|\\.$|\\s-\\s|\\s{2,}|\\b(?:idade|dn|data de nasc|sexo|cns|cpf|cartao|prontuario|registro|leito|mae|peso|tel|telefone|fone|cel|endereco|po\\b|dpo\\b|\\d{1,3}\\s*(?:a\\b|anos?|mes(?:es)?))\\b|$))';
 
     // 1) Nome com rótulo explícito
     r.nome = limpa(pega(new RegExp(`(?:^|\\n)[ \\t]*(?:nome do paciente|nome completo|paciente|nome|pcte|pct)[ \\t]*[:\\-][ \\t]*${ate}`)));
-    if (/^\d|^(?:de |do |da |com |em )/i.test(r.nome) || r.nome.split(' ').length < 2) r.nome = '';
+    if (/^\d|^(?:de |do |da |com |em )/i.test(r.nome) || r.nome.split(' ').length < 2 || !ehNomePacienteValido(r.nome)) r.nome = '';
 
     // 2) Fallback inteligente de Nome na 1ª linha sem rótulo (ex.: "Maria Souza, 38a, F, PO 10d..." ou "Paciente Jorge de 27 anos")
     if (!r.nome) {
       const linhaOrig = (O.split(/\r?\n/).find(l => l.trim()) || '').trim();
       const tinhaRotulo = /^(?:paciente|pcte\.?|pct\.?|pac\.?|sr\.?|sra\.?)\s+(?=[A-ZÀ-Ö])/i.test(linhaOrig);
       const primeiraLinha = linhaOrig.replace(/^(?:paciente|pcte\.?|pct\.?|pac\.?|sr\.?|sra\.?)\s+(?=[A-ZÀ-Ö])/i, '');
-      const mCab = new RegExp(`^([A-Za-zÀ-ÖØ-öø-ÿ][A-Za-zÀ-ÖØ-öø-ÿ']+(?:\\s+(?:da|de|do|dos|das|e|[A-Za-zÀ-ÖØ-öø-ÿ][A-Za-zÀ-ÖØ-öø-ÿ']+)){${tinhaRotulo ? '0' : '1'},5})\\s*(?:[,;\\-–(]\\s*|\\s+)(?=\\d{1,3}\\s*(?:a\\b|anos?|m\\b|meses)|\\b(?:masc|fem|m\\b|f\\b|dn\\b|cpf\\b|cns\\b|po\\b|dpo\\b|pront|de\\s+\\d))`, 'i').exec(primeiraLinha);
+      const mCab = new RegExp(`^([A-Za-zÀ-ÖØ-öø-ÿ][A-Za-zÀ-ÖØ-öø-ÿ']+(?:\\s+(?:da|de|do|dos|das|e|[A-Za-zÀ-ÖØ-öø-ÿ][A-Za-zÀ-ÖØ-öø-ÿ']+)){${tinhaRotulo ? '0' : '1'},5})\\s*(?:[,;\\-–(]\\s*|\\s+)(?=\\d{1,3}\\s*(?:a\\b|anos?|m\\b|mes(?:es)?)|\\b(?:masc|fem|m\\b|f\\b|dn\\b|cpf\\b|cns\\b|po\\b|dpo\\b|pront|de\\s+\\d))`, 'i').exec(primeiraLinha);
       if (mCab) {
         const cand = limpa(mCab[1]).replace(/\s+(?:da|de|do|dos|das|e|com|em)$/i, '').trim();
         const dfCand = dobra(cand);
         const minPals = tinhaRotulo ? 1 : 2;
-        if (cand && !NAO_NOME.test(dfCand) && cand.split(/\s+/).length >= minPals && cand.length <= 70) {
+        if (cand && !NAO_NOME.test(dfCand) && ehNomePacienteValido(cand) && cand.split(/\s+/).length >= minPals && cand.length <= 60) {
           r.nome = cand;
         }
       }
@@ -14097,8 +14179,33 @@ window._pinmedBoot = function boot() {
       if (dnIso) r.dn = fmtData(dnIso);
     }
 
-    // Idade ultra-flexível: "42a", "42 a", "42anos", "42 anos", "idade: 42", ou calculada pela DN
-    let id = pega(/\bidade\s*[:\-]?\s*(\d{1,3})\b/);
+    // Idade ultra-flexível: meses ("6 meses", "6m") ou anos ("42a", "42 anos", "idade: 42"), ou calculada pela DN
+    let id = '', idUn = 'anos';
+    const reIdMes = /\b(\d{1,2})\s*(?:mes(?:es)?(?:\s+de\s+idade)?)\b/g;
+    let mMes;
+    while ((mMes = reIdMes.exec(F))) {
+      const antes = F.slice(Math.max(0, mMes.index - 18), mMes.index);
+      if (/\b(?:ha|faz|por|durante|ultimos?|aprox\.?|entre|po|dpo|dia|dias|emagreceu|perdeu|ganhou)\s*$/.test(antes)) continue;
+      const v = +mMes[1];
+      if (v > 0 && v < 60) { id = mMes[1]; idUn = 'meses'; break; }
+    }
+    if (!id) {
+      const reIdMLow = /\b(\d{1,2})\s*m(?=\s*(?:[,;.)\-\/\n]|$))/g;
+      let mML;
+      while ((mML = reIdMLow.exec(O))) {
+        const antes = dobra(O.slice(Math.max(0, mML.index - 18), mML.index));
+        if (/\b(?:ha|faz|por|durante|ultimos?|aprox\.?|entre|po|dpo|alt\w*|altura|estatura)\s*$/.test(antes)) continue;
+        const v = +mML[1];
+        if (v > 0 && v < 60) { id = mML[1]; idUn = 'meses'; break; }
+      }
+    }
+    if (!id) {
+      const mIdRot = /\bidade\s*[:\-]?\s*(\d{1,3})\s*(mes(?:es)?|anos?|a\b)?/i.exec(F);
+      if (mIdRot && +mIdRot[1] > 0 && +mIdRot[1] < 120) {
+        id = mIdRot[1];
+        if (mIdRot[2] && /^mes/i.test(mIdRot[2])) idUn = 'meses';
+      }
+    }
     if (!id) {
       const reId = /\b(\d{1,3})\s*(?:anos(?:\s+de\s+idade)?|a(?=\s*(?:[,;.)\-\/\n]|$|\b(?:m|f|masc|fem|masculino|feminino)\b)))(?!\s*\d)/g;
       let mId;
@@ -14106,21 +14213,36 @@ window._pinmedBoot = function boot() {
         const antes = F.slice(Math.max(0, mId.index - 16), mId.index);
         if (/\b(?:ha|faz|por|durante|ultimos?|aprox\.?|entre|po|dpo|dia|dias)\s*$/.test(antes)) continue;
         const v = +mId[1];
-        if (v > 0 && v < 120) { id = mId[1]; break; }
+        if (v > 0 && v < 120) { id = mId[1]; idUn = 'anos'; break; }
       }
     }
-    if (!id && r.dn) id = calcularIdadeDeDN(r.dn);
-    if (id && +id > 0 && +id < 120) r.idade = id;
+    if (!id && r.dn) { id = calcularIdadeDeDN(r.dn); idUn = 'anos'; }
+    if (id && +id > 0 && +id < 120) { r.idade = id; r.idadeUn = idUn; }
 
     // Sexo ultra-flexível (inclui "42a, F" / "58a M" / "mulher" / "homem" / "idosa" / "idoso")
     const sx = pega(/\bsexo\s*[:\-]?\s*(masculino|feminino|masc\.?|fem\.?|m|f)\b/)
       || pega(/\b(masculino|feminino|masc|fem|mulher|homem|idosa|idoso|menina|menino)\b/)
-      || pega(/\b\d{1,3}\s*(?:a|anos?)\s*[,;\-\/\s]+\s*(m|f)\b/);
+      || pega(/\b\d{1,3}\s*(?:a|anos?|mes(?:es)?)\s*[,;\-\/\s]+\s*(m|f)\b/);
     if (sx) {
       const ds = dobra(sx);
       r.sexo = /^(?:m(?!ulher|enina)|homem|idoso|menino)/.test(ds) ? 'M' : 'F';
     } else if (/\b(gestante|puerpera|primigesta|secundigesta|multipara|nulipara|mamoplastia|mastopexia|histerectomia|cesarea)\b/.test(F)) {
       r.sexo = 'F';
+    }
+
+    // Condições (gestante / lactante) respeitando negação
+    const reNegCond = /\b(?:nega\w*|nao\s+(?:e|esta|refere|relata|apresenta|amamenta)|sem\s+(?:suspeita\s+de|sinais\s+de|evidencia\s+de)|descarta\w*|exclu\w*|afasta\w*)\s*(?:de\s+|ser\s+|estar\s+)?$/;
+    const mGest = /\b(gestante|gravida|gestacao)\b/g;
+    let mg;
+    while ((mg = mGest.exec(F))) {
+      const antes = F.slice(Math.max(0, mg.index - 28), mg.index);
+      if (!reNegCond.test(antes)) { r.gestante = true; break; }
+    }
+    const mLact = /\b(lactante|amamentando|amamentacao)\b/g;
+    let ml;
+    while ((ml = mLact.exec(F))) {
+      const antes = F.slice(Math.max(0, ml.index - 28), ml.index);
+      if (!reNegCond.test(antes)) { r.lactante = true; break; }
     }
 
     // CNS
@@ -14133,9 +14255,21 @@ window._pinmedBoot = function boot() {
     r.enf = limpa(pega(/\b(?:enfermaria|enf\.?|setor|ala)[ \t]*[:\-]?[ \t]*([^\n,;|]{1,40}?)(?=\s*(?:[,;|\n]|\.\s|\.$|\s-\s|\s{2,}|\b(?:leito|lt\.?|prontuario|registro|cns|paciente|idade|dn|sexo|peso)\b|$))/));
     r.mae = limpa(pega(new RegExp(`(?:nome da mae|mae|genitora)[ \\t]*[:\\-][ \\t]*${ate}`)));
 
-    // Peso
-    const peso = pega(/(?:peso\s*[:\-]?\s*)?\b(\d{1,3}(?:[.,]\d{1,3})?)\s*kg\b/) || pega(/\bpeso\s*[:\-]\s*(\d{1,3}(?:[.,]\d{1,2})?)\b/);
-    if (peso && num(peso) > 0 && num(peso) <= 300) r.peso = peso.replace('.', ',') + ' kg';
+    // Peso (ignora variações: "perdeu 5 kg", "ganhou 3 kg", "emagreceu 4 kg" etc.)
+    const RE_VAR_PESO = /\b(?:perdeu|perda\s+de|ganhou|ganho\s+de|emagreceu|engordou|aumentou|reduziu|diminuiu|baixou|menos|mais)\s*$/;
+    let peso = '';
+    const rePesoKg = /(?:peso\s*[:\-]?\s*)?\b(\d{1,3}(?:[.,]\d{1,3})?)\s*kg\b/g;
+    let mp;
+    while ((mp = rePesoKg.exec(F))) {
+      const antes = F.slice(Math.max(0, mp.index - 22), mp.index);
+      if (RE_VAR_PESO.test(antes)) continue;
+      if (num(mp[1]) > 0 && num(mp[1]) <= 300) { peso = mp[1]; break; }
+    }
+    if (!peso) {
+      const mPesoRot = /\bpeso\s*[:\-]\s*(\d{1,3}(?:[.,]\d{1,2})?)\b/.exec(F);
+      if (mPesoRot && num(mPesoRot[1]) > 0 && num(mPesoRot[1]) <= 300) peso = mPesoRot[1];
+    }
+    if (peso) r.peso = peso.replace('.', ',') + ' kg';
 
     // ABO/Rh
     let abo = pega(/(?:tipo sanguineo|tipagem(?: sanguinea)?|abo\s*\/?\s*rh|\babo\b|grupo sanguineo|\bgs\b|\bts\b|fator\s*rh)\s*[:\-=]?\s*((?:ab|a|b|o)\s*(?:rh)?\s*(?:\+|-|positivo|negativo|pos|neg)\b|(?:ab|a|b|o)\s*(?:rh)?\s*[+-])/);
@@ -14244,9 +14378,16 @@ window._pinmedBoot = function boot() {
     if (gpa) { r.gestacoes = +gpa[1] > 0 ? 'sim' : 'nao'; r.partos = gpa[2]; r.abortos = gpa[3]; }
     r.justificativa = limpa(sec.motivo || pega(/(?:justificativa|indicacao da transfusao|indicacao)\s*[:\-]\s*([^\n]{5,300})/) || r.hd || '');
 
-    // Alergias
-    if (/\bnega\w*\s+alergi|sem\s+alergi|alergias?\s*[:\-]?\s*(?:nega|nenhuma|nao)\b/.test(F)) r.alergias = 'Nega alergias';
-    else r.alergias = limpa(sec.alergias || pega(/(?:alergic[oa]\s+a|alergias?\s*(?:a|ao|aos|as|medicamentosas?)?\s*[:\-]?)\s*([^\n.;]{3,80})/));
+    // Alergias (preserva alérgeno declarado antes de "nega outras alergias"; ignora negações puras)
+    const RE_ALERG_NEG_PURA = /^(?:nega\w*|sem(?:\s+alerg\w*|\s+relat\w*)?|nenhum[ao]?|nao(?:\s+(?:possui|relata|refere|informad[oa]|ha|tem))?|nkda|desconhec\w*|nada)(?:\s+(?:alerg\w*|medicament\w*|conhec\w*))?\.?$/i;
+    let alCand = limpa(sec.alergias || pega(/(?:alergic[oa]\s+(?:a|ao|aos|as)|alergias?(?:\s+medicamentosas?)?\s*(?:[:\-]|\ba\b|\bao\b|\baos\b|\bas\b))\s*([^\n.;]{2,80})/));
+    if (alCand) {
+      alCand = alCand.replace(/[,;\s]+(?:nega\w*|sem|nao\s+relata|nao\s+refere)\s+outr\w*\s*(?:alerg\w*)?.*$/i, '').trim();
+      alCand = alCand.replace(/\s*\(?(?:nega\w*|sem)\s+outr\w*\)?.*$/i, '').trim();
+      alCand = alCand.replace(/[,;\-\s]+$/, '').trim();
+      if (!alCand || RE_ALERG_NEG_PURA.test(dobra(alCand))) alCand = '';
+    }
+    if (alCand) r.alergias = alCand;
 
     for (const k in r) if (r[k] === '' || r[k] == null) delete r[k];
     return r;
@@ -14363,8 +14504,14 @@ window._pinmedBoot = function boot() {
       }
     }
     if (x.alergias && (!(S.paciente.alergias || '').trim() || forcarTroca)) { S.paciente.alergias = x.alergias; fillPaciente(); ok.push(['Alergias', x.alergias]); }
-    if (x.idade && (!(S.paciente.idade || '').trim() || forcarTroca)) { S.paciente.idade = x.idade; S.paciente.idadeUn = 'anos'; fillPaciente(); ok.push(['Idade', x.idade + ' anos']); }
+    if (x.idade && (!(S.paciente.idade || '').trim() || forcarTroca)) {
+      const un = x.idadeUn === 'meses' ? 'meses' : 'anos';
+      S.paciente.idade = x.idade; S.paciente.idadeUn = un; fillPaciente();
+      ok.push(['Idade', `${x.idade} ${un === 'meses' ? (+x.idade === 1 ? 'mês' : 'meses') : (+x.idade === 1 ? 'ano' : 'anos')}`]);
+    }
     if (x.sexo && (!(S.paciente.sexo || '').trim() || forcarTroca)) { S.paciente.sexo = x.sexo; }
+    if (x.gestante && !S.paciente.gestante) { S.paciente.gestante = true; fillPaciente(); ok.push(['Condição', 'Gestante']); }
+    if (x.lactante && !S.paciente.lactante) { S.paciente.lactante = true; fillPaciente(); ok.push(['Condição', 'Lactante']); }
     if (x.peso && (!(S.paciente.peso || '').trim() || forcarTroca)) { S.paciente.peso = x.peso.replace(/\s*kg\s*$/i, '').trim(); fillPaciente(); ok.push(['Peso', S.paciente.peso + ' kg']); }
     return ok;
   }
@@ -14450,21 +14597,33 @@ window._pinmedBoot = function boot() {
   function autoAplicarDadosEvolucao(patientLabel) {
     const txt = (S.textoRapido || '').trim();
     const x = txt ? extrair(txt) : {};
-    let nomeLbl = '', idadeLbl = '';
+    let nomeLbl = '', idadeLbl = '', idadeUnLbl = 'anos';
     if (patientLabel && typeof patientLabel === 'string') {
       const limpo = patientLabel.trim();
-      const mId = /\b(\d{1,3})\s*(?:a|anos?|m|meses?)\b/i.exec(limpo);
-      if (mId) idadeLbl = mId[1];
-      nomeLbl = limpo
-        .replace(/\b(?:leito|enf\.?|enfermaria|quarto|box|paciente|pac\.?)\s*[:#-]?\s*[a-z0-9-]*/gi, ' ')
-        .replace(/\b\d{1,3}\s*(?:a|anos?|m|meses?)\b/gi, ' ')
+      const mMes = /\b(\d{1,2})\s*(?:mes(?:es)?)\b/i.exec(limpo) || /\b(\d{1,2})\s*m(?=\s*(?:[,;.)\-\/]|$))/i.exec(limpo);
+      if (mMes && +mMes[1] > 0 && +mMes[1] < 60) {
+        idadeLbl = mMes[1];
+        idadeUnLbl = 'meses';
+      } else {
+        const mId = /\b(\d{1,3})\s*(?:a|anos?)\b/i.exec(limpo);
+        if (mId && +mId[1] > 0 && +mId[1] < 120) {
+          idadeLbl = mId[1];
+          idadeUnLbl = 'anos';
+        }
+      }
+      const candLbl = limpo
+        .replace(/^\s*(?:nome(?:\s+do\s+paciente)?|paciente|pcte\.?|pac\.?)\s*[:\-–]\s*/i, '')
+        .replace(/\b(?:leito|enf\.?|enfermaria|quarto|box)\s*[:#-]?\s*[a-z0-9-]*/gi, ' ')
+        .replace(/\b\d{1,3}\s*(?:a|anos?|m|mes(?:es)?)\b/gi, ' ')
         .replace(/\b(?:masc(?:ulino)?|fem(?:inino)?|[MF])\b/g, ' ')
         .replace(/[,;|/\-–()]+/g, ' ')
         .replace(/\s+/g, ' ')
         .trim();
+      if (ehNomePacienteValido(candLbl)) nomeLbl = candLbl;
     }
-    const nomeFinal = nomeLbl || x.nome || '';
+    const nomeFinal = (nomeLbl && ehNomePacienteValido(nomeLbl)) ? nomeLbl : (x.nome && ehNomePacienteValido(x.nome) ? x.nome : '');
     const idadeFinal = x.idade || idadeLbl || '';
+    const idadeUnFinal = x.idade ? (x.idadeUn === 'meses' ? 'meses' : 'anos') : idadeUnLbl;
     let mudou = false;
     let mudouPesoOuIdade = false;
     if (nomeFinal && !(S.paciente.nome || '').trim()) {
@@ -14473,12 +14632,20 @@ window._pinmedBoot = function boot() {
     }
     if (idadeFinal && !(S.paciente.idade || '').trim()) {
       S.paciente.idade = String(idadeFinal).trim();
-      S.paciente.idadeUn = 'anos';
+      S.paciente.idadeUn = idadeUnFinal;
       mudou = true;
       mudouPesoOuIdade = true;
     }
     if (x.sexo && !(S.paciente.sexo || '').trim()) {
       S.paciente.sexo = x.sexo;
+      mudou = true;
+    }
+    if (x.gestante && !S.paciente.gestante) {
+      S.paciente.gestante = true;
+      mudou = true;
+    }
+    if (x.lactante && !S.paciente.lactante) {
+      S.paciente.lactante = true;
       mudou = true;
     }
     if (x.peso && !(S.paciente.peso || '').trim()) {
@@ -14490,7 +14657,7 @@ window._pinmedBoot = function boot() {
         mudouPesoOuIdade = true;
       }
     }
-    if (x.alergias && !(S.paciente.alergias || '').trim() && !/\b(nega|sem\s+alerg|nkda|nao\s+refere|não\s+refere)\b/i.test(x.alergias)) {
+    if (x.alergias && !(S.paciente.alergias || '').trim() && !/^(?:nega\w*|sem(?:\s+alerg\w*|\s+relat\w*)?|nkda|desconhec\w*|nao\s+(?:possui|relata|refere|informad[oa]))$/i.test(dobra(x.alergias).trim())) {
       S.paciente.alergias = x.alergias;
       mudou = true;
     }
@@ -14781,7 +14948,7 @@ window._pinmedBoot = function boot() {
         : `4. EF padrão (apenas se houver bloco de EF/Objetivo com dados): Geral: BEG, corado, hidratado, acianótico, anictérico, afebril | Neuro: Glasgow 15, pupilas iso, s/ déficits | ACV: RCR 2T, BNF, s/ sopros | AR: MV+ bilat s/ RA | Abd: plano, flácido, RHA+, indolor | Ext: aquecidas, TEC < 3 s, s/ edema, panturrilhas livres. ${PV_EF_COHERENCE_RULE}`,
       '5. TEXTO ÚNICO: medicações, doses, dias ATB, alertas e exames em Condutas/Plano/CD.',
       '6. OMISSÃO ESTRITA DE BLOCOS VAZIOS: só inclua em blocks o que tiver dado clínico real. Proibido "Sem antecedentes", "Não informado", "N/A".',
-      '6b. IDENTIFICAÇÃO NÃO É ANTECEDENTE (CRÍTICO): nome, idade, sexo, data de nascimento, profissão, estado civil e acompanhante pertencem EXCLUSIVAMENTE ao campo patientLabel (e ao bloco de identificação/cabeçalho, se o modelo tiver um). NUNCA coloque idade, nome ou sexo dentro de Antecedentes, HPP ou Hábitos/MUC. Em HPP/Antecedentes inclua APENAS comorbidades prévias, cirurgias prévias, internações, alergias e medicações de uso contínuo realmente citadas; se não houver nenhuma, omita o bloco.',
+      '6b. IDENTIFICAÇÃO NÃO É ANTECEDENTE (CRÍTICO): nome próprio real, idade, sexo, data de nascimento, profissão, estado civil e acompanhante pertencem EXCLUSIVAMENTE ao campo patientLabel (e ao bloco de identificação/cabeçalho, se o modelo tiver um). Em patientLabel, coloque SOMENTE o nome próprio real do paciente (e opcionalmente idade/sexo se falados) — NUNCA coloque descrições clínicas, diagnósticos ou frases genéricas como "paciente com histórico de AVC", "idoso hipertenso" ou "gestante". Se nenhum nome próprio for falado, deixe patientLabel como "". NUNCA coloque idade, nome ou sexo dentro de Antecedentes, HPP ou Hábitos/MUC. Em HPP/Antecedentes inclua APENAS comorbidades prévias, cirurgias prévias, internações, alergias e medicações de uso contínuo realmente citadas; se não houver nenhuma, omita o bloco.',
       '7. SEGURANÇA PRESCRITIVA: nunca invente dose/via/intervalo; não repita título/fatos; siglas padrão.',
       '8. FORMATAÇÃO DE LINHAS (OBRIGATÓRIO): mantenha em PROSA CONTÍNUA (texto corrido, SEM hífen "- ") os blocos narrativos: Evolução médica hospitalar / Identificação / Cabeçalho, S — Subjetivo, QP, HDA / História da doença atual, Evolução das últimas 12h / 24h e Exames complementares (quando descritivos). Use lista com "- " (hífen + espaço, um item por linha) APENAS nos blocos estruturados: Exame físico / Ex. físico / O — Objetivo (uma linha por segmento: "- Geral: ...\\n- Neuro: ...\\n- ACV: ...\\n- AR: ...\\n- Abd: ...\\n- Ext: ..."), A — Avaliação / Hipóteses diagnósticas / HD, P — Plano / Condutas/programação / CD, Antecedentes / HPP / Hábitos/MUC e Pendências.',
       '9. CAIXA E ORTOGRAFIA (PT-BR): NÃO escreva frases inteiras em CAIXA ALTA. Siga as regras normais do português (inicial maiúscula apenas no começo da frase/item e nomes próprios), mantendo em maiúsculas SOMENTE siglas médicas consagradas (ex.: BEG, RCR, BNF, MV, SRA, RHA, TEC, ECG, TC, RM, USG, RX, HAS, DM, DRC, DPOC, ICC, IAM, AVC, TEA, GECA, ITU, IVAS, PS, UTI, APS, MUC, HDA, HPP, QP, HD, CD, VO, EV, IV, IM, SC, SL, SF, ATB, AINE, PO, DIH, FO, PA, FC, FR, HGT).',
@@ -15496,36 +15663,34 @@ window._pinmedBoot = function boot() {
   function pvRenderDock() {
     const slot = $('#pv-slot');
     const mobDock = $('#pv-mob-dock');
-    const vis = pvAllowed();
-    const isRec = _pvDockState === 'recording';
-    const isPaused = _pvDockState === 'paused';
-    const isBusy = _pvDockState === 'processing';
+    const allowed = pvAllowed();
+    const isRec = allowed && _pvDockState === 'recording';
+    const isPaused = allowed && _pvDockState === 'paused';
+    const isBusy = allowed && _pvDockState === 'processing';
     const btnCls = isRec ? 'is-rec' : isPaused ? 'is-paused' : isBusy ? 'is-busy' : '';
     const isMob = window.innerWidth <= 860;
-    const syncOn = !!window.PinVoiceSync?.isConnected?.();
+    const syncOn = allowed && !!window.PinVoiceSync?.isConnected?.();
 
     if (slot) {
-      slot.classList.toggle('hidden', !vis);
-      if (vis) {
-        slot.closest('.side-local')?.classList.toggle('is-pv-rec', isRec || isPaused);
-        if (isRec || isPaused) {
-          slot.innerHTML = `<div class="pv-rec-pop${isPaused ? ' is-paused' : ''}" role="status" aria-live="polite">
-            <span class="pv-rec-dot" aria-hidden="true"></span>
-            <span class="pv-rec-time">${pvFmtTempo(_pvElapsedMs)}</span>
-            <span class="pv-wave" aria-hidden="true">${'<i></i>'.repeat(7)}</span>
-            <button type="button" class="pv-ic-btn pause" data-pv-act="pause" title="${isPaused ? 'Retomar gravação' : 'Pausar gravação'}" aria-label="${isPaused ? 'Retomar' : 'Pausar'}">${isPaused ? _pvIcoPlay : _pvIcoPause}</button>
-            <button type="button" class="pv-ic-btn stop" data-pv-act="stop" title="Encerrar e estruturar" aria-label="Encerrar gravação">${ic('check')}</button>
-            <button type="button" class="pv-ic-btn cancel" data-pv-act="cancel" title="Excluir gravação" aria-label="Excluir gravação">${ic('trash')}</button>
-          </div>`;
-        } else {
-          const mainIcon = isBusy ? '<span class="evo-spin" aria-hidden="true" style="margin-right:0"></span>' : _pvIcoMic;
-          slot.innerHTML = `<button type="button" class="pv-mic-btn ${btnCls}" data-pv-act="start" title="${isBusy ? 'Transcrevendo…' : 'Ditar evolução (PinVoice)'}" aria-label="Ditar evolução">${mainIcon}</button>`;
-        }
+      slot.classList.remove('hidden');
+      slot.closest('.side-local')?.classList.toggle('is-pv-rec', isRec || isPaused);
+      if (isRec || isPaused) {
+        slot.innerHTML = `<div class="pv-rec-pop${isPaused ? ' is-paused' : ''}" role="status" aria-live="polite">
+          <span class="pv-rec-dot" aria-hidden="true"></span>
+          <span class="pv-rec-time">${pvFmtTempo(_pvElapsedMs)}</span>
+          <span class="pv-wave" aria-hidden="true">${'<i></i>'.repeat(7)}</span>
+          <button type="button" class="pv-ic-btn pause" data-pv-act="pause" title="${isPaused ? 'Retomar gravação' : 'Pausar gravação'}" aria-label="${isPaused ? 'Retomar' : 'Pausar'}">${isPaused ? _pvIcoPlay : _pvIcoPause}</button>
+          <button type="button" class="pv-ic-btn stop" data-pv-act="stop" title="Encerrar e estruturar" aria-label="Encerrar gravação">${ic('check')}</button>
+          <button type="button" class="pv-ic-btn cancel" data-pv-act="cancel" title="Excluir gravação" aria-label="Excluir gravação">${ic('trash')}</button>
+        </div>`;
+      } else {
+        const mainIcon = isBusy ? '<span class="evo-spin" aria-hidden="true" style="margin-right:0"></span>' : _pvIcoMic;
+        slot.innerHTML = `<button type="button" class="pv-mic-btn ${btnCls}" data-pv-act="start" title="${isBusy ? 'Transcrevendo…' : 'Ditar evolução (PinVoice)'}" aria-label="Ditar evolução">${mainIcon}</button>`;
       }
     }
 
     if (mobDock) {
-      const mobVis = vis && !document.body.classList.contains('pm-locked');
+      const mobVis = !document.body.classList.contains('pm-locked');
       mobDock.classList.toggle('hidden', !mobVis);
       mobDock.classList.toggle('is-active', isRec || isPaused || isBusy);
       if (mobVis) {
@@ -15560,7 +15725,8 @@ window._pinmedBoot = function boot() {
     }
   }
   async function pvIniciarGravacao() {
-    if (!pvAllowed() || _pvDockState !== 'idle') return;
+    if (!pvAllowed()) { toast('Somente na versão paga', 'info'); return; }
+    if (_pvDockState !== 'idle') return;
     if (!navigator.onLine) { toast('Sem internet — PinVoice precisa estar online', 'warn'); return; }
     if (!pvHasAuth()) {
       toast('Entre na sua conta ou configure sua Gemini API Key para usar o PinVoice', 'info');
@@ -15995,10 +16161,54 @@ window._pinmedBoot = function boot() {
       userId: auth?.user?.id || PV_SYNC_PERSONAL_UID
     };
   }
+  function pvSyncAuthHeaders(cfg, extra = {}) {
+    const h = { apikey: cfg.anonKey, ...extra };
+    const tok = String(cfg.token || '').trim();
+    if (tok) h.Authorization = `Bearer ${tok}`;
+    else if (String(cfg.anonKey || '').startsWith('eyJ')) h.Authorization = `Bearer ${cfg.anonKey}`;
+    return h;
+  }
+  function pvExtractRowText(ev) {
+    if (!ev || typeof ev !== 'object') return '';
+    const rt = String(ev.rendered_text || '').trim();
+    if (rt) return rt;
+    const bc = ev.blocks_content;
+    if (!bc) return '';
+    const vals = [];
+    if (Array.isArray(bc)) {
+      bc.forEach(item => {
+        if (typeof item === 'string' && item.trim()) vals.push(item.trim());
+        else if (item && typeof item === 'object') {
+          const t = String(item.text || item.content || item.value || '').trim();
+          if (t) vals.push(item.title ? `${item.title}:\n${t}` : t);
+        }
+      });
+    } else if (typeof bc === 'object') {
+      Object.entries(bc).forEach(([k, v]) => {
+        if (typeof v === 'string' && v.trim()) vals.push(v.trim());
+        else if (v && typeof v === 'object') {
+          const t = String(v.text || v.content || v.value || '').trim();
+          if (t) vals.push(`${v.title || k}:\n${t}`);
+        }
+      });
+    }
+    return vals.join('\n\n').trim();
+  }
   function pvSyncSourceLabel(src) {
-    if (src === 'wear') return 'Relógio';
-    if (src === 'android') return 'Celular';
+    const s = String(src || '').toLowerCase();
+    if (s === 'wear' || s === 'watch') return 'Relógio';
+    if (s === 'android' || s === 'ios' || s === 'mobile') return 'Celular';
     return 'PC';
+  }
+  function pvSyncSourceIcon(src) {
+    const s = String(src || '').toLowerCase();
+    const id = (s === 'wear' || s === 'watch') ? 'i-watch'
+      : (s === 'android' || s === 'ios' || s === 'mobile') ? 'i-phone'
+      : 'i-monitor';
+    return `<svg class="pv-src-svg" aria-hidden="true"><use href="#${id}"/></svg>`;
+  }
+  function pvDetectSource() {
+    return window.innerWidth <= 860 ? 'android' : 'web';
   }
   function pvSyncTimeShort(iso) {
     try {
@@ -16014,6 +16224,7 @@ window._pinmedBoot = function boot() {
       return (c === 'x' ? r : (r & 0x3) | 0x8).toString(16);
     });
   }
+  const _pvSyncClientId = pvSyncUuid();
   function pvSyncSetState(st, msg = '') {
     _pvSyncState = st;
     _pvSyncMsg = msg;
@@ -16073,10 +16284,10 @@ window._pinmedBoot = function boot() {
     pvSyncRestart();
   }
   function pvSyncCarregarEvo(ev, { silent = false } = {}) {
-    if (!ev || !ev.rendered_text) return false;
+    const txt = pvExtractRowText(ev);
+    if (!ev || !txt) return false;
     _pvSyncActiveId = ev.id || null;
     _pvSyncPendingBanner = null;
-    const txt = String(ev.rendered_text || '').trim();
     _evoUndoIA = S.textoRapido || '';
     _evoIANota = true;
     _evoMelhorado = true;
@@ -16105,10 +16316,9 @@ window._pinmedBoot = function boot() {
       try {
         const cfg = await pvSyncRefreshTokenIfNeeded();
         if (cfg.url && cfg.anonKey && (cfg.backend !== 'pinmed' || cfg.token)) {
-          const bearer = cfg.token || cfg.anonKey;
           const r = await fetch(`${cfg.url}/rest/v1/evolutions?id=eq.${encodeURIComponent(id)}`, {
             method: 'DELETE',
-            headers: { apikey: cfg.anonKey, Authorization: `Bearer ${bearer}` }
+            headers: pvSyncAuthHeaders(cfg)
           });
           if (!r.ok && r.status !== 404) {
             toast(`Não foi possível excluir no servidor (HTTP ${r.status})`, 'warn');
@@ -16128,23 +16338,26 @@ window._pinmedBoot = function boot() {
     return true;
   }
   function pvSyncHandleIncoming(ev, { fromInit = false } = {}) {
-    if (!ev || !ev.id || !String(ev.rendered_text || '').trim()) return;
+    const txtEv = pvExtractRowText(ev);
+    if (!ev || !ev.id || !txtEv) return;
     const idx = _pvSyncCloudEvos.findIndex(x => x.id === ev.id);
     if (idx >= 0) _pvSyncCloudEvos[idx] = ev;
     else _pvSyncCloudEvos.unshift(ev);
     _pvSyncCloudEvos.sort((a, b) => (Date.parse(b.updated_at || b.created_at || 0) || 0) - (Date.parse(a.updated_at || a.created_at || 0) || 0));
-    _pvSyncCloudEvos = _pvSyncCloudEvos.slice(0, 8);
+    _pvSyncCloudEvos = _pvSyncCloudEvos.slice(0, 20);
 
     const seen = pvSyncLoadSeen();
-    const sig = `${ev.id}|${ev.updated_at || ev.rendered_text.length}`;
+    const sig = `${ev.id}|${ev.updated_at || txtEv.length}`;
     if (sig === _pvSyncLastPushedSig) {
       seen.add(sig); pvSyncSaveSeen(seen);
       if (S.aba === 'texto') pvRenderSyncStrip();
       return;
     }
     const jaVisto = seen.has(sig);
-    if (fromInit) {
-      // Na primeira carga apenas registra o histórico recente sem atropelar a tela
+    const evTs = Date.parse(ev.updated_at || ev.created_at || 0) || 0;
+    const recente15m = evTs > 0 && (Date.now() - evTs) < 15 * 60 * 1000;
+    if (fromInit && !recente15m) {
+      // Na primeira carga apenas registra o histórico mais antigo sem atropelar a tela
       seen.add(sig); pvSyncSaveSeen(seen);
       if (S.aba === 'texto') pvRenderSyncStrip();
       return;
@@ -16160,7 +16373,7 @@ window._pinmedBoot = function boot() {
         toast(`Evolução recebida do ${origem}!`, 'ok');
       } else {
         _pvSyncPendingBanner = ev;
-        toast(`Nova evolução do ${origem} disponível na aba Evolução`, 'info');
+        toast(`Nova evolução do ${origem} disponível em Histórico`, 'info');
       }
     }
     if (S.aba === 'texto') pvRenderSyncStrip();
@@ -16170,11 +16383,10 @@ window._pinmedBoot = function boot() {
     if (!navigator.onLine) { pvSyncSetState('off', 'Offline'); return false; }
     const cfg = await pvSyncRefreshTokenIfNeeded();
     if (!cfg.url || !cfg.anonKey) return false;
-    const bearer = cfg.token || cfg.anonKey;
     try {
       const nowIso = encodeURIComponent(new Date().toISOString());
-      const r = await fetch(`${cfg.url}/rest/v1/evolutions?select=*&expires_at=gt.${nowIso}&order=updated_at.desc&limit=8`, {
-        headers: { apikey: cfg.anonKey, Authorization: `Bearer ${bearer}` }
+      const r = await fetch(`${cfg.url}/rest/v1/evolutions?select=*&or=(expires_at.is.null,expires_at.gt.${nowIso})&order=updated_at.desc.nullslast,created_at.desc&limit=20`, {
+        headers: pvSyncAuthHeaders(cfg)
       });
       if (r.status === 401 || r.status === 403) {
         pvSyncSetState('auth', 'Entre na conta PinVoice em Configurações → PinVoice / IA');
@@ -16187,7 +16399,7 @@ window._pinmedBoot = function boot() {
       const rows = await r.json().catch(() => []);
       if (Array.isArray(rows)) {
         const prevTop = _pvSyncCloudEvos[0]?.id;
-        _pvSyncCloudEvos = rows.filter(x => x && x.id && String(x.rendered_text || '').trim()).slice(0, 8);
+        _pvSyncCloudEvos = rows.filter(x => x && x.id && pvExtractRowText(x)).slice(0, 20);
         // Processa da mais antiga para a mais recente para priorizar a última
         [...rows].reverse().forEach(ev => pvSyncHandleIncoming(ev, { fromInit }));
         if (_pvSyncState !== 'live') pvSyncSetState('polling', 'Sincronizado');
@@ -16211,7 +16423,7 @@ window._pinmedBoot = function boot() {
     _pvSyncActiveId = id;
     const nowIso = new Date().toISOString();
     const expIso = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString();
-    const src = window.innerWidth <= 860 ? 'android' : 'web';
+    const src = pvDetectSource();
     const row = {
       id,
       user_id: cfg.userId || PV_SYNC_PERSONAL_UID,
@@ -16228,16 +16440,13 @@ window._pinmedBoot = function boot() {
     };
     const sig = `${id}|${nowIso}`;
     _pvSyncLastPushedSig = sig;
-    const bearer = cfg.token || cfg.anonKey;
     try {
       const r = await fetch(`${cfg.url}/rest/v1/evolutions?on_conflict=id`, {
         method: 'POST',
-        headers: {
-          apikey: cfg.anonKey,
-          Authorization: `Bearer ${bearer}`,
+        headers: pvSyncAuthHeaders(cfg, {
           'Content-Type': 'application/json',
           Prefer: 'resolution=merge-duplicates,return=representation'
-        },
+        }),
         body: JSON.stringify(row)
       });
       if (!r.ok) {
@@ -16251,8 +16460,24 @@ window._pinmedBoot = function boot() {
       const idx = _pvSyncCloudEvos.findIndex(x => x.id === saved.id);
       if (idx >= 0) _pvSyncCloudEvos[idx] = saved;
       else _pvSyncCloudEvos.unshift(saved);
-      _pvSyncCloudEvos = _pvSyncCloudEvos.slice(0, 8);
+      _pvSyncCloudEvos = _pvSyncCloudEvos.slice(0, 20);
       if (S.aba === 'texto') pvRenderSyncStrip();
+      return true;
+    } catch (_) { return false; }
+  }
+  function pvSyncBroadcastReset() {
+    if (!_pvSyncWs || _pvSyncWs.readyState !== 1) return false;
+    try {
+      _pvSyncWs.send(JSON.stringify({
+        topic: 'realtime:public:evolutions',
+        event: 'broadcast',
+        payload: {
+          type: 'broadcast',
+          event: 'nova_consulta',
+          payload: { clientId: _pvSyncClientId, src: pvDetectSource(), ts: Date.now() }
+        },
+        ref: String(_pvSyncRef++)
+      }));
       return true;
     } catch (_) { return false; }
   }
@@ -16264,11 +16489,12 @@ window._pinmedBoot = function boot() {
       _pvSyncWs = null;
     }
   }
-  function pvSyncConnectWs() {
+  async function pvSyncConnectWs() {
     pvSyncCloseWs();
     if (!pvAllowed() || !pvSyncEnabled() || document.body.classList.contains('pm-locked') || !navigator.onLine) return;
     if (typeof WebSocket !== 'function') return;
-    const cfg = pvSyncConfig();
+    const cfg = await pvSyncRefreshTokenIfNeeded();
+    if (!pvAllowed() || !pvSyncEnabled() || document.body.classList.contains('pm-locked') || !navigator.onLine) return;
     if (!cfg.url || !cfg.anonKey) return;
     const wsUrl = cfg.url.replace(/^http/i, 'ws') + `/realtime/v1/websocket?apikey=${encodeURIComponent(cfg.anonKey)}&vsn=1.0.0`;
     pvSyncSetState('connecting', 'Conectando…');
@@ -16277,7 +16503,12 @@ window._pinmedBoot = function boot() {
       _pvSyncWs = ws;
       ws.onopen = () => {
         _pvSyncBackoff = 2500;
-        const payload = { config: { postgres_changes: [{ event: '*', schema: 'public', table: 'evolutions' }] } };
+        const payload = {
+          config: {
+            broadcast: { self: false, ack: false },
+            postgres_changes: [{ event: '*', schema: 'public', table: 'evolutions' }]
+          }
+        };
         if (cfg.token) payload.access_token = cfg.token;
         ws.send(JSON.stringify({ topic: 'realtime:public:evolutions', event: 'phx_join', payload, ref: String(_pvSyncRef++) }));
         _pvSyncHb = setInterval(() => {
@@ -16289,6 +16520,15 @@ window._pinmedBoot = function boot() {
         try { msg = JSON.parse(evt.data); } catch (_) { return; }
         if (msg?.event === 'phx_reply' && msg?.topic === 'realtime:public:evolutions') {
           if (msg.payload?.status === 'ok') pvSyncSetState('live', 'Tempo real ativo');
+          else if (msg.payload?.status === 'error') pvSyncSetState('polling', 'Polling ativo');
+        } else if (msg?.event === 'system' && msg?.payload?.status === 'error') {
+          pvSyncSetState('polling', 'Polling ativo');
+          try { ws.close(); } catch (_) {}
+        } else if (msg?.event === 'broadcast' && msg?.payload?.event === 'nova_consulta') {
+          const p = msg.payload?.payload || {};
+          if (p.clientId && p.clientId !== _pvSyncClientId) {
+            window.novaConsulta?.({ remota: true, origem: p.src });
+          }
         } else if (msg?.event === 'postgres_changes' && msg?.payload?.data) {
           const d = msg.payload.data;
           if (d.type === 'INSERT' || d.type === 'UPDATE') {
@@ -16302,7 +16542,7 @@ window._pinmedBoot = function boot() {
       ws.onerror = () => {};
       ws.onclose = () => {
         clearInterval(_pvSyncHb); _pvSyncHb = 0;
-        _pvSyncWs = null;
+        if (_pvSyncWs === ws) _pvSyncWs = null;
         if (pvAllowed() && pvSyncEnabled() && !document.body.classList.contains('pm-locked') && navigator.onLine) {
           if (_pvSyncState !== 'auth') pvSyncSetState('polling', 'Polling ativo');
           clearTimeout(_pvSyncRecon);
@@ -16342,27 +16582,28 @@ window._pinmedBoot = function boot() {
     if (!box) return;
     if (!pvAllowed() || !pvSyncEnabled()) { box.innerHTML = ''; return; }
     const dotCls = _pvSyncState === 'live' ? 'is-live' : _pvSyncState === 'polling' ? 'is-poll' : _pvSyncState === 'auth' || _pvSyncState === 'error' ? 'is-warn' : '';
-    const stTxt = _pvSyncState === 'live' ? 'Tempo real · Celular/Relógio'
-      : _pvSyncState === 'polling' ? 'Sincronizando · Celular/Relógio'
-      : _pvSyncState === 'auth' ? 'Sync: login necessário'
-      : _pvSyncState === 'connecting' ? 'Conectando sync…'
-      : _pvSyncState === 'error' ? 'Sync indisponível' : 'Sync offline';
+    const tipTxt = _pvSyncState === 'live' ? 'Tempo real ativo'
+      : _pvSyncState === 'polling' ? 'Sincronizando automaticamente'
+      : _pvSyncState === 'auth' ? 'Entre na conta PinVoice em Configurações → PinVoice / IA'
+      : _pvSyncState === 'connecting' ? 'Conectando sincronização…'
+      : _pvSyncState === 'error' ? 'Sincronização indisponível' : 'Sincronização offline';
+    const stTxt = _pvSyncState === 'auth' ? 'Histórico · login necessário' : 'Histórico';
     const banner = _pvSyncPendingBanner ? `<div class="pv-sync-banner">
-      <span>Nova do <b>${pvSyncSourceLabel(_pvSyncPendingBanner.source_device)}</b>${_pvSyncPendingBanner.patient_label ? ` (${esc(_pvSyncPendingBanner.patient_label)})` : ''}</span>
+      <span>Nova ${pvSyncSourceIcon(_pvSyncPendingBanner.source_device)}${_pvSyncPendingBanner.patient_label ? ` (${esc(_pvSyncPendingBanner.patient_label)})` : ''}</span>
       <span class="pv-sync-banner-acts">
         <button type="button" data-pvs-load="${esc(_pvSyncPendingBanner.id)}">Carregar</button>
         <button type="button" data-pvs-dismiss>Ignorar</button>
       </span>
     </div>` : '';
-    const chips = _pvSyncCloudEvos.length ? `<div class="pv-sync-chips">${_pvSyncCloudEvos.slice(0, 4).map(ev => {
+    const chips = _pvSyncCloudEvos.length ? `<div class="pv-sync-chips">${_pvSyncCloudEvos.slice(0, 20).map(ev => {
       const orig = pvSyncSourceLabel(ev.source_device);
       const hr = pvSyncTimeShort(ev.updated_at || ev.created_at);
       const lbl = (ev.patient_label || ev.template_name || orig).slice(0, 22);
-      return `<div class="pv-sync-chip-wrap${_pvSyncActiveId === ev.id ? ' on' : ''}"><button type="button" class="pv-sync-chip" data-pvs-load="${esc(ev.id)}" title="${esc(`${orig}${hr ? ' · ' + hr : ''} — ${ev.template_name || ''}`)}"><b>${orig}</b><span>${esc(lbl)}</span>${hr ? `<small>${hr}</small>` : ''}</button><button type="button" class="pv-sync-del" data-pvs-del="${esc(ev.id)}" title="Excluir evolução" aria-label="Excluir evolução ${esc(lbl)}">${ic('trash')}</button></div>`;
+      return `<div class="pv-sync-chip-wrap${_pvSyncActiveId === ev.id ? ' on' : ''}"><button type="button" class="pv-sync-chip" data-pvs-load="${esc(ev.id)}" title="${esc(`${orig}${hr ? ' · ' + hr : ''} — ${ev.template_name || ''}`)}"><span class="pv-src-ic" aria-label="${esc(orig)}">${pvSyncSourceIcon(ev.source_device)}</span><span>${esc(lbl)}</span>${hr ? `<small>${hr}</small>` : ''}</button><button type="button" class="pv-sync-del" data-pvs-del="${esc(ev.id)}" title="Excluir evolução" aria-label="Excluir evolução ${esc(lbl)}">${ic('trash')}</button></div>`;
     }).join('')}</div>` : '';
     box.innerHTML = `<div class="pv-sync-strip">
       <div class="pv-sync-head">
-        <span class="pv-sync-st"><i class="pv-sdot ${dotCls}" aria-hidden="true"></i>${stTxt}</span>
+        <span class="pv-sync-st" title="${esc(tipTxt)}"><i class="pv-sdot ${dotCls}" aria-hidden="true"></i>${stTxt}</span>
         <button type="button" class="pv-sync-btn" data-pvs-now title="Buscar evoluções do celular e relógio agora">${ic('refresh')}</button>
       </div>
       ${banner}${chips}
@@ -16374,6 +16615,7 @@ window._pinmedBoot = function boot() {
     restart: pvSyncRestart,
     pull: pvSyncPull,
     pushEvolution: pvSyncPushEvolution,
+    broadcastReset: pvSyncBroadcastReset,
     handleIncoming: pvSyncHandleIncoming,
     carregarEvo: pvSyncCarregarEvo,
     deleteEvo: pvSyncDeleteEvo,
@@ -16399,10 +16641,8 @@ window._pinmedBoot = function boot() {
     .pv-sync-banner{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:5px 7px;border-radius:7px;background:rgba(16,185,129,.12);border:1px solid rgba(16,185,129,.35);color:var(--text)}
     .pv-sync-banner-acts{display:inline-flex;gap:5px;flex:none}
     .pv-sync-banner-acts button{border:0;background:transparent;color:var(--brand);font-size:11px;font-weight:700;cursor:pointer;padding:2px 4px}
-    .pv-sync-chips{display:flex;gap:5px;overflow-x:auto;scrollbar-width:none;padding-bottom:1px}
-    .pv-sync-chips::-webkit-scrollbar{display:none}
-    .pv-sync-chip{flex:none;display:inline-flex;align-items:center;gap:4px;height:26px;padding:0 8px;border-radius:7px;border:1px solid var(--line);background:var(--surface);color:var(--text-2);font-size:10.8px;cursor:pointer;white-space:nowrap}
-    .pv-sync-chip b{color:var(--brand);font-weight:700}
+    .pv-sync-chips{display:flex;gap:5px;overflow-x:auto;padding-bottom:6px;scrollbar-width:thin}
+    .pv-sync-chip{flex:none;display:inline-flex;align-items:center;gap:5px;height:26px;padding:0 8px;border-radius:7px;border:1px solid var(--line);background:var(--surface);color:var(--text-2);font-size:10.8px;cursor:pointer;white-space:nowrap}
     .pv-sync-chip small{color:var(--text-3);font-size:10px}
     .pv-sync-chip.on,.pv-sync-chip:hover{border-color:var(--brand-line);background:var(--brand-soft);color:var(--text)}
     @media (max-width:860px){
@@ -17498,7 +17738,25 @@ window._pinmedBoot = function boot() {
     ed.classList.remove('ed-pulse');
     void ed.offsetWidth;
     ed.classList.add('ed-pulse');
-    const alvo = ed.querySelector('.ed-body input:not([type=hidden]):not([type=checkbox]), .ed-body textarea, .in-title');
+    const docAtual = typeof cur === 'function' ? cur() : null;
+    const ehReceita = docAtual && (docAtual.tipo === 'receita' || docAtual.tipo === 'especial');
+    let alvo = null;
+    if (ehReceita) {
+      let openCard = ed.querySelector('.card.open');
+      if (!openCard) {
+        const c0 = ed.querySelector('.card[data-i="0"]');
+        if (c0) {
+          if (typeof S !== 'undefined' && S.edAbertos && typeof S.edAbertos.add === 'function') S.edAbertos.add('item-0');
+          c0.classList.add('open');
+          c0.querySelector('.card-h')?.setAttribute('aria-expanded', 'true');
+          openCard = c0;
+        }
+      }
+      alvo = (openCard && openCard.querySelector('[data-f="nome"]')) || ed.querySelector('.card[data-i="0"] [data-f="nome"], [data-f="nome"]');
+    }
+    if (!alvo) {
+      alvo = ed.querySelector('.ed-body input:not([type=hidden]):not([type=checkbox]):not(.in-title), .ed-body textarea, .in-title');
+    }
     if (alvo) {
       setTimeout(() => {
         try { alvo.focus({ preventScroll: false }); } catch (_) { alvo.focus(); }
@@ -17697,8 +17955,8 @@ window._pinmedBoot = function boot() {
   }
   document.getElementById('pular')?.addEventListener('click', e => {
     e.preventDefault();
-    const alvo = homeAberta ? document.getElementById('home-q') : document.querySelector('#ed .in-title') || document.getElementById('ed');
-    alvo?.focus();
+    if (homeAberta) document.getElementById('home-q')?.focus();
+    else focarEditor();
   });
 
   let _homeExitTimer = 0;
@@ -19489,10 +19747,14 @@ window._pinmedBoot = function boot() {
   const SESS_KEY = 'pinmed_sess_v2';
   const HASH_KEY = 'pinmed_unlock_v2';
   const UNLOCK_KEY = 'pinmed_unlocked_v2';
+  const UNLOCK_LEASE_KEY = 'pinmed_unlock_lease_v1';
+  const BIO_KEY = 'pinmed_bio_v1';
   const FAIL_KEY = 'pinmed_auth_fail_v2';
   const AUTOLOCK_KEY = 'pinmed_autolock_min';
   const OFFLINE_DIAS = 30;
   const MIN_SENHA = 8;
+  const isTouchMob = () => { try { return !!window.matchMedia?.('(pointer:coarse)')?.matches || window.innerWidth <= 860; } catch (_) { return false; } };
+  const defaultAutoLockMin = () => (isTouchMob() ? 1440 : 30);
 
   const overlay = document.getElementById('pinmed-lock');
   const card = document.getElementById('lock-card');
@@ -19729,9 +19991,106 @@ window._pinmedBoot = function boot() {
     if (appEl) appEl.inert = true;
     overlay.classList.remove('hidden', 'out');
   }
+  const getLease = () => lsGet(UNLOCK_LEASE_KEY);
+  let _lastLeaseWrite = 0;
+  function gravarLease(uid, { manualLock = false, resetUnlock = false } = {}) {
+    if (!uid) { lsSet(UNLOCK_LEASE_KEY, null); return; }
+    const now = Date.now();
+    const prev = getLease();
+    const unlockedAt = (!resetUnlock && prev?.uid === uid && prev?.unlockedAt) ? prev.unlockedAt : now;
+    lsSet(UNLOCK_LEASE_KEY, { uid, unlockedAt, lastActiveAt: now, manualLock: !!manualLock });
+    _lastLeaseWrite = now;
+  }
+  function b64uToBytes(str) {
+    const pad = '='.repeat((4 - (str.length % 4)) % 4);
+    const bin = atob((str + pad).replace(/-/g, '+').replace(/_/g, '/'));
+    const out = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+  function bytesToB64u(buf) {
+    const bytes = new Uint8Array(buf);
+    let bin = '';
+    for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+  const getBio = () => lsGet(BIO_KEY);
+  async function suportaBiometria() {
+    try {
+      return !!(window.PublicKeyCredential && navigator.credentials && typeof PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable === 'function' && await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable());
+    } catch (_) { return false; }
+  }
+  async function ativarBiometria(s) {
+    if (!s?.user?.id) return false;
+    if (!(await suportaBiometria())) { toast('Biometria não disponível neste aparelho/navegador.', 'warn'); return false; }
+    const ch = new Uint8Array(32);
+    crypto.getRandomValues(ch);
+    const uidBytes = new TextEncoder().encode(s.user.id).slice(0, 64);
+    const cred = await navigator.credentials.create({
+      publicKey: {
+        challenge: ch,
+        rp: { name: 'PinMed', id: location.hostname },
+        user: { id: uidBytes, name: s.user.email || s.user.id, displayName: s.user.nome || s.user.email || 'Prescritor' },
+        pubKeyCredParams: [{ alg: -7, type: 'public-key' }, { alg: -257, type: 'public-key' }],
+        authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'required', residentKey: 'preferred' },
+        timeout: 60000
+      }
+    });
+    if (!cred?.rawId) return false;
+    lsSet(BIO_KEY, { uid: s.user.id, credId: bytesToB64u(cred.rawId) });
+    return true;
+  }
+  function desativarBiometria() { lsSet(BIO_KEY, null); }
+  async function atualizarBotaoBio(uid) {
+    const bioBtn = $l('#bq-bio');
+    if (!bioBtn) return;
+    bioBtn.classList.add('hidden');
+    const bio = getBio();
+    if (!uid || !bio || bio.uid !== uid || !bio.credId) return;
+    if (!(await suportaBiometria())) return;
+    // garante que ainda está na tela de bloqueio para o mesmo usuário
+    if (viewAtual === 'bloqueio' && getSess()?.user?.id === uid) bioBtn.classList.remove('hidden');
+  }
+  async function desbloquearBiometria() {
+    const s = getSess(), bio = getBio();
+    if (!s?.user?.id || !bio || bio.uid !== s.user.id || !bio.credId) return;
+    const bioBtn = $l('#bq-bio');
+    if (bioBtn) bioBtn.disabled = true;
+    try {
+      const ch = new Uint8Array(32);
+      crypto.getRandomValues(ch);
+      const assertion = await navigator.credentials.get({
+        publicKey: {
+          challenge: ch,
+          allowCredentials: [{ id: b64uToBytes(bio.credId), type: 'public-key' }],
+          userVerification: 'required',
+          timeout: 60000
+        }
+      });
+      if (!assertion?.rawId || bytesToB64u(assertion.rawId) !== bio.credId) {
+        erro('bloqueio', 'Biometria não corresponde a este aparelho.');
+        return;
+      }
+      const authData = assertion.response?.authenticatorData ? new Uint8Array(assertion.response.authenticatorData) : null;
+      if (!authData || authData.length < 33 || (authData[32] & 0x04) === 0) {
+        erro('bloqueio', 'Verificação biométrica não confirmada. Use sua senha.');
+        return;
+      }
+      liberar(s);
+    } catch (err) {
+      if (err?.name !== 'NotAllowedError' && err?.name !== 'AbortError') {
+        erro('bloqueio', 'Não foi possível validar a biometria. Use sua senha.');
+      }
+    } finally {
+      if (bioBtn) bioBtn.disabled = false;
+    }
+  }
+  $l('#bq-bio')?.addEventListener('click', desbloquearBiometria);
+
   function liberar(s) {
     clearTimeout(cooldownTimer);
     ssSet(UNLOCK_KEY, s.user.id);
+    gravarLease(s.user.id, { manualLock: false, resetUnlock: true });
     lsSet(FAIL_KEY, null); failState = { n: 0, until: 0 };
     // o app carregou os dados de outra conta (ou de ninguém): recarrega com os dados desta conta
     if ((window.PINMED_UID || '') !== s.user.id) { location.reload(); return; }
@@ -19756,10 +20115,20 @@ window._pinmedBoot = function boot() {
       }
     } catch (_) {}
   }
-  function travar() {
+  function travar(opts = {}) {
+    const manual = !!(opts && opts.manual === true);
     const s = getSess();
     clearTimeout(idleTimer);
     ssSet(UNLOCK_KEY, null);
+    if (s?.user?.id) {
+      if (manual) gravarLease(s.user.id, { manualLock: true });
+      else {
+        const prev = getLease();
+        if (prev?.uid === s.user.id) lsSet(UNLOCK_LEASE_KEY, { ...prev, lastActiveAt: prev.lastActiveAt || 0, manualLock: !!prev.manualLock });
+      }
+    } else {
+      lsSet(UNLOCK_LEASE_KEY, null);
+    }
     mostrarOverlay();
     card.querySelectorAll('input[type=password]').forEach(i => { i.value = ''; i.type = 'password'; });
     card.querySelectorAll('[data-eye]').forEach(b => { b.innerHTML = ic('eye'); });
@@ -19770,7 +20139,11 @@ window._pinmedBoot = function boot() {
       $l('#bq-av').textContent = iniciais(s);
       mostrarView('bloqueio');
       atualizarCooldown();
-    } else mostrarView('login');
+      atualizarBotaoBio(s.user.id);
+    } else {
+      $l('#bq-bio')?.classList.add('hidden');
+      mostrarView('login');
+    }
   }
 
   async function entrarCom(tok, senha, { lembrarEmail = true } = {}) {
@@ -19941,7 +20314,7 @@ window._pinmedBoot = function boot() {
   async function sair({ silencioso = false } = {}) {
     const s = getSess();
     if (s?.access_token) api('logout', { query: '?scope=local', token: s.access_token }).catch(() => {});
-    lsSet(SESS_KEY, null); lsSet(HASH_KEY, null); ssSet(UNLOCK_KEY, null);
+    lsSet(SESS_KEY, null); lsSet(HASH_KEY, null); lsSet(UNLOCK_LEASE_KEY, null); lsSet(BIO_KEY, null); ssSet(UNLOCK_KEY, null);
     if (s?.user?.email) $l('#lg-email').value = s.user.email;
     $l('#lg-senha').value = '';
     mostrarOverlay();
@@ -19964,7 +20337,7 @@ window._pinmedBoot = function boot() {
     } catch (err) {
       if (err.code === 'network' || (err.status >= 500)) return;
       if (err.status === 400 || err.status === 401 || err.status === 403) {
-        lsSet(SESS_KEY, null); lsSet(HASH_KEY, null); ssSet(UNLOCK_KEY, null);
+        lsSet(SESS_KEY, null); lsSet(HASH_KEY, null); lsSet(UNLOCK_LEASE_KEY, null); lsSet(BIO_KEY, null); ssSet(UNLOCK_KEY, null);
         mostrarOverlay(); mostrarView('login');
         erro('login', 'Sua sessão terminou. Entre novamente.');
       }
@@ -19976,27 +20349,81 @@ window._pinmedBoot = function boot() {
   /* ---------- bloqueio por inatividade ---------- */
   let idleTimer = 0;
   function getAutoLockMin() {
-    try { const v = localStorage.getItem(AUTOLOCK_KEY); if (v === null) return 30; const n = parseInt(v, 10); return Number.isFinite(n) && n >= 0 ? n : 30; } catch (_) { return 30; }
+    try {
+      const v = localStorage.getItem(AUTOLOCK_KEY);
+      if (v === null) return defaultAutoLockMin();
+      const n = parseInt(v, 10);
+      return Number.isFinite(n) && n >= 0 ? Math.min(43200, n) : defaultAutoLockMin();
+    } catch (_) { return defaultAutoLockMin(); }
+  }
+  function leaseValido(s) {
+    if (!s?.user?.id) return false;
+    const lease = getLease();
+    if (!lease || lease.manualLock || lease.uid !== s.user.id) return false;
+    const mins = getAutoLockMin();
+    if (mins === 0) return true;
+    const ref = Number(lease.lastActiveAt || lease.unlockedAt || 0);
+    return ref > 0 && (Date.now() - ref) < mins * 60000;
   }
   function resetIdle() {
     clearTimeout(idleTimer);
     if (document.body.classList.contains('pm-locked')) return;
+    const s = getSess();
+    const now = Date.now();
+    if (s?.user?.id && now - _lastLeaseWrite >= 30000) {
+      gravarLease(s.user.id, { manualLock: false });
+    }
     const mins = getAutoLockMin();
-    if (mins > 0) idleTimer = setTimeout(() => { travar(); toast('Tela bloqueada por inatividade', 'info'); }, mins * 60000);
+    if (mins > 0) {
+      const ms = Math.min(mins * 60000, 2147483000); // evita overflow de setTimeout 32-bit
+      idleTimer = setTimeout(() => {
+        const curMins = getAutoLockMin();
+        const lease = getLease();
+        const ref = Number(lease?.lastActiveAt || lease?.unlockedAt || 0);
+        if (curMins > 0 && (!ref || Date.now() - ref >= curMins * 60000)) {
+          travar({ manual: false });
+          toast('Tela bloqueada por inatividade', 'info');
+        } else {
+          resetIdle();
+        }
+      }, ms);
+    }
   }
   ['pointerdown', 'keydown', 'scroll', 'touchstart'].forEach(ev => window.addEventListener(ev, resetIdle, { passive: true, capture: true }));
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState !== 'visible') return;
+    if (document.body.classList.contains('pm-locked')) return;
+    const s = getSess();
+    if (!s?.user?.id) return;
+    if (!leaseValido(s)) {
+      travar({ manual: false });
+      toast('Tela bloqueada por inatividade', 'info');
+    } else {
+      gravarLease(s.user.id, { manualLock: false });
+      resetIdle();
+    }
+  });
+  function fmtAutoLock(n) {
+    if (!n) return 'Desativado';
+    if (n % 1440 === 0) return `${n / 1440} dia${n > 1440 ? 's' : ''} (${n} min)`;
+    if (n % 60 === 0 && n >= 120) return `${n / 60} horas (${n} min)`;
+    return `${n} min`;
+  }
   window.configurarAutoLock = async function () {
     const atual = getAutoLockMin();
     const res = await ask({
       title: 'Bloqueio automático por inatividade',
-      msg: `Protege os dados dos pacientes caso você saia da mesa. Informe em minutos (<b>0</b> para desativar). Atual: <b>${atual ? atual + ' min' : 'Desativado'}</b>.`,
-      ok: 'Salvar', input: { label: 'Minutos', value: String(atual), ph: 'Ex.: 30 (ou 0 para desativar)' }
+      msg: `Protege os dados dos pacientes caso você saia da mesa. Sugestões: <b>30</b> (30 min), <b>1440</b> (24h — padrão no celular), <b>10080</b> (7 dias), <b>43200</b> (30 dias) ou <b>0</b> (nunca). Atual: <b>${fmtAutoLock(atual)}</b>.`,
+      ok: 'Salvar', input: { label: 'Minutos (0 a 43200)', value: String(atual), ph: 'Ex.: 1440 (24h) ou 0' }
     });
     if (res === null || res === false) return;
-    const n = Math.max(0, Math.min(240, parseInt(String(res).replace(/\D/g, ''), 10) || 0));
+    const raw = String(res).replace(/\D/g, '');
+    const n = raw === '' ? 0 : Math.max(0, Math.min(43200, parseInt(raw, 10) || 0));
     try { localStorage.setItem(AUTOLOCK_KEY, String(n)); } catch (_) {}
+    const s = getSess();
+    if (s?.user?.id && !document.body.classList.contains('pm-locked')) gravarLease(s.user.id, { manualLock: false });
     resetIdle();
-    toast(n ? `Bloqueio automático: ${n} min` : 'Bloqueio automático desativado', 'info');
+    toast(n ? `Bloqueio automático: ${fmtAutoLock(n)}` : 'Bloqueio automático desativado', 'info');
   };
 
   /* ---------- conta (menu de configurações) ---------- */
@@ -20011,12 +20438,17 @@ window._pinmedBoot = function boot() {
     const dlg = document.createElement('dialog');
     dlg.className = 'dlg'; dlg.id = 'dlg-conta'; dlg.setAttribute('aria-labelledby', 'dlg-conta-t');
     const nuvem = !!window.pinmedCloudSync?.ativa?.();
+    const bioAtiva = () => { const b = getBio(); return !!(b && b.uid === s.user.id && b.credId); };
     dlg.innerHTML = `<form id="f-conta">${dlgHead('Minha conta', esc(s.user.email), 'dlg-conta-t')}
       <div class="dlg-b">
         <div class="row c2">${fld('Nome completo', 'id="ct-nome" autocomplete="name" maxlength="120" required', s.user.nome || '')}${fld('CRM', 'id="ct-crm" autocomplete="off" maxlength="40"', s.user.crm || '', 'Ex.: CRM-RO 12345')}</div>
         <div class="conta-onde">
           <div><b>${ic('shield')} Fica só neste aparelho</b><p>Nome, alergias e dados do paciente, evolução, documentos da consulta${nuvem ? '' : ', seus modelos e locais'}.</p></div>
           <div><b>${ic('doctor')} Fica na sua conta</b><p>Seu nome, CRM e e-mail${nuvem ? ', e também seus modelos, locais e preferências, para usar em outros aparelhos' : ''}. A senha é guardada criptografada.</p></div>
+        </div>
+        <div class="conta-bio-row hidden" id="ct-bio-row">
+          <div><b><svg class="i" style="width:15px;height:15px" aria-hidden="true"><use href="#i-fingerprint"/></svg> Digital / Face ID neste aparelho</b><small id="ct-bio-st">${bioAtiva() ? 'Ativado — desbloqueio rápido sem digitar senha.' : 'Desbloqueie a tela usando a biometria deste aparelho.'}</small></div>
+          <button type="button" class="btn btn-sm btn-secondary" data-conta="bio" id="ct-bio-btn">${bioAtiva() ? 'Desativar' : 'Ativar'}</button>
         </div>
         <div class="conta-acts">
           <button type="button" class="btn btn-secondary" data-conta="senha">${ic('lock')} Trocar senha</button>
@@ -20025,12 +20457,37 @@ window._pinmedBoot = function boot() {
       </div>
       <div class="dlg-f"><button type="button" class="btn btn-ghost" data-close>Fechar</button><button type="submit" class="btn btn-primary">Salvar</button></div></form>`;
     document.body.appendChild(dlg);
+    suportaBiometria().then(ok => {
+      if (ok && dlg.isConnected) dlg.querySelector('#ct-bio-row')?.classList.remove('hidden');
+    });
     dlg.addEventListener('close', () => dlg.remove());
     dlg.addEventListener('click', async e => {
       if (e.target.closest('[data-close]')) return dlg.close();
       const a = e.target.closest('[data-conta]')?.dataset.conta;
       if (a === 'senha') { dlg.close(); window.trocarSenhaConta(); }
       else if (a === 'sair') { dlg.close(); window.sairDaConta(); }
+      else if (a === 'bio') {
+        const btnBio = dlg.querySelector('#ct-bio-btn');
+        const stBio = dlg.querySelector('#ct-bio-st');
+        if (bioAtiva()) {
+          desativarBiometria();
+          if (btnBio) btnBio.textContent = 'Ativar';
+          if (stBio) stBio.textContent = 'Desbloqueie a tela usando a biometria deste aparelho.';
+          toast('Biometria desativada neste aparelho', 'info');
+        } else {
+          if (btnBio) btnBio.disabled = true;
+          try {
+            const ok = await ativarBiometria(getSess() || s);
+            if (ok) {
+              if (btnBio) btnBio.textContent = 'Desativar';
+              if (stBio) stBio.textContent = 'Ativado — desbloqueio rápido sem digitar senha.';
+              toast('Biometria ativada neste aparelho!', 'ok');
+            }
+          } catch (err) {
+            if (err?.name !== 'NotAllowedError' && err?.name !== 'AbortError') toast('Não foi possível ativar a biometria.', 'warn');
+          } finally { if (btnBio) btnBio.disabled = false; }
+        }
+      }
     });
     dlg.querySelector('form').addEventListener('submit', async e => {
       e.preventDefault();
@@ -20076,8 +20533,8 @@ window._pinmedBoot = function boot() {
     await sair({ silencioso: true });
     location.reload(); // limpa da memória os dados desta conta
   };
-  window.bloquearPinMed = travar;
-  document.getElementById('btn-lock-top')?.addEventListener('click', travar);
+  window.bloquearPinMed = () => travar({ manual: true });
+  document.getElementById('btn-lock-top')?.addEventListener('click', () => travar({ manual: true }));
 
   /* ---------- volta do link do e-mail (#access_token=...&type=...) ---------- */
   async function tratarRetornoEmail() {
@@ -20282,7 +20739,8 @@ window._pinmedBoot = function boot() {
       erro('login', `Faz mais de ${OFFLINE_DIAS} dias sem conexão. Conecte-se à internet e entre de novo para continuar.`);
       return;
     }
-    if (ssGet(UNLOCK_KEY) === s.user.id && (window.PINMED_UID || '') === s.user.id) { liberar(s); }
+    const desbloqueado = leaseValido(s) || (ssGet(UNLOCK_KEY) === s.user.id && !getLease()?.manualLock);
+    if (desbloqueado && (window.PINMED_UID || '') === s.user.id) { liberar(s); }
     else travar();
     validarSessao();
   })();
