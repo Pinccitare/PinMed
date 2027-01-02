@@ -2684,7 +2684,7 @@ html:not([data-theme=dark]) .side #tr-box .pv-sync-chips::-webkit-scrollbar-thum
         <circle cx="24" cy="20.2" r="5.6" fill="var(--surface)" stroke="url(#pm-pin-t)" stroke-width="2.2"/>
         <path d="M24 17.4v5.6M21.2 20.2h5.6" stroke="#0b6fc7" stroke-width="2.2" stroke-linecap="round"/>
       </svg>
-      <span class="brand-wrap"><span class="brand-name">Pin<b>Med</b></span><small class="brand-ver" id="brand-ver">v0.142 beta</small></span>
+      <span class="brand-wrap"><span class="brand-name">Pin<b>Med</b></span><small class="brand-ver" id="brand-ver">v0.143 beta</small></span>
     </div>
 
     <button type="button" class="mob-pac-toggle mob-only" id="btn-mob-pac-toggle" aria-expanded="false" title="Mostrar ou ocultar dados do paciente"><span id="mob-pac-toggle-lbl">Paciente ▾</span></button>
@@ -6261,6 +6261,52 @@ const MODELOS_PADRAO = [
     { nome: 'Fentanil frasco-ampola EV (Analgesia contínua)', dose: '50 mcg/mL (frasco 10 mL = 500 mcg)', via: 'endovenoso', qtd: 'uso hospitalar', posologia: 'Diluir 4 frascos (2000 mcg = 40 mL) em 160 mL de SF 0,9% (= 10 mcg/mL) e titular em BIC 0,5 a 2 mcg/kg/h (analgosedação primeiro).' },
     { nome: 'Midazolam ampola EV (Sedação contínua)', dose: '5 mg/mL (ampola 10 mL = 50 mg)', via: 'endovenoso', qtd: 'uso hospitalar', posologia: 'Diluir 4 ampolas (200 mg = 40 mL) em 160 mL de SF 0,9% (= 1 mg/mL) e titular em BIC 0,02 a 0,1 mg/kg/h (alvo RASS -1 a -2, salvo exceções).' }
   ], 'PROTOCOLO DE USO INTERNO / PRONTO-SOCORRO — não dispensar em farmácia comercial. Alternativa preferencial para despertar rápido/delirium: Propofol 5–50 mcg/kg/min ou Dexmedetomidina 0,2–1,4 mcg/kg/h. Reavaliar RASS/CPOT periodicamente.', { tipo: 'especial', duasVias: true }),
+  RX('mod-gp-pac-alergico-pen', 'Respiratório', 'Pneumonia adquirida na comunidade (PAC — Alérgico a penicilina) (CID J18.9)', [
+    { nome: 'Levofloxacino', dose: '750 mg comprimido', via: 'oral', qtd: '5 comprimidos', posologia: 'Tomar 1 comprimido via oral 1 vez ao dia, no mesmo horário, por 5 dias.' },
+    { nome: 'Dipirona monoidratada', dose: '500 mg comprimido', via: 'oral', qtd: '16 comprimidos', posologia: 'Tomar 1 a 2 comprimidos via oral de 6/6 horas, se febre ou dor.' }
+  ], 'Completar os 5 dias de antibiótico mesmo com melhora dos sintomas. Manter boa hidratação oral e repouso relativo. Retornar imediatamente se falta de ar, piora da febre, dor forte no peito, sonolência ou dor/inchaço súbito em tendões.', { duasVias: true }),
+  RX('mod-gp-abscesso-cutaneo', 'Pele', 'Abscesso cutâneo drenado (Celulite associada) (CID L02.2)', [
+    { nome: 'Cefalexina', dose: '500 mg cápsula', via: 'oral', qtd: '28 cápsulas', posologia: 'Tomar 1 cápsula via oral de 6/6 horas, por 7 dias.' },
+    { nome: 'Dipirona monoidratada', dose: '500 mg comprimido', via: 'oral', qtd: '16 comprimidos', posologia: 'Tomar 1 comprimido via oral de 6/6 horas, se dor.' }
+  ], 'Lavar a região diariamente com água e sabão neutro e trocar o curativo conforme úmido ou sujo. Aplicar compressa morna limpa por 15 minutos, 2 a 3 vezes ao dia. Retornar imediatamente se febre, aumento rápido da vermelhidão, dor intensa ou saída abundante de pus.', { duasVias: true }),
+  RX('mod-gp-hiponatremia', 'Doenças crônicas', '[Urgência / PS] Hiponatremia grave sintomática — Salina 3% (CID E87.1)', [
+    { nome: 'Cloreto de sódio 3% (NaCl 3% — preparo: 110 mL NaCl 20% em 890 mL SF 0,9%)', dose: 'Solução hipertônica 3% (513 mEq/L)', via: 'endovenoso', qtd: 'uso hospitalar', posologia: 'Se sintomas graves (convulsão, coma, confusão): infundir 100 mL EV em 10 minutos (pode repetir até 2 vezes se persistência dos sintomas).' }
+  ], 'PROTOCOLO DE USO INTERNO / PRONTO-SOCORRO — não dispensar em farmácia comercial. Limite seguro de correção: <= 6 a 8 mEq/L em 24 horas (risco de síndrome de desmielinização osmótica — ODS). Dosar sódio sérico a cada 2–4 horas; em crônica assintomática, priorizar restrição hídrica e suspensão de tiazídicos.'),
+  RX('mod-gp-hipernatremia', 'Doenças crônicas', '[Urgência / PS] Hipernatremia — Reposição de água livre (CID E87.0)', [
+    { nome: 'Soro glicosado 5% (SG 5% — ou água livre por SNG)', dose: 'Solução injetável 500 mL', via: 'endovenoso', qtd: 'uso hospitalar', posologia: 'Calcular déficit de água livre (Adrogué-Madias) e infundir em BIC de forma lenta para redução máxima de Na+ <= 10 a 12 mEq/L em 24 horas (em hipernatremia crônica).' }
+  ], 'PROTOCOLO DE USO INTERNO / PRONTO-SOCORRO — não dispensar em farmácia comercial. Se instabilidade hemodinâmica/choque, iniciar com SF 0,9% ou Ringer Lactato antes da água livre. Dosar Na+ sérico a cada 4–6 h e monitorar glicemia capilar e balanço hídrico.'),
+  RX('mod-gp-hipocalcemia', 'Doenças crônicas', '[Urgência / PS] Hipocalcemia aguda sintomática — Gluconato de cálcio (CID E83.5)', [
+    { nome: 'Gluconato de cálcio 10% ampola EV', dose: '10 mL (90 mg de cálcio elementar/ampola)', via: 'endovenoso', qtd: 'uso hospitalar', posologia: 'Diluir 1 a 2 ampolas (10 a 20 mL) em 100 mL de SF 0,9% ou SG 5% e infundir EV lento em 10 a 20 minutos sob monitorização cardíaca.' }
+  ], 'PROTOCOLO DE USO INTERNO / PRONTO-SOCORRO — não dispensar em farmácia comercial. Indicado em tetania, sinal de Trousseau/Chvostek, convulsão ou QTc prolongado. Dosar magnésio sérico e corrigir hipomagnesemia associada se refratária. Evitar extravasamento (risco de necrose).'),
+  RX('mod-gp-hipomagnesemia', 'Doenças crônicas', '[Urgência / PS] Hipomagnesemia sintomática / Torsades — Sulfato de magnésio (CID E83.4)', [
+    { nome: 'Sulfato de magnésio 50% ampola 10 mL EV', dose: '2 g (4 mL de MgSO4 50%)', via: 'endovenoso', qtd: 'uso hospitalar', posologia: 'Diluir 2 g (4 mL) em 100 mL de SF 0,9% ou SG 5% e infundir EV em 20 a 60 minutos (se Torsades de Pointes: infundir em 2 a 5 minutos).' }
+  ], 'PROTOCOLO DE USO INTERNO / PRONTO-SOCORRO — não dispensar em farmácia comercial. Reduzir dose em insuficiência renal (ClCr < 30 mL/min). Monitorar ritmo cardíaco, reflexo patelar, FR e corrigir hipocalemia/hipocalcemia concomitantes.'),
+  RX('mod-gp-acidose-metabolica', 'Doenças crônicas', '[Urgência / PS] Acidose metabólica grave — Bicarbonato de sódio (CID E87.2)', [
+    { nome: 'Bicarbonato de sódio 8,4% solução injetável EV', dose: '1 mEq/mL (frasco 250 mL ou ampola 10 mL)', via: 'endovenoso', qtd: 'uso hospitalar', posologia: 'Considerar em acidose grave (pH < 7,1–7,2 ou hiperclorêmica/lática grave): diluir 100 mEq (100 mL de NaHCO3 8,4%) em 400 mL de SG 5% ou AD e infundir EV em 2 a 4 horas (reavaliar gasometria).' }
+  ], 'PROTOCOLO DE USO INTERNO / PRONTO-SOCORRO — não dispensar em farmácia comercial. Calcular ânion gap e delta-delta para identificar a causa. NÃO usar de rotina na CAD com pH >= 6,9 ou em acidose respiratória. Monitorar potássio e cálcio iônico (risco de hipocalemia/tetania).'),
+  RX('mod-gp-pnm-nosocomial', 'Respiratório', '[Urgência / PS] Pneumonia nosocomial / hospitalar — Piperacilina + Tazobactam (CID J18.9)', [
+    { nome: 'Piperacilina sódica + Tazobactam sódico (Tazocin) — OPÇÃO 1', dose: '4,5 g pó para solução injetável EV', via: 'endovenoso', qtd: 'uso hospitalar', posologia: 'Administrar 4,5 g EV de 6/6 horas em infusão estendida de 4 horas (1ª dose SEMPRE cheia, mesmo em DRC).' },
+    { nome: 'Cloridrato de cefepime — OPÇÃO 2', dose: '2 g pó para solução injetável EV', via: 'endovenoso', qtd: 'uso hospitalar', posologia: 'Administrar 2 g EV de 8/8 horas (alternativa antipseudomonas; ajustar intervalo conforme ClCr a partir da 2ª dose).' }
+  ], 'PROTOCOLO DE USO INTERNO / PRONTO-SOCORRO — não dispensar em farmácia comercial. Escolher OPÇÃO 1 (Tazocin) OU OPÇÃO 2 (Cefepime). Ajustar manutenção conforme função renal (ClCr). Coletar hemoculturas e cultura de secreção respiratória sem atrasar o ATB; avaliar associação de Vancomicina se risco para MRSA.'),
+  RX('mod-gp-neutropenia-febril', 'Infecções', '[Urgência / PS] Neutropenia febril — Cefepime empírico (1ª hora) (CID D70)', [
+    { nome: 'Cloridrato de cefepime', dose: '2 g pó para solução injetável EV', via: 'endovenoso', qtd: 'uso hospitalar', posologia: 'Administrar 2 g EV de 8/8 horas na 1ª hora após hemoculturas (alternativa: Piperacilina + Tazobactam 4,5 g EV 6/6h).' }
+  ], 'PROTOCOLO DE USO INTERNO / PRONTO-SOCORRO — não dispensar em farmácia comercial. Emergência infecciosa: coletar 2 pares de hemoculturas (incluindo cateter central se presente) sem atrasar a 1ª dose além de 60 minutos. Associar Vancomicina se instabilidade, mucosite grave, infecção de cateter ou suspeita de MRSA.'),
+  RX('mod-gp-transfusao-ch', 'Doenças crônicas', '[Urgência / PS] Transfusão de concentrado de hemácias (Hemoderivados) (CID D62)', [
+    { nome: 'Concentrado de hemácias (CH — tipagem e prova cruzada)', dose: '1 unidade (≈ 250–300 mL)', via: 'endovenoso', qtd: 'uso hospitalar', posologia: 'Transfundir 1 unidade EV em 1 a 2 horas (máx. 4 h por bolsa) se Hb < 7 g/dL (ou < 8 g/dL em cardiopatia isquêmica/cirurgia vascular) e reavaliar Hb/clínica antes de nova bolsa.' }
+  ], 'PROTOCOLO DE USO INTERNO / PRONTO-SOCORRO — não dispensar em farmácia comercial. Conferir identificação à beira-leito, tipagem ABO/Rh e sinais vitais antes, 15 min após início e ao término. Se suspeita de reação transfusional (febre, calafrios, urticária, dispneia, hipotensão), INTERROMPER imediatamente e manter acesso com SF 0,9%.'),
+  RX('mod-gp-cuidados-paliativos', 'Dor e febre', '[Urgência / PS] Cuidados paliativos — Controle de dor / dispneia / desconforto (CID Z51.5)', [
+    { nome: 'Sulfato de morfina EV ou SC (Dor / Dispneia refratária)', dose: '10 mg/mL (ampola 1 mL)', via: 'endovenoso', qtd: 'uso hospitalar', posologia: 'Dor ou dispneia em paciente virgem de opioide: administrar 2 mg EV lento ou 2 a 4 mg SC de 4/4 horas (ou resgate conforme dor/esforço respiratório).' },
+    { nome: 'Haloperidol ampola IM/EV/SC (Delirium / Náuseas)', dose: '5 mg/mL (ampola 1 mL)', via: 'subcutaneo', qtd: 'uso hospitalar', posologia: 'Administrar 0,5 a 2,5 mg SC ou EV de 8/8h ou 12/12h conforme agitação/náusea.' },
+    { nome: 'Butilbrometo de escopolamina (Sororoca / Secreção)', dose: '20 mg/mL (ampola 1 mL)', via: 'subcutaneo', qtd: 'uso hospitalar', posologia: 'Se secreção de via aérea terminal (sororoca): administrar 20 mg SC de 6/6h ou 8/8h.' }
+  ], 'PROTOCOLO DE USO INTERNO / PRONTO-SOCORRO — não dispensar em farmácia comercial. Registrar diretivas de cuidado/conforto em prontuário e alinhar plano com paciente/família. Titular opioides e ansiolíticos (ex.: Midazolam SC se sofrimento refratário) conforme sintomas.', { tipo: 'especial', duasVias: true }),
+  RX('mod-gp-anestesia-sutura', 'Dor e febre', '[Urgência / PS] Anestesia local para sutura / pequeno procedimento — Lidocaína (CID S51)', [
+    { nome: 'Cloridrato de lidocaína 2% SEM vasoconstritor — OPÇÃO 1', dose: '20 mg/mL (máx. 4,5 mg/kg; teto 300 mg)', via: 'subcutaneo', qtd: 'uso hospitalar', posologia: 'Infiltração local (dedos, nariz, orelha, pênis ou áreas terminais): dose máxima 4,5 mg/kg sem ultrapassar 300 mg (15 mL de 2%).' },
+    { nome: 'Cloridrato de lidocaína 2% COM epinefrina — OPÇÃO 2', dose: '20 mg/mL (máx. 7 mg/kg; teto 500 mg)', via: 'subcutaneo', qtd: 'uso hospitalar', posologia: 'Infiltração local em demais áreas (tronco, couro cabeludo, membros): dose máxima 7 mg/kg sem ultrapassar 500 mg (25 mL de 2%).' }
+  ], 'PROTOCOLO DE USO INTERNO / PRONTO-SOCORRO — não dispensar em farmácia comercial. Aspirar antes de injetar (evitar injeção intravascular). Lavar ferimento exaustivamente com SF 0,9%, revisar status vacinal antitetânico e checar perfusão/sensibilidade antes da anestesia.'),
+  RX('mod-gp-ferro-ev', 'Doenças crônicas', '[Urgência / PS] Reposição de ferro endovenoso — Fórmula de Ganzoni (CID D50.9)', [
+    { nome: 'Sacarato de hidróxido férrico (Noripurum EV) — OPÇÃO 1', dose: '100 mg/5 mL ampola EV', via: 'endovenoso', qtd: 'uso hospitalar', posologia: 'Diluir 100 a 200 mg (1 a 2 ampolas) em 100 a 250 mL de SF 0,9% EV e infundir em 30 a 60 minutos (repetir 1 a 3x/semana até atingir dose total de Ganzoni).' },
+    { nome: 'Carboximaltose férrica (Ferinject) — OPÇÃO 2', dose: '500 mg/10 mL frasco-ampola EV', via: 'endovenoso', qtd: 'uso hospitalar', posologia: 'Administrar 500 a 1.000 mg EV diluído em 250 mL de SF 0,9% por 15 minutos (máx. 20 mg/kg e máx. 1.000 mg por semana).' }
+  ], 'PROTOCOLO DE USO INTERNO / PRONTO-SOCORRO — não dispensar em farmácia comercial. Fórmula de Ganzoni: Déficit total (mg) = Peso (kg) × (Hb alvo − Hb atual) × 2,4 + 500 mg (depósito). Observar por 30 minutos após infusão (risco raro de reação de hipersensibilidade). Evitar em infecção sistêmica ativa.'),
   /* ============================================================================
      M4 — SOLICITAÇÕES DE EXAMES POR CONDIÇÃO (PDF 1 & PDF 2)
      ============================================================================ */
@@ -6496,7 +6542,7 @@ const LOCAIS_PADRAO = [
 
 /* ---------- Armazenamento ---------- */
 // cada conta tem os próprios dados neste aparelho; 'pinmed_v15' (antes das contas) vai para a primeira conta que entrar
-const LEGACY_STORE = 'pinmed_v15', STORE = window.PINMED_UID ? 'pinmed_v15_' + window.PINMED_UID : 'pinmed_v15_anon', OLD_STORE = 'pinmed_v14', SEED = 37;
+const LEGACY_STORE = 'pinmed_v15', STORE = window.PINMED_UID ? 'pinmed_v15_' + window.PINMED_UID : 'pinmed_v15_anon', OLD_STORE = 'pinmed_v14', SEED = 38;
 const RE_SAFE_LOGO = /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/;
 const safeLogo = v => (typeof v === 'string' && RE_SAFE_LOGO.test(v.trim())) ? v.trim() : '';
 const RECOVERABLE_IDS = new Set([
@@ -6578,7 +6624,11 @@ const RECYCLED_UPDATED_IDS = new Set([
   'mod-pdf-hdb', 'mod-pdf-iam', 'mod-gp-avci-trombolise',
   'mod-gp-pcr-adulto', 'mod-gp-ped-pcr', 'mod-gp-ped-iot', 'mod-gp-preeclampsia-grave',
   'mod-gp-asma-grave-ps', 'mod-gp-avch-hsa', 'mod-gp-coma-mixedematoso', 'mod-gp-malaria-grave',
-  'mod-gp-intox-antidotos', 'mod-gp-dva-pushdose', 'mod-gp-sedoanalgesia-bic'
+  'mod-gp-intox-antidotos', 'mod-gp-dva-pushdose', 'mod-gp-sedoanalgesia-bic',
+  'mod-gp-pac-alergico-pen', 'mod-gp-abscesso-cutaneo', 'mod-gp-hiponatremia', 'mod-gp-hipernatremia',
+  'mod-gp-hipocalcemia', 'mod-gp-hipomagnesemia', 'mod-gp-acidose-metabolica', 'mod-gp-pnm-nosocomial',
+  'mod-gp-neutropenia-febril', 'mod-gp-transfusao-ch', 'mod-gp-cuidados-paliativos',
+  'mod-gp-anestesia-sutura', 'mod-gp-ferro-ev'
 ]);
 // Sugestões da tela inicial para quem ainda não abriu nenhum modelo
 const RECENTES_INICIAIS = ['mod-poc-risco-cirurgico', 'mod-hemo-fhemeron', 'mod-enc-sesau-ro', 'mod-livre-2', 'mod-1792733945606', 'mod-mvq10higalzb', 'mod-livre-1'];
@@ -7179,6 +7229,19 @@ function textoBusca(m) {
   if (/\bgrande queimad\w*\b|\bqueimadura grave\b/.test(base)) extras.push('grande queimado', 'queimadura grave', 'queimado grave');
   if (/\b(?:parada cardiorrespiratoria|acls|pals|ressuscitacao cardiopulmonar)\b/.test(base)) extras.push('pcr', 'parada cardiorrespiratoria', 'acls', 'pals');
   if (/\bsri\b|\biot\b|\bintubacao\b/.test(base)) extras.push('sri', 'iot', 'intubacao');
+  if (/\btetano\b|\bantitetanic\w*\b|\bighat\b/.test(base)) extras.push('tetano', 'antitetanica', 'antitetanico', 'ighat');
+  if (/\braiva\b|\bantirrabic\w*\b|\bmorcego\b|\bsar\b/.test(base)) extras.push('raiva', 'antirrabica', 'antirrabico', 'morcego', 'sar');
+  if (/\bpaliativ\w*\b|\bcuidados paliativos\b|\bfim de vida\b/.test(base)) extras.push('paliativo', 'paliativos', 'cuidados paliativos', 'conforto', 'fim de vida');
+  if (/\banestesia local\b|\bsutura\b|\blidocaina\b/.test(base)) extras.push('anestesia local', 'sutura', 'lidocaina');
+  if (/\bferro ev\b|\bganzoni\b|\bsacarato\b|\bcarboximaltose\b|\bferro venoso\b/.test(base)) extras.push('ferro ev', 'ganzoni', 'sacarato', 'carboximaltose', 'ferro venoso');
+  if (/\btransfusao\b|\bhemoderivados?\b|\bconcentrado de hemacias\b|\bhemacias\b/.test(base)) extras.push('transfusao', 'hemoderivados', 'concentrado de hemacias', 'hemacias');
+  if (/\bneutropenia\b/.test(base)) extras.push('neutropenia', 'neutropenia febril');
+  if (/\bpneumonia hospitalar\b|\bnosocomial\b|\btazocin\b|\bpiperacilina\b/.test(base)) extras.push('pneumonia hospitalar', 'nosocomial', 'tazocin', 'piperacilina');
+  if (/\bhiponatremia\b|\bsalina 3\b|\bnacl 3\b/.test(base)) extras.push('hiponatremia', 'salina 3%', 'nacl 3%');
+  if (/\bhipernatremia\b|\bagua livre\b/.test(base)) extras.push('hipernatremia', 'agua livre');
+  if (/\bhipocalcemia\b|\bgluconato de calcio\b/.test(base)) extras.push('hipocalcemia', 'gluconato de calcio');
+  if (/\bhipomagnesemia\b|\bsulfato de magnesio\b/.test(base)) extras.push('hipomagnesemia', 'sulfato de magnesio');
+  if (/\bacidose metabolica\b|\bbicarbonato\b|\bnahco3\b/.test(base)) extras.push('acidose metabolica', 'bicarbonato', 'nahco3');
   return extras.length ? `${base} ${[...new Set(extras)].join(' ')}` : base;
 }
 function indiceBusca(m) {
@@ -7217,10 +7280,11 @@ function scoreBusca(m, termos, qNorm) {
   const ehExame = tv === 'exame' || tv === 'exame_imagem';
   const ehRx = tv === 'receita' || tv === 'especial';
   if (pedeExame) {
-    if (ehExame) score += 40;
+    if (ehExame) score += 130;
+    else score -= 60;
   } else {
-    if (ehRx) score += 25;
-    else if (ehExame) score -= 15;
+    if (ehRx) score += 50;
+    else if (ehExame) score -= 45;
   }
   const idAnos = idadeAtualAnos();
   const pedePed = /\b(?:ped|pediatri\w*|crianc\w*|infantil|lactente|bebe|rn)\b/.test(qNorm);
@@ -8173,19 +8237,19 @@ function aplicarPesoPediatrico(doc, pesoKg, idadeAnos = null) {
       }
     }
     // --- Dengue / Sepse / Pancreatite / CAD (cristaloides por peso) ---
-    if (/60\s*mL\/kg\/dia/i.test(pos)) {
+    if (/60\s*mL\/kg\/dia/i.test(pos) && !/mL\/dia\s*\(60\s*mL\/kg\/dia\)/i.test(pos)) {
       pos = pos.replace(/60\s*mL\/kg\/dia/gi, `${fmtN(peso * 60, 0)} mL/dia (60 mL/kg/dia)`);
     }
     if (/15[–-]20\s*mL\/kg/i.test(pos)) {
       pos = pos.replace(/1000 a 1500 mL\s*\(15[–-]20\s*mL\/kg\)/gi, `${fmtN(peso * 15, 0)} a ${fmtN(peso * 20, 0)} mL (15–20 mL/kg)`);
-    } else if (/30\s*mL\/kg/i.test(pos)) {
+    } else if (/30\s*mL\/kg/i.test(pos) && !/mL\s*\(30\s*mL\/kg\)/i.test(pos)) {
       pos = pos.replace(/30\s*mL\/kg/gi, `${fmtN(peso * 30, 0)} mL (30 mL/kg)`);
-    } else if (/20\s*mL\/kg/i.test(pos)) {
+    } else if (/20\s*mL\/kg/i.test(pos) && !/mL\s*\(20\s*mL\/kg\)/i.test(pos)) {
       pos = pos.replace(/20\s*mL\/kg/gi, `${fmtN(peso * 20, 0)} mL (20 mL/kg)`);
-    } else if (/10\s*mL\/kg/i.test(pos)) {
+    } else if (/10\s*mL\/kg/i.test(pos) && !/mL\s*\(10\s*mL\/kg\)/i.test(pos)) {
       pos = pos.replace(/10\s*mL\/kg/gi, `${fmtN(peso * 10, 0)} mL (10 mL/kg)`);
     }
-    if (/1[.,]5\s*mL\/kg\/h/i.test(pos)) {
+    if (/1[.,]5\s*mL\/kg\/h/i.test(pos) && !/mL\/h\s*\(1[.,]5\s*mL\/kg\/h\)/i.test(pos)) {
       pos = pos.replace(/1[.,]5\s*mL\/kg\/h/gi, `${fmtN(peso * 1.5, 0)} mL/h (1,5 mL/kg/h)`);
     }
     // --- Insulina regular EV na CAD ---
@@ -8193,19 +8257,19 @@ function aplicarPesoPediatrico(doc, pesoKg, idadeAnos = null) {
       pos = pos.replace(/0[.,]1\s*UI\/kg\/h\s*\(0[.,]5\s*mL\/kg\/h\)/gi, `${fmtN(peso * 0.1, 1)} UI/h (${fmtN(peso * 0.5, 1)} mL/h)`);
     }
     // --- Fenitoína ataque (20 mg/kg) ---
-    if (/fenitoina/.test(n) && /20\s*mg\/kg/i.test(pos)) {
+    if (/fenitoina/.test(n) && /20\s*mg\/kg/i.test(pos) && !/mg\s*\(20\s*mg\/kg\)/i.test(pos)) {
       pos = pos.replace(/20\s*mg\/kg/gi, `${fmtN(Math.min(peso * 20, 1500), 0)} mg (20 mg/kg)`);
     }
     // --- Diazepam pediátrico (0,2 mg/kg, máx 10 mg) ---
-    if (/diazepam/.test(n) && /0[.,]2\s*mg\/kg/i.test(pos)) {
+    if (/diazepam/.test(n) && /0[.,]2\s*mg\/kg/i.test(pos) && !/mg\s*\(0[.,]2\s*mg\/kg\)/i.test(pos)) {
       pos = pos.replace(/0[.,]2\s*mg\/kg/gi, `${fmtN(Math.min(peso * 0.2, 10), 1)} mg (0,2 mg/kg)`);
     }
     // --- Anafilaxia pediátrica (adrenalina 0,01 mg/kg máx 0,3 mL IM; hidrocortisona 4 mg/kg máx 100 mg) ---
-    if (/epinefrina|adrenalina/.test(n) && /0[.,]01\s*mg\/kg/i.test(pos) && !/1:10\.?000/.test(n) && !/0[.,]1\s*mL\/kg/i.test(pos)) {
+    if (/epinefrina|adrenalina/.test(n) && /0[.,]01\s*mg\/kg/i.test(pos) && !/1:10\.?000/.test(n) && !/0[.,]1\s*mL\/kg/i.test(pos) && !/mL\s*\(0[.,]01\s*mg\/kg\)/i.test(pos)) {
       const ml = Math.min(peso * 0.01, 0.3);
       pos = pos.replace(/0[.,]01\s*mg\/kg/gi, `${fmtN(ml, 2)} mL (0,01 mg/kg)`);
     }
-    if (/hidrocortisona/.test(n) && /4\s*mg\/kg/i.test(pos)) {
+    if (/hidrocortisona/.test(n) && /4\s*mg\/kg/i.test(pos) && !/mg\s*\(4\s*mg\/kg\)/i.test(pos)) {
       const mg = Math.min(peso * 4, 100);
       pos = pos.replace(/4\s*mg\/kg/gi, `${fmtN(mg, 0)} mg (4 mg/kg)`);
     }
@@ -8226,11 +8290,11 @@ function aplicarPesoPediatrico(doc, pesoKg, idadeAnos = null) {
       pos = pos.replace(/0[.,]9\s*mg\/kg\s*EV\s*\(10%\s*em\s*bolus\s*em\s*1\s*minuto\s*e\s*90%\s*em\s*BIC\s*por\s*60\s*minutos\)/gi, `${fmtN(tot, 1)} mg EV total (${fmtN(bol, 1)} mg em bolus em 1 min + ${fmtN(inf, 1)} mg em BIC por 60 min; máx. 90 mg)`);
     }
     // --- Raiva SAR (40 UI/kg) ---
-    if (/soro antirrabico|sar/.test(n) && /40\s*UI\/kg/i.test(pos)) {
+    if (/soro antirrabico|sar/.test(n) && /40\s*UI\/kg/i.test(pos) && !/UI\s*\(40\s*UI\/kg\)/i.test(pos)) {
       pos = pos.replace(/40\s*UI\/kg/gi, `${fmtN(peso * 40, 0)} UI (40 UI/kg)`);
     }
     // --- CCP 4 fatores (25 UI/kg) ---
-    if (/complexo protrombinico|ccp/.test(n) && /25\s*UI\/kg/i.test(pos)) {
+    if (/complexo protrombinico|ccp/.test(n) && /25\s*UI\/kg/i.test(pos) && !/UI\s*\(25\s*UI\/kg\)/i.test(pos)) {
       pos = pos.replace(/25\s*UI\/kg/gi, `${fmtN(peso * 25, 0)} UI (25 UI/kg)`);
     }
     // --- Ivermectina (200 mcg/kg -> comprimidos de 6 mg) ---
@@ -8252,9 +8316,9 @@ function aplicarPesoPediatrico(doc, pesoKg, idadeAnos = null) {
       const mlMin = mcgMin / 50, mlMax = mcgMax / 50;
       if (/para\s*70\s*kg:\s*administrar\s*3\s*a\s*4\s*mL\s*\(150[–-]200\s*mcg\)/i.test(pos)) {
         pos = pos.replace(/Para\s*70\s*kg:\s*administrar\s*3\s*a\s*4\s*mL\s*\(150[–-]200\s*mcg\)/i, `Para ${fmtN(peso, 1).replace(/,0$/, '')} kg: administrar ${fmtN(mlMin, 1)} a ${fmtN(mlMax, 1)} mL (${fmtN(mcgMin, 0)}–${fmtN(mcgMax, 0)} mcg — 2 a 3 mcg/kg)`);
-      } else if (/2\s*(?:a|-|–)\s*3\s*mcg\/kg/i.test(pos)) {
+      } else if (/2\s*(?:a|-|–)\s*3\s*mcg\/kg/i.test(pos) && !/—\s*2[–-]3\s*mcg\/kg\)/i.test(pos) && !/—\s*2\s*a\s*3\s*mcg\/kg\)/i.test(pos)) {
         pos = pos.replace(/2\s*(?:a|-|–)\s*3\s*mcg\/kg/i, `${fmtN(mcgMin, 0)}–${fmtN(mcgMax, 0)} mcg (${fmtN(mlMin, 2)}–${fmtN(mlMax, 2)} mL de 50 mcg/mL — 2–3 mcg/kg)`);
-      } else if (/2\s*mcg\/kg/i.test(pos)) {
+      } else if (/2\s*mcg\/kg/i.test(pos) && !/—\s*2\s*mcg\/kg\)/i.test(pos)) {
         pos = pos.replace(/2\s*mcg\/kg/i, `${fmtN(mcgMin, 0)} mcg (${fmtN(mlMin, 2)} mL de 50 mcg/mL — 2 mcg/kg)`);
       }
     }
@@ -8263,7 +8327,7 @@ function aplicarPesoPediatrico(doc, pesoKg, idadeAnos = null) {
       const ml = mg / 2;
       if (/para\s*70\s*kg:\s*administrar\s*1\s*ampola\s*\(10\s*mL\s*=\s*20\s*mg\)/i.test(pos)) {
         pos = pos.replace(/Para\s*70\s*kg:\s*administrar\s*1\s*ampola\s*\(10\s*mL\s*=\s*20\s*mg\)/i, `Para ${fmtN(peso, 1).replace(/,0$/, '')} kg: administrar ${fmtN(ml, 1)} mL (${fmtN(mg, 1)} mg — 0,3 mg/kg, 2 mg/mL)`);
-      } else if (/0[.,]3\s*mg\/kg/i.test(pos)) {
+      } else if (/0[.,]3\s*mg\/kg/i.test(pos) && !/—\s*0[.,]3\s*mg\/kg/i.test(pos)) {
         pos = pos.replace(/0[.,]3\s*mg\/kg/i, `${fmtN(mg, 1)} mg (${fmtN(ml, 2)} mL de 2 mg/mL — 0,3 mg/kg)`);
       }
     }
@@ -8272,36 +8336,36 @@ function aplicarPesoPediatrico(doc, pesoKg, idadeAnos = null) {
       const mlMin = mgMin / 10, mlMax = mgMax / 10;
       if (/fazer\s*7\s*a\s*10\s*mL/i.test(pos)) {
         pos = pos.replace(/fazer\s*7\s*a\s*10\s*mL/i, `para ${fmtN(peso, 1).replace(/,0$/, '')} kg fazer ${fmtN(mlMin, 1)} a ${fmtN(mlMax, 1)} mL (${fmtN(mgMin, 0)}–${fmtN(mgMax, 0)} mg — 1 a 1,5 mg/kg)`);
-      } else if (/1\s*(?:a|-|–)\s*1[.,]5\s*mg\/kg/i.test(pos)) {
+      } else if (/1\s*(?:a|-|–)\s*1[.,]5\s*mg\/kg/i.test(pos) && !/—\s*1[–-]1[.,]5\s*mg\/kg\)/i.test(pos) && !/—\s*1\s*a\s*1[.,]5\s*mg\/kg\)/i.test(pos)) {
         pos = pos.replace(/1\s*(?:a|-|–)\s*1[.,]5\s*mg\/kg/i, `${fmtN(mgMin, 0)}–${fmtN(mgMax, 0)} mg (${fmtN(mlMin, 2)}–${fmtN(mlMax, 2)} mL de 10 mg/mL — 1–1,5 mg/kg)`);
       }
     }
-    if (/rocuronio/.test(n) && /1[.,]2\s*mg\/kg/i.test(pos)) {
+    if (/rocuronio/.test(n) && /1[.,]2\s*mg\/kg/i.test(pos) && !/—\s*1[.,]2\s*mg\/kg\)/i.test(pos)) {
       const mg = Math.min(peso * 1.2, 120);
       const ml = mg / 10;
       pos = pos.replace(/1[.,]2\s*mg\/kg/i, `${fmtN(mg, 0)} mg (${fmtN(ml, 1)} mL de 10 mg/mL — 1,2 mg/kg)`);
     }
-    if (/cetamina/.test(n) && /1\s*(?:a|-|–)\s*2\s*mg\/kg/i.test(pos)) {
+    if (/cetamina/.test(n) && /1\s*(?:a|-|–)\s*2\s*mg\/kg/i.test(pos) && !/mg\s*\(1[–-]2\s*mg\/kg\)/i.test(pos)) {
       const mgMin = peso * 1, mgMax = peso * 2;
       pos = pos.replace(/1\s*(?:a|-|–)\s*2\s*mg\/kg/i, `${fmtN(mgMin, 0)}–${fmtN(mgMax, 0)} mg (1–2 mg/kg)`);
     }
     // --- Tenecteplase AVCi (0,25 mg/kg, máx 25 mg) ---
-    if (/tenecteplase/.test(n) && /0[.,]25\s*mg\/kg/i.test(pos)) {
+    if (/tenecteplase/.test(n) && /0[.,]25\s*mg\/kg/i.test(pos) && !/mg\s*\(0[.,]25\s*mg\/kg/i.test(pos)) {
       const mg = Math.min(peso * 0.25, 25);
       pos = pos.replace(/0[.,]25\s*mg\/kg/gi, `${fmtN(mg, 1)} mg (0,25 mg/kg, máx. 25 mg)`);
     }
     // --- Artesunato IV (2,4 mg/kg >= 20 kg; 3 mg/kg < 20 kg) ---
-    if (/artesunato/.test(n) && (/2[.,]4\s*mg\/kg/i.test(pos) || /3\s*mg\/kg/i.test(pos))) {
+    if (/artesunato/.test(n) && (/2[.,]4\s*mg\/kg/i.test(pos) || /3\s*mg\/kg/i.test(pos)) && !/mg\/kg\s+para\s+\d/i.test(pos)) {
       const fator = peso < 20 ? 3 : 2.4;
       const mg = peso * fator;
       if (/2[.,]4\s*mg\/kg\s*\(ou\s*3\s*mg\/kg\s*se\s*<\s*20\s*kg\)/i.test(pos)) {
         pos = pos.replace(/2[.,]4\s*mg\/kg\s*\(ou\s*3\s*mg\/kg\s*se\s*<\s*20\s*kg\)/i, `${fmtN(mg, 0)} mg (${fmtN(fator, fator % 1 ? 1 : 0)} mg/kg para ${fmtN(peso, 1).replace(/,0$/, '')} kg)`);
-      } else {
+      } else if (!/mg\s*\(2[.,]4\s*mg\/kg\)/i.test(pos)) {
         pos = pos.replace(/2[.,]4\s*mg\/kg/i, `${fmtN(peso * 2.4, 0)} mg (2,4 mg/kg)`);
       }
     }
     // --- N-acetilcisteína (NAC) IV (protocolo 3 bolsas) ---
-    if (/acetilcisteina|nac\b/.test(n) && /\b150\s*mg\/kg\b/i.test(pos)) {
+    if (/acetilcisteina|nac\b/.test(n) && /\b150\s*mg\/kg\b/i.test(pos) && !/g\s*\(150\s*mg\/kg/i.test(pos)) {
       const gAtq = Math.min(peso * 150, 15000) / 1000;
       const gSeg = Math.min(peso * 50, 5000) / 1000;
       const gTer = Math.min(peso * 100, 10000) / 1000;
@@ -8312,15 +8376,30 @@ function aplicarPesoPediatrico(doc, pesoKg, idadeAnos = null) {
       });
     }
     // --- PALS Adrenalina PCR EV/IO (0,01 mg/kg = 0,1 mL/kg 1:10.000, máx 1 mg / 10 mL) ---
-    if (/epinefrina|adrenalina/.test(n) && /0[.,]1\s*mL\/kg/i.test(pos)) {
+    if (/epinefrina|adrenalina/.test(n) && /0[.,]1\s*mL\/kg/i.test(pos) && !/—\s*0[.,]1\s*mL\/kg\s*1:10\.000/i.test(pos)) {
       const ml = Math.min(peso * 0.1, 10);
       const mg = Math.min(peso * 0.01, 1);
-      pos = pos.replace(/0[.,]1\s*mL\/kg/i, `${fmtN(ml, 1)} mL (${fmtN(mg, 2)} mg — 0,1 mL/kg 1:10.000, máx. 10 mL)`);
+      if (/0[.,]1\s*mL\/kg\s*\(0[.,]01\s*mg\/kg;\s*m[aá]x\.\s*1\s*mg\s*=\s*10\s*mL\)/i.test(pos)) {
+        pos = pos.replace(/0[.,]1\s*mL\/kg\s*\(0[.,]01\s*mg\/kg;\s*m[aá]x\.\s*1\s*mg\s*=\s*10\s*mL\)/i, `${fmtN(ml, 1)} mL (${fmtN(mg, 2)} mg — 0,1 mL/kg 1:10.000, máx. 10 mL)`);
+      } else {
+        pos = pos.replace(/0[.,]1\s*mL\/kg/i, `${fmtN(ml, 1)} mL (${fmtN(mg, 2)} mg — 0,1 mL/kg 1:10.000, máx. 10 mL)`);
+      }
     }
     // --- PALS Amiodarona PCR EV/IO (5 mg/kg, máx 300 mg) ---
-    if (/amiodarona/.test(n) && /5\s*mg\/kg/i.test(pos)) {
+    if (/amiodarona/.test(n) && /5\s*mg\/kg/i.test(pos) && !/mg\s*\(5\s*mg\/kg/i.test(pos)) {
       const mg = Math.min(peso * 5, 300);
       pos = pos.replace(/5\s*mg\/kg/i, `${fmtN(mg, 0)} mg (5 mg/kg, máx. 300 mg)`);
+    }
+    // --- Lidocaína anestesia local (4,5 mg/kg s/ vaso máx. 300 mg; 7 mg/kg c/ vaso máx. 500 mg) ---
+    if (/lidocain/.test(n) && /4[.,]5\s*mg\/kg/i.test(pos) && !/—\s*4[.,]5\s*mg\/kg/i.test(pos)) {
+      const mgSem = Math.min(peso * 4.5, 300);
+      const mlSem = mgSem / 20;
+      pos = pos.replace(/4[.,]5\s*mg\/kg/i, `${fmtN(mgSem, 0)} mg (≈ ${fmtN(mlSem, 1)} mL de 2% — 4,5 mg/kg, máx. 300 mg)`);
+    }
+    if (/lidocain/.test(n) && /\b7\s*mg\/kg/i.test(pos) && !/—\s*7\s*mg\/kg/i.test(pos)) {
+      const mgCom = Math.min(peso * 7, 500);
+      const mlCom = mgCom / 20;
+      pos = pos.replace(/\b7\s*mg\/kg/i, `${fmtN(mgCom, 0)} mg (≈ ${fmtN(mlCom, 1)} mL de 2% — 7 mg/kg, máx. 500 mg)`);
     }
     out.posologia = pos;
     return out;
@@ -8335,8 +8414,9 @@ const docAceitaPesoPed = doc => !!doc && (doc.tipo === 'receita' || doc.tipo ===
   (doc.itens || []).some(i => /\b(?:mL|mg|UI|mcg|g)\s*\/\s*kg\b|×\s*peso|\[peso|para cada 2 kg|1\s*gota\/kg|%\s*SCQ/i.test(i.posologia || ''))
 );
 const docAceitaIdade = doc => !!doc && (doc.tipo === 'receita' || doc.tipo === 'especial') && (
-  doc.itens || []
-).some(i => /6 a 11 meses|menores de 6 meses|<\s*1 ano|total 2 mL em lactentes|em menores de 2 anos|até 12 meses|<\s*13 anos|≥\s*13 anos|>=\s*13 anos|[>≥]\s*75 anos|idoso/i.test((i.posologia || '') + ' ' + (i.obs || '')));
+  doc.id === 'mod-gp-meningite-bact' || doc.modeloId === 'mod-gp-meningite-bact' || /meningite bacteriana/i.test(doc.titulo || '') ||
+  (doc.itens || []).some(i => /6 a 11 meses|menores de 6 meses|<\s*1 ano|total 2 mL em lactentes|em menores de 2 anos|até 12 meses|<\s*13 anos|≥\s*13 anos|>=\s*13 anos|[>≥]\s*75 anos|idoso/i.test((i.posologia || '') + ' ' + (i.obs || '')))
+);
 function aplicarIdadeNaReceita(doc, idadeAnos) {
   const nd = clone(doc);
   if (!(idadeAnos > 0) || !nd || !Array.isArray(nd.itens)) return nd;
@@ -8403,6 +8483,9 @@ function aplicarIdadeNaReceita(doc, idadeAnos) {
     }
     return out;
   });
+  if (idadeAnos >= 50 && (nd.id === 'mod-gp-meningite-bact' || nd.modeloId === 'mod-gp-meningite-bact' || /meningite bacteriana/i.test(nd.titulo || '')) && !nd.itens.some(i => /ampicilin/i.test(norm(i.nome)))) {
+    nd.itens.push({ nome: 'Ampicilina sódica (cobertura Listeria — ≥ 50 anos)', dose: '1 g pó para solução injetável', via: 'endovenoso', qtd: 'uso hospitalar', posologia: 'Administrar 2 g EV de 4/4 horas (adicionado automaticamente para idade >= 50 anos).' });
+  }
   return nd;
 }
 window.aplicarIdadeNaReceita = aplicarIdadeNaReceita;
@@ -8711,6 +8794,7 @@ const ALERTAS_GESTANTE = [
   ['warn', ['fenazopiridin', 'pyridium'], 'Gestante: usar Fenazopiridina apenas por curto prazo (2–3 dias) se sintomas intensos; avaliar risco-benefício.', true],
   ['warn', ['ondansetron'], 'Gestante: evitar Ondansetrona no 1º trimestre quando houver alternativas (preferir Piridoxina / Dimenidrinato).', true],
   ['warn', ['dipiron', 'metamizol'], 'Gestante: evitar dipirona no 1º e 3º trimestres — preferir paracetamol quando indicado.'],
+  ['warn', ['levonorgestrel'], 'Gestante: contracepção de emergência (Levonorgestrel) não é indicada quando a gravidez já está confirmada — revisar necessidade.', true],
   ['warn', ['tramadol', 'codein', 'tylex', 'paco', 'morfin'], 'Gestante: opioides podem causar depressão respiratória e abstinência neonatal — usar com extrema cautela.']
 ];
 const ALERTAS_LACTANTE = [
@@ -8797,6 +8881,9 @@ function alertasIdade(doc) {
     const base = soSist ? its.filter(i => !_ehTopico(i)) : its;
     const hit = base.filter(i => raizes.some(r => temRaiz(norm(i.nome), r)));
     if (hit.length) out.push([nivel, `${msg} (${hit.map(i => `<b>${esc(i.nome)}</b>`).join(', ')})`]);
+  }
+  if (anos >= 50 && (doc.id === 'mod-gp-meningite-bact' || doc.modeloId === 'mod-gp-meningite-bact' || /meningite bacteriana/i.test(doc.titulo || '')) && !its.some(i => /ampicilin/i.test(norm(i.nome)))) {
+    out.push(['warn', 'Idade (≥ 50 anos): em meningite bacteriana aguda, associar <b>Ampicilina 2 g EV de 4/4h</b> para cobertura de <i>Listeria monocytogenes</i>.']);
   }
   return out;
 }
